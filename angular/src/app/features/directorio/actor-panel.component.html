@@ -362,12 +362,23 @@
               <h3 id="bloque-clasificacion">Clasificación territorial y rol</h3>
               <label>
                 Región
-                <select [value]="borrador().region" (change)="actualizarTexto('region', $event)">
-                  <option value="">Sin región</option>
-                  @for (region of regiones(); track region.valor) {
-                    <option [value]="region.valor">{{ region.etiqueta }}</option>
-                  }
-                </select>
+                @if (regionesCargando()) {
+                  <select disabled aria-label="Cargando regiones">
+                    <option value="">Cargando regiones…</option>
+                  </select>
+                } @else {
+                  <select (change)="actualizarTexto('region', $event)">
+                    <option [selected]="!borrador().region" value="">Sin región</option>
+                    @for (region of regiones(); track region.valor) {
+                      <option
+                        [selected]="borrador().region === region.valor"
+                        [value]="region.valor"
+                      >
+                        {{ region.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                }
                 @if (!borrador().region && regionesDerivadas().length > 0) {
                   <span class="actor-pista"
                     >Derivada de sus casos: {{ regionDerivadaTexto() }}</span

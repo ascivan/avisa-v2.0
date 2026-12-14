@@ -783,7 +783,9 @@ export class ActorPanelComponent {
   /** Membresías vigentes de la persona, provistas por la tabla del directorio. */
   readonly membresias = input<MembresiaActor[]>([]);
   /** Regiones del catálogo territorial para el select de la edición. */
-  readonly regiones = input<OpcionCatalogo[]>([]);
+  readonly regiones = input<readonly OpcionCatalogo[]>([]);
+  /** `true` mientras el catálogo territorial aún no está listo. */
+  readonly regionesCargando = input(false);
   /** Abre la ficha directamente en modo edición (acción «Editar» de la tabla). */
   readonly editarInicial = input(false);
   /** Indica si el actor ya está en la lista de asistencia, para alternar la etiqueta. */
