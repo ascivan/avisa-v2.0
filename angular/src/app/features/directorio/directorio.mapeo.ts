@@ -152,6 +152,39 @@ export type CatalogosDirectorio = {
   perfilesActor: OpcionCatalogo[];
 };
 
+/**
+ * Respaldo local de las 25 regiones de `core.regiones`, con los nombres exactos
+ * que acepta el backend. Se usa cuando `/v1/catalogs` falla, para que el select
+ * de la ficha no quede vacío y el usuario pueda elegir región igualmente.
+ */
+export const REGIONES_RESERVA: readonly OpcionCatalogo[] = [
+  'Amazonas',
+  'Ancash',
+  'Apurimac',
+  'Arequipa',
+  'Ayacucho',
+  'Cajamarca',
+  'Callao',
+  'Cusco',
+  'Huancavelica',
+  'Huanuco',
+  'Ica',
+  'Junin',
+  'La Libertad',
+  'Lambayeque',
+  'Lima',
+  'Loreto',
+  'Madre de Dios',
+  'Moquegua',
+  'Pasco',
+  'Piura',
+  'Puno',
+  'San Martín',
+  'Tacna',
+  'Tumbes',
+  'Ucayali',
+].map((nombre) => ({ valor: nombre, etiqueta: nombre }));
+
 /** Datos personales descifrados. Nunca se guardan más allá de la vista abierta. */
 export type DatosPersonales = {
   dni: string | null;

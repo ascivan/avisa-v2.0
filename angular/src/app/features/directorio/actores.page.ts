@@ -49,10 +49,12 @@ import {
   aActorDirectorio,
   aCatalogosDirectorio,
   aMembresiaActor,
+  REGIONES_RESERVA,
   SIN_DATO,
   type ActorDirectorio,
   type CatalogosDirectorio,
   type MembresiaActor,
+  type OpcionCatalogo,
 } from './directorio.mapeo';
 import { ListaAsistenciaComponent } from './lista-asistencia.component';
 import { ListaAsistenciaService } from './lista-asistencia.service';
@@ -513,8 +515,21 @@ export class ActoresPage {
 
   readonly tiposActor = computed(() => this.catalogos.valor()?.tiposActor ?? []);
 
-  /** Regiones del catálogo territorial; alimentan el select de la ficha. */
-  readonly regiones = computed(() => this.catalogos.valor()?.regiones ?? []);
+  /**
+   * Regiones del catálogo territorial; alimentan el select de la ficha. Si la
+   * petición a `/v1/catalogs` falla se usa el respaldo local, para que el select
+   * no quede vacío y el usuario pueda elegir región igualmente.
+   */
+  readonly regiones = computed<readonly OpcionCatalogo[]>(() => {
+    if (this.catalogos.estado() === 'error') return REGIONES_RESERVA;
+    return this.catalogos.valor()?.regiones ?? [];
+  });
+
+  /** `true` mientras el catálogo territorial aún no está listo. */
+  readonly regionesCargando = computed(() => {
+    const estado = this.catalogos.estado();
+    return estado === 'inactivo' || estado === 'cargando';
+  });
 
   /** Actor cuya ficha está abierta en el panel lateral. */
   readonly seleccionado = signal<ActorDirectorio | null>(null);
