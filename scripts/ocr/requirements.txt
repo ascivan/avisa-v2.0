@@ -1,0 +1,10 @@
+pymupdf>=1.24
+opencv-python-headless>=4.9
+numpy>=1.26
+pydantic>=2.6
+rapidfuzz>=3.6
+scikit-learn>=1.4
+openai>=1.30
+# Fallback PDF renderer used by preprocess.pdf_to_raw_images only if the
+# `pymupdf` import above fails at runtime; not required otherwise.
+pypdfium2>=4.30
