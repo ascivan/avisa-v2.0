@@ -423,3 +423,407 @@ html[data-theme='dark'] .search-field:focus-within {
   border-color: #6f8db5;
   box-shadow: 0 0 0 3px #223040;
 }
+
+/* ── Directorio: botones flotantes, listas y fichas ────────────────────────
+ * Los FAB de «Enviar mensaje» y «Lista de asistencia», sus cajones, las filas
+ * inactivas y el combobox de organización viven en `styles:` encapsulados, así
+ * que el generador no los traduce. Sin esto, en modo noche quedan con relleno
+ * blanco fijo.
+ */
+html[data-theme='dark'] .enviar-mensaje-fab-vacia,
+html[data-theme='dark'] .lista-asistencia-fab-vacia {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+  color: #c7d2dd !important;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 35%) !important;
+}
+html[data-theme='dark'] .enviar-mensaje-fab-vacia:hover,
+html[data-theme='dark'] .lista-asistencia-fab-vacia:hover {
+  background: #232a33 !important;
+}
+html[data-theme='dark'] .enviar-mensaje-fab,
+html[data-theme='dark'] .lista-asistencia-fab {
+  border-color: #2f5f9e !important;
+}
+html[data-theme='dark'] .enviar-mensaje-fab-vacia .enviar-mensaje-contador,
+html[data-theme='dark'] .lista-asistencia-fab-vacia .lista-asistencia-contador {
+  background: #262c33 !important;
+  color: #aebbc8 !important;
+}
+
+/* Cajón de la lista de asistencia y panel de mensajes. */
+html[data-theme='dark'] .lista-asistencia-campo,
+html[data-theme='dark'] .mensaje-campo,
+html[data-theme='dark'] .mensaje-contacto {
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .lista-asistencia-campo input,
+html[data-theme='dark'] .mensaje-contacto input,
+html[data-theme='dark'] .mensaje-campo input,
+html[data-theme='dark'] .mensaje-campo textarea {
+  border-color: #2a3038 !important;
+  background: #12171d !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .lista-asistencia-acciones {
+  border-color: #2a3038 !important;
+  background: #161b22 !important;
+}
+html[data-theme='dark'] .lista-asistencia-conteo {
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .lista-asistencia-items li,
+html[data-theme='dark'] .mensaje-fila,
+html[data-theme='dark'] .mensaje-resultados li {
+  border-top-color: #2a3038 !important;
+}
+html[data-theme='dark'] .lista-asistencia-datos strong,
+html[data-theme='dark'] .mensaje-fila-datos strong,
+html[data-theme='dark'] .mensaje-resultados li {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .lista-asistencia-datos span,
+html[data-theme='dark'] .lista-asistencia-vacia,
+html[data-theme='dark'] .lista-asistencia-nota,
+html[data-theme='dark'] .mensaje-fila-estado,
+html[data-theme='dark'] .mensaje-vacio,
+html[data-theme='dark'] .mensaje-nota {
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .lista-asistencia-quitar,
+html[data-theme='dark'] .mensaje-quitar {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .lista-asistencia-quitar:hover,
+html[data-theme='dark'] .mensaje-quitar:hover {
+  background: #232a33 !important;
+  color: #fff !important;
+}
+html[data-theme='dark'] .lista-asistencia-aviso,
+html[data-theme='dark'] .mensaje-aviso {
+  border-color: #4a3d1f !important;
+  background: #2e2716 !important;
+  color: #e8c07a !important;
+}
+html[data-theme='dark'] .lista-asistencia-error,
+html[data-theme='dark'] .mensaje-error {
+  border-color: #4a2a26 !important;
+  background: #2a1917 !important;
+  color: #f0a9a2 !important;
+}
+html[data-theme='dark'] .mensaje-estado {
+  background: #14261e !important;
+  color: #72bb96 !important;
+}
+html[data-theme='dark'] .mensaje-estado-error {
+  background: #2a1917 !important;
+  color: #f0a9a2 !important;
+}
+html[data-theme='dark'] .mensaje-bloque-cabecera h3 {
+  color: #fff !important;
+}
+html[data-theme='dark'] .mensaje-contador {
+  background: #262c33 !important;
+  color: #aebbc8 !important;
+}
+html[data-theme='dark'] .mensaje-resultados {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] .mensaje-ok {
+  color: #72bb96 !important;
+}
+html[data-theme='dark'] .mensaje-ko {
+  color: #e59189 !important;
+}
+
+/* Actores: fila inactiva, badge «Inactivo» y filtro de organización. */
+html[data-theme='dark'] app-actores .fila-inactiva {
+  background: #151a20 !important;
+}
+html[data-theme='dark'] app-actores .fila-inactiva .actor-nombre strong {
+  color: #9aa5ae !important;
+}
+html[data-theme='dark'] app-actores .actor-inactivo {
+  border-color: #2a3038 !important;
+  background: #262c33 !important;
+  color: #9aa5ae !important;
+}
+html[data-theme='dark'] app-actores .filtro-organizacion {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+}
+
+/* Badges de fichas de organizaciones y locales. */
+html[data-theme='dark'] .ficha-chip {
+  background: #262c33 !important;
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .ficha-activo,
+html[data-theme='dark'] .ficha-disponible {
+  background: #14261e !important;
+  color: #72bb96 !important;
+}
+html[data-theme='dark'] .ficha-inactivo,
+html[data-theme='dark'] .ficha-no-disponible {
+  background: #2c2317 !important;
+  color: #d9a85f !important;
+}
+
+/* Ficha de actor: combobox de organización y controles con fondo claro. */
+html[data-theme='dark'] .combo-org-disparador,
+html[data-theme='dark'] .combo-org-panel {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .combo-org-panel {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%) !important;
+}
+html[data-theme='dark'] .combo-org-disparador:hover {
+  border-color: #6d9fe0 !important;
+}
+html[data-theme='dark'] .combo-org-disparador .panel-valor {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .combo-org-buscador {
+  border-color: #2a3038 !important;
+  background: #12171d !important;
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .combo-org-buscador input {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .combo-org-opcion {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .combo-org-opcion:hover,
+html[data-theme='dark'] .combo-org-opcion.combo-org-resaltado,
+html[data-theme='dark'] .combo-org-opcion-lectura.combo-org-resaltado {
+  background: #232a33 !important;
+}
+html[data-theme='dark'] .combo-org-opcion-lectura:hover {
+  background: transparent !important;
+}
+html[data-theme='dark'] .combo-org-opcion[aria-selected='true'] {
+  background: #263243 !important;
+}
+html[data-theme='dark'] .combo-org-abrev,
+html[data-theme='dark'] .combo-org-vacio,
+html[data-theme='dark'] .combo-org-etiqueta {
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .combo-org-pie {
+  border-top-color: #2a3038 !important;
+}
+html[data-theme='dark'] .combo-org-nueva {
+  color: #8fb4e8 !important;
+}
+html[data-theme='dark'] .combo-org-nueva:hover {
+  background: #232a33 !important;
+}
+
+html[data-theme='dark'] .boton-copiar {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .boton-copiar:hover {
+  background: #232a33 !important;
+  color: #fff !important;
+}
+html[data-theme='dark'] .panel-foto {
+  background: #232a33 !important;
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .panel-valor {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .panel-etiqueta,
+html[data-theme='dark'] .panel-pista,
+html[data-theme='dark'] .panel-seccion h3 {
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .panel-perfil {
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .actor-bloque h3 {
+  color: #fff !important;
+}
+html[data-theme='dark'] .actor-bloque label {
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .panel-grid,
+html[data-theme='dark'] .actor-bloque {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] .actor-bloque input:disabled,
+html[data-theme='dark'] .actor-bloque select:disabled {
+  background: #12171d !important;
+  color: #6b7885 !important;
+}
+html[data-theme='dark'] .pos-dialogante {
+  background: #14261e !important;
+  color: #72bb96 !important;
+}
+html[data-theme='dark'] .pos-legitimante {
+  background: #17273c !important;
+  color: #8fb4e8 !important;
+}
+html[data-theme='dark'] .pos-conflictivo {
+  background: #2d1c1b !important;
+  color: #e59189 !important;
+}
+html[data-theme='dark'] .pos-sin {
+  background: #262c33 !important;
+  color: #aebbc8 !important;
+}
+html[data-theme='dark'] .panel-caso {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] .panel-caso:hover {
+  border-color: #2e4361 !important;
+  background: #20262e !important;
+}
+html[data-theme='dark'] .panel-caso-nombre {
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .panel-caso-codigo,
+html[data-theme='dark'] .panel-caso-region {
+  color: #94a4b4 !important;
+}
+
+/* Lista de asistencia de Productos del diálogo: selects y botones de fila. */
+html[data-theme='dark'] .la-opciones,
+html[data-theme='dark'] .la-mini {
+  background: #191e25 !important;
+}
+html[data-theme='dark'] .la-estado--om {
+  background: #262c33 !important;
+  color: #aebbc8 !important;
+}
+html[data-theme='dark'] .flujo-confirmacion {
+  border-color: #4a3d1f !important;
+  background: #2e2716 !important;
+}
+
+/* Ventana de WhatsApp de Locales (fondo y campos fijos claros). */
+html[data-theme='dark'] app-locales .modal {
+  background: #191e25 !important;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%) !important;
+}
+html[data-theme='dark'] app-locales .modal-head,
+html[data-theme='dark'] app-locales .modal-pie {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] app-locales .modal-pie {
+  background: #161b22 !important;
+}
+html[data-theme='dark'] app-locales .modal-icono {
+  background: #14261e !important;
+  color: #72bb96 !important;
+}
+html[data-theme='dark'] app-locales .modal-subtitulo,
+html[data-theme='dark'] app-locales .modal-etiqueta,
+html[data-theme='dark'] app-locales .modal-sintaxis {
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] app-locales .modal-foto-caja {
+  background: #12171d !important;
+}
+html[data-theme='dark'] app-locales .whatsapp-texto {
+  border-color: #2a3038 !important;
+  background: #12171d !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] app-locales .whatsapp-texto:focus {
+  background: #12171d !important;
+}
+html[data-theme='dark'] app-locales .modal-aviso {
+  color: #72bb96 !important;
+}
+
+/* Modales de alta y fusión de actores. */
+html[data-theme='dark'] .alta-modal,
+html[data-theme='dark'] .fusion-modal {
+  border-color: #2a3038 !important;
+  background: #191e25 !important;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%) !important;
+}
+html[data-theme='dark'] .alta-cabecera,
+html[data-theme='dark'] .fusion-cabecera,
+html[data-theme='dark'] .alta-bloque,
+html[data-theme='dark'] .alta-pie,
+html[data-theme='dark'] .fusion-pie {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] .alta-cabecera p,
+html[data-theme='dark'] .fusion-cabecera p {
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .alta-pie,
+html[data-theme='dark'] .fusion-pie {
+  background: #161b22 !important;
+}
+html[data-theme='dark'] .alta-bloque h3 .num {
+  background: #17273c !important;
+  color: #8fb4e8 !important;
+}
+html[data-theme='dark'] .alta-grid label,
+html[data-theme='dark'] .alta-campo,
+html[data-theme='dark'] .fusion-campo,
+html[data-theme='dark'] .fusion-motivo {
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] .alta-grid input:not([type='radio']),
+html[data-theme='dark'] .alta-grid select,
+html[data-theme='dark'] .fusion-campo input,
+html[data-theme='dark'] .fusion-motivo textarea {
+  border-color: #2a3038 !important;
+  background: #12171d !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .alta-dup,
+html[data-theme='dark'] .fusion-aviso {
+  border-color: #4a3d1f !important;
+  background: #2e2716 !important;
+  color: #e8c07a !important;
+}
+html[data-theme='dark'] .alta-dup h4,
+html[data-theme='dark'] .fusion-aviso strong {
+  color: #e8c07a !important;
+}
+html[data-theme='dark'] .alta-error,
+html[data-theme='dark'] .fusion-error {
+  border-color: #4a2a26 !important;
+  background: #2a1917 !important;
+  color: #f0a9a2 !important;
+}
+html[data-theme='dark'] .fusion-resultados {
+  border-color: #2a3038 !important;
+}
+html[data-theme='dark'] .fusion-resultados li {
+  border-bottom-color: #2a3038 !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] .fusion-destino {
+  background: #17273c !important;
+  color: #8fb4e8 !important;
+}
+html[data-theme='dark'] .fusion-origen {
+  background: #262c33 !important;
+  color: #c7d2dd !important;
+}
+html[data-theme='dark'] table.fusion-comparar th,
+html[data-theme='dark'] table.fusion-comparar td {
+  border-color: #2a3038 !important;
+  color: #e3e9f0 !important;
+}
+html[data-theme='dark'] table.fusion-comparar th {
+  background: #12171d !important;
+  color: #94a4b4 !important;
+}
+html[data-theme='dark'] .fusion-confirmar {
+  color: #c7d2dd !important;
+}

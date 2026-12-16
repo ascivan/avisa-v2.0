@@ -37,7 +37,7 @@
       <app-icono nombre="buscar" [tamano]="14" />
       <input
         type="search"
-        placeholder="Buscar por nombre, abreviatura o cargo"
+        placeholder="Buscar por nombre, cargo, región, organización…"
         [value]="filtros().q"
         [attr.aria-label]="'Buscar ' + sustantivo()"
         (input)="buscar($event)"
@@ -57,6 +57,18 @@
       </select>
     </label>
     }
+
+    <label class="select-filter">
+      Región
+      <select aria-label="Filtrar por región" (change)="cambiarRegion($event)">
+        <option value="" [selected]="filtros().region === ''">Todas</option>
+        @for (region of regiones(); track region.valor) {
+        <option [value]="region.valor" [selected]="filtros().region === region.valor">
+          {{ region.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
 
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>

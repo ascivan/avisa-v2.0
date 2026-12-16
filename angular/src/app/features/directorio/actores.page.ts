@@ -749,6 +749,11 @@ export class ActoresPage {
     void this.actualizar({ tipo: valor, pagina: 1 });
   }
 
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    void this.actualizar({ region: valor, pagina: 1 });
+  }
+
   cambiarPagina(pagina: number): void {
     void this.actualizar({ pagina });
   }

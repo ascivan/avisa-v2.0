@@ -1852,11 +1852,30 @@ export async function listActors(
     return `$${params.length}`;
   };
 
+  // Búsqueda libre por varias columnas: cada palabra del término debe aparecer
+  // en al menos una de ellas. Se incluyen los datos visibles en la tabla y los
+  // filtros de la ficha (territorio, tipo, organización y contacto público);
+  // la PII cifrada no se busca aquí.
   const porTexto = filtroTexto(
     [
       "a.nombre_actual",
       "coalesce(a.abreviatura, '')",
       "coalesce(a.cargo_actual, '')",
+      "coalesce(a.codigo_legado, '')",
+      "coalesce(rg.nombre, '')",
+      "coalesce(d.nombre, '')",
+      "coalesce(p.nombre, '')",
+      "coalesce(ta.nombre, '')",
+      "coalesce(ra.nombre, '')",
+      "coalesce(pf.nombre, '')",
+      "coalesce(a.categoria, '')",
+      "coalesce(a.nivel_gobierno, '')",
+      "coalesce(oa.nombre_actual, om.nombre_actual, '')",
+      "coalesce(a.email_contacto, '')",
+      "coalesce(a.telefono_contacto, '')",
+      "coalesce(o.expediente_ospa, '')",
+      "coalesce(o.estado_ospa, '')",
+      "coalesce(o.ruc, '')",
     ],
     query.q,
     bind,
