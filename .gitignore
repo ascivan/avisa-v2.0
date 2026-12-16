@@ -6,9 +6,12 @@ __v0_jsx-dev-runtime.ts
 .design-cache/
 .v0-trash/
 .vercel/
-
+.ocr_cache/
+.ipynb_checkpoints/
+listas/
 # Environment variables
 .env*.local
+logs/
 
 # Entorno local de PostgreSQL (ver .env.example)
 .env

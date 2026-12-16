@@ -1,0 +1,903 @@
+=== RESUMEN DE COMUNIDADES DE DUPLICADOS ===
+Nodos totales: 596
+Aristas totales: 232
+Grupos (componentes con >=2 nodos): 85
+Nodos aislados (sin duplicados): 363
+Distribución de tamaños: {2: 47, 3: 19, 4: 13, 5: 6}
+Aristas por tipo: {'FUZZY_NAME_DNI': 11, 'EXACT_DNI': 221}
+Aristas por alcance: {'CROSS_EVENT_ATTENDEE': 219, 'SAME_EVENT_DUPLICATE': 13}
+Grupos con >1 DNI distinto: 8
+Grupos solo con aristas FUZZY_NAME_DNI: 3
+Grupos con alcances mixtos (mismo evento + cross-event): 8
+
+Formato: cada grupo se separa con una línea '---'.
+
+GRUPO 1 | nodos=5 | aristas=8 | tipos={'FUZZY_NAME_DNI': 2, 'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 8} | DNIs=['04619859', '04649859']
+Nodos:
+- p02_r00 | Jimenez Coipa Edgar | DNI=04619859 (OK_8_DIGITS) | event=2 | page=2 | conf=REVISION_SUGERIDA | tema=Reunión Inicio
+- p38_r01 | JIMENEZ CAIPA EDGAR H. O. | DNI=04649859 (OK_8_DIGITS) | event=16 | page=38 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r06 | Jiménez Caipa Edgar | DNI=04649859 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r06 | Jiménez Caipa Edgar | DNI=04649859 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p47_r00 | Jimenez Caipa Edgar H. O. | DNI=04649859 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p02_r00 -- p41_r06 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.8
+- p02_r00 -- p44_r06 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.8
+- p38_r01 -- p41_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r01 -- p44_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r01 -- p47_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r06 -- p44_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r06 -- p47_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r06 -- p47_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 2 | nodos=5 | aristas=8 | tipos={'FUZZY_NAME_DNI': 2, 'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 7, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['30863471', '80863471']
+Nodos:
+- p02_r03 | Quispe Roa 8uis | DNI=80863471 (OK_8_DIGITS) | event=2 | page=2 | conf=REVISION_SUGERIDA | tema=Reunión Inicio
+- p32_r07 | QUISPE ROA LUIS | DNI=30863471 (OK_8_DIGITS) | event=14 | page=32 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p45_r03 | 30863471 Secretario de actas Macro Sur 952384290 | DNI=30863471 (OK_8_DIGITS) | event=20 | page=45 | conf=REVISION_SUGERIDA | tema=FEDERACIÓN MACROSUR
+- p49_r03 | Quispe Roa Luis | DNI=30863471 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p49_r12 | Rodriguez Vasquez Milwar H. | DNI=30863471 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p02_r03 -- p32_r07 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.85
+- p02_r03 -- p49_r03 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.85
+- p32_r07 -- p45_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p32_r07 -- p49_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p32_r07 -- p49_r12 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p45_r03 -- p49_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p45_r03 -- p49_r12 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p49_r03 -- p49_r12 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 3 | nodos=5 | aristas=7 | tipos={'FUZZY_NAME_DNI': 1, 'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 7} | DNIs=['03500483', '03500485']
+Nodos:
+- p04_r05 | YENQUE CARRASCO CARLOS | DNI=03500485 (OK_8_DIGITS) | event=4 | page=4 | conf=VERIFICADO | tema=Recurso Pota
+- p07_r02 | Carlos Yenque | DNI=03500483 (OK_8_DIGITS) | event=6 | page=7 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p22_r01 | YENQUE CARHASC0 CARLOS | DNI=03500485 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p56_r04 | YENQUE CORRASCO CARLOS | DNI=03500485 (OK_8_DIGITS) | event=23 | page=56 | conf=VERIFICADO | tema=Pota
+- p66_r02 | Yengue Carrasco Carlos Wilfredo | DNI=03500485 (OK_8_DIGITS) | event=27 | page=66 | conf=REVISION_SUGERIDA | tema=Municipalidad Distrital De San José
+Relaciones:
+- p04_r05 -- p07_r02 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.82
+- p04_r05 -- p22_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p04_r05 -- p56_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p04_r05 -- p66_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r01 -- p56_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r01 -- p66_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p56_r04 -- p66_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 4 | nodos=5 | aristas=7 | tipos={'EXACT_DNI': 6, 'FUZZY_NAME_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 7} | DNIs=['44557328', '44577328']
+Nodos:
+- p09_r07 | Juarez Ruiz Henry | DNI=44557328 (OK_8_DIGITS) | event=6 | page=9 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p16_r04 | JUANEZ RUIZ HENRY | DNI=44557328 (OK_8_DIGITS) | event=8 | page=16 | conf=ALERTA_CRITICA | tema=Cooperativo
+- p22_r08 | Ruiz Henry Juaner | DNI=44577328 (OK_8_DIGITS) | event=13 | page=22 | conf=REVISION_SUGERIDA | tema=Balance del Recurso Pota
+- p54_r01 | Henny Juana Reiz | DNI=44557328 (OK_8_DIGITS) | event=23 | page=54 | conf=REVISION_SUGERIDA | tema=Pota
+- p72_r04 | Juarez Ruiz Simon Henry | DNI=44557328 (OK_8_DIGITS) | event=31 | page=72 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p09_r07 -- p16_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p09_r07 -- p54_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p09_r07 -- p72_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r04 -- p22_r08 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.86
+- p16_r04 -- p54_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r04 -- p72_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p54_r01 -- p72_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 5 | nodos=5 | aristas=10 | tipos={'EXACT_DNI': 10} | alcances={'CROSS_EVENT_ATTENDEE': 10} | DNIs=['16592221']
+Nodos:
+- p10_r05 | Alvarez Saba José Luis | DNI=16592221 (OK_8_DIGITS) | event=6 | page=10 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p22_r02 | Alvarez Saab Jose Luis | DNI=16592221 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p56_r05 | Alvarez Saba Jose Luis | DNI=16592221 (OK_8_DIGITS) | event=23 | page=56 | conf=VERIFICADO | tema=Pota
+- p63_r06 | Alvarez Saba Jose Luis | DNI=16592221 (OK_8_DIGITS) | event=25 | page=63 | conf=VERIFICADO | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+- p68_r07 | Alvarez Saba Jose Luis | DNI=16592221 (OK_8_DIGITS) | event=28 | page=68 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p10_r05 -- p22_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p10_r05 -- p56_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p10_r05 -- p63_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p10_r05 -- p68_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r02 -- p56_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r02 -- p63_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r02 -- p68_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p56_r05 -- p63_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p56_r05 -- p68_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p63_r06 -- p68_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 6 | nodos=5 | aristas=10 | tipos={'EXACT_DNI': 10} | alcances={'CROSS_EVENT_ATTENDEE': 9, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['30418705']
+Nodos:
+- p38_r08 | VILLAJUAN CHOQUE EDWIN EBHERT | DNI=30418705 (OK_8_DIGITS) | event=16 | page=38 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r08 | Villajuan Choque Edwin Ebher | DNI=30418705 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r08 | Villajuan Choque Edwin Ebher | DNI=30418705 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p47_r05 | Villajuan Choque Edwin Ebhert | DNI=30418705 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p47_r06 | Echara Villanueva Edwin | DNI=30418705 (OK_8_DIGITS) | event=21 | page=47 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p38_r08 -- p41_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r08 -- p44_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r08 -- p47_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r08 -- p47_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r08 -- p44_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r08 -- p47_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r08 -- p47_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r08 -- p47_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r08 -- p47_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p47_r05 -- p47_r06 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 7 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['30486819']
+Nodos:
+- p02_r02 | CERVANTES JOLASCO JUAN MIGUEL | DNI=30486819 (OK_8_DIGITS) | event=2 | page=2 | conf=VERIFICADO | tema=Reunión Inicio
+- p35_r01 | CERVANTES NOLASCO JUAN MIGUEL | DNI=30486819 (OK_8_DIGITS) | event=14 | page=35 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p41_r13 | Cervantes Nolasco Juan Miguel | DNI=30486819 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r13 | Cervantes Nolasco Juan Miguel | DNI=30486819 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p02_r02 -- p35_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r02 -- p41_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r02 -- p44_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p35_r01 -- p41_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p35_r01 -- p44_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r13 -- p44_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 8 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 5, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['40118202']
+Nodos:
+- p02_r04 | Villasante Percy Aconyn | DNI=40118202 (OK_8_DIGITS) | event=2 | page=2 | conf=VERIFICADO | tema=Reunión Inicio
+- p30_r01 | PERCY ARANYA VILLASANTE | DNI=40118202 (OK_8_DIGITS) | event=14 | page=30 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r04 | Villasante Aranya Percy | DNI=40118202 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p50_r05 | Villasante Aranya Percy | DNI=40118202 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p02_r04 -- p30_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r04 -- p50_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r04 -- p50_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p30_r01 -- p50_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p30_r01 -- p50_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p50_r04 -- p50_r05 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 9 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['42783569']
+Nodos:
+- p02_r05 | Castillo Oro Juli | DNI=42783569 (OK_8_DIGITS) | event=2 | page=2 | conf=REVISION_SUGERIDA | tema=Reunión Inicio
+- p37_r03 | CASTILLO ORO ESTERLINO LUIS | DNI=42783569 (OK_8_DIGITS) | event=16 | page=37 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r10 | Castillo Oro Esterlino Luis | DNI=42783569 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r10 | Castillo Oro Esterlino Luis | DNI=42783569 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p02_r05 -- p37_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r05 -- p41_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r05 -- p44_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p37_r03 -- p41_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p37_r03 -- p44_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r10 -- p44_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 10 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['80263873']
+Nodos:
+- p02_r06 | ALVARADO VERENA JUAN | DNI=80263873 (OK_8_DIGITS) | event=2 | page=2 | conf=REVISION_SUGERIDA | tema=Reunión Inicio
+- p35_r03 | ALVARADO LLERENA JUAN PABLO | DNI=80263873 (OK_8_DIGITS) | event=14 | page=35 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p45_r00 | 80263873 Presidente ASPAQO Arequipa 99699210 | DNI=80263873 (OK_8_DIGITS) | event=20 | page=45 | conf=REVISION_SUGERIDA | tema=FEDERACIÓN MACROSUR
+- p48_r13 | Alvarado Llerena Juan Pablo | DNI=80263873 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p02_r06 -- p35_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r06 -- p45_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p02_r06 -- p48_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p35_r03 -- p45_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p35_r03 -- p48_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p45_r00 -- p48_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 11 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['32130606']
+Nodos:
+- p04_r04 | Vega Pardo Elsa | DNI=32130606 (OK_8_DIGITS) | event=4 | page=4 | conf=VERIFICADO | tema=Recurso Pota
+- p19_r02 | Vega Pardo Elsa | DNI=32130606 (OK_8_DIGITS) | event=11 | page=19 | conf=VERIFICADO | tema=Reunión Pob Empresas y OSPAS
+- p22_r00 | Vega Pardo Elsa | DNI=32130606 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p54_r03 | Vega Pardo Eiso | DNI=32130606 (OK_8_DIGITS) | event=23 | page=54 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p04_r04 -- p19_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p04_r04 -- p22_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p04_r04 -- p54_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r02 -- p22_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r02 -- p54_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r00 -- p54_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 12 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['30863553']
+Nodos:
+- p05_r02 | Gutierrez Muros Pedro | DNI=30863553 (OK_8_DIGITS) | event=4 | page=5 | conf=VERIFICADO | tema=Recurso Pota
+- p34_r05 | DIMAS RAMOS GUILLIERMO PEREZ. | DNI=30863553 (OK_8_DIGITS) | event=14 | page=34 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p43_r00 | 30863553, Presidente, SPAEMIM, Arequipa, , | DNI=30863553 (OK_8_DIGITS) | event=18 | page=43 | conf=REVISION_SUGERIDA | tema=SPAEMIM
+- p51_r08 | Ramos P. Gerlenno | DNI=30863553 (OK_8_DIGITS) | event=21 | page=51 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p05_r02 -- p34_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p05_r02 -- p43_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p05_r02 -- p51_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p34_r05 -- p43_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p34_r05 -- p51_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p43_r00 -- p51_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 13 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['46430495']
+Nodos:
+- p08_r02 | Eche Eche José Wilfredo | DNI=46430495 (OK_8_DIGITS) | event=6 | page=8 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p19_r10 | ECHE ECHE JOSE WILFREDO | DNI=46430495 (OK_8_DIGITS) | event=11 | page=19 | conf=VERIFICADO | tema=Reunión Pob Empresas y OSPAS
+- p53_r09 | Eche Eche Jose Wilfredo | DNI=46430495 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+- p68_r06 | Eche Eche Jose Wilfredo | DNI=46430495 (OK_8_DIGITS) | event=28 | page=68 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p08_r02 -- p19_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p08_r02 -- p53_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p08_r02 -- p68_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r10 -- p53_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r10 -- p68_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p53_r09 -- p68_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 14 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['17595624']
+Nodos:
+- p16_r00 | Fiestos Flores Jose Mario | DNI=17595624 (OK_8_DIGITS) | event=8 | page=16 | conf=VERIFICADO | tema=Cooperativo
+- p19_r03 | Fiestos Flores José Mario | DNI=17595624 (OK_8_DIGITS) | event=11 | page=19 | conf=VERIFICADO | tema=Reunión Pob Empresas y OSPAS
+- p53_r10 | Piestas Flores José Mario | DNI=17595624 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+- p60_r14 | Gómez Bautista José Mario | DNI=17595624 (OK_8_DIGITS) | event=24 | page=60 | conf=REVISION_SUGERIDA | tema=Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento ...
+Relaciones:
+- p16_r00 -- p19_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r00 -- p53_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r00 -- p60_r14 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r03 -- p53_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r03 -- p60_r14 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p53_r10 -- p60_r14 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 15 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['02837050']
+Nodos:
+- p16_r02 | Chapilliquen Paros Luis | DNI=02837050 (OK_8_DIGITS) | event=8 | page=16 | conf=REVISION_SUGERIDA | tema=Cooperativo
+- p19_r04 | Chapilliquen Pozos Luis Felox | DNI=02837050 (OK_8_DIGITS) | event=11 | page=19 | conf=VERIFICADO | tema=Reunión Pob Empresas y OSPAS
+- p54_r08 | Chupillayun Paros Luis Felipe | DNI=02837050 (OK_8_DIGITS) | event=23 | page=54 | conf=REVISION_SUGERIDA | tema=Pota
+- p68_r08 | Chapiliqueen Pazos Luis Felix | DNI=02837050 (OK_8_DIGITS) | event=28 | page=68 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p16_r02 -- p19_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r02 -- p54_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r02 -- p68_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r04 -- p54_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r04 -- p68_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p54_r08 -- p68_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 16 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['30428093']
+Nodos:
+- p38_r06 | FERNANDEZ BEZA EDUARDO ANGEL | DNI=30428093 (OK_8_DIGITS) | event=16 | page=38 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r07 | Fernández Beza Eduardo Ángel | DNI=30428093 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r07 | Fernández Beza Eduardo Ángel | DNI=30428093 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p47_r03 | Fernandez Beza Eduardo Angel | DNI=30428093 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p38_r06 -- p41_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r06 -- p44_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r06 -- p47_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r07 -- p44_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r07 -- p47_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r07 -- p47_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 17 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['00506920']
+Nodos:
+- p39_r00 | QUISPE FRAQUITA CARLOS | DNI=00506920 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r04 | Quispe Fraquita Carlos Alberto | DNI=00506920 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r04 | Quispe Fraquita Carlos Alberto | DNI=00506920 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p46_r08 | Quispe Fraquita Carlos | DNI=00506920 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p39_r00 -- p41_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p39_r00 -- p44_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p39_r00 -- p46_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r04 -- p44_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r04 -- p46_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r04 -- p46_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 18 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['29652729']
+Nodos:
+- p39_r02 | CECILIO ZEA CALAPUJA | DNI=29652729 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r05 | Cecilio Zea Calapuja | DNI=29652729 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r05 | Zea Calapuja Cecilio | DNI=29652729 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p46_r10 | Zea Calapuja Cecilio | DNI=29652729 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p39_r02 -- p41_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p39_r02 -- p44_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p39_r02 -- p46_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r05 -- p44_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r05 -- p46_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r05 -- p46_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 19 | nodos=4 | aristas=6 | tipos={'EXACT_DNI': 6} | alcances={'CROSS_EVENT_ATTENDEE': 6} | DNIs=['42488017']
+Nodos:
+- p40_r03 | CALLACONDO CHOQUECOTA ALEJANDRO | DNI=42488017 (OK_8_DIGITS) | event=16 | page=40 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p41_r00 | Callacondo Choquecota Alejandro | DNI=42488017 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r00 | Callacondo Choquecota Alejandro | DNI=42488017 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p46_r02 | Callacondo Choquecota Alejandro | DNI=42488017 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p40_r03 -- p41_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p40_r03 -- p44_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p40_r03 -- p46_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r00 -- p44_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r00 -- p46_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r00 -- p46_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 20 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 2, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['70079399']
+Nodos:
+- p05_r09 | Mochaca Villa Dorkas Luisa | DNI=70079399 (OK_8_DIGITS) | event=4 | page=5 | conf=VERIFICADO | tema=Recurso Pota
+- p39_r08 | MACHACA VILLA DORKA | DNI=70079399 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p39_r09 | DORKAS MACHACA LUISA VILLA | DNI=70079399 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+Relaciones:
+- p05_r09 -- p39_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p05_r09 -- p39_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p39_r08 -- p39_r09 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 21 | nodos=3 | aristas=3 | tipos={'FUZZY_NAME_DNI': 2, 'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['03506209', '03506309']
+Nodos:
+- p09_r02 | Chiroque Herrera Francisco Javier | DNI=03506309 (OK_8_DIGITS) | event=6 | page=9 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p64_r10 | Chiroque Herrero Francesco Javier | DNI=03506209 (OK_8_DIGITS) | event=25 | page=64 | conf=VERIFICADO | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+- p66_r06 | Chirauque Herrera Francisco Javier | DNI=03506209 (OK_8_DIGITS) | event=27 | page=66 | conf=VERIFICADO | tema=Municipalidad Distrital De San José
+Relaciones:
+- p09_r02 -- p64_r10 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.83
+- p09_r02 -- p66_r06 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.84
+- p64_r10 -- p66_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 22 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['41240216']
+Nodos:
+- p10_r03 | Galan Jacinto Jorge | DNI=41240216 (OK_8_DIGITS) | event=6 | page=10 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p54_r02 | GALAN Jorge Jacinto | DNI=41240216 (OK_8_DIGITS) | event=23 | page=54 | conf=VERIFICADO | tema=Pota
+- p60_r13 | Galaro Jacinto Jorge Luis | DNI=41240216 (OK_8_DIGITS) | event=24 | page=60 | conf=REVISION_SUGERIDA | tema=Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento ...
+Relaciones:
+- p10_r03 -- p54_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p10_r03 -- p60_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p54_r02 -- p60_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 23 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['03491782']
+Nodos:
+- p11_r01 | Cherre Nunura Juan | DNI=03491782 (OK_8_DIGITS) | event=6 | page=11 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p22_r04 | Cherre Nunura Juan | DNI=03491782 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p53_r08 | Cheme Monore Juan | DNI=03491782 (OK_8_DIGITS) | event=22 | page=53 | conf=REVISION_SUGERIDA | tema=Pota
+Relaciones:
+- p11_r01 -- p22_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p11_r01 -- p53_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r04 -- p53_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 24 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['03502305']
+Nodos:
+- p13_r03 | Santos Periche Eduardo Querevalú | DNI=03502305 (OK_8_DIGITS) | event=7 | page=13 | conf=REVISION_SUGERIDA | tema=7
+- p56_r08 | PERICH+ QUEREVALI EDUARDO | DNI=03502305 (OK_8_DIGITS) | event=23 | page=56 | conf=REVISION_SUGERIDA | tema=Pota
+- p70_r03 | Aparicio Prachaspe Dahus Edwards Brice | DNI=03502305 (OK_8_DIGITS) | event=29 | page=70 | conf=REVISION_SUGERIDA | tema=REUNIÓN DIA .... DE .... DEL 2025
+Relaciones:
+- p13_r03 -- p56_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p13_r03 -- p70_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p56_r08 -- p70_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 25 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['25830610']
+Nodos:
+- p13_r08 | Querevalu Eca Timoteo | DNI=25830610 (OK_8_DIGITS) | event=7 | page=13 | conf=VERIFICADO | tema=7
+- p22_r10 | Querevali Eca Timoteo | DNI=25830610 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p54_r09 | Querevali Ecer Timoteo | DNI=25830610 (OK_8_DIGITS) | event=23 | page=54 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p13_r08 -- p22_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p13_r08 -- p54_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r10 -- p54_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 26 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['03464281']
+Nodos:
+- p14_r06 | Bayona Juan Pingo | DNI=03464281 (OK_8_DIGITS) | event=7 | page=14 | conf=VERIFICADO | tema=7
+- p16_r09 | Bayona Juan Bingo | DNI=03464281 (OK_8_DIGITS) | event=8 | page=16 | conf=REVISION_SUGERIDA | tema=Cooperativo
+- p56_r00 | Pinedo Bayona Juan | DNI=03464281 (OK_8_DIGITS) | event=23 | page=56 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p14_r06 -- p16_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p14_r06 -- p56_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r09 -- p56_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 27 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['42290289']
+Nodos:
+- p15_r02 | Ruiz Anton Darwin | DNI=42290289 (OK_8_DIGITS) | event=7 | page=15 | conf=VERIFICADO | tema=7
+- p23_r01 | Ruiz Anton Darwin | DNI=42290289 (OK_8_DIGITS) | event=13 | page=23 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p53_r04 | Ruiz Anton Darwin | DNI=42290289 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p15_r02 -- p23_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p15_r02 -- p53_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p23_r01 -- p53_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 28 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['03501552']
+Nodos:
+- p16_r08 | Bayona Fiestas Carla A | DNI=03501552 (OK_8_DIGITS) | event=8 | page=16 | conf=VERIFICADO | tema=Cooperativo
+- p53_r03 | Bayona Fiesta Carlos A | DNI=03501552 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+- p73_r01 | Ballon Rojas Carlos | DNI=03501552 (OK_8_DIGITS) | event=31 | page=73 | conf=REVISION_SUGERIDA | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p16_r08 -- p53_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p16_r08 -- p73_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p53_r03 -- p73_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 29 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['09526223']
+Nodos:
+- p19_r08 | ROIZ NAVARRO ERKO | DNI=09526223 (OK_8_DIGITS) | event=11 | page=19 | conf=VERIFICADO | tema=Reunión Pob Empresas y OSPAS
+- p22_r07 | Ruiz Navarro Eriko | DNI=09526223 (OK_8_DIGITS) | event=13 | page=22 | conf=VERIFICADO | tema=Balance del Recurso Pota
+- p53_r02 | RUIZ NAVARRO ERKO | DNI=09526223 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p19_r08 -- p22_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r08 -- p53_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p22_r07 -- p53_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 30 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['46901273']
+Nodos:
+- p19_r09 | Paire JaainJo Diego A. | DNI=46901273 (OK_8_DIGITS) | event=11 | page=19 | conf=REVISION_SUGERIDA | tema=Reunión Pob Empresas y OSPAS
+- p23_r00 | Perea Jairino Diego Ramonjo | DNI=46901273 (OK_8_DIGITS) | event=13 | page=23 | conf=REVISION_SUGERIDA | tema=Balance del Recurso Pota
+- p54_r10 | Paireta Sarmiento Diego | DNI=46901273 (OK_8_DIGITS) | event=23 | page=54 | conf=REVISION_SUGERIDA | tema=Pota
+Relaciones:
+- p19_r09 -- p23_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p19_r09 -- p54_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p23_r00 -- p54_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 31 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 2, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['00683832']
+Nodos:
+- p28_r02 | WILBER LAYME QUISPE | DNI=00683832 (OK_8_DIGITS) | event=14 | page=28 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r16 | Quispe Layme Wilber | DNI=00683832 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p50_r17 | MORRO SAMA San Pedro del | DNI=00683832 (OK_8_DIGITS) | event=21 | page=50 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p28_r02 -- p50_r16 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p28_r02 -- p50_r17 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p50_r16 -- p50_r17 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 32 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 2, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['42204101']
+Nodos:
+- p31_r05 | APAZA SONCO NILIA | DNI=42204101 (OK_8_DIGITS) | event=14 | page=31 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r00 | Apaza Sonco Nilia | DNI=42204101 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p50_r01 | Apaza Sonco Nilia | DNI=42204101 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p31_r05 -- p50_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p31_r05 -- p50_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p50_r00 -- p50_r01 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 33 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['22100971']
+Nodos:
+- p34_r09 | CASTILLO NEYRA JAIME | DNI=22100971 (OK_8_DIGITS) | event=14 | page=34 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p41_r11 | Castillo Neyra Jaime | DNI=22100971 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r11 | Castillo Neyra Jaime | DNI=22100971 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p34_r09 -- p41_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p34_r09 -- p44_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r11 -- p44_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 34 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 2, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['30417887']
+Nodos:
+- p38_r03 | MARQUEZ MARTINEZ EDGAR | DNI=30417887 (OK_8_DIGITS) | event=16 | page=38 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p47_r01 | Marquez Martinez Edgar | DNI=30417887 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p47_r02 | Marquez Martinez Edgar | DNI=30417887 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p38_r03 -- p47_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r03 -- p47_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p47_r01 -- p47_r02 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 35 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['40245851']
+Nodos:
+- p38_r07 | AGUILAR SILVA EDWIN | DNI=40245851 (OK_8_DIGITS) | event=16 | page=38 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p43_r04 | 40245851 Integranle SPAEMIM Arequipa | DNI=40245851 (OK_8_DIGITS) | event=18 | page=43 | conf=REVISION_SUGERIDA | tema=SPAEMIM
+- p47_r04 | Aguilar Silva Edwin | DNI=40245851 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p38_r07 -- p43_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p38_r07 -- p47_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p43_r04 -- p47_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 36 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 2, 'SAME_EVENT_DUPLICATE': 1} | DNIs=['04621873']
+Nodos:
+- p40_r00 | GUTIERREZ PONCE AGUSTIN | DNI=04621873 (OK_8_DIGITS) | event=16 | page=40 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p46_r00 | Gutierrez Ponce Agustin | DNI=04621873 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p46_r01 | 04621873 PRESIDENTE AAPASUR | DNI=04621873 (OK_8_DIGITS) | event=21 | page=46 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p40_r00 -- p46_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p40_r00 -- p46_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p46_r00 -- p46_r01 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 37 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['80282674']
+Nodos:
+- p41_r03 | Huamán Mattos Alfredo Manuel | DNI=80282674 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r03 | Huamán Mattos Alfredo Manuel | DNI=80282674 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p46_r05 | Huaman Mattos Alfredo | DNI=80282674 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p41_r03 -- p44_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r03 -- p46_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r03 -- p46_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 38 | nodos=3 | aristas=3 | tipos={'EXACT_DNI': 3} | alcances={'CROSS_EVENT_ATTENDEE': 3} | DNIs=['30488022']
+Nodos:
+- p41_r12 | Quispe Mayhuire José Manuel | DNI=30488022 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r12 | Quispe Mayhuire José Manuel | DNI=30488022 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+- p48_r09 | Quispe Mayhuire Jose | DNI=30488022 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p41_r12 -- p44_r12 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p41_r12 -- p48_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+- p44_r12 -- p48_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 39 | nodos=2 | aristas=1 | tipos={'FUZZY_NAME_DNI': 1} | alcances={'SAME_EVENT_DUPLICATE': 1} | DNIs=['29311581', '29311981']
+Nodos:
+- p03_r03 | Hirache Pizarro Gloria | DNI=29311581 (OK_8_DIGITS) | event=3 | page=3 | conf=VERIFICADO | tema=Reunión con Federación Migración
+- p03_r04 | Hirache Pizarro Gloria | DNI=29311981 (OK_8_DIGITS) | event=3 | page=3 | conf=REVISION_SUGERIDA | tema=Reunión con Federación Migración
+Relaciones:
+- p03_r03 -- p03_r04 | FUZZY_NAME_DNI | SAME_EVENT_DUPLICATE | sim=0.95
+---
+
+GRUPO 40 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30863463']
+Nodos:
+- p05_r03 | Arroyo Arce Jorge Luis | DNI=30863463 (OK_8_DIGITS) | event=4 | page=5 | conf=VERIFICADO | tema=Recurso Pota
+- p43_r05 | 30863463 Integranle SPAEMIM Arequipa 980625741 | DNI=30863463 (OK_8_DIGITS) | event=18 | page=43 | conf=REVISION_SUGERIDA | tema=SPAEMIM
+Relaciones:
+- p05_r03 -- p43_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 41 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30848754']
+Nodos:
+- p05_r07 | Yater Alvarez Manuel | DNI=30848754 (OK_8_DIGITS) | event=4 | page=5 | conf=REVISION_SUGERIDA | tema=Recurso Pota
+- p54_r07 | Ponez Aluonez Aonisol | DNI=30848754 (OK_8_DIGITS) | event=23 | page=54 | conf=REVISION_SUGERIDA | tema=Pota
+Relaciones:
+- p05_r07 -- p54_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 42 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['42054903']
+Nodos:
+- p11_r02 | Vite Fiestas Juan Felix | DNI=42054903 (OK_8_DIGITS) | event=6 | page=11 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p68_r01 | Vite Fiestas Juan Felix | DNI=42054903 (OK_8_DIGITS) | event=28 | page=68 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p11_r02 -- p68_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 43 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['45199846']
+Nodos:
+- p11_r04 | Seminario Panta Julio Miguel | DNI=45199846 (OK_8_DIGITS) | event=6 | page=11 | conf=REVISION_SUGERIDA | tema=Reunión Peña
+- p72_r07 | Seminero Panto Julo | DNI=45199846 (OK_8_DIGITS) | event=31 | page=72 | conf=REVISION_SUGERIDA | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p11_r04 -- p72_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 44 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['16598788']
+Nodos:
+- p12_r01 | 16598788 ASOSACION D. A. Y PESCADORES A STA ROSA PRESIDENTE. 948352006 | DNI=16598788 (OK_8_DIGITS) | event=7 | page=12 | conf=REVISION_SUGERIDA | tema=7
+- p59_r09 | Herceo d aubres Cuan | DNI=16598788 (OK_8_DIGITS) | event=24 | page=59 | conf=REVISION_SUGERIDA | tema=Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento ...
+Relaciones:
+- p12_r01 -- p59_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 45 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['03499362']
+Nodos:
+- p12_r03 | SUPACH YACILA | DNI=03499362 (OK_8_DIGITS) | event=7 | page=12 | conf=REVISION_SUGERIDA | tema=7
+- p64_r01 | Puecas Querevali Orlando | DNI=03499362 (OK_8_DIGITS) | event=25 | page=64 | conf=VERIFICADO | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+Relaciones:
+- p12_r03 -- p64_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 46 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['03490050']
+Nodos:
+- p13_r07 | Serapio Pingo Pazo | DNI=03490050 (OK_8_DIGITS) | event=7 | page=13 | conf=VERIFICADO | tema=7
+- p64_r02 | Serapió Pinto Paro | DNI=03490050 (OK_8_DIGITS) | event=25 | page=64 | conf=VERIFICADO | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+Relaciones:
+- p13_r07 -- p64_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 47 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['70382106']
+Nodos:
+- p15_r01 | Ruiz Rodriguez Leonardo Eugenio | DNI=70382106 (OK_8_DIGITS) | event=7 | page=15 | conf=VERIFICADO | tema=7
+- p67_r03 | Ruiz Rodriguez Leonardo Eugenio | DNI=70382106 (OK_8_DIGITS) | event=28 | page=67 | conf=VERIFICADO | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p15_r01 -- p67_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 48 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['17596488']
+Nodos:
+- p16_r01 | RICHTAS RICHTAS EDGAR | DNI=17596488 (OK_8_DIGITS) | event=8 | page=16 | conf=REVISION_SUGERIDA | tema=Cooperativo
+- p66_r07 | Fiestas Fiestas Edgar Hipolito | DNI=17596488 (OK_8_DIGITS) | event=27 | page=66 | conf=VERIFICADO | tema=Municipalidad Distrital De San José
+Relaciones:
+- p16_r01 -- p66_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 49 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['80332645']
+Nodos:
+- p16_r07 | rojas romo oswaldo | DNI=80332645 (OK_8_DIGITS) | event=8 | page=16 | conf=REVISION_SUGERIDA | tema=Cooperativo
+- p73_r02 | Porzca Feanoch Osvaldo Pacheco | DNI=80332645 (OK_8_DIGITS) | event=31 | page=73 | conf=REVISION_SUGERIDA | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p16_r07 -- p73_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 50 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['10210875']
+Nodos:
+- p19_r05 | Ayala Monives Rosa Elvira | DNI=10210875 (OK_8_DIGITS) | event=11 | page=19 | conf=REVISION_SUGERIDA | tema=Reunión Pob Empresas y OSPAS
+- p53_r07 | Ayala Moniua Rosa Eloíes | DNI=10210875 (OK_8_DIGITS) | event=22 | page=53 | conf=VERIFICADO | tema=Pota
+Relaciones:
+- p19_r05 -- p53_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 51 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['49082780']
+Nodos:
+- p22_r05 | Fustes Maldonado Juan Edgar | DNI=49082780 (OK_8_DIGITS) | event=13 | page=22 | conf=REVISION_SUGERIDA | tema=Balance del Recurso Pota
+- p72_r00 | Fiesto Ventura Juan | DNI=49082780 (OK_8_DIGITS) | event=31 | page=72 | conf=REVISION_SUGERIDA | tema=REUNIÓN DIA 18 DE Noviembre DEL 2025
+Relaciones:
+- p22_r05 -- p72_r00 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 52 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['05245206']
+Nodos:
+- p22_r09 | Chique Díaz José E. | DNI=05245206 (OK_8_DIGITS) | event=13 | page=22 | conf=REVISION_SUGERIDA | tema=Balance del Recurso Pota
+- p43_r03 | 05245206 Integranle (Cood.6ol-PAE.Fiunp SPAEMIM FIV PAP. Arequipa 2m A 05295206 | DNI=05245206 (OK_8_DIGITS) | event=18 | page=43 | conf=ALERTA_CRITICA | tema=SPAEMIM
+Relaciones:
+- p22_r09 -- p43_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 53 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['00493746']
+Nodos:
+- p26_r00 | Maukuya Rivera Marcelo | DNI=00493746 (OK_8_DIGITS) | event=14 | page=26 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p45_r04 | 00493746 Dirigenta Tacna 00493746 Mantevar | DNI=00493746 (OK_8_DIGITS) | event=20 | page=45 | conf=REVISION_SUGERIDA | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p26_r00 -- p45_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 54 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['32952150']
+Nodos:
+- p29_r00 | VELÁSQUEZ TORRES SAÚL MANUEL | DNI=32952150 (OK_8_DIGITS) | event=14 | page=29 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r08 | Velásquez Torres Saúl Manuel | DNI=32952150 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p29_r00 -- p50_r08 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 55 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30836904']
+Nodos:
+- p29_r06 | CHIRAPO MAMANI VICTOR ELIO | DNI=30836904 (OK_8_DIGITS) | event=14 | page=29 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r10 | Chirapo Mamaní Victor Elio | DNI=30836904 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p29_r06 -- p50_r10 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 56 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['44420045']
+Nodos:
+- p29_r07 | REQUENA ZÚÑIGA VICTOR JEFFERSON | DNI=44420045 (OK_8_DIGITS) | event=14 | page=29 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r11 | Requena Zúñiga Victor Jefferson | DNI=44420045 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p29_r07 -- p50_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 57 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['43847809']
+Nodos:
+- p30_r05 | CHIPANA QUISPE RONAL | DNI=43847809 (OK_8_DIGITS) | event=14 | page=30 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r06 | Chipana Quispe Ronal | DNI=43847809 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p30_r05 -- p50_r06 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 58 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['40140070']
+Nodos:
+- p30_r07 | ROXANA ALANOC A APAZA | DNI=40140070 (OK_8_DIGITS) | event=14 | page=30 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p50_r07 | Alanoca Apaza Roxana | DNI=40140070 (OK_8_DIGITS) | event=21 | page=50 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p30_r07 -- p50_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 59 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['04648677']
+Nodos:
+- p31_r00 | TORRES TAPIA MIGUEL ANGEL EDUARDO | DNI=04648677 (OK_8_DIGITS) | event=14 | page=31 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p49_r11 | Torres Tapia Miguel Ángel | DNI=04648677 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p31_r00 -- p49_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 60 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30854317']
+Nodos:
+- p31_r02 | RODRIGUEZ VASQUEZ MILWAR H. | DNI=30854317 (OK_8_DIGITS) | event=14 | page=31 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p45_r05 | 30854317 Secretario de organización Macro sur Arequipa 943236753 | DNI=30854317 (OK_8_DIGITS) | event=20 | page=45 | conf=REVISION_SUGERIDA | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p31_r02 -- p45_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 61 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30863393']
+Nodos:
+- p31_r03 | AGUILAR ALBARRACÍN NÉSTOR ALEJANDRO | DNI=30863393 (OK_8_DIGITS) | event=14 | page=31 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p51_r09 | Aguilor Albarran Nestor | DNI=30863393 (OK_8_DIGITS) | event=21 | page=51 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p31_r03 -- p51_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 62 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['04631808']
+Nodos:
+- p31_r04 | ALCA FERNANDEZ NICOLAS | DNI=04631808 (OK_8_DIGITS) | event=14 | page=31 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p49_r14 | Alca Fernandez Nicolas | DNI=04631808 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p31_r04 -- p49_r14 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 63 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'SAME_EVENT_DUPLICATE': 1} | DNIs=['70057016']
+Nodos:
+- p32_r00 | VILCA QUISPE LEOPOLDO | DNI=70057016 (OK_8_DIGITS) | event=14 | page=32 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p35_r09 | VILCA QUISPE LEOPOLDO | DNI=70057016 (OK_8_DIGITS) | event=14 | page=35 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+Relaciones:
+- p32_r00 -- p35_r09 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 64 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['00424430']
+Nodos:
+- p32_r02 | RAMOS NUÑEZ LUIS CARLOS | DNI=00424430 (OK_8_DIGITS) | event=14 | page=32 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p49_r01 | Ramos Nuñez Luis Carlos | DNI=00424430 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p32_r02 -- p49_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 65 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30824128']
+Nodos:
+- p32_r08 | HERRERA MACHACA LUMBERTO L. | DNI=30824128 (OK_8_DIGITS) | event=14 | page=32 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p49_r04 | Herrera Machaca Lumberto L. | DNI=30824128 (OK_8_DIGITS) | event=21 | page=49 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p32_r08 -- p49_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 66 | nodos=2 | aristas=1 | tipos={'FUZZY_NAME_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['45232966', '45232976']
+Nodos:
+- p33_r00 | SALAZAR RIEGA JAIME | DNI=45232976 (OK_8_DIGITS) | event=14 | page=33 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r00 | Salazar Riega Jaime | DNI=45232966 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p33_r00 -- p48_r00 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.95
+---
+
+GRUPO 67 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['07140647']
+Nodos:
+- p33_r03 | CHAPARRO CASTELLANO JAVIER JOSE | DNI=07140647 (OK_8_DIGITS) | event=14 | page=33 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r01 | Chaparro Castellano Javier Jose | DNI=07140647 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p33_r03 -- p48_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 68 | nodos=2 | aristas=1 | tipos={'FUZZY_NAME_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['43463654', '43463657']
+Nodos:
+- p33_r04 | HUANCA AQUINO JESÚS DAVID | DNI=43463657 (OK_8_DIGITS) | event=14 | page=33 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r02 | Huanca Aquino Jesus | DNI=43463654 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p33_r04 -- p48_r02 | FUZZY_NAME_DNI | CROSS_EVENT_ATTENDEE | sim=0.88
+---
+
+GRUPO 69 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['04634965']
+Nodos:
+- p33_r08 | HURTADO LLAYQUI JORGE FEDERICO | DNI=04634965 (OK_8_DIGITS) | event=14 | page=33 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r03 | Hurtado Llayqui Jorge Federico | DNI=04634965 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p33_r08 -- p48_r03 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 70 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30836485']
+Nodos:
+- p33_r09 | PRADO MEDINA JORGE LUIS | DNI=30836485 (OK_8_DIGITS) | event=14 | page=33 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r04 | Prado Medina Jorge Luis | DNI=30836485 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p33_r09 -- p48_r04 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 71 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['04748307']
+Nodos:
+- p34_r02 | QUISPE GUZMÁN FREDY FÉLIX | DNI=04748307 (OK_8_DIGITS) | event=14 | page=34 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p47_r11 | Quispe Guzman Fedy Félix | DNI=04748307 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p34_r02 -- p47_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 72 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['44633655']
+Nodos:
+- p34_r04 | QUIS ROA GLADYS | DNI=44633655 (OK_8_DIGITS) | event=14 | page=34 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p47_r13 | Quispe Roa Gladys | DNI=44633655 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p34_r04 -- p47_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 73 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['30827499']
+Nodos:
+- p35_r02 | MOINA LERMA JUAN | DNI=30827499 (OK_8_DIGITS) | event=14 | page=35 | conf=REVISION_SUGERIDA | tema=REUNIÓN
+- p48_r12 | Moina Lerma Juan | DNI=30827499 (OK_8_DIGITS) | event=21 | page=48 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p35_r02 -- p48_r12 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 74 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['45853772']
+Nodos:
+- p39_r03 | QUIÑONEZ NINAJA CLAUDIO FAUSTINO | DNI=45853772 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p46_r11 | Quiñonez Ninaja Claudio Faustino | DNI=45853772 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p39_r03 -- p46_r11 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 75 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['41668131']
+Nodos:
+- p39_r06 | URURI PACCO DAVID ROGELIO | DNI=41668131 (OK_8_DIGITS) | event=16 | page=39 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p46_r13 | Ururi Pacco David Rogelio | DNI=41668131 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p39_r06 -- p46_r13 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 76 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['42864012']
+Nodos:
+- p40_r09 | MUÑANTE VERGARA CARLOS AMÉRICO | DNI=42864012 (OK_8_DIGITS) | event=16 | page=40 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TA...
+- p46_r07 | Muñante Vergara Carlos Américo | DNI=42864012 (OK_8_DIGITS) | event=21 | page=46 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p40_r09 -- p46_r07 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 77 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['44871576']
+Nodos:
+- p41_r01 | Paucar Villanueva Alexander | DNI=44871576 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r01 | Paucar Villanueva Alexander | DNI=44871576 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p41_r01 -- p44_r01 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 78 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['25536942']
+Nodos:
+- p41_r02 | García Beunza Alfonso Ernesto | DNI=25536942 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r02 | Garcia Beunza Alfonso Ernesto | DNI=25536942 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p41_r02 -- p44_r02 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 79 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['09378434']
+Nodos:
+- p41_r09 | Enrique Aldave | DNI=09378434 (OK_8_DIGITS) | event=17 | page=41 | conf=VERIFICADO | tema=Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa...
+- p44_r09 | Enrique Aldave | DNI=09378434 (OK_8_DIGITS) | event=19 | page=44 | conf=VERIFICADO | tema=FEDERACIÓN MACROSUR
+Relaciones:
+- p41_r09 -- p44_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 80 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['41907320']
+Nodos:
+- p43_r08 | 41907320 OAIPCS PRODUCE Lima 971415060 | DNI=41907320 (OK_8_DIGITS) | event=18 | page=43 | conf=REVISION_SUGERIDA | tema=SPAEMIM
+- p60_r09 | Bootista 1cen 201th | DNI=41907320 (OK_8_DIGITS) | event=24 | page=60 | conf=REVISION_SUGERIDA | tema=Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento ...
+Relaciones:
+- p43_r08 -- p60_r09 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 81 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'SAME_EVENT_DUPLICATE': 1} | DNIs=['41041852']
+Nodos:
+- p47_r07 | Huarcaya Berrios Edwin | DNI=41041852 (OK_8_DIGITS) | event=21 | page=47 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p47_r08 | Huarcaya Dernos Edwin | DNI=41041852 (OK_8_DIGITS) | event=21 | page=47 | conf=VERIFICADO | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p47_r07 -- p47_r08 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 82 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'SAME_EVENT_DUPLICATE': 1} | DNIs=['00517446']
+Nodos:
+- p50_r12 | Callo Ticona Walter | DNI=00517446 (OK_8_DIGITS) | event=21 | page=50 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+- p50_r13 | 00517446 PRESIDENTE extractores de marisco -Lomas Arequipa Lomas | DNI=00517446 (OK_8_DIGITS) | event=21 | page=50 | conf=REVISION_SUGERIDA | tema=RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUI...
+Relaciones:
+- p50_r12 -- p50_r13 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---
+
+GRUPO 83 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['02862058']
+Nodos:
+- p56_r02 | Paiva Roman | DNI=02862058 (OK_8_DIGITS) | event=23 | page=56 | conf=VERIFICADO | tema=Pota
+- p66_r05 | Pajua Eche Roman | DNI=02862058 (OK_8_DIGITS) | event=27 | page=66 | conf=REVISION_SUGERIDA | tema=Municipalidad Distrital De San José
+Relaciones:
+- p56_r02 -- p66_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 84 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'CROSS_EVENT_ATTENDEE': 1} | DNIs=['03501245']
+Nodos:
+- p56_r10 | CHAPILLI Quispe Roberto | DNI=03501245 (OK_8_DIGITS) | event=23 | page=56 | conf=REVISION_SUGERIDA | tema=Pota
+- p64_r05 | CHIRILOM Roberto | DNI=03501245 (OK_8_DIGITS) | event=25 | page=64 | conf=REVISION_SUGERIDA | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+Relaciones:
+- p56_r10 -- p64_r05 | EXACT_DNI | CROSS_EVENT_ATTENDEE | sim=1.0
+---
+
+GRUPO 85 | nodos=2 | aristas=1 | tipos={'EXACT_DNI': 1} | alcances={'SAME_EVENT_DUPLICATE': 1} | DNIs=['47154318']
+Nodos:
+- p63_r04 | Cche Panta Kevin | DNI=47154318 (OK_8_DIGITS) | event=25 | page=63 | conf=VERIFICADO | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+- p64_r09 | Ecve Parla Kavin | DNI=47154318 (OK_8_DIGITS) | event=25 | page=64 | conf=REVISION_SUGERIDA | tema=MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.
+Relaciones:
+- p63_r04 -- p64_r09 | EXACT_DNI | SAME_EVENT_DUPLICATE | sim=1.0
+---

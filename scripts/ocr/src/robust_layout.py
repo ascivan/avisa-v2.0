@@ -47,20 +47,40 @@ Two robustness upgrades requested on top of the existing pipeline:
 from __future__ import annotations
 
 import logging
+import re
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
-from rapidfuzz import fuzz
+try:
+    from rapidfuzz import fuzz as _rf_fuzz
+    def _partial_ratio(a: str, b: str) -> float:
+        return float(_rf_fuzz.partial_ratio(a, b))
+except ImportError:
+    from difflib import SequenceMatcher
+    def _partial_ratio(a: str, b: str) -> float:
+        if not a or not b:
+            return 0.0
+        if len(a) > len(b):
+            a, b = b, a
+        la, lb = len(a), len(b)
+        best = 0.0
+        for i in range(lb - la + 1):
+            r = SequenceMatcher(None, a, b[i:i + la]).ratio() * 100.0
+            if r > best:
+                best = r
+        return best
 
-from preprocess import rotate_ccw, table_body_ink_ratio, _tesseract_text
+from preprocess import (
+    rotate_ccw, table_body_ink_ratio, _tesseract_text, deskew, apply_skew,
+    anchor_score_for_rotation, rank_rotations_cv, DEFAULT_BLANK_INK_THRESHOLD,
+)
 from segment import find_table, _ocr_header_text, TableLayout
 
 _LOG = logging.getLogger("ocr.layout")
 
 # --- (a) Orientation cascade ------------------------------------------------
-
-ANCHOR_KEYWORDS = ["LISTA", "ASISTENCIA", "PERU", "PERÚ", "PRODUCCION", "PRODUCCIÓN"]
 
 
 @dataclass
@@ -74,20 +94,22 @@ class PageResolution:
     status: str  # "OK" | "BLANK" | "OK_NO_TABLE_DETECTED" | "UNRESOLVED_PASS"
     tried_rotations: list[int] = field(default_factory=list)
     layout: TableLayout | None = None
+    skew_deg: float = 0.0                          # tilt removed after rotation (camera photos)
+    schema_vector: dict | None = None              # keyword-presence vector (e.g. DNI column present?)
+    header_ocr_text: str = ""                      # raw OCR of the header band (for metadata salvage)
 
     @property
     def usable(self) -> bool:
         """True only if a real table was found (not the TableLayout(0,0,[],...) 'UNKNOWN' fallback)."""
         lay = self.layout
-        return (self.status == "OK" and lay is not None
-                and lay.header_y1 > lay.header_y0 and len(lay.row_boundaries) >= 2)
+        if self.status not in ("OK", "OK_PARTIAL_TABLE") or lay is None:
+            return False
+        has_header = lay.header_y1 > lay.header_y0 or lay.is_partial
+        return has_header and len(lay.row_boundaries) >= 2 and lay.table_x1 > lay.table_x0
 
 
 def _anchor_score_for_rotation(img: np.ndarray, band_frac: float = 0.30) -> float:
-    h = img.shape[0]
-    band = img[0:int(h * band_frac), :]
-    text = _tesseract_text(band)
-    return sum(1.0 for kw in ANCHOR_KEYWORDS if kw in text)
+    return anchor_score_for_rotation(img, band_frac=band_frac)
 
 
 def resolve_page_orientation(
@@ -95,7 +117,7 @@ def resolve_page_orientation(
     page_num: int,
     dpi: int = 300,
     preferred_rotation: int | None = None,
-    blank_ink_threshold: float = 0.007,
+    blank_ink_threshold: float = DEFAULT_BLANK_INK_THRESHOLD,
 ) -> PageResolution:
     """
     Try rotations in order [preferred_rotation (if given), then the other
@@ -107,8 +129,10 @@ def resolve_page_orientation(
     the page get marked UNRESOLVED_PASS -- skipped from extraction, not
     forced into a guessed rotation.
     """
+    cv_order = rank_rotations_cv(raw_img)
     order = [preferred_rotation] if preferred_rotation is not None else []
-    order += [r for r in (0, 90, 180, 270) if r != preferred_rotation]
+    order += [r for r in cv_order if r != preferred_rotation]
+    order += [r for r in (0, 90, 180, 270) if r not in order]
 
     best_fallback: PageResolution | None = None
     tried = []
@@ -117,23 +141,34 @@ def resolve_page_orientation(
         tried.append(rot)
         upright = rotate_ccw(raw_img, rot)
         anchor_score = _anchor_score_for_rotation(upright)
+        upright, skew = deskew(upright)
         layout = find_table(upright, dpi=dpi)
-        has_table = len(layout.row_boundaries) >= 2 and layout.header_y1 > layout.header_y0
+        has_table = (
+            len(layout.row_boundaries) >= 2
+            and (layout.header_y1 > layout.header_y0 or layout.is_partial)
+            and layout.table_x1 > layout.table_x0
+        )
 
         if anchor_score >= 1.0 and has_table:
-            ink = table_body_ink_ratio(upright)
-            status = "BLANK" if ink < blank_ink_threshold else "OK"
+            if layout.is_partial:
+                # A clipped fragment can have very low ink ratio yet contain real rows;
+                # never blank-gate a partial table.
+                status = "OK_PARTIAL_TABLE"
+            else:
+                ink = table_body_ink_ratio(upright)
+                status = "BLANK" if ink < blank_ink_threshold else "OK"
             return PageResolution(page_num, rot, upright, anchor_score, has_table,
-                                   status == "BLANK", status, list(tried), layout)
+                                   status == "BLANK", status, list(tried), layout, skew_deg=skew)
 
         # Keep the best partial match seen so far as a fallback, but keep
         # trying other rotations first -- this is the "sigue volteando"
         # requirement: don't settle for a weak signal if a later rotation
         # might be fully valid.
         if anchor_score >= 1.0 or has_table:
+            cand_status = "OK_NO_TABLE_DETECTED" if not has_table else (
+                "OK_PARTIAL_TABLE" if layout.is_partial else "OK")
             candidate = PageResolution(page_num, rot, upright, anchor_score, has_table,
-                                        False, "OK_NO_TABLE_DETECTED" if not has_table else "OK",
-                                        list(tried), layout)
+                                        False, cand_status, list(tried), layout, skew_deg=skew)
             if best_fallback is None or (anchor_score, has_table) > (best_fallback.anchor_score, best_fallback.has_table):
                 best_fallback = candidate
 
@@ -171,20 +206,50 @@ FUZZY_MATCH_THRESHOLD = 72
 HAMMING_TOLERANCE = 2  # max differing keyword-flags before declaring a real schema change
 
 
+def _norm_ocr_text(text: str) -> str:
+    no_acc = "".join(c for c in unicodedata.normalize("NFD", text or "") if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", no_acc.upper()).strip()
+
+
 def _fuzzy_present(text: str, keyword: str, threshold: int = FUZZY_MATCH_THRESHOLD) -> bool:
-    klen = len(keyword)
-    best = 0
-    for i in range(0, max(1, len(text) - klen + 1), 2):
-        window = text[i:i + klen + 4]
-        best = max(best, fuzz.partial_ratio(keyword, window))
-        if best >= threshold:
+    """Word-aware fuzzy keyword presence: compares whole words / word n-grams so a
+    short keyword like DNI cannot match across unrelated words (e.g. APELLIDOS DIRECCION)."""
+    words = re.findall(r"[A-Z0-9]+", _norm_ocr_text(text))
+    kw_tokens = re.findall(r"[A-Z0-9]+", _norm_ocr_text(keyword))
+    if not words or not kw_tokens:
+        return False
+    if len(kw_tokens) == 1:
+        kw = kw_tokens[0]
+        for w in words:
+            if w == kw:
+                return True
+            if abs(len(w) - len(kw)) <= 1:
+                if _partial_ratio(kw, w) >= threshold or _partial_ratio(w, kw) >= threshold:
+                    return True
+        return False
+    n = len(kw_tokens)
+    kw_phrase = " ".join(kw_tokens)
+    for i in range(0, len(words) - n + 1):
+        phrase = " ".join(words[i:i + n])
+        if _partial_ratio(kw_phrase, phrase) >= threshold:
             return True
-    return best >= threshold
+    return False
 
 
 def compute_schema_vector(header_text: str, keywords: dict[str, str] = SCHEMA_KEYWORDS) -> dict[str, bool]:
     text = header_text.upper()
     return {name: _fuzzy_present(text, kw) for name, kw in keywords.items()}
+
+
+def schema_has_keyword(vec: dict[str, bool] | None, keyword: str) -> bool:
+    """Look up a schema keyword by its configured label (e.g. 'DNI') without hardcoding the key name."""
+    if not vec:
+        return False
+    target = keyword.upper()
+    for key, label in SCHEMA_KEYWORDS.items():
+        if label.upper() == target:
+            return bool(vec.get(key, False))
+    return False
 
 
 def schema_hamming_distance(a: dict[str, bool], b: dict[str, bool]) -> int:
@@ -223,7 +288,9 @@ def group_table_type_runs(
     whichever run they fall into, for downstream bookkeeping.
     """
     runs: list[TableTypeRun] = []
+    real_pages_by_run: list[list[int]] = []
     current: TableTypeRun | None = None
+    current_real_pages: list[int] = []
     last_real_vector: dict[str, bool] | None = None
 
     for page_num, vec in page_schema_vectors:
@@ -234,24 +301,46 @@ def group_table_type_runs(
 
         if current is None:
             current = TableTypeRun(run_id=1, pages=[page_num], representative_vector=vec, label=schema_label(vec))
+            current_real_pages = [page_num]
             last_real_vector = vec
             continue
 
         dist = schema_hamming_distance(last_real_vector, vec) if last_real_vector else 0
         if dist <= tolerance:
             current.pages.append(page_num)
+            current_real_pages.append(page_num)
             if tolerance // 2 < dist <= tolerance:
                 current.low_confidence_boundaries.append(page_num)
             last_real_vector = vec
         else:
             runs.append(current)
+            real_pages_by_run.append(current_real_pages)
             current = TableTypeRun(run_id=len(runs) + 1, pages=[page_num], representative_vector=vec,
                                     label=schema_label(vec))
+            current_real_pages = [page_num]
             last_real_vector = vec
 
     if current is not None:
         runs.append(current)
+        real_pages_by_run.append(current_real_pages)
+
+    # R-1: un run con una sola página real es un corte dudoso del detector de esquema;
+    # se registra esa página en low_confidence_boundaries para habilitar la consolidación
+    # entre runs adyacentes (caso real: pág. 24, run 10 etiqueta FIRMA).
+    for run, real_pages in zip(runs, real_pages_by_run):
+        if len(real_pages) == 1 and real_pages[0] not in run.low_confidence_boundaries:
+            run.low_confidence_boundaries.append(real_pages[0])
+
     return runs
+
+
+def low_confidence_boundary_pages(type_runs: list[TableTypeRun]) -> set[int]:
+    """Devuelve las páginas marcadas como frontera de baja confianza por
+    group_table_type_runs() (R-1: señal de continuidad para consolidar eventos entre runs)."""
+    pages: set[int] = set()
+    for run in type_runs:
+        pages.update(run.low_confidence_boundaries)
+    return pages
 
 
 # --- Integration point for pipeline.py --------------------------------------
@@ -262,14 +351,18 @@ def _res_to_payload(res: "PageResolution", vec: dict | None, header_text: str) -
         "rotation": res.rotation, "anchor_score": res.anchor_score, "has_table": res.has_table,
         "is_blank": res.is_blank, "status": res.status, "tried_rotations": res.tried_rotations,
         "layout": asdict(res.layout) if res.layout is not None else None,
+        "skew_deg": res.skew_deg,
         "schema_vector": vec, "header_ocr_text": header_text,
     }
 
 
 def _payload_to_res(page_num: int, raw_img: np.ndarray, p: dict) -> "PageResolution":
     lay = TableLayout(**p["layout"]) if p["layout"] is not None else None
-    return PageResolution(page_num, p["rotation"], rotate_ccw(raw_img, p["rotation"]), p["anchor_score"],
-                          p["has_table"], p["is_blank"], p["status"], p["tried_rotations"], lay)
+    skew = float(p.get("skew_deg", 0.0))
+    return PageResolution(page_num, p["rotation"], apply_skew(rotate_ccw(raw_img, p["rotation"]), skew),
+                          p["anchor_score"], p["has_table"], p["is_blank"], p["status"],
+                          p["tried_rotations"], lay, skew_deg=skew, schema_vector=p.get("schema_vector"),
+                          header_ocr_text=p.get("header_ocr_text", ""))
 
 
 def resolve_batch_layout(
@@ -312,12 +405,15 @@ def resolve_batch_layout(
             res = resolve_page_orientation(img, page_num, dpi=dpi, preferred_rotation=batch_preferred_rotation)
             vec, text = None, ""
             if res.usable:
-                text = _ocr_header_text(res.image, res.layout.header_y0, res.layout.header_y1,
-                                        res.layout.table_x0, res.layout.table_x1)
+                text = res.layout.header_text or _ocr_header_text(
+                    res.image, res.layout.header_y0, res.layout.header_y1,
+                    res.layout.table_x0, res.layout.table_x1)
                 vec = compute_schema_vector(text)
+            res.header_ocr_text = text
             if cache is not None:
                 cache.put("layout", key, _res_to_payload(res, vec, text))
 
+        res.schema_vector = vec
         resolutions.append(res)
         page_vectors.append((res.page_num, vec if res.usable else None))
 

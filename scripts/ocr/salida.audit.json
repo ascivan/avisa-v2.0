@@ -1,0 +1,1758 @@
+{
+  "run_id": "20261215T192721_6b11f0",
+  "log_dir": "logs/20261215T192721_6b11f0",
+  "blank_pages": [
+    57,
+    58
+  ],
+  "unresolved_pages": [],
+  "no_table_pages": [],
+  "partial_pages": [
+    65
+  ],
+  "rotation_applied": {
+    "1": 90,
+    "2": 90,
+    "3": 90,
+    "4": 90,
+    "5": 90,
+    "6": 90,
+    "7": 90,
+    "8": 90,
+    "9": 90,
+    "10": 90,
+    "11": 90,
+    "12": 90,
+    "13": 90,
+    "14": 90,
+    "15": 90,
+    "16": 90,
+    "17": 90,
+    "18": 90,
+    "19": 90,
+    "20": 90,
+    "21": 90,
+    "22": 90,
+    "23": 90,
+    "24": 90,
+    "25": 90,
+    "26": 90,
+    "27": 90,
+    "28": 90,
+    "29": 90,
+    "30": 90,
+    "31": 90,
+    "32": 90,
+    "33": 90,
+    "34": 90,
+    "35": 90,
+    "36": 90,
+    "37": 90,
+    "38": 90,
+    "39": 90,
+    "40": 90,
+    "41": 90,
+    "42": 90,
+    "43": 90,
+    "44": 90,
+    "45": 90,
+    "46": 90,
+    "47": 90,
+    "48": 90,
+    "49": 90,
+    "50": 90,
+    "51": 90,
+    "52": 90,
+    "53": 90,
+    "54": 90,
+    "55": 90,
+    "56": 90,
+    "57": 90,
+    "58": 90,
+    "59": 90,
+    "60": 90,
+    "61": 90,
+    "62": 90,
+    "63": 90,
+    "64": 90,
+    "65": 90,
+    "66": 90,
+    "67": 90,
+    "68": 90,
+    "69": 90,
+    "70": 90,
+    "71": 90,
+    "72": 90,
+    "73": 90
+  },
+  "schemas_detected": {
+    "1": "9_COL_CON_CORREO",
+    "2": "7_COL_REGION_ONLY",
+    "3": "7_COL_REGION_ONLY",
+    "4": "7_COL_REGION_ONLY",
+    "5": "7_COL_REGION_ONLY",
+    "6": "7_COL_REGION_ONLY",
+    "7": "7_COL_REGION_ONLY",
+    "8": "7_COL_REGION_ONLY",
+    "9": "7_COL_REGION_ONLY",
+    "10": "7_COL_REGION_ONLY",
+    "11": "7_COL_REGION_ONLY",
+    "12": "7_COL_REGION_ONLY",
+    "13": "7_COL_REGION_ONLY",
+    "14": "7_COL_REGION_ONLY",
+    "15": "7_COL_REGION_ONLY",
+    "16": "9_COL_CON_CORREO",
+    "17": "7_COL_REGION_ONLY",
+    "18": "7_COL_REGION_ONLY",
+    "19": "7_COL_REGION_ONLY",
+    "20": "9_COL_CON_CORREO",
+    "21": "9_COL_CON_CORREO",
+    "22": "7_COL_REGION_ONLY",
+    "23": "7_COL_REGION_ONLY",
+    "24": "2_COL_OTRO",
+    "25": "7_COL_REGION_ONLY",
+    "26": "7_COL_REGION_ONLY",
+    "27": "7_COL_REGION_ONLY",
+    "28": "7_COL_REGION_ONLY",
+    "29": "7_COL_REGION_ONLY",
+    "30": "7_COL_REGION_ONLY",
+    "31": "7_COL_REGION_ONLY",
+    "32": "7_COL_REGION_ONLY",
+    "33": "7_COL_REGION_ONLY",
+    "34": "7_COL_REGION_ONLY",
+    "35": "7_COL_REGION_ONLY",
+    "36": "7_COL_REGION_ONLY",
+    "37": "7_COL_REGION_ONLY",
+    "38": "7_COL_REGION_ONLY",
+    "39": "7_COL_REGION_ONLY",
+    "40": "7_COL_REGION_ONLY",
+    "41": "8_COL_OTRO",
+    "42": "8_COL_OTRO",
+    "43": "5_COL_OTRO",
+    "44": "8_COL_OTRO",
+    "45": "4_COL_OTRO",
+    "46": "7_COL_REGION_ONLY",
+    "47": "7_COL_REGION_ONLY",
+    "48": "7_COL_REGION_ONLY",
+    "49": "7_COL_REGION_ONLY",
+    "50": "7_COL_REGION_ONLY",
+    "51": "7_COL_REGION_ONLY",
+    "52": "7_COL_REGION_ONLY",
+    "53": "9_COL_CON_CORREO",
+    "54": "9_COL_CON_CORREO",
+    "55": "5_COL_OTRO",
+    "56": "9_COL_CON_CORREO",
+    "57": "9_COL_CON_CORREO",
+    "58": "9_COL_CON_CORREO",
+    "59": "3_COL_OTRO",
+    "60": "9_COL_CON_CORREO",
+    "61": "5_COL_OTRO",
+    "62": "9_COL_CON_CORREO",
+    "63": "9_COL_CON_CORREO",
+    "64": "9_COL_CON_CORREO",
+    "65": "UNKNOWN",
+    "66": "5_COL_OTRO",
+    "67": "5_COL_OTRO",
+    "68": "5_COL_OTRO",
+    "69": "5_COL_OTRO",
+    "70": "5_COL_OTRO",
+    "71": "5_COL_OTRO",
+    "72": "5_COL_OTRO",
+    "73": "5_COL_OTRO"
+  },
+  "table_type_runs": [
+    {
+      "run_id": 1,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        1
+      ],
+      "low_confidence_boundaries": [
+        1
+      ]
+    },
+    {
+      "run_id": 2,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER+ORGANIZACION+REGION",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 3,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "low_confidence_boundaries": [
+        15
+      ]
+    },
+    {
+      "run_id": 4,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        16
+      ],
+      "low_confidence_boundaries": [
+        16
+      ]
+    },
+    {
+      "run_id": 5,
+      "label": "CELULAR+ORGANIZACION+REGION",
+      "pages": [
+        17
+      ],
+      "low_confidence_boundaries": [
+        17
+      ]
+    },
+    {
+      "run_id": 6,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        18,
+        19
+      ],
+      "low_confidence_boundaries": [
+        19
+      ]
+    },
+    {
+      "run_id": 7,
+      "label": "CARGO+CELULAR+CORREO+DISTRITO+FIRMA+ORGANIZACION",
+      "pages": [
+        20
+      ],
+      "low_confidence_boundaries": [
+        20
+      ]
+    },
+    {
+      "run_id": 8,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DISTRITO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+ORGANIZACION",
+      "pages": [
+        21
+      ],
+      "low_confidence_boundaries": [
+        21
+      ]
+    },
+    {
+      "run_id": 9,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        22,
+        23
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 10,
+      "label": "FIRMA",
+      "pages": [
+        24
+      ],
+      "low_confidence_boundaries": [
+        24
+      ]
+    },
+    {
+      "run_id": 11,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 12,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        36
+      ],
+      "low_confidence_boundaries": [
+        36
+      ]
+    },
+    {
+      "run_id": 13,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "low_confidence_boundaries": [
+        41
+      ]
+    },
+    {
+      "run_id": 14,
+      "label": "APELLIDOS_NOMBRES_ORDER+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        42
+      ],
+      "low_confidence_boundaries": [
+        42
+      ]
+    },
+    {
+      "run_id": 15,
+      "label": "CARGO+DNI+FIRMA+ORGANIZACION+REGION",
+      "pages": [
+        43,
+        44
+      ],
+      "low_confidence_boundaries": [
+        44
+      ]
+    },
+    {
+      "run_id": 16,
+      "label": "CARGO+DNI+FIRMA+REGION",
+      "pages": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "low_confidence_boundaries": [
+        46
+      ]
+    },
+    {
+      "run_id": 17,
+      "label": "CARGO+FIRMA+REGION",
+      "pages": [
+        52
+      ],
+      "low_confidence_boundaries": [
+        52
+      ]
+    },
+    {
+      "run_id": 18,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER+ORGANIZACION",
+      "pages": [
+        53,
+        54
+      ],
+      "low_confidence_boundaries": [
+        54
+      ]
+    },
+    {
+      "run_id": 19,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        55
+      ],
+      "low_confidence_boundaries": [
+        55
+      ]
+    },
+    {
+      "run_id": 20,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        56,
+        57,
+        58
+      ],
+      "low_confidence_boundaries": [
+        56
+      ]
+    },
+    {
+      "run_id": 21,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        59
+      ],
+      "low_confidence_boundaries": [
+        59
+      ]
+    },
+    {
+      "run_id": 22,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+DNI+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        60,
+        61,
+        62
+      ],
+      "low_confidence_boundaries": [
+        61
+      ]
+    },
+    {
+      "run_id": 23,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        63,
+        64
+      ],
+      "low_confidence_boundaries": [
+        64
+      ]
+    },
+    {
+      "run_id": 24,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        65,
+        66
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 25,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        67,
+        68,
+        69
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 26,
+      "label": "CELULAR+DNI+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        70
+      ],
+      "low_confidence_boundaries": [
+        70
+      ]
+    },
+    {
+      "run_id": 27,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        71,
+        72,
+        73
+      ],
+      "low_confidence_boundaries": [
+        72
+      ]
+    }
+  ],
+  "quality_metrics": {
+    "total_rows": 596,
+    "verificado": 221,
+    "revision_sugerida": 369,
+    "alerta_critica": 6,
+    "pct_auto_verificado": 37.1,
+    "mean_dni_confidence": 0.852,
+    "mean_name_confidence": 0.799,
+    "rows_with_duplicates": 233,
+    "same_event_duplicates": 26,
+    "cross_event_attendees": 223,
+    "empty_rows_skipped": 185,
+    "header_rows_skipped": 1,
+    "merged_fragments": 1,
+    "rows_arrastre_reextracted": 15,
+    "rows_corroborated": 76
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "fecha_iso": "2026-09-07",
+      "lugar": "SALA DE REUNIONES - PISO 3\nSEDE CENTRAL - PRODUCE",
+      "tema": "REUNION MINAM, SERNAP y PRODUCE\nPROPOS TAS DE ACCION PARA PESCADORES R.N. PARACAS ANTE EL FENOMENO EL NINO",
+      "pages": [
+        1
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 2,
+      "fecha_iso": "2016-09-04",
+      "lugar": "Despacho Ministerial",
+      "tema": "Reunión Inicio",
+      "pages": [
+        2
+      ],
+      "warnings": [
+        "page 3: date differs and month/day don't match despite high Lugar/Tema similarity (0.83) -- starting a new event rather than guessing.",
+        "YEAR_OUTLIER: 2016-09-04 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 3,
+      "fecha_iso": "2016-09-09",
+      "lugar": "Despacho ministerial",
+      "tema": "Reunión con Federación Migración",
+      "pages": [
+        3
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-09-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 4,
+      "fecha_iso": "2026-07-09",
+      "lugar": "CIP - Nuevo Chimbote",
+      "tema": "Recurso Pota",
+      "pages": [
+        4,
+        5
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 5,
+      "fecha_iso": "2020-07-09",
+      "lugar": "Centro Cultural Maldondo",
+      "tema": "Recurso potz - Balance de mitad de año",
+      "pages": [
+        6
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2020-07-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 6,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": "Reunión Peña",
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "warnings": [
+        "page 12: UNANCHORED_EVENT (no date, correlative N° reset from 49 to 1)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 7,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 8,
+      "fecha_iso": "2016-08-07",
+      "lugar": "Sede - Sede T",
+      "tema": "Cooperativo",
+      "pages": [
+        16
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-08-07 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 9,
+      "fecha_iso": "2024-07-09",
+      "lugar": "Puno",
+      "tema": "Reunión de trabajo",
+      "pages": [
+        17
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2024-07-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 10,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        18
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 11,
+      "fecha_iso": "2024-08-27",
+      "lugar": "Despacho Ministerial",
+      "tema": "Reunión Pob Empresas y OSPAS",
+      "pages": [
+        19
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2024-08-27 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 12,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        20,
+        21
+      ],
+      "warnings": [
+        "CROSS_RUN_MERGE: event 12 + event 13 (motivo: Caso 2d misma plantilla 9_COL_CON_CORREO; señal: página 21 en low_confidence_boundaries)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 13,
+      "fecha_iso": "2026-07-08",
+      "lugar": "Audiotorio FONDEP",
+      "tema": "Balance del Recurso Pota",
+      "pages": [
+        22,
+        23
+      ],
+      "warnings": [
+        "page 23: HEADER_YEAR_CORRECTED (2024-07-08 -> 2026-07-08, matched on Lugar/Tema similarity=0.89)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 14,
+      "fecha_iso": "2026-04-30",
+      "lugar": "ISLAY MATARANI",
+      "tema": "REUNIÓN",
+      "pages": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "warnings": [
+        "page 24: YEAR_INFERRED",
+        "page 25: YEAR_INFERRED",
+        "page 26: YEAR_INFERRED",
+        "page 27: YEAR_INFERRED",
+        "page 28: YEAR_INFERRED",
+        "page 29: YEAR_INFERRED",
+        "page 30: YEAR_INFERRED",
+        "page 31: YEAR_INFERRED",
+        "page 32: YEAR_INFERRED",
+        "page 33: YEAR_INFERRED",
+        "page 34: YEAR_INFERRED",
+        "page 35: YEAR_INFERRED",
+        "CROSS_RUN_MERGE: event 15 + event 16 (motivo: Caso 1 fecha idéntica 2026-04-30; señal: fecha idéntica 2026-04-30)",
+        "HIGH_FANOUT_INFERENCE: 12 páginas dependen de una fecha no verificada directamente"
+      ],
+      "inference_fanout": 12
+    },
+    {
+      "event_id": 15,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        36
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 16,
+      "fecha_iso": "2026-04-30",
+      "lugar": "ISLAY MATARANI",
+      "tema": "RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TACNA, MOQUEGUA Y AREQUIPA (REUNIÓN 30 DE ABRIL)",
+      "pages": [
+        37,
+        38,
+        39,
+        40
+      ],
+      "warnings": [
+        "page 37: YEAR_INFERRED",
+        "page 38: YEAR_INFERRED",
+        "page 39: YEAR_INFERRED",
+        "page 40: YEAR_INFERRED"
+      ],
+      "inference_fanout": 4
+    },
+    {
+      "event_id": 17,
+      "fecha_iso": "2020-02-20",
+      "lugar": "Sala 3 - Sutanol - Produce",
+      "tema": "Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa, Moquegua y Tacna)",
+      "pages": [
+        41,
+        42
+      ],
+      "warnings": [
+        "CROSS_RUN_MERGE: event 19 + event 20 (motivo: Caso 2d misma plantilla 8_COL_OTRO; señal: correlativo continuo)",
+        "YEAR_OUTLIER: 2020-02-20 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 1
+    },
+    {
+      "event_id": 18,
+      "fecha_iso": "2026-05-25",
+      "lugar": null,
+      "tema": "SPAEMIM",
+      "pages": [
+        43
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 19,
+      "fecha_iso": "2006-05-26",
+      "lugar": null,
+      "tema": "FEDERACIÓN MACROSUR",
+      "pages": [
+        44
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2006-05-26 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 20,
+      "fecha_iso": "2026-05-26",
+      "lugar": null,
+      "tema": "FEDERACIÓN MACROSUR",
+      "pages": [
+        45
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 21,
+      "fecha_iso": "2026-03-21",
+      "lugar": "TACNA, MOQUEGUA, AREQUIPA",
+      "tema": "RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUIPA) 2016-I",
+      "pages": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "warnings": [
+        "page 47: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=1.00)",
+        "page 48: YEAR_INFERRED",
+        "page 49: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=1.00)",
+        "page 50: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=1.00)",
+        "page 51: YEAR_INFERRED",
+        "page 52: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=1.00)",
+        "CROSS_RUN_MERGE: event 24 + event 25 (motivo: Caso 3 corrección de año 2016-03-21 -> 2026-03-21; señal: correlativo continuo)"
+      ],
+      "inference_fanout": 3
+    },
+    {
+      "event_id": 22,
+      "fecha_iso": "2026-02-08",
+      "lugar": "Sotano - Produce",
+      "tema": "Pota",
+      "pages": [
+        53
+      ],
+      "warnings": [
+        "page 54: date differs and month/day don't match despite high Lugar/Tema similarity (0.94) -- starting a new event rather than guessing."
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 23,
+      "fecha_iso": "2024-02-05",
+      "lugar": "Sotero - Produce",
+      "tema": "Pota",
+      "pages": [
+        54,
+        55,
+        56
+      ],
+      "warnings": [
+        "page 55: BRIDGED_DATELESS_PAGE (sin fecha, puenteado entre p.54 y p.56 con fecha 2024-02-05)",
+        "CROSS_RUN_MERGE: event 27 + event 28 (motivo: Caso 2b puente sin fecha con fecha 2024-02-05; señal: página 55 en low_confidence_boundaries)",
+        "CROSS_RUN_MERGE: event 27 + event 29 (motivo: Caso 1 fecha idéntica 2024-02-05; señal: fecha idéntica 2024-02-05)",
+        "YEAR_OUTLIER: 2024-02-05 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 1
+    },
+    {
+      "event_id": 24,
+      "fecha_iso": "2026-01-30",
+      "lugar": "Santa Rosa - Chilcajo - Lambayeque",
+      "tema": "Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento Proq. - Pota",
+      "pages": [
+        59,
+        60,
+        61,
+        62
+      ],
+      "warnings": [
+        "CROSS_RUN_MERGE: event 30 + event 31 (motivo: Caso 1 fecha idéntica 2026-01-30; señal: fecha idéntica 2026-01-30)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 25,
+      "fecha_iso": "2026-01-29",
+      "lugar": "AUDITORIO DEL GOBIERNO REGIONAL DE PIURA",
+      "tema": "MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.",
+      "pages": [
+        63,
+        64
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 26,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        65
+      ],
+      "warnings": [
+        "page 65: PARTIAL_TABLE_NO_HEADER"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 27,
+      "fecha_iso": "1857-01-02",
+      "lugar": "San José",
+      "tema": "Municipalidad Distrital De San José",
+      "pages": [
+        66
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 1857-01-02 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 28,
+      "fecha_iso": "2025-11-18",
+      "lugar": null,
+      "tema": "REUNIÓN DIA 18 DE Noviembre DEL 2025",
+      "pages": [
+        67,
+        68,
+        69
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2025-11-18 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 2
+    },
+    {
+      "event_id": 29,
+      "fecha_iso": "1857-01-02",
+      "lugar": "Municipalidad Distrital De San José",
+      "tema": "REUNIÓN DIA .... DE .... DEL 2025",
+      "pages": [
+        70
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 1857-01-02 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 30,
+      "fecha_iso": null,
+      "lugar": "Municipalidad Distrital De San José",
+      "tema": "REUNIÓN DIA ....... DE ....... DEL 2025",
+      "pages": [
+        71
+      ],
+      "warnings": [],
+      "inference_fanout": 0
+    },
+    {
+      "event_id": 31,
+      "fecha_iso": "2025-11-18",
+      "lugar": null,
+      "tema": "REUNIÓN DIA 18 DE Noviembre DEL 2025",
+      "pages": [
+        72,
+        73
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2025-11-18 vs año modal del lote 2026 (verificar contra el papel)"
+      ],
+      "inference_fanout": 1
+    }
+  ],
+  "data_contract": {
+    "total_filas_detectadas": 783,
+    "filas_exportadas": 596,
+    "filas_vacias_omitidas": 185,
+    "filas_descartadas_auditadas": 2,
+    "filas_cabecera_descartadas": 1,
+    "fragmentos_fusionados": 1,
+    "ok": true,
+    "status": "OK"
+  },
+  "correlative_anomalies": [
+    "página 2: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 3: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 5: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 16: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 17: correlativo 1 fuera de orden entre 1 y 5",
+    "página 17: correlativo 1 fuera de orden entre 5 y 9",
+    "página 17: correlativo 1 fuera de orden entre 10 y 12 (posible lectura errónea de 11)",
+    "página 19: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 20: correlativo 1 fuera de orden entre 1 y 52",
+    "página 20: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 22: correlativo 1 fuera de orden al final (anterior 9)",
+    "página 25: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 26: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 38: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 43: correlativo 1 fuera de orden entre 1 y 52",
+    "página 43: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 45: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 46: correlativo 1 fuera de orden entre 1 y 2",
+    "página 47: correlativo 15 fuera de orden entre 14 y 15",
+    "página 47: correlativo 15 fuera de orden entre 15 y 16",
+    "página 47: correlativo 20 fuera de orden entre 19 y 20",
+    "página 47: correlativo 20 fuera de orden entre 20 y 21",
+    "página 50: correlativo 56 fuera de orden entre 56 y 57",
+    "página 50: correlativo 58 fuera de orden entre 57 y 58",
+    "página 50: correlativo 58 fuera de orden entre 58 y 59",
+    "página 50: correlativo 5 fuera de orden entre 65 y 66",
+    "página 50: correlativo 1 fuera de orden entre 67 y 68",
+    "página 53: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 61: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 66: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 67: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 68: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 69: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 72: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 73: correlativo 1 fuera de orden al final (anterior 1)",
+    "página 8: salto hacia adelante de correlativo 4 -> 12 (sugiere página faltante entre p.7 y p.8)",
+    "página 9: salto hacia adelante de correlativo 15 -> 23 (sugiere página faltante entre p.8 y p.9)",
+    "página 10: salto hacia adelante de correlativo 30 -> 34 (sugiere página faltante entre p.9 y p.10)",
+    "página 11: salto hacia adelante de correlativo 39 -> 45 (sugiere página faltante entre p.10 y p.11)",
+    "página 13: salto hacia adelante de correlativo 1 -> 67 (sugiere página faltante entre p.12 y p.13)",
+    "página 14: salto hacia adelante de correlativo 77 -> 89 (sugiere página faltante entre p.13 y p.14)",
+    "página 15: salto hacia adelante de correlativo 96 -> 100 (sugiere página faltante entre p.14 y p.15)",
+    "página 23: salto hacia adelante de correlativo 1 -> 3 (sugiere página faltante entre p.22 y p.23)",
+    "página 29: salto hacia adelante de correlativo 1 -> 120 (sugiere página faltante entre p.27 y p.29)",
+    "página 35: salto hacia adelante de correlativo 49 -> 70 (sugiere página faltante entre p.34 y p.35)",
+    "página 37: salto hacia adelante de correlativo 1 -> 31 (sugiere página faltante entre p.36 y p.37)",
+    "página 39: salto hacia adelante de correlativo 1 -> 11 (sugiere página faltante entre p.38 y p.39)",
+    "página 47: salto hacia adelante de correlativo 12 -> 14 (sugiere página faltante entre p.46 y p.47)",
+    "página 48: salto hacia adelante de correlativo 26 -> 28 (sugiere página faltante entre p.47 y p.48)",
+    "página 59: salto hacia adelante de correlativo 1 -> 6 (sugiere página faltante entre p.56 y p.59)",
+    "página 60: salto hacia adelante de correlativo 15 -> 18 (sugiere página faltante entre p.59 y p.60)",
+    "página 62: salto hacia adelante de correlativo 1 -> 35 (sugiere página faltante entre p.61 y p.62)"
+  ],
+  "preprocess": {
+    "page_quality": {
+      "1": {
+        "laplacian_var": 645.7583728255556,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 244.1629664633866,
+        "clahe_applied": false
+      },
+      "2": {
+        "laplacian_var": 581.6299946750287,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 242.14610479501826,
+        "clahe_applied": false
+      },
+      "3": {
+        "laplacian_var": 598.3534956398491,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 242.096554816634,
+        "clahe_applied": false
+      },
+      "4": {
+        "laplacian_var": 371.55272147420476,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 241.41464329405704,
+        "clahe_applied": false
+      },
+      "5": {
+        "laplacian_var": 346.7447778791927,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 242.1194179613124,
+        "clahe_applied": false
+      },
+      "6": {
+        "laplacian_var": 268.50949541728386,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 243.46856701343856,
+        "clahe_applied": false
+      },
+      "7": {
+        "laplacian_var": 468.5772966756009,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.54473506903244,
+        "clahe_applied": false
+      },
+      "8": {
+        "laplacian_var": 502.976507497364,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.5139861981107,
+        "clahe_applied": false
+      },
+      "9": {
+        "laplacian_var": 519.9129236743297,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.18012994747832,
+        "clahe_applied": false
+      },
+      "10": {
+        "laplacian_var": 474.7193920433816,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.65036516828096,
+        "clahe_applied": false
+      },
+      "11": {
+        "laplacian_var": 518.8995349602527,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.23429753396434,
+        "clahe_applied": false
+      },
+      "12": {
+        "laplacian_var": 532.5920262871945,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 244.82274023381808,
+        "clahe_applied": false
+      },
+      "13": {
+        "laplacian_var": 563.5017827875065,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 244.46144899141808,
+        "clahe_applied": false
+      },
+      "14": {
+        "laplacian_var": 466.9097840919302,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.3322748512192,
+        "clahe_applied": false
+      },
+      "15": {
+        "laplacian_var": 510.46992742818657,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 246.6031490015361,
+        "clahe_applied": false
+      },
+      "16": {
+        "laplacian_var": 655.9259088873875,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 240.1573465971283,
+        "clahe_applied": false
+      },
+      "17": {
+        "laplacian_var": 676.4514437899797,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 240.02126392376536,
+        "clahe_applied": false
+      },
+      "18": {
+        "laplacian_var": 602.1896116852267,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 241.36187797216627,
+        "clahe_applied": false
+      },
+      "19": {
+        "laplacian_var": 726.411865198537,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 237.9345394464527,
+        "clahe_applied": false
+      },
+      "20": {
+        "laplacian_var": 575.0999037160834,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 241.9744536273076,
+        "clahe_applied": false
+      },
+      "21": {
+        "laplacian_var": 428.7391883374467,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 242.512430208707,
+        "clahe_applied": false
+      },
+      "22": {
+        "laplacian_var": 721.3864594006112,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 239.02900167407122,
+        "clahe_applied": false
+      },
+      "23": {
+        "laplacian_var": 601.8240244190982,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 240.90387715352705,
+        "clahe_applied": false
+      },
+      "24": {
+        "laplacian_var": 458.63912077630545,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 244.82606480587214,
+        "clahe_applied": false
+      },
+      "25": {
+        "laplacian_var": 283.5389861297989,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 246.3143530910529,
+        "clahe_applied": false
+      },
+      "26": {
+        "laplacian_var": 502.79474207445884,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 243.79079226339948,
+        "clahe_applied": false
+      },
+      "27": {
+        "laplacian_var": 237.52340005062155,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 247.7686433584444,
+        "clahe_applied": false
+      },
+      "28": {
+        "laplacian_var": 376.64848918457346,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.0382433290102,
+        "clahe_applied": false
+      },
+      "29": {
+        "laplacian_var": 323.7033698288851,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 246.16154120330768,
+        "clahe_applied": false
+      },
+      "30": {
+        "laplacian_var": 354.2528905303582,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.82776877121333,
+        "clahe_applied": false
+      },
+      "31": {
+        "laplacian_var": 380.23782275089366,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.42620910253225,
+        "clahe_applied": false
+      },
+      "32": {
+        "laplacian_var": 310.66935923750543,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.5769570306392,
+        "clahe_applied": false
+      },
+      "33": {
+        "laplacian_var": 305.04090562862604,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.93683589043113,
+        "clahe_applied": false
+      },
+      "34": {
+        "laplacian_var": 342.7886780916822,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.57488617235575,
+        "clahe_applied": false
+      },
+      "35": {
+        "laplacian_var": 347.0445691936073,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.05349117433337,
+        "clahe_applied": false
+      },
+      "36": {
+        "laplacian_var": 323.74142224761954,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.2456945555893,
+        "clahe_applied": false
+      },
+      "37": {
+        "laplacian_var": 317.311248452691,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 246.08961454970245,
+        "clahe_applied": false
+      },
+      "38": {
+        "laplacian_var": 343.25640432681115,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.1990052153757,
+        "clahe_applied": false
+      },
+      "39": {
+        "laplacian_var": 342.7402730990216,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.53019054057782,
+        "clahe_applied": false
+      },
+      "40": {
+        "laplacian_var": 336.7392235960159,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.79066486841984,
+        "clahe_applied": false
+      },
+      "41": {
+        "laplacian_var": 702.7227787033576,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.15458897872458,
+        "clahe_applied": false
+      },
+      "42": {
+        "laplacian_var": 492.5572917679143,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.804789959252,
+        "clahe_applied": false
+      },
+      "43": {
+        "laplacian_var": 581.4704450178231,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.18626847687113,
+        "clahe_applied": false
+      },
+      "44": {
+        "laplacian_var": 969.1143810534535,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 245.7243681990857,
+        "clahe_applied": false
+      },
+      "45": {
+        "laplacian_var": 731.6861688288662,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.84898946346937,
+        "clahe_applied": false
+      },
+      "46": {
+        "laplacian_var": 861.790512909334,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 232.57725850143032,
+        "clahe_applied": false
+      },
+      "47": {
+        "laplacian_var": 895.363570454079,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 232.24926241986074,
+        "clahe_applied": false
+      },
+      "48": {
+        "laplacian_var": 1022.0176921558711,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 231.6656122087622,
+        "clahe_applied": false
+      },
+      "49": {
+        "laplacian_var": 959.3714616750061,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 231.85352290810084,
+        "clahe_applied": false
+      },
+      "50": {
+        "laplacian_var": 933.7320460442663,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 233.17888899620115,
+        "clahe_applied": false
+      },
+      "51": {
+        "laplacian_var": 722.604464733859,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 235.9434754914135,
+        "clahe_applied": false
+      },
+      "52": {
+        "laplacian_var": 566.2962932969999,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 238.26739240413184,
+        "clahe_applied": false
+      },
+      "53": {
+        "laplacian_var": 689.4236631423446,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 239.32253775858422,
+        "clahe_applied": false
+      },
+      "54": {
+        "laplacian_var": 624.3876130362274,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 239.5279949317954,
+        "clahe_applied": false
+      },
+      "55": {
+        "laplacian_var": 380.4483738914746,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.61009892657083,
+        "clahe_applied": false
+      },
+      "56": {
+        "laplacian_var": 550.8342716056138,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 240.727172958231,
+        "clahe_applied": false
+      },
+      "57": {
+        "laplacian_var": 401.96106590759223,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 243.68561322056348,
+        "clahe_applied": false
+      },
+      "58": {
+        "laplacian_var": 464.1590460742089,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 243.61191648960144,
+        "clahe_applied": false
+      },
+      "59": {
+        "laplacian_var": 1968.1849004572748,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 204.271260244488,
+        "clahe_applied": false
+      },
+      "60": {
+        "laplacian_var": 1915.0196177056832,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 200.70605689542575,
+        "clahe_applied": false
+      },
+      "61": {
+        "laplacian_var": 1892.7695916705304,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 199.4103663640461,
+        "clahe_applied": false
+      },
+      "62": {
+        "laplacian_var": 1823.7889494080564,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 200.5249651618422,
+        "clahe_applied": false
+      },
+      "63": {
+        "laplacian_var": 1140.5637321279326,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 236.02849956768492,
+        "clahe_applied": false
+      },
+      "64": {
+        "laplacian_var": 1195.2320808964707,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 235.2305820386876,
+        "clahe_applied": false
+      },
+      "65": {
+        "laplacian_var": 116.05369209422926,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 253.8198626939669,
+        "clahe_applied": false
+      },
+      "66": {
+        "laplacian_var": 422.69827325753414,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.85947471416614,
+        "clahe_applied": false
+      },
+      "67": {
+        "laplacian_var": 432.97291605748177,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.17374766595842,
+        "clahe_applied": false
+      },
+      "68": {
+        "laplacian_var": 375.0370714807401,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.4513458106828,
+        "clahe_applied": false
+      },
+      "69": {
+        "laplacian_var": 435.88585532110335,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.83050764829787,
+        "clahe_applied": false
+      },
+      "70": {
+        "laplacian_var": 450.96802055168405,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.50073390086186,
+        "clahe_applied": false
+      },
+      "71": {
+        "laplacian_var": 436.4351899530196,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.5509536227085,
+        "clahe_applied": false
+      },
+      "72": {
+        "laplacian_var": 422.56091766043915,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 248.0476192775739,
+        "clahe_applied": false
+      },
+      "73": {
+        "laplacian_var": 368.8408694561186,
+        "threshold": 100.0,
+        "is_blurry": false,
+        "width": 2480,
+        "height": 3507,
+        "mean_brightness": 249.91580525584774,
+        "clahe_applied": false
+      }
+    },
+    "page_resolution_warnings": {},
+    "page_perceptual_hashes": {
+      "1": "ea5a95a5a595d24a",
+      "2": "ec4a5a4a93b595a5",
+      "3": "ec4a5a5a93a595a5",
+      "4": "e44a5a4a93b595b5",
+      "5": "ec4b5a4292b595b5",
+      "6": "e44b5b4a92a5b5a5",
+      "7": "da9b259ba52ca166",
+      "8": "da8ca186ad4fa533",
+      "9": "da972db4a90cad38",
+      "10": "dae1a1f0a507ad2d",
+      "11": "cab8b3c3b56ca512",
+      "12": "cab825bda56b8526",
+      "13": "da85a5a6ad78a532",
+      "14": "da25a5b1a50fb568",
+      "15": "da2a2d87a570b563",
+      "16": "ec4a5a6ab32495b5",
+      "17": "ec4a5b6293b495a5",
+      "18": "e44a5b6a93a595a5",
+      "19": "ec4a5a6a932595b5",
+      "20": "ed56564496aaaaa9",
+      "21": "ed55564592aaaaa9",
+      "22": "ec4a5a7893a595a5",
+      "23": "ec4a5a6a93a595a5",
+      "24": "d5556a65a255aa5a",
+      "25": "d25aad52a94ab16e",
+      "26": "d5556e56aa45aa46",
+      "27": "da52ad5aad52a54a",
+      "28": "da5ab95aad52a30c",
+      "29": "da5aad5aa952a54a",
+      "30": "da5aa55aad52a11e",
+      "31": "da5aad52a956a13a",
+      "32": "d24aa952a95ead56",
+      "33": "da4aa552ad52ad56",
+      "34": "d65aa552a956ad62",
+      "35": "d256a956ad58a758",
+      "36": "dab1adb2a54aa54a",
+      "37": "d652a956ad50b36c",
+      "38": "d652ad52a95aa54e",
+      "39": "d656a952ad50af51",
+      "40": "d652ad52a956ad52",
+      "41": "f857a984963aa3a5",
+      "42": "ea68ad92d36ab129",
+      "43": "ea682694995da97a",
+      "44": "f8628bc4d6798794",
+      "45": "ea69ad12976ab125",
+      "46": "da3da5c1a52aa59a",
+      "47": "da28a599ad3ba591",
+      "48": "dac8a5d0a127add6",
+      "49": "da33adc0a12fa5d2",
+      "50": "d223a592ad78a5ce",
+      "51": "d238ad94ad6aad62",
+      "52": "d24aa596a94bad74",
+      "53": "ec4a5a429b3595b5",
+      "54": "ec4a5a6a9325b5a5",
+      "55": "ec52522db1ada5a5",
+      "56": "ec5a5aca932595a5",
+      "57": "ec4a524a9ba5b5a5",
+      "58": "ec4a5a4a9b25b5a5",
+      "59": "fe56ad2aaa8ad015",
+      "60": "a057ad2aabab9516",
+      "61": "a857ad2aab2b5552",
+      "62": "80fec7a9efa1c412",
+      "63": "fa5a94a5a5a585d4",
+      "64": "fa5ad4a5a5a5c0d2",
+      "65": "d2526a2dad25656e",
+      "66": "fec7a52a823dc154",
+      "67": "fe57a5288229cbd2",
+      "68": "fe54a5a8b2a9c9d0",
+      "69": "fe52a52e80adc9d2",
+      "70": "fed0a52ec02dc9d2",
+      "71": "fed3a92e8221c9d4",
+      "72": "fed8a52790a5c8c6",
+      "73": "e2c6ad229aadd952"
+    },
+    "duplicate_pages": []
+  },
+  "warnings": [],
+  "cache": {
+    "layout": {
+      "hit": 73
+    },
+    "header": {
+      "hit": 66,
+      "miss": 5,
+      "write": 5
+    },
+    "rows": {
+      "hit": 620
+    }
+  }
+}

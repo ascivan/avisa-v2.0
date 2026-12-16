@@ -8,3 +8,8 @@ openai>=1.30
 # Fallback PDF renderer used by preprocess.pdf_to_raw_images only if the
 # `pymupdf` import above fails at runtime; not required otherwise.
 pypdfium2>=4.30
+
+# Optional in-process secondary digit recognizers (auto-detected by
+# postprocess.get_recognizer; Tesseract CLI is used as a fallback):
+# tesserocr>=2.7
+# rapidocr-onnxruntime>=1.3

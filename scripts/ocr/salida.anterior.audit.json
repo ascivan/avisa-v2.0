@@ -1,0 +1,941 @@
+{
+  "run_id": "20261215T171311_b72a2d",
+  "log_dir": "logs/20261215T171311_b72a2d",
+  "blank_pages": [
+    57,
+    58
+  ],
+  "unresolved_pages": [],
+  "no_table_pages": [],
+  "partial_pages": [
+    65
+  ],
+  "rotation_applied": {
+    "1": 90,
+    "2": 90,
+    "3": 90,
+    "4": 90,
+    "5": 90,
+    "6": 90,
+    "7": 90,
+    "8": 90,
+    "9": 90,
+    "10": 90,
+    "11": 90,
+    "12": 90,
+    "13": 90,
+    "14": 90,
+    "15": 90,
+    "16": 90,
+    "17": 90,
+    "18": 90,
+    "19": 90,
+    "20": 90,
+    "21": 90,
+    "22": 90,
+    "23": 90,
+    "24": 90,
+    "25": 90,
+    "26": 90,
+    "27": 90,
+    "28": 90,
+    "29": 90,
+    "30": 90,
+    "31": 90,
+    "32": 90,
+    "33": 90,
+    "34": 90,
+    "35": 90,
+    "36": 90,
+    "37": 90,
+    "38": 90,
+    "39": 90,
+    "40": 90,
+    "41": 90,
+    "42": 90,
+    "43": 90,
+    "44": 90,
+    "45": 90,
+    "46": 90,
+    "47": 90,
+    "48": 90,
+    "49": 90,
+    "50": 90,
+    "51": 90,
+    "52": 90,
+    "53": 90,
+    "54": 90,
+    "55": 90,
+    "56": 90,
+    "57": 90,
+    "58": 90,
+    "59": 90,
+    "60": 90,
+    "61": 90,
+    "62": 90,
+    "63": 90,
+    "64": 90,
+    "65": 90,
+    "66": 90,
+    "67": 90,
+    "68": 90,
+    "69": 90,
+    "70": 90,
+    "71": 90,
+    "72": 90,
+    "73": 90
+  },
+  "schemas_detected": {
+    "1": "9_COL_CON_CORREO",
+    "2": "7_COL_REGION_ONLY",
+    "3": "7_COL_REGION_ONLY",
+    "4": "7_COL_REGION_ONLY",
+    "5": "7_COL_REGION_ONLY",
+    "6": "7_COL_REGION_ONLY",
+    "7": "7_COL_REGION_ONLY",
+    "8": "7_COL_REGION_ONLY",
+    "9": "7_COL_REGION_ONLY",
+    "10": "7_COL_REGION_ONLY",
+    "11": "7_COL_REGION_ONLY",
+    "12": "7_COL_REGION_ONLY",
+    "13": "7_COL_REGION_ONLY",
+    "14": "7_COL_REGION_ONLY",
+    "15": "7_COL_REGION_ONLY",
+    "16": "9_COL_CON_CORREO",
+    "17": "7_COL_REGION_ONLY",
+    "18": "7_COL_REGION_ONLY",
+    "19": "7_COL_REGION_ONLY",
+    "20": "9_COL_CON_CORREO",
+    "21": "9_COL_CON_CORREO",
+    "22": "7_COL_REGION_ONLY",
+    "23": "7_COL_REGION_ONLY",
+    "24": "2_COL_OTRO",
+    "25": "7_COL_REGION_ONLY",
+    "26": "7_COL_REGION_ONLY",
+    "27": "7_COL_REGION_ONLY",
+    "28": "7_COL_REGION_ONLY",
+    "29": "7_COL_REGION_ONLY",
+    "30": "7_COL_REGION_ONLY",
+    "31": "7_COL_REGION_ONLY",
+    "32": "7_COL_REGION_ONLY",
+    "33": "7_COL_REGION_ONLY",
+    "34": "7_COL_REGION_ONLY",
+    "35": "7_COL_REGION_ONLY",
+    "36": "7_COL_REGION_ONLY",
+    "37": "7_COL_REGION_ONLY",
+    "38": "7_COL_REGION_ONLY",
+    "39": "7_COL_REGION_ONLY",
+    "40": "7_COL_REGION_ONLY",
+    "41": "8_COL_OTRO",
+    "42": "8_COL_OTRO",
+    "43": "5_COL_OTRO",
+    "44": "8_COL_OTRO",
+    "45": "4_COL_OTRO",
+    "46": "7_COL_REGION_ONLY",
+    "47": "7_COL_REGION_ONLY",
+    "48": "7_COL_REGION_ONLY",
+    "49": "7_COL_REGION_ONLY",
+    "50": "7_COL_REGION_ONLY",
+    "51": "7_COL_REGION_ONLY",
+    "52": "7_COL_REGION_ONLY",
+    "53": "9_COL_CON_CORREO",
+    "54": "9_COL_CON_CORREO",
+    "55": "5_COL_OTRO",
+    "56": "9_COL_CON_CORREO",
+    "57": "9_COL_CON_CORREO",
+    "58": "9_COL_CON_CORREO",
+    "59": "3_COL_OTRO",
+    "60": "9_COL_CON_CORREO",
+    "61": "5_COL_OTRO",
+    "62": "9_COL_CON_CORREO",
+    "63": "9_COL_CON_CORREO",
+    "64": "9_COL_CON_CORREO",
+    "65": "UNKNOWN",
+    "66": "5_COL_OTRO",
+    "67": "5_COL_OTRO",
+    "68": "5_COL_OTRO",
+    "69": "5_COL_OTRO",
+    "70": "5_COL_OTRO",
+    "71": "5_COL_OTRO",
+    "72": "5_COL_OTRO",
+    "73": "5_COL_OTRO"
+  },
+  "table_type_runs": [
+    {
+      "run_id": 1,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        1
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 2,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER+ORGANIZACION+REGION",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 3,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "low_confidence_boundaries": [
+        15
+      ]
+    },
+    {
+      "run_id": 4,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        16
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 5,
+      "label": "CELULAR+ORGANIZACION+REGION",
+      "pages": [
+        17
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 6,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        18,
+        19
+      ],
+      "low_confidence_boundaries": [
+        19
+      ]
+    },
+    {
+      "run_id": 7,
+      "label": "CARGO+CELULAR+CORREO+DISTRITO+FIRMA+ORGANIZACION",
+      "pages": [
+        20
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 8,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DISTRITO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+ORGANIZACION",
+      "pages": [
+        21
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 9,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        22,
+        23
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 10,
+      "label": "FIRMA",
+      "pages": [
+        24
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 11,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 12,
+      "label": "CARGO+CELULAR+DNI+FIRMA+REGION",
+      "pages": [
+        36
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 13,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "low_confidence_boundaries": [
+        41
+      ]
+    },
+    {
+      "run_id": 14,
+      "label": "APELLIDOS_NOMBRES_ORDER+FIRMA+NOMBRES_APELLIDOS_ORDER+REGION",
+      "pages": [
+        42
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 15,
+      "label": "CARGO+DNI+FIRMA+ORGANIZACION+REGION",
+      "pages": [
+        43,
+        44
+      ],
+      "low_confidence_boundaries": [
+        44
+      ]
+    },
+    {
+      "run_id": 16,
+      "label": "CARGO+DNI+FIRMA+REGION",
+      "pages": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "low_confidence_boundaries": [
+        46
+      ]
+    },
+    {
+      "run_id": 17,
+      "label": "CARGO+FIRMA+REGION",
+      "pages": [
+        52
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 18,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER+ORGANIZACION",
+      "pages": [
+        53,
+        54
+      ],
+      "low_confidence_boundaries": [
+        54
+      ]
+    },
+    {
+      "run_id": 19,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        55
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 20,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+CORREO+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        56,
+        57,
+        58
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 21,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        59
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 22,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+DNI+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        60,
+        61,
+        62
+      ],
+      "low_confidence_boundaries": [
+        61
+      ]
+    },
+    {
+      "run_id": 23,
+      "label": "APELLIDOS_NOMBRES_ORDER+CORREO+DNI+FIRMA+INSTITUCION+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        63,
+        64
+      ],
+      "low_confidence_boundaries": [
+        64
+      ]
+    },
+    {
+      "run_id": 24,
+      "label": "NO_KEYWORDS_DETECTED",
+      "pages": [
+        65,
+        66
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 25,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+DNI+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        67,
+        68,
+        69
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 26,
+      "label": "CELULAR+DNI+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        70
+      ],
+      "low_confidence_boundaries": []
+    },
+    {
+      "run_id": 27,
+      "label": "APELLIDOS_NOMBRES_ORDER+CARGO+CELULAR+FIRMA+NOMBRES_APELLIDOS_ORDER",
+      "pages": [
+        71,
+        72,
+        73
+      ],
+      "low_confidence_boundaries": [
+        72
+      ]
+    }
+  ],
+  "quality_metrics": {
+    "total_rows": 600,
+    "verificado": 259,
+    "revision_sugerida": 330,
+    "alerta_critica": 11,
+    "pct_auto_verificado": 43.2,
+    "mean_dni_confidence": 0.85,
+    "mean_name_confidence": 0.796,
+    "rows_with_duplicates": 230,
+    "same_event_duplicates": 24,
+    "cross_event_attendees": 222,
+    "empty_rows_skipped": 182,
+    "header_rows_skipped": 1,
+    "rows_corroborated": 61
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "fecha_iso": "2026-09-07",
+      "lugar": "SALA DE REUNIONES - PISO 3\nSEDE CENTRAL - PRODUCE",
+      "tema": "REUNION MINAM, SERNAP y PRODUCE\nPROPOS TAS DE ACCION PARA PESCADORES R.N. PARACAS ANTE EL FENOMENO EL NINO",
+      "pages": [
+        1
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 2,
+      "fecha_iso": "2016-09-04",
+      "lugar": "Despacho Ministerial",
+      "tema": "Reunión Inicio",
+      "pages": [
+        2
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-09-04 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 3,
+      "fecha_iso": "2016-09-09",
+      "lugar": "Despacho ministerial",
+      "tema": "Reunión con Federación Microsud",
+      "pages": [
+        3
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-09-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 4,
+      "fecha_iso": "2026-07-09",
+      "lugar": "CIP - Nuevo Chimbote",
+      "tema": "Recurso Pota",
+      "pages": [
+        4,
+        5
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 5,
+      "fecha_iso": "2020-07-09",
+      "lugar": "Centro Cultural Maldondo",
+      "tema": "Recurso post - Balance de mitad de año",
+      "pages": [
+        6
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2020-07-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 6,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": "Reunión Peña",
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "warnings": [
+        "page 12: UNANCHORED_EVENT (no date, correlative N° reset from 49 to 1)"
+      ]
+    },
+    {
+      "event_id": 7,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 8,
+      "fecha_iso": "2016-08-07",
+      "lugar": "Sedeno - sele T",
+      "tema": "Cooperativo",
+      "pages": [
+        16
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-08-07 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 9,
+      "fecha_iso": "2024-07-09",
+      "lugar": "Puno",
+      "tema": "Reunión de trabajo",
+      "pages": [
+        17
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2024-07-09 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 10,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        18
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 11,
+      "fecha_iso": "2024-08-27",
+      "lugar": "Despacho Ministerial",
+      "tema": "Reunión Pob Empresas y OSPAS",
+      "pages": [
+        19
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2024-08-27 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 12,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        20
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 13,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        21
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 14,
+      "fecha_iso": "2026-07-08",
+      "lugar": "Auditorio FONDEP",
+      "tema": "Balance del Recurso Pota",
+      "pages": [
+        22,
+        23
+      ],
+      "warnings": [
+        "page 23: HEADER_YEAR_CORRECTED (2024-07-08 -> 2026-07-08, matched on Lugar/Tema similarity=0.89)"
+      ]
+    },
+    {
+      "event_id": 15,
+      "fecha_iso": "2026-04-30",
+      "lugar": "ISLAY MATARANI",
+      "tema": "REUNIÓN 30 DE ABRIL",
+      "pages": [
+        24
+      ],
+      "warnings": [
+        "page 24: YEAR_INFERRED"
+      ]
+    },
+    {
+      "event_id": 16,
+      "fecha_iso": "2026-04-30",
+      "lugar": "ISLAY MATARANI",
+      "tema": "RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TACNA, MOQUEGUA y AREQUIPA (REUNIÓN 30 DE ABRIL - ISLAY MATARANI)",
+      "pages": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "warnings": [
+        "page 25: YEAR_INFERRED",
+        "page 26: YEAR_INFERRED",
+        "page 27: YEAR_INFERRED",
+        "page 28: YEAR_INFERRED",
+        "page 29: YEAR_INFERRED",
+        "page 30: YEAR_INFERRED",
+        "page 31: YEAR_INFERRED",
+        "page 32: YEAR_INFERRED",
+        "page 33: YEAR_INFERRED",
+        "page 34: YEAR_INFERRED",
+        "page 35: YEAR_INFERRED"
+      ]
+    },
+    {
+      "event_id": 17,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        36
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 18,
+      "fecha_iso": "2026-04-30",
+      "lugar": "ISLAY MATARANI",
+      "tema": "RELACIÓN DE PARTICIPANTES DE LAS DIFERENTES OSPAS DE LA MACROSUR TACNA, MOQUEGUA y AREQUIPA (REUNIÓN 30 DE ABRIL - ISLAY MATARANI)",
+      "pages": [
+        37,
+        38,
+        39,
+        40
+      ],
+      "warnings": [
+        "page 37: YEAR_INFERRED",
+        "page 38: YEAR_INFERRED",
+        "page 39: YEAR_INFERRED",
+        "page 40: YEAR_INFERRED"
+      ]
+    },
+    {
+      "event_id": 19,
+      "fecha_iso": "2020-02-20",
+      "lugar": "Sala 3 - Sutanol - Produce",
+      "tema": "Problemáticas de la Pesca Artesanal de la Región Macrosur (Arequipa, Moquegua y Tacna)",
+      "pages": [
+        41
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2020-02-20 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 20,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": "FEDERACIÓN MACROSUR",
+      "pages": [
+        42
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 21,
+      "fecha_iso": "2026-05-25",
+      "lugar": null,
+      "tema": "SPAEMIM",
+      "pages": [
+        43
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 22,
+      "fecha_iso": "2006-05-26",
+      "lugar": null,
+      "tema": "FEDERACIÓN MACROSUR",
+      "pages": [
+        44
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2006-05-26 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 23,
+      "fecha_iso": "2026-05-26",
+      "lugar": null,
+      "tema": "FEDERACIÓN MACROSUR",
+      "pages": [
+        45
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 24,
+      "fecha_iso": "2026-03-21",
+      "lugar": "TACNA, MOQUEGUA, AREQUIPA",
+      "tema": "RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR (TACNA, MOQUEGUA, AREQUIPA) 2016-I",
+      "pages": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "warnings": [
+        "page 47: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=0.85)",
+        "page 48: YEAR_INFERRED",
+        "page 49: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=0.85)",
+        "page 50: HEADER_YEAR_CORRECTED (2016-03-21 -> 2026-03-21, matched on Lugar/Tema similarity=0.85)",
+        "page 51: YEAR_INFERRED"
+      ]
+    },
+    {
+      "event_id": 25,
+      "fecha_iso": "2016-03-21",
+      "lugar": "TACNA, MOQUEGUA, AREQUIPA",
+      "tema": "RELACIÓN DE PARTICIPANTES - OSPAS MACROSUR",
+      "pages": [
+        52
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2016-03-21 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 26,
+      "fecha_iso": "2026-02-05",
+      "lugar": "Sotano - Produce",
+      "tema": "Pota",
+      "pages": [
+        53,
+        54
+      ],
+      "warnings": [
+        "page 54: HEADER_YEAR_CORRECTED (2020-02-05 -> 2026-02-05, matched on Lugar/Tema similarity=0.94)"
+      ]
+    },
+    {
+      "event_id": 27,
+      "fecha_iso": null,
+      "lugar": "Kuwait",
+      "tema": "",
+      "pages": [
+        55
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 28,
+      "fecha_iso": "2024-02-05",
+      "lugar": "PRODUCE (Lima)",
+      "tema": "Reunión sobre Recurso Pota",
+      "pages": [
+        56
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2024-02-05 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 29,
+      "fecha_iso": "2026-01-30",
+      "lugar": "Santa Rosa - Chilcajo - Lambayeque",
+      "tema": "Reunión de Trabajo: Problemática de Boca Artesanal - Ordegaamiento Proq. - Pota",
+      "pages": [
+        59
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 30,
+      "fecha_iso": "2026-01-30",
+      "lugar": "Santa Rosa - Chilcayo",
+      "tema": "Problemática de Pesca Artesanal - Ordenamiento Pesquero - Bota",
+      "pages": [
+        60,
+        61,
+        62
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 31,
+      "fecha_iso": "2026-01-29",
+      "lugar": "AUDITORIO DEL GOBIERNO REGIONAL DE PIURA",
+      "tema": "MESA DE TRABAJO SOBRE EL RECURSO HIDROBIOLÓGICO POTA.",
+      "pages": [
+        63,
+        64
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 32,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": null,
+      "pages": [
+        65
+      ],
+      "warnings": [
+        "page 65: PARTIAL_TABLE_NO_HEADER"
+      ]
+    },
+    {
+      "event_id": 33,
+      "fecha_iso": "1857-01-02",
+      "lugar": "Distrito de San José",
+      "tema": "Municipalidad Distrital De San José",
+      "pages": [
+        66
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 1857-01-02 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 34,
+      "fecha_iso": "2025-11-18",
+      "lugar": null,
+      "tema": "REUNIÓN DIA 18 DE Noviembre DEL 2025",
+      "pages": [
+        67,
+        68,
+        69
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2025-11-18 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 35,
+      "fecha_iso": "1857-01-02",
+      "lugar": "Municipalidad Distrital De San José",
+      "tema": "REUNIÓN DIA DE DEL 2025",
+      "pages": [
+        70
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 1857-01-02 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    },
+    {
+      "event_id": 36,
+      "fecha_iso": null,
+      "lugar": null,
+      "tema": "REUNIÓN DIA ....... DE ....... DEL 2025",
+      "pages": [
+        71
+      ],
+      "warnings": []
+    },
+    {
+      "event_id": 37,
+      "fecha_iso": "2025-11-18",
+      "lugar": "Municipalidad Distrital De San José",
+      "tema": "REUNIÓN DIA 18 DE Noviembre DEL 2025",
+      "pages": [
+        72,
+        73
+      ],
+      "warnings": [
+        "YEAR_OUTLIER: 2025-11-18 vs año modal del lote 2026 (verificar contra el papel)"
+      ]
+    }
+  ],
+  "cache": {
+    "layout": {
+      "refresh_bypass": 73,
+      "write": 73
+    },
+    "header": {
+      "refresh_bypass": 71,
+      "write": 71
+    },
+    "rows": {
+      "refresh_bypass": 605,
+      "write": 605
+    }
+  }
+}
