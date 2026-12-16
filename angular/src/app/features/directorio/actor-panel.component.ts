@@ -1305,6 +1305,34 @@ export class ActorPanelComponent {
   }
 
   /**
+   * Refleja en la ficha la PII que se acaba de guardar. El PATCH sólo devuelve
+   * el actor público, no los valores cifrados; los campos vacíos significan
+   * «no lo cambie», así que se conservan los que ya estaban en pantalla.
+   */
+  private aplicarPiiGuardada(cambios: {
+    dni: string;
+    telefono: string;
+    email: string;
+  }): void {
+    if (!cambios.dni && !cambios.telefono && !cambios.email) return;
+
+    const actual = this.datos();
+    const dni = cambios.dni || actual?.dni || null;
+    const telefono = cambios.telefono || actual?.telefono || null;
+    const email = cambios.email || actual?.email || null;
+
+    this.datos.set({
+      dni,
+      telefono,
+      email,
+      vacio: !dni && !telefono && !email,
+      tieneFicha: true,
+    });
+    this.estadoPii.set('listo');
+    this.errorPii.set(null);
+  }
+
+  /**
    * Completa el borrador con la PII recién descifrada. Sólo rellena campos
    * vacíos: no pisa lo que el usuario ya escribió mientras llegaba la respuesta.
    */
@@ -1451,6 +1479,10 @@ export class ActorPanelComponent {
       .pipe(takeUntilDestroyed(this.destruccion))
       .subscribe({
         next: (respuesta) => {
+          // El PATCH no devuelve la PII descifrada y el `id` del actor no cambia,
+          // así que el efecto de reinicio no se dispara: sin esto, el modal
+          // seguiría mostrando el teléfono/correo/DNI anteriores al guardado.
+          this.aplicarPiiGuardada({ dni, telefono, email });
           this.actualizado.emit(aActorDirectorio(respuesta));
           this.editando.set(false);
           this.guardandoEdicion.set(false);
