@@ -1,0 +1,159 @@
+<div class="modal-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
+  <section
+    #dialogo
+    class="modal"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="compartir-formulario-titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-head">
+      <div>
+        <h2 id="compartir-formulario-titulo">Compartir formulario de avance</h2>
+        <p class="compartir-sub">
+          Genere un enlace público para que el equipo registre el avance de los compromisos.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Cerrar la ventana de compartir formulario"
+        [disabled]="enviando()"
+        (click)="cerrar()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="modal-body">
+      @if (resultado(); as creado) {
+        <div class="compartir-exito" role="status">
+          <p class="compartir-exito-titulo">Enlace listo para compartir</p>
+          <p class="compartir-exito-texto">
+            El formulario <strong>{{ creado.titulo }}</strong> ya está disponible.
+          </p>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="compartir-enlace">Enlace del formulario</label>
+          <div class="compartir-enlace-fila">
+            <input
+              id="compartir-enlace"
+              class="form-input compartir-enlace"
+              type="text"
+              readonly
+              [value]="enlace()"
+              (focus)="seleccionarEnlace($event)"
+            />
+            <button
+              type="button"
+              class="button-primary"
+              [title]="errorCopia() ?? 'Copiar el enlace al portapapeles'"
+              (click)="copiarEnlace()"
+            >
+              <app-icono nombre="copiar" [tamano]="14" />
+              {{ copiado() ? 'Copiado' : 'Copiar enlace' }}
+            </button>
+          </div>
+          @if (errorCopia(); as fallo) {
+            <p class="form-error" role="alert">{{ fallo }}</p>
+          }
+        </div>
+
+        @if (creado.expiraEn; as expira) {
+          <p class="compartir-expira">
+            <strong>Expira:</strong> {{ fechaTexto(expira) }}
+          </p>
+        }
+      } @else {
+        <form class="compartir-formulario" (submit)="enviar($event)">
+          <div class="form-field">
+            <label class="form-label" for="compartir-titulo">Título del formulario</label>
+            <input
+              id="compartir-titulo"
+              class="form-input"
+              type="text"
+              maxlength="160"
+              [value]="titulo()"
+              (input)="alEscribirTitulo($event)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="compartir-unidad">Área responsable</label>
+            <select id="compartir-unidad" class="form-select" (change)="alCambiarUnidad($event)">
+              <option value="" [selected]="!unidad()">Todas / según filtros actuales</option>
+              @for (opcion of unidades(); track opcion.valor) {
+                <option [value]="opcion.valor" [selected]="opcion.valor === unidad()">
+                  {{ opcion.etiqueta }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="compartir-mesa">Origen / Espacio de diálogo</label>
+            <select id="compartir-mesa" class="form-select" (change)="alCambiarMesa($event)">
+              <option value="" [selected]="!mesa()">Todos</option>
+              @for (opcion of mesas(); track opcion.codigo) {
+                <option [value]="opcion.codigo" [selected]="opcion.codigo === mesa()">
+                  {{ opcion.titulo }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="compartir-tab">Pestaña / Estado</label>
+            <select id="compartir-tab" class="form-select" (change)="alCambiarTab($event)">
+              @for (opcion of opcionesTab; track opcion.valor) {
+                <option [value]="opcion.valor" [selected]="opcion.valor === tab()">
+                  {{ opcion.etiqueta }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="compartir-expira">Fecha de expiración (opcional)</label>
+            <input
+              id="compartir-expira"
+              class="form-input"
+              type="date"
+              [value]="expiraEn()"
+              (input)="alCambiarExpiracion($event)"
+            />
+            <span class="form-hint">
+              Por defecto, 30 días desde hoy. Déjelo vacío para no fijar expiración.
+            </span>
+          </div>
+
+          @if (error(); as fallo) {
+            <p class="form-error" role="alert">{{ fallo }}</p>
+          }
+
+          <div class="compartir-acciones">
+            <button type="submit" class="button-primary" [disabled]="enviando()">
+              {{ enviando() ? 'Generando enlace…' : 'Generar enlace' }}
+            </button>
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="enviando()"
+              (click)="cerrar()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+
+    @if (resultado()) {
+      <footer class="modal-foot">
+        <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
+      </footer>
+    }
+  </section>
+</div>

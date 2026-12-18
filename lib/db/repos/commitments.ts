@@ -19,11 +19,16 @@ const COMMITMENT_COLUMNS = `
   cmp.caso_id as caso_id,
   c.codigo_caso as caso_code,
   c.nombre_caso as caso_titulo,
+  -- Región heredada del caso: la principal de `caso_regiones` o, si falta,
+  -- `casos.region_principal_id`.
+  coalesce(reg.nombre, rp.nombre) as region,
   -- Espacio de diálogo real del caso, derivado por la 1:1 mesas_dialogo.caso_id
   -- (migración 81). Un caso común no tiene mesa y estos campos vienen nulos.
   m.id as mesa_id,
   m.codigo as mesa_codigo,
   m.titulo as mesa_titulo,
+  m.tipo_espacio_id as mesa_tipo_espacio_id,
+  te_esp.nombre as mesa_tipo_espacio,
   cmp.tipo_compromiso as tipo,
   replace(cmp.nivel_gobierno, '_', ' ') as nivel_gobierno,
   ec.codigo as estado,
@@ -60,13 +65,29 @@ const COMMITMENT_COLUMNS = `
   cmp.anulado_por as anulado_por,
   ua.nombre as anulado_por_nombre,
   cmp.anulacion_id as anulacion_id,
+  -- Última actualización: el cambio más reciente del compromiso, de sus hitos
+  -- o de sus adjuntos (migración 94 añade `hitos_compromiso.actualizado_en`).
+  greatest(
+    cmp.updated_at,
+    coalesce((select max(h.actualizado_en) from core.hitos_compromiso h where h.compromiso_id = cmp.id), cmp.updated_at)
+  ) as ultima_actualizacion,
   to_char(current_date, 'YYYY-MM-DD') as today
 `;
 
 const COMMITMENT_FROM = `
   from core.compromisos cmp
   left join core.casos c on c.id = cmp.caso_id
+  left join core.regiones rp on rp.id = c.region_principal_id
+  left join lateral (
+    select rg.nombre
+      from core.caso_regiones cr
+      join core.regiones rg on rg.id = cr.region_id
+     where cr.caso_id = c.id
+     order by cr.es_principal desc, rg.nombre
+     limit 1
+  ) reg on true
   left join core.mesas_dialogo m on m.caso_id = cmp.caso_id
+  left join core.cat_tipos_espacio_dialogo te_esp on te_esp.id = m.tipo_espacio_id
   left join core.cat_estados_compromiso ec on ec.id = cmp.estado_id
   left join core.cat_unidades_organicas uo on uo.id = cmp.unidad_responsable_id
   left join core.entidades en on en.id = uo.entidad_id
@@ -111,10 +132,14 @@ const HITOS_LIST_JSON = `
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
              'fechaTexto', h.fecha_vencimiento_texto,
-             'fechaRealTexto', h.fecha_real_texto
+             'fechaRealTexto', h.fecha_real_texto,
+             'actualizadoEn', h.actualizado_en,
+             'actualizadoPor', h.actualizado_por,
+             'actualizadoPorNombre', hu.nombre
            ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
+      left join core.usuarios hu on hu.id = h.actualizado_por
      where h.compromiso_id = cmp.id
   ), '[]'::json)
 `;
@@ -135,10 +160,14 @@ const HITOS_DETAIL_JSON = `
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
              'fechaTexto', h.fecha_vencimiento_texto,
-             'fechaRealTexto', h.fecha_real_texto
+             'fechaRealTexto', h.fecha_real_texto,
+             'actualizadoEn', h.actualizado_en,
+             'actualizadoPor', h.actualizado_por,
+             'actualizadoPorNombre', hu.nombre
            ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
+      left join core.usuarios hu on hu.id = h.actualizado_por
      where h.compromiso_id = cmp.id
   ), '[]'::json)
 `;
@@ -159,6 +188,20 @@ export type CommitmentListQuery = {
   tipo?: string;
   nivelGobierno?: string;
   atiendeGenero?: string;
+  /** Región heredada del caso (`core.regiones.nombre`). */
+  region?: string;
+  /** Temática del compromiso (`core.cat_tematicas.nombre`). */
+  tematica?: string;
+  /**
+   * Pestaña del listado: `vigentes` (no terminales), `cumplidos`,
+   * `desestimados` o `todos`. Sin valor no se filtra.
+   */
+  tab?: string;
+  /**
+   * Origen derivado del tipo de espacio: `espacio` (espacio sin norma) o
+   * `mesa` (espacio constituido por norma). Sin valor no se filtra.
+   */
+  origen?: string;
   /** `YYYY-MM-DD` inclusive; filtra por el vencimiento efectivo. */
   vencimientoDesde?: string;
   /** `YYYY-MM-DD` inclusive; filtra por el vencimiento efectivo. */
@@ -190,6 +233,11 @@ export type CommitmentHito = {
   /** Fecha sin tipar (`No aplica`, `Julio 2026`); convive con `fecha` nula. */
   fechaTexto: string | null;
   fechaRealTexto: string | null;
+  /** Marca automática de la última actualización del hito. */
+  actualizadoEn: string | null;
+  /** Usuario que actualizó el hito; `null` si no se puede resolver. */
+  actualizadoPor: string | null;
+  actualizadoPorNombre: string | null;
 };
 
 export type CommitmentHitoDetail = CommitmentHito & {
@@ -213,10 +261,15 @@ export type CommitmentListItem = {
   casoId: string | null;
   casoCode: string | null;
   casoTitulo: string | null;
+  /** Región heredada del caso (`core.regiones.nombre`). */
+  region: string | null;
   /** Espacio de diálogo real del caso (`core.mesas_dialogo`), si el caso lo es. */
   mesaId: string | null;
   mesaCodigo: string | null;
   mesaTitulo: string | null;
+  /** Tipo de espacio del que se deriva el Origen (Espacio de diálogo / Mesa). */
+  mesaTipoEspacioId: number | null;
+  mesaTipoEspacio: string | null;
   tipo: string | null;
   /** Item 16: progresivo_parcial | entendimiento_operativo | condicionado. */
   clasificacionAlcance: ClasificacionAlcance | null;
@@ -267,6 +320,8 @@ export type CommitmentListItem = {
   anuladoPorNombre: string | null;
   /** Lote de anulación al que pertenece la fila. */
   anulacionId: string | null;
+  /** Fecha de última actualización del compromiso, sus hitos o adjuntos. */
+  ultimaActualizacion: string | null;
   hitos: CommitmentHito[];
   proximoHito: CommitmentProximoHito | null;
   vencido: boolean;
@@ -362,9 +417,12 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     casoId: row.caso_id,
     casoCode: row.caso_code,
     casoTitulo: row.caso_titulo,
+    region: row.region ?? null,
     mesaId: row.mesa_id ?? null,
     mesaCodigo: row.mesa_codigo ?? null,
     mesaTitulo: row.mesa_titulo ?? null,
+    mesaTipoEspacioId: row.mesa_tipo_espacio_id ?? null,
+    mesaTipoEspacio: row.mesa_tipo_espacio ?? null,
     tipo: row.tipo,
     clasificacionAlcance: row.clasificacion_alcance ?? null,
     formalVerbal: row.formal_verbal ?? null,
@@ -404,6 +462,7 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     anuladoPor: row.anulado_por,
     anuladoPorNombre: row.anulado_por_nombre,
     anulacionId: row.anulacion_id,
+    ultimaActualizacion: isoOrNull(row.ultima_actualizacion),
     hitos,
     proximoHito,
     // Comparación lexicográfica de YYYY-MM-DD es equivalente a comparar fechas.
@@ -453,6 +512,36 @@ export async function listCommitments(
       where.push(`cmp.atiende_brecha_genero = ${bind(atiende)}`);
     }
   }
+  if (query.region) {
+    where.push(`coalesce(reg.nombre, rp.nombre) = ${bind(query.region)}`);
+  }
+  if (query.tematica) {
+    where.push(`lower(te.nombre) = lower(${bind(query.tematica)})`);
+  }
+  if (query.tab) {
+    const tab = query.tab.trim().toLowerCase();
+    if (tab === "vigentes") {
+      where.push("coalesce(ec.es_terminal, false) = false");
+    } else if (tab === "cumplidos") {
+      where.push(
+        `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind("Cumplido")})`,
+      );
+    } else if (tab === "desestimados") {
+      where.push(
+        `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind("Desestimado")})`,
+      );
+    }
+  }
+  if (query.origen) {
+    const origen = query.origen.trim().toLowerCase();
+    if (origen === "espacio") {
+      where.push("m.id is not null and m.tipo_espacio_id = 4");
+    } else if (origen === "mesa") {
+      where.push(
+        "m.id is not null and coalesce(m.tipo_espacio_id, 0) <> 4",
+      );
+    }
+  }
 
   // Papelera: abrir la RLS es cosa de `app.ver_anulados`; aquí sólo se acota
   // el resultado a las filas anuladas. Sin `incluirAnulados` no se añade
@@ -485,10 +574,18 @@ export async function listCommitments(
 
   // Con rango de fechas interesa que el tope de filas conserve las fechas más
   // próximas; sin rango se mantiene el orden histórico del listado.
+  // Sin rango, el orden por defecto muestra primero los vencidos (atrasados),
+  // después los vigentes pendientes y al final los terminales.
   const orden =
     desdeValido || hastaValido
       ? `${VENCIMIENTO_EFECTIVO} asc nulls last, cmp.codigo_compromiso`
-      : "cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso";
+      : `case
+           when coalesce(ec.es_terminal, false) = false
+            and ${VENCIMIENTO_EFECTIVO} < current_date then 0
+           when coalesce(ec.es_terminal, false) = false then 1
+           else 2
+         end,
+         cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso`;
 
   const sql = `
     select ${COMMITMENT_COLUMNS},
@@ -843,14 +940,33 @@ async function resolveEstadoHito(
   client: PoolClient,
   codigo: string,
 ): Promise<number> {
-  const result = await client.query<{ id: number }>(
-    `select id from core.cat_estados_hito
-      where core.normalizar_ref(codigo) = core.normalizar_ref($1) limit 1`,
-    [codigo],
-  );
-  const row = result.rows[0];
-  if (!row) invalid();
-  return row.id;
+  const buscar = async (valor: string) => {
+    const result = await client.query<{ id: number }>(
+      `select id from core.cat_estados_hito
+        where core.normalizar_ref(codigo) = core.normalizar_ref($1) limit 1`,
+      [valor],
+    );
+    return result.rows[0]?.id;
+  };
+
+  const directo = await buscar(codigo);
+  if (directo !== undefined) return directo;
+
+  // El modelo de seguimiento usa cuatro estados (Pendiente, Vencido, Cumplido,
+  // Desestimado). Si la base conserva el catálogo anterior, se acepta su
+  // equivalente más cercano para que la interfaz pueda enviar los cuatro.
+  const clave = claveEnum(codigo);
+  const alias: Record<string, string[]> = {
+    pendiente: ["Pendiente", "Registrado", "En ejecución", "En ejecucion"],
+    vencido: ["Vencido", "No cumplido", "Paralizado"],
+    cumplido: ["Cumplido"],
+    desestimado: ["Desestimado"],
+  };
+  for (const candidato of alias[clave] ?? []) {
+    const id = await buscar(candidato);
+    if (id !== undefined) return id;
+  }
+  invalid();
 }
 
 async function resolveAlcance(
@@ -1344,9 +1460,13 @@ const HITO_DETAIL_SELECT = `
          h.responsable_texto as responsable_texto,
          h.responsable_usuario_id as responsable_usuario_id,
          h.fecha_vencimiento_texto as fecha_vencimiento_texto,
-         h.fecha_real_texto as fecha_real_texto
+         h.fecha_real_texto as fecha_real_texto,
+         h.actualizado_en as actualizado_en,
+         h.actualizado_por as actualizado_por,
+         hu.nombre as actualizado_por_nombre
     from core.hitos_compromiso h
     left join core.cat_estados_hito eh on eh.id = h.estado_id
+    left join core.usuarios hu on hu.id = h.actualizado_por
 `;
 
 function mapHitoRow(row: Record<string, any>): CommitmentHitoDetail {
@@ -1365,6 +1485,9 @@ function mapHitoRow(row: Record<string, any>): CommitmentHitoDetail {
     responsableUsuarioId: row.responsable_usuario_id ?? null,
     fechaTexto: row.fecha_vencimiento_texto ?? null,
     fechaRealTexto: row.fecha_real_texto ?? null,
+    actualizadoEn: isoOrNull(row.actualizado_en),
+    actualizadoPor: row.actualizado_por ?? null,
+    actualizadoPorNombre: row.actualizado_por_nombre ?? null,
   };
 }
 
@@ -1428,7 +1551,7 @@ export async function createHito(
   const descripcion = requiredText(input, "descripcion");
   const fecha = optionalDate(input, "fecha");
   const estadoCodigo = optionalText(input, "estado");
-  const estadoFinal = estadoCodigo ?? "Registrado";
+  const estadoFinal = estadoCodigo ?? "Pendiente";
   const estadoId = await resolveEstadoHito(client, estadoFinal);
   const evidencia = optionalText(input, "evidencia");
   const responsableTexto = optionalText(input, "responsableTexto");
@@ -1436,22 +1559,8 @@ export async function createHito(
   const fechaReal = optionalDate(input, "fechaReal");
   const fechaRealTexto = optionalText(input, "fechaRealTexto");
 
-  // Un hito «Cumplido» exige la fecha real: sin ella no hay evidencia temporal
-  // de que se cumplió.
-  const esCumplido = await client.query<{ es: boolean }>(
-    `select core.normalizar_ref($1) = core.normalizar_ref('Cumplido') as es`,
-    [estadoFinal],
-  );
-  if (
-    esCumplido.rows[0]?.es &&
-    (fechaReal === undefined || fechaReal === null)
-  ) {
-    throw new ApiError(
-      422,
-      "Un hito en estado «Cumplido» exige `fechaReal` (fecha real de cumplimiento).",
-      "FECHA_REAL_REQUERIDA",
-    );
-  }
+  // El modelo de seguimiento no exige evidencia ni fecha real para marcar un
+  // hito como Cumplido: el sectorista registra el estado tras consultar al área.
 
   const inserted = await retryUnique(client, async () => {
     const codigo = await nextSequentialCode(
@@ -1465,8 +1574,10 @@ export async function createHito(
       `insert into core.hitos_compromiso
          (compromiso_id, codigo_hito, descripcion_hito, fecha_vencimiento,
           fecha_real, estado_id, descripcion_evidencia, origen_dato,
-          responsable_texto, fecha_vencimiento_texto, fecha_real_texto)
-       values ($1, $2, $3, $4::date, $5::date, $6, $7, 'MANUAL', $8, $9, $10)
+          responsable_texto, fecha_vencimiento_texto, fecha_real_texto,
+          actualizado_en, actualizado_por)
+       values ($1, $2, $3, $4::date, $5::date, $6, $7, 'MANUAL', $8, $9, $10,
+               now(), $11::uuid)
        returning *`,
       [
         compromisoId,
@@ -1479,6 +1590,7 @@ export async function createHito(
         responsableTexto ?? null,
         fechaTexto ?? null,
         fechaRealTexto ?? null,
+        ctx.usuarioId || null,
       ],
     );
     return result.rows[0] as Record<string, any>;
@@ -1562,6 +1674,10 @@ export async function updateHito(
   if (fechaRealTexto !== undefined) add("fecha_real_texto", fechaRealTexto);
 
   if (sets.length === 0) invalid();
+
+  // Marca automática de la última actualización del hito.
+  add("actualizado_en", new Date().toISOString(), "::timestamptz");
+  add("actualizado_por", ctx.usuarioId || null, "::uuid");
 
   params.push(current.id);
   const updated = (
@@ -1757,13 +1873,22 @@ export type CommitmentEstadisticaEstadoHito = {
  */
 export type CommitmentsEstadisticas = {
   total: number;
+  /** Métrica agregada: Desestimados + Cumplidos + Vigentes. */
+  establecidos: number;
   vigentes: number;
+  /** Vigentes sin hitos vencidos. */
+  vigentesPendientes: number;
+  /** Vigentes con al menos un hito vencido. */
+  vigentesVencidos: number;
   cumplidos: number;
+  desestimados: number;
   noCumplidos: number;
   enProceso: number;
   pendientes: number;
   porEstado: CommitmentEstadisticaEstado[];
   porArea: CommitmentEstadisticaArea[];
+  porTipo: { tipo: string; total: number }[];
+  porTematica: { tematica: string; total: number }[];
   porPlazo: {
     /** Compromisos con al menos un hito vencido y sin cumplir. */
     vencidos: number;
@@ -1779,7 +1904,10 @@ export type CommitmentsEstadisticas = {
 type CommitmentsEstadisticasRow = {
   total: number;
   vigentes: number;
+  vigentes_pendientes: number;
+  vigentes_vencidos: number;
   cumplidos: number;
+  desestimados: number;
   no_cumplidos: number;
   en_proceso: number;
   pendientes: number;
@@ -1796,6 +1924,8 @@ type CommitmentsEstadisticasRow = {
         noCumplidos: number;
       }[]
     | null;
+  por_tipo: { tipo: string; total: number }[] | null;
+  por_tematica: { tematica: string; total: number }[] | null;
   por_estado_hito: CommitmentEstadisticaEstadoHito[] | null;
 };
 
@@ -1818,6 +1948,8 @@ export type CommitmentsEstadisticasOpciones = {
    * contrato que `soloMesas` en el listado; sin el campo no se filtra.
    */
   soloMesas?: boolean;
+  /** Filtros combinables del listado; la franja de resumen los respeta. */
+  filtros?: CommitmentListQuery;
 };
 
 /**
@@ -1838,13 +1970,98 @@ export async function getCommitmentsEstadisticas(
   client: PoolClient,
   opciones: CommitmentsEstadisticasOpciones = {},
 ): Promise<CommitmentsEstadisticas> {
-  // El filtro se inyecta como fragmento constante (nunca con datos del usuario)
-  // en la CTE `base` y en el agregado de estados de hito, que consulta
-  // `core.compromisos` por su cuenta y no lee de `base`.
-  const filtroMesas = opciones.soloMesas
-    ? "and exists (select 1 from core.mesas_dialogo m where m.caso_id = c.caso_id)"
-    : "";
-  const result = await client.query<CommitmentsEstadisticasRow>(`
+  const filtros = opciones.filtros ?? {};
+  const params: unknown[] = [];
+  const bind = (value: unknown) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const where: string[] = [
+    filtros.incluirAnulados
+      ? "c.anulado_en is not null"
+      : "c.anulado_en is null",
+  ];
+
+  if (opciones.soloMesas) where.push("m.id is not null");
+  const porTexto = filtroTexto(
+    ["c.codigo_compromiso", "c.accion_compromiso"],
+    filtros.q,
+    bind,
+  );
+  if (porTexto) where.push(porTexto);
+  if (filtros.caso) where.push(`cs.codigo_caso = ${bind(filtros.caso)}`);
+  if (filtros.mesa) where.push(`m.codigo = ${bind(filtros.mesa)}`);
+  if (filtros.estado) {
+    where.push(
+      `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind(filtros.estado)})`,
+    );
+  }
+  if (filtros.unidad) where.push(`uo.siglas = ${bind(filtros.unidad)}`);
+  if (filtros.tipo) where.push(`c.tipo_compromiso = ${bind(filtros.tipo)}`);
+  if (filtros.nivelGobierno) {
+    where.push(
+      `c.nivel_gobierno = ${bind(normalizeEnum(filtros.nivelGobierno))}`,
+    );
+  }
+  if (filtros.atiendeGenero) {
+    const atiende = parseBool(filtros.atiendeGenero);
+    if (atiende !== undefined) {
+      where.push(`c.atiende_brecha_genero = ${bind(atiende)}`);
+    }
+  }
+  if (filtros.region) {
+    where.push(`coalesce(reg.nombre, rp.nombre) = ${bind(filtros.region)}`);
+  }
+  if (filtros.tematica) {
+    where.push(`lower(te.nombre) = lower(${bind(filtros.tematica)})`);
+  }
+  if (filtros.tab) {
+    const tab = filtros.tab.trim().toLowerCase();
+    if (tab === "vigentes") {
+      where.push("coalesce(ec.es_terminal, false) = false");
+    } else if (tab === "cumplidos") {
+      where.push(
+        `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind("Cumplido")})`,
+      );
+    } else if (tab === "desestimados") {
+      where.push(
+        `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind("Desestimado")})`,
+      );
+    }
+  }
+  if (filtros.origen) {
+    const origen = filtros.origen.trim().toLowerCase();
+    if (origen === "espacio") {
+      where.push("m.id is not null and m.tipo_espacio_id = 4");
+    } else if (origen === "mesa") {
+      where.push("m.id is not null and coalesce(m.tipo_espacio_id, 0) <> 4");
+    }
+  }
+  if (filtros.excluirTerminales) {
+    where.push("coalesce(ec.es_terminal, false) = false");
+  }
+  const desde = filtros.vencimientoDesde?.trim();
+  const hasta = filtros.vencimientoHasta?.trim();
+  const vencimiento = `coalesce(
+    c.fecha_vencimiento,
+    (
+      select min(h.fecha_vencimiento)
+        from core.hitos_compromiso h
+        left join core.cat_estados_hito eh on eh.id = h.estado_id
+       where h.compromiso_id = c.id
+         and h.fecha_vencimiento is not null
+         and coalesce(eh.es_terminal, false) = false
+    )
+  )`;
+  if (desde && isIsoDate(desde)) {
+    where.push(`${vencimiento} >= ${bind(desde)}::date`);
+  }
+  if (hasta && isIsoDate(hasta)) {
+    where.push(`${vencimiento} <= ${bind(hasta)}::date`);
+  }
+
+  const result = await client.query<CommitmentsEstadisticasRow>(
+    `
     with base as (
       select
         c.id,
@@ -1853,6 +2070,8 @@ export async function getCommitmentsEstadisticas(
         ec.codigo as estado_codigo,
         ec.categoria as estado_categoria,
         ec.es_terminal as terminal,
+        c.tipo_compromiso as tipo,
+        te.nombre as tematica,
         exists (
           select 1
             from core.hitos_compromiso h
@@ -1872,19 +2091,38 @@ export async function getCommitmentsEstadisticas(
         ) as con_plazo
       from core.compromisos c
       join core.cat_estados_compromiso ec on ec.id = c.estado_id
-     where c.anulado_en is null ${filtroMesas}
+      left join core.casos cs on cs.id = c.caso_id
+      left join core.regiones rp on rp.id = cs.region_principal_id
+      left join lateral (
+        select rg.nombre
+          from core.caso_regiones cr
+          join core.regiones rg on rg.id = cr.region_id
+         where cr.caso_id = cs.id
+         order by cr.es_principal desc, rg.nombre
+         limit 1
+      ) reg on true
+      left join core.mesas_dialogo m on m.caso_id = c.caso_id
+      left join core.cat_unidades_organicas uo on uo.id = c.unidad_responsable_id
+      left join core.cat_tematicas te on te.id = c.tematica_id
+     where ${where.join(" and ")}
     )
     select
       (select count(*)::int from base) as total,
       (select count(*)::int from base b where not b.terminal) as vigentes,
       (select count(*)::int from base b
-        where b.estado_codigo = 'Cumplido') as cumplidos,
+        where not b.terminal and not b.vencido) as vigentes_pendientes,
       (select count(*)::int from base b
-        where b.terminal and b.estado_codigo <> 'Cumplido') as no_cumplidos,
+        where not b.terminal and b.vencido) as vigentes_vencidos,
       (select count(*)::int from base b
-        where b.estado_codigo = 'En proceso') as en_proceso,
+        where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Cumplido')) as cumplidos,
       (select count(*)::int from base b
-        where b.estado_codigo = 'Por iniciar') as pendientes,
+        where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Desestimado')) as desestimados,
+      (select count(*)::int from base b
+        where b.terminal and core.normalizar_ref(b.estado_codigo) <> core.normalizar_ref('Cumplido')) as no_cumplidos,
+      (select count(*)::int from base b
+        where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('En proceso')) as en_proceso,
+      (select count(*)::int from base b
+        where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Por iniciar')) as pendientes,
       (select count(*)::int from base b where b.vencido) as plazo_vencidos,
       (select count(*)::int from base b
         where b.con_plazo and not b.vencido) as plazo_al_dia,
@@ -1919,10 +2157,10 @@ export async function getCommitmentsEstadisticas(
               uo.nombre_completo as nombre,
               count(*)::int as total,
               (count(*) filter (
-                 where b.estado_codigo = 'Cumplido'
+                 where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Cumplido')
                ))::int as cumplidos,
               (count(*) filter (
-                 where b.terminal and b.estado_codigo <> 'Cumplido'
+                 where b.terminal and core.normalizar_ref(b.estado_codigo) <> core.normalizar_ref('Cumplido')
                ))::int as no_cumplidos
               from base b
               join core.cat_unidades_organicas uo
@@ -1931,26 +2169,43 @@ export async function getCommitmentsEstadisticas(
           ) a
       ), '[]'::json) as por_area,
       coalesce((
+        select json_agg(json_build_object('tipo', t.tipo, 'total', t.total)
+                        order by t.total desc, t.tipo)
+          from (
+            select coalesce(b.tipo, '—') as tipo, count(*)::int as total
+              from base b
+             group by 1
+          ) t
+      ), '[]'::json) as por_tipo,
+      coalesce((
+        select json_agg(json_build_object('tematica', t.tematica, 'total', t.total)
+                        order by t.total desc, t.tematica)
+          from (
+            select coalesce(b.tematica, '—') as tematica, count(*)::int as total
+              from base b
+             group by 1
+          ) t
+      ), '[]'::json) as por_tematica,
+      coalesce((
         select json_agg(json_build_object(
                  'estado', eh.codigo,
                  'total', h.total
                ) order by eh.id)
           from (
             select hh.estado_id, count(*)::int as total
-              from core.hitos_compromiso hh
-              join core.compromisos c on c.id = hh.compromiso_id
-             where hh.anulado_en is null and c.anulado_en is null ${filtroMesas}
+              from base b
+              join core.hitos_compromiso hh on hh.compromiso_id = b.id
+             where hh.anulado_en is null
              group by hh.estado_id
           ) h
           join core.cat_estados_hito eh on eh.id = h.estado_id
       ), '[]'::json) as por_estado_hito
-  `);
+  `,
+    params,
+  );
 
   const row = result.rows[0];
 
-  // El porcentaje se calcula en JS: `numeric` llega como texto con el driver de
-  // `pg` y aquí el valor es un entero pequeño que conviene redondear de forma
-  // explícita antes de exponerlo al cliente.
   const porArea: CommitmentEstadisticaArea[] = (row?.por_area ?? []).map(
     (fila) => ({
       area: fila.area,
@@ -1965,15 +2220,22 @@ export async function getCommitmentsEstadisticas(
     }),
   );
 
+  const total = row?.total ?? 0;
   return {
-    total: row?.total ?? 0,
+    total,
+    establecidos: total,
     vigentes: row?.vigentes ?? 0,
+    vigentesPendientes: row?.vigentes_pendientes ?? 0,
+    vigentesVencidos: row?.vigentes_vencidos ?? 0,
     cumplidos: row?.cumplidos ?? 0,
+    desestimados: row?.desestimados ?? 0,
     noCumplidos: row?.no_cumplidos ?? 0,
     enProceso: row?.en_proceso ?? 0,
     pendientes: row?.pendientes ?? 0,
     porEstado: row?.por_estado ?? [],
     porArea,
+    porTipo: row?.por_tipo ?? [],
+    porTematica: row?.por_tematica ?? [],
     porPlazo: {
       vencidos: row?.plazo_vencidos ?? 0,
       alDia: row?.plazo_al_dia ?? 0,

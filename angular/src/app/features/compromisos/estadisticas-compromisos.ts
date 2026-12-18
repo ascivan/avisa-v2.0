@@ -35,13 +35,19 @@ export type EstadisticaEstadoHito = {
 
 export type EstadisticasCompromisos = {
   total: number;
+  establecidos: number;
   vigentes: number;
+  vigentesPendientes: number;
+  vigentesVencidos: number;
   cumplidos: number;
+  desestimados: number;
   noCumplidos: number;
   enProceso: number;
   pendientes: number;
   porEstado: EstadisticaEstado[];
   porArea: EstadisticaArea[];
+  porTipo: { tipo: string; total: number }[];
+  porTematica: { tematica: string; total: number }[];
   porPlazo: {
     vencidos: number;
     alDia: number;
@@ -158,13 +164,31 @@ export function aEstadisticasCompromisos(bruto: unknown): EstadisticasCompromiso
 
   return {
     total: entero(numero(datos, ['total'])),
+    establecidos: entero(numero(datos, ['establecidos'])) || entero(numero(datos, ['total'])),
     vigentes: entero(numero(datos, ['vigentes'])),
+    vigentesPendientes: entero(numero(datos, ['vigentesPendientes', 'vigentes_pendientes'])),
+    vigentesVencidos: entero(numero(datos, ['vigentesVencidos', 'vigentes_vencidos'])),
     cumplidos: entero(numero(datos, ['cumplidos'])),
+    desestimados: entero(numero(datos, ['desestimados'])),
     noCumplidos: entero(numero(datos, ['noCumplidos', 'no_cumplidos'])),
     enProceso: entero(numero(datos, ['enProceso', 'en_proceso'])),
     pendientes: entero(numero(datos, ['pendientes'])),
     porEstado,
     porArea,
+    porTipo: lista(datos, ['porTipo', 'por_tipo']).map((fila) => {
+      const registro = esRegistro(fila) ? fila : {};
+      return {
+        tipo: texto(registro, ['tipo']) ?? '—',
+        total: entero(numero(registro, ['total'])),
+      };
+    }),
+    porTematica: lista(datos, ['porTematica', 'por_tematica']).map((fila) => {
+      const registro = esRegistro(fila) ? fila : {};
+      return {
+        tematica: texto(registro, ['tematica']) ?? '—',
+        total: entero(numero(registro, ['total'])),
+      };
+    }),
     porPlazo: {
       vencidos: entero(numero(plazo, ['vencidos'])),
       alDia: entero(numero(plazo, ['alDia', 'al_dia'])),

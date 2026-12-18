@@ -31,7 +31,9 @@ export type EstadoHito =
   | 'Paralizado'
   | 'Cumplido'
   | 'Desestimado'
-  | 'No cumplido';
+  | 'No cumplido'
+  | 'Pendiente'
+  | 'Vencido';
 
 export type TipoCompromiso = 'Actividad' | 'PIP';
 
@@ -108,6 +110,11 @@ export type Hito = {
   /** Fecha sin tipar (`No aplica`, `Julio 2026`); convive con `fecha` nula. */
   fechaTexto: string | null;
   fechaRealTexto: string | null;
+  /** Marca automática de la última actualización del hito. */
+  actualizadoEn: string | null;
+  /** Usuario que actualizó el hito; `null` si no se puede resolver. */
+  actualizadoPor: string | null;
+  actualizadoPorNombre: string | null;
 };
 
 export type ProximoHito = {
@@ -125,10 +132,15 @@ export type Compromiso = {
   casoId: string | null;
   casoCodigo: string | null;
   casoTitulo: string | null;
+  /** Región heredada del caso (`core.regiones.nombre`). */
+  region: string | null;
   /** Espacio de diálogo real del caso (`core.mesas_dialogo`), si el caso lo es. */
   mesaId: string | null;
   mesaCodigo: string | null;
   mesaTitulo: string | null;
+  /** Tipo de espacio del que se deriva el Origen (Espacio de diálogo / Mesa). */
+  mesaTipoEspacioId: number | null;
+  mesaTipoEspacio: string | null;
   /** Demanda que atiende el compromiso; `null` cuando no se vinculó ninguna. */
   demandaId: string | null;
   demandaCodigo: string | null;
@@ -180,6 +192,8 @@ export type Compromiso = {
   anuladoPorNombre: string | null;
   /** Lote de anulación al que pertenece la fila. */
   anulacionId: string | null;
+  /** Fecha de última actualización del compromiso, sus hitos o adjuntos. */
+  ultimaActualizacion: string | null;
   clasificacion: number;
   hitos: Hito[];
   proximoHito: ProximoHito | null;
@@ -249,6 +263,8 @@ export function estadoCompromisoDe(valor: string | null): EstadoCompromiso {
 
 export function estadoHitoDe(valor: string | null): EstadoHito {
   const clave = normalizarClave(valor);
+  if (clave === 'pendiente') return 'Pendiente';
+  if (clave === 'vencido') return 'Vencido';
   return ESTADOS_HITO.find((opcion) => normalizarClave(opcion) === clave) ?? 'Registrado';
 }
 
@@ -302,7 +318,14 @@ function atributosCompromisoDe(
 
 type AtributosHito = Pick<
   Hito,
-  'responsableTexto' | 'responsableUsuarioId' | 'fechaTexto' | 'fechaRealTexto'
+  |
+    'responsableTexto'
+    | 'responsableUsuarioId'
+    | 'fechaTexto'
+    | 'fechaRealTexto'
+    | 'actualizadoEn'
+    | 'actualizadoPor'
+    | 'actualizadoPorNombre'
 >;
 
 function atributosHitoDe(registro: Registro): AtributosHito {
@@ -311,6 +334,12 @@ function atributosHitoDe(registro: Registro): AtributosHito {
     responsableUsuarioId: texto(registro, ['responsableUsuarioId', 'responsable_usuario_id']),
     fechaTexto: texto(registro, ['fechaTexto', 'fecha_texto']),
     fechaRealTexto: texto(registro, ['fechaRealTexto', 'fecha_real_texto']),
+    actualizadoEn: texto(registro, ['actualizadoEn', 'actualizado_en']),
+    actualizadoPor: texto(registro, ['actualizadoPor', 'actualizado_por']),
+    actualizadoPorNombre: texto(registro, [
+      'actualizadoPorNombre',
+      'actualizado_por_nombre',
+    ]),
   };
 }
 
@@ -376,9 +405,12 @@ export function aCompromiso(bruto: unknown): Compromiso {
     casoId: texto(registro, ['casoId', 'caso_id']),
     casoCodigo: texto(registro, ['casoCode', 'caso_code']),
     casoTitulo: texto(registro, ['casoTitulo', 'caso_titulo']),
+    region: texto(registro, ['region']),
     mesaId: texto(registro, ['mesaId', 'mesa_id']),
     mesaCodigo: texto(registro, ['mesaCodigo', 'mesa_codigo']),
     mesaTitulo: texto(registro, ['mesaTitulo', 'mesa_titulo']),
+    mesaTipoEspacioId: numero(registro, ['mesaTipoEspacioId', 'mesa_tipo_espacio_id']),
+    mesaTipoEspacio: texto(registro, ['mesaTipoEspacio', 'mesa_tipo_espacio']),
     demandaId: texto(registro, ['demandaId', 'demanda_id']),
     demandaCodigo: texto(registro, ['demandaCodigo', 'demanda_codigo']),
     demandaTexto: texto(registro, ['demandaTexto', 'demanda_texto']),
@@ -429,6 +461,7 @@ export function aCompromiso(bruto: unknown): Compromiso {
     anuladoPor: texto(registro, ['anuladoPor', 'anulado_por']),
     anuladoPorNombre: texto(registro, ['anuladoPorNombre', 'anulado_por_nombre']),
     anulacionId: texto(registro, ['anulacionId', 'anulacion_id']),
+    ultimaActualizacion: texto(registro, ['ultimaActualizacion', 'ultima_actualizacion']),
     clasificacion: numero(registro, ['clasificacion']) ?? 1,
     hitos: lista(registro, ['hitos']).map(aHito),
     proximoHito: aProximoHito(leer(registro, ['proximoHito', 'proximo_hito'])),
@@ -485,6 +518,93 @@ export function etiquetaFuente(fuente: FuenteCompromiso | null | undefined): str
 
 /** Estado de cumplimiento legible que ofrece la versión ampliada. */
 export type EstadoCumplimiento = 'Cumplido' | 'No cumplido' | 'En proceso' | 'Por iniciar';
+
+/** Los cuatro estados del compromiso que pide el modelo de hitos. */
+export type EstadoCompromisoCuatro =
+  | 'Vigente_Pendiente'
+  | 'Vigente_Vencido'
+  | 'Cumplido'
+  | 'Desestimado';
+
+/** Los cuatro estados de un hito en el modelo de seguimiento. */
+export type EstadoHitoCuatro = 'Pendiente' | 'Vencido' | 'Cumplido' | 'Desestimado';
+
+/**
+ * Estado del compromiso calculado a partir de sus hitos, con la regla
+ * ordenada del modelo: Desestimado → Cumplido → Vigente_Vencido →
+ * Vigente_Pendiente. Sin hitos queda Vigente_Pendiente.
+ */
+export function estadoCuatroDe(
+  compromiso: Pick<Compromiso, 'estado' | 'terminal' | 'hitos'>,
+): EstadoCompromisoCuatro {
+  const hitos = compromiso.hitos;
+  if (hitos.length > 0) {
+    const estados = hitos.map((hito) => estadoHitoCuatroDe(hito));
+    if (estados.every((estado) => estado === 'Desestimado')) return 'Desestimado';
+    if (
+      estados.every((estado) => estado === 'Cumplido' || estado === 'Desestimado') &&
+      estados.some((estado) => estado === 'Cumplido')
+    ) {
+      return 'Cumplido';
+    }
+    if (estados.some((estado) => estado === 'Vencido')) return 'Vigente_Vencido';
+    return 'Vigente_Pendiente';
+  }
+
+  if (compromiso.estado === 'Cumplido') return 'Cumplido';
+  if (compromiso.estado === 'Desestimado') return 'Desestimado';
+  return 'Vigente_Pendiente';
+}
+
+/** Etiqueta visible de los cuatro estados del compromiso. */
+export function etiquetaEstadoCuatro(estado: EstadoCompromisoCuatro): string {
+  switch (estado) {
+    case 'Vigente_Pendiente':
+      return 'Vigente pendiente';
+    case 'Vigente_Vencido':
+      return 'Vigente vencido';
+    case 'Cumplido':
+      return 'Cumplido';
+    case 'Desestimado':
+      return 'Desestimado';
+  }
+}
+
+/** Estado del hito en el vocabulario de cuatro estados. */
+export function estadoHitoCuatroDe(
+  hito: Pick<Hito, 'estado' | 'fecha' | 'terminal'>,
+): EstadoHitoCuatro {
+  if (hito.estado === 'Cumplido') return 'Cumplido';
+  if (hito.estado === 'Desestimado') return 'Desestimado';
+  if (hito.estado === 'Vencido') return 'Vencido';
+  if (hito.fecha && !hito.terminal && hito.fecha.slice(0, 10) < hoyIso()) {
+    return 'Vencido';
+  }
+  return 'Pendiente';
+}
+
+/** Avance del compromiso: cumplidos ÷ hitos no desestimados × 100. */
+export function progresoHitosDe(hitos: readonly Pick<Hito, 'estado'>[]): number {
+  const validos = hitos.filter((hito) => hito.estado !== 'Desestimado');
+  if (validos.length === 0) return 0;
+  const cumplidos = validos.filter((hito) => hito.estado === 'Cumplido').length;
+  return Math.round((cumplidos / validos.length) * 100);
+}
+
+/** Cantidad de hitos vencidos (fecha pasada y no terminales). */
+export function hitosVencidosDe(
+  hitos: readonly Pick<Hito, 'estado' | 'fecha' | 'terminal'>[],
+): number {
+  return hitos.filter((hito) => estadoHitoCuatroDe(hito) === 'Vencido').length;
+}
+
+function hoyIso(): string {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
 
 /**
  * Regla de derivación del estado de cumplimiento (sólo con datos que la API ya
@@ -889,4 +1009,4 @@ export function aHistorialCompromiso(bruto: unknown): HistorialCompromiso {
  * `shared/formato-fecha.ts` y se reexportan para no romper los imports que ya
  * apuntaban a este mapeo.
  */
-export { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
+export { formatearFecha, formatearFechaHora, formatearFechaLarga } from '../../shared/formato-fecha';

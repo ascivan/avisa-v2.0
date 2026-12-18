@@ -5,11 +5,29 @@ import {
   queryParams,
   requireSession,
 } from "@/lib/db/http";
-import { getCommitmentsEstadisticas } from "@/lib/db/repos/commitments";
+import {
+  getCommitmentsEstadisticas,
+  type CommitmentListQuery,
+} from "@/lib/db/repos/commitments";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const FILTERS = [
+  "q",
+  "caso",
+  "mesa",
+  "estado",
+  "unidad",
+  "tipo",
+  "nivelGobierno",
+  "atiendeGenero",
+  "region",
+  "tematica",
+  "tab",
+  "origen",
+] as const;
 
 /**
  * Estadísticas de compromisos (Guía §8.3.2 / C1).
@@ -26,16 +44,29 @@ export const dynamic = "force-dynamic";
  * `soloMesas=1` limita los agregados a los compromisos cuyo caso está enlazado
  * a una mesa de diálogo (`core.mesas_dialogo.caso_id`, migración 81). Mismo
  * contrato que en `GET /api/v1/commitments`; sin el parámetro no cambia nada.
+ * El resto de filtros del listado (`q`, `region`, `tematica`, `tab`, `origen`,
+ * `unidad`, `tipo`, `mesa`, `estado`, `nivelGobierno`, `atiendeGenero`) se
+ * aceptan con el mismo nombre para que la franja de resumen respete los
+ * filtros activos.
  */
 export async function GET(request: Request) {
   try {
     const session = requireSession(request);
+    const params = queryParams(request);
 
-    const soloMesas = leerBooleano(queryParams(request).get("soloMesas"));
+    const soloMesas = leerBooleano(params.get("soloMesas"));
+    const filtros: CommitmentListQuery = {};
+    for (const key of FILTERS) {
+      const value = params.get(key)?.trim();
+      if (value) filtros[key] = value;
+    }
+    if (leerBooleano(params.get("excluir_terminales"))) {
+      filtros.excluirTerminales = true;
+    }
 
     const estadisticas = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => getCommitmentsEstadisticas(client, { soloMesas }),
+      (client) => getCommitmentsEstadisticas(client, { soloMesas, filtros }),
     );
 
     return jsonOk(estadisticas);

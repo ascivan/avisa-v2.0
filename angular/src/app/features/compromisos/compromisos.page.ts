@@ -47,17 +47,23 @@ import {
 import {
   ESTADOS_COMPROMISO,
   TIPOS_COMPROMISO,
+  aCatalogosCompromiso,
   aCompromiso,
   aDetalleCompromiso,
   estadoCumplimientoDe,
+  estadoCuatroDe,
+  etiquetaEstadoCuatro,
   etiquetaNivelGobierno,
   etiquetaPuntoFocal,
   formatearFecha,
   formatearFechaHora,
   avanceHitosDe,
+  hitosVencidosDe,
+  progresoHitosDe,
   resolverVencimiento,
   situacionDe,
   type Compromiso,
+  type CatalogosCompromiso,
   type EstadoCumplimiento,
   type EstadoHito,
   type Hito,
@@ -65,11 +71,13 @@ import {
   type ResolucionVencimiento,
   type Situacion,
 } from './compromiso.mapeo';
+import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
 import { CompromisosFranjaComponent } from './compromisos-franja.component';
 import { CompromisosGraficosComponent } from './compromisos-graficos.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
 import { MatrizEquipoComponent } from './matriz-equipo.component';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 
 type FiltrosCompromisos = {
@@ -84,6 +92,14 @@ type FiltrosCompromisos = {
   atiendeGenero: string;
   /** Siglas de la unidad orgánica responsable; vacío = todas. */
   unidad: string;
+  /** Región heredada del caso; vacío = todas. */
+  region: string;
+  /** Temática del compromiso; vacío = todas. */
+  tematica: string;
+  /** Pestaña del listado: vigentes, cumplidos, desestimados o todos. */
+  tab: string;
+  /** Origen derivado del tipo de espacio: espacio o mesa. */
+  origen: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
   ver: VerRegistros;
@@ -236,6 +252,7 @@ function totalDe(bruto: unknown): number {
     IconoComponent,
     PaginacionComponent,
     CompromisoPanelComponent,
+    CompartirFormularioComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
     CompromisosFranjaComponent,
@@ -442,6 +459,48 @@ function totalDe(bruto: unknown): number {
     .celda-avance {
       color: var(--muted);
       font-size: 12.5px;
+    }
+    .celda-estado-cuatro {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+      white-space: normal;
+    }
+    .estado-cuatro-texto {
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .estado-cuatro-barra {
+      display: block;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .estado-cuatro-barra i {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: var(--green);
+    }
+    .celda-estado-cuatro small {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .estado-cuatro-vencidos {
+      color: var(--red);
+    }
+    .celda-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: normal;
+    }
+    .celda-area small {
+      color: var(--muted);
+      font-size: 11.5px;
     }
     /* La franja dejó el bloque de redacción: ahora acompaña al resumen de hitos. */
     .celda-hitos {
@@ -725,6 +784,59 @@ export class CompromisosPage {
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
 
+  /** Modal para generar un enlace de formulario de avance. */
+  readonly compartirAbierto = signal(false);
+
+  /** Regiones del catálogo INEI para el filtro y el modal de compartir. */
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+
+  /** Pestañas del listado: Vigentes · Cumplidos · Desestimados · Todos. */
+  readonly tabs = [
+    { valor: '', etiqueta: 'Todos' },
+    { valor: 'vigentes', etiqueta: 'Vigentes' },
+    { valor: 'cumplidos', etiqueta: 'Cumplidos' },
+    { valor: 'desestimados', etiqueta: 'Desestimados' },
+  ] as const;
+
+  /** Catálogos para los filtros de área y temática y para el modal de compartir. */
+  private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
+    fuente: () => urlApi('/v1/catalogs'),
+    esquema: aCatalogosCompromiso,
+  });
+
+  readonly unidades = computed(() => this.catalogoRecurso.valor()?.unidades ?? []);
+  readonly tematicas = computed(() => this.catalogoRecurso.valor()?.tematicas ?? []);
+
+  /** Filtros activos que se copian al formulario compartido. */
+  readonly filtrosCompartir = computed(() =>
+    parametrosConValor({
+      q: this.filtros().q,
+      estado: this.filtros().estado,
+      tipo: this.filtros().tipo,
+      mesa: this.filtros().mesa,
+      unidad: this.filtros().unidad,
+      region: this.filtros().region,
+      tematica: this.filtros().tematica,
+      tab: this.filtros().tab,
+      origen: this.filtros().origen,
+    }),
+  );
+
+  /** Enlaces de descarga directa de los reportes Excel del listado. */
+  readonly urlAnexo14Xlsx = computed(() =>
+    urlConParametros(urlApi('/v1/export/anexo-14'), {
+      formato: 'xlsx',
+      ...this.filtrosExportacion(),
+    }),
+  );
+
+  readonly urlReporteMensualXlsx = computed(() =>
+    urlConParametros(urlApi('/v1/export/reporte-mensual'), {
+      formato: 'xlsx',
+      ...this.filtrosExportacion(),
+    }),
+  );
+
   /** Aviso posterior a un alta correcta. */
   readonly avisoCreacion = signal<string | null>(null);
 
@@ -742,11 +854,16 @@ export class CompromisosPage {
     compromiso: (compromiso) => compromiso.accion,
     caso: (compromiso) => compromiso.casoCodigo,
     unidad: (compromiso) => compromiso.unidad,
+    area: (compromiso) => compromiso.unidad,
+    region: (compromiso) => compromiso.region,
+    tipo: (compromiso) => compromiso.tipo,
+    tematica: (compromiso) => compromiso.tematica,
     puntoFocal: (compromiso) => etiquetaPuntoFocal(compromiso),
     redaccion: (compromiso) => compromiso.accion,
     fuente: (compromiso) => compromiso.documentoOrigenId,
     fecha: (compromiso) => compromiso.fechaInicio,
     estado: (compromiso) => compromiso.estado,
+    estadoCuatro: (compromiso) => estadoCuatroDe(compromiso),
     // Ordenar por el mismo valor que pinta la columna «Estado de cumplimiento».
     cumplimiento: (compromiso) => estadoCumplimientoDe(compromiso),
     plazo: (compromiso) => resolverVencimiento(compromiso).fecha,
@@ -813,33 +930,12 @@ export class CompromisosPage {
    * derivado de cumplimiento.
    */
   readonly columnasListado: readonly ColumnaTabla[] = [
-    { clave: 'redaccion', titulo: 'Redacción', ordenable: true },
-    {
-      clave: 'fuente',
-      titulo: 'Fuente',
-      ordenable: true,
-      // El listado sólo trae el id del documento de origen; el título completo
-      // se ve en la versión ampliada. No se inventa el nombre del documento.
-      formato: (valor) => (valor ? 'Documento de origen' : '—'),
-    },
-    {
-      clave: 'fecha',
-      titulo: 'Fecha',
-      ordenable: true,
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-    },
-    {
-      clave: 'unidad',
-      titulo: 'Oficina responsable',
-      ordenable: true,
-    },
-    { clave: 'cumplimiento', titulo: 'Estado de cumplimiento', ordenable: true },
+    { clave: 'codigo', titulo: 'Código', ordenable: true },
+    { clave: 'region', titulo: 'Región', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
+    { clave: 'tipo', titulo: 'Tipo de compromiso', ordenable: true },
+    { clave: 'estadoCuatro', titulo: 'Estado', ordenable: true },
+    { clave: 'area', titulo: 'Área responsable', ordenable: true },
   ];
 
   /**
@@ -935,6 +1031,10 @@ export class CompromisosPage {
         nivelGobierno: params.get('nivelGobierno') ?? '',
         atiendeGenero: params.get('atiendeGenero') ?? '',
         unidad: params.get('unidad') ?? '',
+        region: params.get('region') ?? '',
+        tematica: params.get('tematica') ?? '',
+        tab: params.get('tab') ?? '',
+        origen: params.get('origen') ?? '',
         vencidos: params.get('vencidos') === '1',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
       })),
@@ -950,6 +1050,10 @@ export class CompromisosPage {
         nivelGobierno: '',
         atiendeGenero: '',
         unidad: '',
+        region: '',
+        tematica: '',
+        tab: '',
+        origen: '',
         vencidos: false,
         ver: 'activos',
       } satisfies FiltrosCompromisos,
@@ -973,6 +1077,11 @@ export class CompromisosPage {
       nivelGobierno: filtros.nivelGobierno,
       atiendeGenero: filtros.atiendeGenero,
       unidad: filtros.unidad,
+      region: filtros.region,
+      tematica: filtros.tematica,
+      tab: filtros.tab,
+      origen: filtros.origen,
+      mesa: filtros.mesa,
     };
 
     if (this.vistaCalendario()) {
@@ -1046,6 +1155,10 @@ export class CompromisosPage {
         nivelGobierno: filtros.nivelGobierno,
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
+        region: filtros.region,
+        tematica: filtros.tematica,
+        tab: filtros.tab,
+        origen: filtros.origen,
         // El modo mesas acota el listado a compromisos con espacio de diálogo.
         soloMesas: this.vistaMesas() ? '1' : '',
         // «Vencidos» es el mismo corte que usa el semáforo de la fila:
@@ -1113,6 +1226,10 @@ export class CompromisosPage {
           nivelGobierno: filtros.nivelGobierno,
           atiendeGenero: filtros.atiendeGenero,
           unidad: filtros.unidad,
+          region: filtros.region,
+          tematica: filtros.tematica,
+          tab: filtros.tab,
+          origen: filtros.origen,
           soloMesas: this.vistaMesas() ? '1' : '',
           vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
           ...extra,
@@ -1199,6 +1316,10 @@ export class CompromisosPage {
         nivelGobierno: filtros.nivelGobierno,
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
+        region: filtros.region,
+        tematica: filtros.tematica,
+        tab: filtros.tab,
+        origen: filtros.origen,
       });
     },
     esquema: (bruto) => {
@@ -1236,6 +1357,10 @@ export class CompromisosPage {
         nivelGobierno: filtros.nivelGobierno,
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
+        region: filtros.region,
+        tematica: filtros.tematica,
+        tab: filtros.tab,
+        origen: filtros.origen,
       });
     },
     esquema: (bruto) => {
@@ -1375,6 +1500,55 @@ export class CompromisosPage {
 
   filtrarMesa(evento: Event): void {
     void this.actualizar({ mesa: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRegion(evento: Event): void {
+    void this.actualizar({ region: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarTematica(evento: Event): void {
+    void this.actualizar({ tematica: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarOrigen(evento: Event): void {
+    void this.actualizar({ origen: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarUnidad(evento: Event): void {
+    void this.actualizar({ unidad: this.valorDe(evento), pagina: 1 });
+  }
+
+  cambiarTab(tab: string): void {
+    void this.actualizar({ tab, pagina: 1 });
+  }
+
+  /** Selector de vistas Lista · Indicadores. */
+  cambiarVista(vista: 'lista' | 'indicadores'): void {
+    this.cambiarModo(vista === 'lista' ? 'tabla' : 'estadisticas');
+  }
+
+  abrirCompartir(): void {
+    if (!this.puedeRegistrar()) return;
+    this.compartirAbierto.set(true);
+  }
+
+  cerrarCompartir(): void {
+    this.compartirAbierto.set(false);
+  }
+
+  /** Estado del compromiso en el modelo de cuatro estados. */
+  estadoCuatro(compromiso: Compromiso): string {
+    return etiquetaEstadoCuatro(estadoCuatroDe(compromiso));
+  }
+
+  /** Porcentaje de avance: cumplidos ÷ hitos no desestimados × 100. */
+  progreso(compromiso: Compromiso): number {
+    return progresoHitosDe(compromiso.hitos);
+  }
+
+  /** Cantidad de hitos vencidos del compromiso. */
+  hitosVencidos(compromiso: Compromiso): number {
+    return hitosVencidosDe(compromiso.hitos);
   }
 
   /** Quita el filtro de oficina que pudo llegar desde el ranking de la franja. */
@@ -1852,6 +2026,10 @@ export class CompromisosPage {
         nivelGobierno: siguiente.nivelGobierno || null,
         atiendeGenero: siguiente.atiendeGenero || null,
         unidad: siguiente.unidad || null,
+        region: siguiente.region || null,
+        tematica: siguiente.tematica || null,
+        tab: siguiente.tab || null,
+        origen: siguiente.origen || null,
         vencidos: siguiente.vencidos ? '1' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
       },

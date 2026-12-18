@@ -559,19 +559,19 @@ export function construirAnexo17(reporte: ReporteListItem): DocumentoAnexo {
  * ------------------------------------------------------------------------- */
 
 const COLUMNAS_ANEXO_14 = [
-  { titulo: "Código de Compromiso", ancho: 2.2, tipo: "codigo" },
-  { titulo: "Código de Caso", ancho: 1.7, tipo: "codigo" },
+  { titulo: "Código de Compromiso", ancho: 3.0, tipo: "codigo" },
+  { titulo: "Código de Caso", ancho: 2.4, tipo: "codigo" },
   { titulo: "Región", ancho: 1.2 },
   { titulo: "Provincia", ancho: 1.2 },
   { titulo: "Distrito", ancho: 1.2 },
   { titulo: "Alcance Geográfico", ancho: 1.2 },
-  { titulo: "Documento de Origen", ancho: 1.7 },
+  { titulo: "Documento de Origen", ancho: 1.6 },
   { titulo: "Fecha inicio", ancho: 1, tipo: "fecha" },
   { titulo: "Temática", ancho: 1.5 },
-  { titulo: "Acciones / Compromisos / Acuerdos", ancho: 3.4 },
+  { titulo: "Acciones / Compromisos / Acuerdos", ancho: 2.7 },
   { titulo: "Área Responsable / Punto Focal", ancho: 1.5 },
   { titulo: "Código de Hito", ancho: 2.2, tipo: "codigo" },
-  { titulo: "Hitos", ancho: 3.2 },
+  { titulo: "Hitos", ancho: 2.5 },
   { titulo: "Estado de Hitos", ancho: 1.2 },
 ] as const;
 

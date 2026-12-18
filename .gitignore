@@ -12,7 +12,7 @@ listas/
 # Environment variables
 .env*.local
 logs/
-
+entrada/
 # Entorno local de PostgreSQL (ver .env.example)
 .env
 

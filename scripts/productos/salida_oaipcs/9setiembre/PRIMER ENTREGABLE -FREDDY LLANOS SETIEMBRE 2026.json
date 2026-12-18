@@ -1,0 +1,352 @@
+{
+  "carpeta": "9setiembre",
+  "pdf": "PRIMER ENTREGABLE -FREDDY LLANOS SETIEMBRE 2026.pdf",
+  "paginas_utiles": 82,
+  "total_paginas": 87,
+  "reportes_extraidos": [],
+  "tablas_declaradas": [
+    {
+      "pagina": 17,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "6",
+          "01/09/2026",
+          "Puno",
+          "Reunión virtual para revisar avances de compromisos establecidos\nen el Acta de fecha 09/06/2026 y articular intervención ante reunión\nconvocada por DIREPRO Puno.",
+          "OAIPCS; DIREPRO Puno; especialistas\ndel sector.",
+          "Principal"
+        ],
+        [
+          "7",
+          "ago-26",
+          "Puno /\nPomata",
+          "Pérdida de producción de trucha en el sector El Faro, distrito de\nPomata, por oleajes que afectaron jaulas acuícolas en el lago\nTiticaca.",
+          "Productores truchícolas de Pomata;\nDIREPRO Puno; entidades\ncompetentes.",
+          "Principal"
+        ],
+        [
+          "8",
+          "26-27/08/2026",
+          "Arequipa /\nCocachacra",
+          "Solicitud de pescadores camaroneros del río Tambo para instalar una\nmesa técnica descentralizada en Cocachacra.",
+          "Asociaciones de pescadores\ncamaroneros; PRODUCE; DIREPRO\nArequipa; GORE Arequipa.",
+          "Principal"
+        ],
+        [
+          "9",
+          "01/09/2026",
+          "Moquegua /\nIlo",
+          "Afectación económica a pescadores no embarcados, buzos y\nmariscadores por incremento de temperatura del mar.",
+          "Asociación de Pescadores No\nEmbarcados del Puerto de Ilo; buzos;\nmariscadores.",
+          "Principal"
+        ],
+        [
+          "10",
+          "04/09/2026",
+          "Moquegua /\nIlo",
+          "Pedido de aceleración de obras en el Muelle N° 2 del\nDesembarcadero Pesquero Artesanal de Ilo.",
+          "SUPABCPI – Ilo; FONDEPES; GORE\nMoquegua; PRODUCE.",
+          "Principal"
+        ],
+        [
+          "11",
+          "07/09/2026",
+          "Tacna /\nMorro Sama",
+          "Alerta vinculada a pescadores artesanales de Morro Sama,\nfiscalización regional, cuestionamientos a DIREPRO Tacna y\nsituación del DPA.",
+          "Asociación de Pescadores\nArtesanales Miguel Grau – Morro\nSama; DIREPRO Tacna; autoridades\nregionales.",
+          "Principal / por\nvalidar"
+        ],
+        [
+          "12",
+          "28/08/2026",
+          "Lima /\nChorrillos",
+          "Jornada multisectorial de asistencia a comerciantes afectados en\nmercados de Chorrillos.",
+          "OAIPCS; PRODUCE; Salud; SENASA;\nINDECI; Municipalidad de Chorrillos;\ncomerciantes.",
+          "Complementaria\nfuerte"
+        ]
+      ]
+    },
+    {
+      "pagina": 27,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "N°",
+          "Región /\námbito",
+          "Caso\nvinculado",
+          "Pedido, acuerdo o compromiso reportado",
+          "Actor solicitante o vinculado",
+          "Estado de seguimiento"
+        ],
+        [
+          "1",
+          "Macro\nRegión\nSur",
+          "Pescadore\ns\nartesanale\ns del sur",
+          "Plazo reportado de 45 días para que el ministro de la\nProducción retorne con respuestas técnicas frente a las\ndemandas planteadas.",
+          "Pescadores artesanales de\nArequipa, Moquegua y\nTacna; PRODUCE.",
+          "En seguimiento\npreventivo."
+        ],
+        [
+          "2",
+          "Macro\nRegión\nSur",
+          "Recurso\npota",
+          "Pedido de cuota diferenciada de pota y revisión del\ntratamiento del recurso para la Macro Región Sur.",
+          "Gremios pesqueros\nartesanales, OSPAS y\npescadores de Matarani/Ilo.",
+          "En seguimiento /\nrequiere respaldo\ntécnico."
+        ],
+        [
+          "3",
+          "Macro\nRegión\nSur",
+          "Recurso\nperico",
+          "Pedido de atención sobre la problemática del recurso perico y\ncondiciones de aprovechamiento para pescadores\nartesanales.",
+          "Organizaciones pesqueras\nartesanales.",
+          "En seguimiento."
+        ],
+        [
+          "4",
+          "Macro\nRegión\nSur",
+          "Ordenamie\nnto\npesquero",
+          "Pedido vinculado a macrorregionalización de recursos,\nsistema satelital, escasez de especies y reglamentación de la\nLey N° 31749.",
+          "Dirigentes y bases\npesqueras de la Macro\nRegión Sur.",
+          "En seguimiento\npreventivo."
+        ],
+        [
+          "5",
+          "Puno",
+          "Compromis\nos Acta\n09/06/2026",
+          "Revisión de avances de compromisos establecidos en el Acta\nde fecha 09 de junio de 2026, en coordinación con DIREPRO\nPuno.",
+          "OAIPCS, DIREPRO Puno y\nactores vinculados al caso.",
+          "En revisión y\narticulación."
+        ],
+        [
+          "6",
+          "Puno /\nPomata",
+          "Productore\ns\ntruchícolas\nafectados",
+          "Pedido de atención a productores afectados por pérdida de\ntrucha en jaulas acuícolas, incluyendo asistencia técnica,\nfinanciamiento, seguro acuícola e infraestructura de\nprotección.",
+          "Productores truchícolas del\nsector El Faro, distrito de\nPomata.",
+          "Alerta acuícola sujeta a\nseguimiento."
+        ]
+      ]
+    },
+    {
+      "pagina": 32,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "N°",
+          "Región /",
+          "",
+          "Caso o alerta",
+          "Estatus actualizado",
+          "Nivel de riesgo",
+          "Criticidad"
+        ],
+        [
+          null,
+          "ámbito",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "1",
+          "Macro\nRegión Sur",
+          null,
+          "Demandas de pescadores artesanales sobre cuota\ndiferenciada de pota, recurso perico,\nmacrorregionalización de recursos, sistema satelital,\nescasez de especies y reglamentación de la Ley N°\n31749.",
+          "En seguimiento\npreventivo. Se reportó\nplazo de 45 días para\nrespuestas técnicas y\npersistencia de malestar\ngremial.",
+          "Medio-alto",
+          "Alta"
+        ],
+        [
+          "2",
+          "Moquegua /\nIlo",
+          null,
+          "Balance de dirigentes pesqueros de la Macro Región\nSur sobre ausencia de avances concretos.",
+          "Alerta activa. Las bases\nacordaron respetar el\nplazo reportado, pero\npodrían evaluar nuevas\nmedidas si no reciben\nrespuestas definitivas.",
+          "Medio-alto",
+          "Alta"
+        ],
+        [
+          "3",
+          "Arequipa /\nMatarani",
+          null,
+          "Pedido de cuota diferenciada de pota y seguimiento a\ncompromisos reportados para noviembre.",
+          "En seguimiento. Requiere\nrespaldo técnico y\nactualización de avances\npor el área competente.",
+          "Medio",
+          "Media-alta"
+        ],
+        [
+          "4",
+          "Puno",
+          null,
+          "Seguimiento de compromisos vinculados al Acta de\nfecha 09/06/2026 y coordinación con DIREPRO Puno.",
+          "En revisión y articulación\ninstitucional.",
+          "Medio",
+          "Media"
+        ],
+        [
+          "5",
+          "Puno /\nPomata",
+          null,
+          "Afectación a productores truchícolas por pérdida de\nproducción de trucha debido a oleajes en el lago\nTiticaca.",
+          "Nueva alerta acuícola.\nRequiere evaluación de\ndaños, asistencia técnica\ny coordinación\ninstitucional.",
+          "Medio-alto",
+          "Alta"
+        ],
+        [
+          "6",
+          "Arequipa /\nCocachacra",
+          null,
+          "Solicitud de mesa técnica descentralizada de\ncamaroneros del río Tambo.",
+          "Pedido formal sujeto a\ncoordinación institucional.",
+          "Medio",
+          "Media-alta"
+        ],
+        [
+          "7",
+          "Moquegua /\nIlo",
+          null,
+          "Afectación económica a pescadores no embarcados,\nbuzos y mariscadores por incremento de temperatura\ndel mar.",
+          "En monitoreo preventivo.",
+          "Medio",
+          "Media"
+        ]
+      ]
+    },
+    {
+      "pagina": 41,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "5",
+          "Puno /\nDIREPRO",
+          "Articulación\ninstitucional para\nseguimiento de\ncompromisos.",
+          "Revisar avances del Acta de fecha\n09/06/2026 y coordinar la intervención\ndel sector ante espacios convocados\npor DIREPRO Puno.",
+          "En revisión."
+        ],
+        [
+          "6",
+          "Puno /\nPomata",
+          "Atención preventiva a\nproductores acuícolas\nafectados.",
+          "Proponer coordinación con DIREPRO\nPuno y entidades competentes para\nevaluar daños, asistencia técnica,\nfinanciamiento, seguro acuícola e\ninfraestructura de protección.",
+          "Propuesta."
+        ],
+        [
+          "7",
+          "Arequipa /\nCocachacra",
+          "Instalación de espacio\nde diálogo territorial.",
+          "Evaluar la instalación de una mesa\ntécnica descentralizada para atender\nla problemática de los camaroneros\ndel río Tambo.",
+          "Pedido\nformal en\nseguimiento."
+        ],
+        [
+          "8",
+          "Moquegua /\nDPA Ilo",
+          "Seguimiento de\ninfraestructura\npesquera.",
+          "Coordinar información sobre el estado\ndel convenio, cronograma y avances\nde obras del Muelle N° 2 del DPA Ilo.",
+          "En\nseguimiento."
+        ],
+        [
+          "9",
+          "Tacna /\nMorro Sama",
+          "Monitoreo y contraste\ninstitucional.",
+          "Mantener seguimiento a las alertas\nsobre fiscalización pesquera, ingreso\nde embarcaciones de menor escala y\nsituación del DPA.",
+          "En\nmonitoreo."
+        ],
+        [
+          "10",
+          "Lima /\nChorrillos",
+          "Acción multisectorial\nde gestión social.",
+          "Desarrollar y sistematizar la jornada\nde asistencia a comerciantes\nafectados en mercados de Chorrillos.",
+          "Implementa\nda /\npendiente de\nreporte."
+        ]
+      ]
+    },
+    {
+      "pagina": 45,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "7",
+          "Sistematización de\nindicadores de control y\navance.",
+          "Se cuantificaron regiones\nintervenidas, casos\npriorizados, alertas, pedidos,\ncompromisos reportados y\nniveles de riesgo.",
+          "Permite medir el avance\ndel seguimiento y sustentar\nla toma de decisiones."
+        ]
+      ]
+    },
+    {
+      "pagina": 57,
+      "tabla_idx": 0,
+      "filas": [
+        [
+          "Caso priorizado",
+          "Pedido / compromiso identificado",
+          "Estado",
+          "Nivel de riesgo",
+          "Indicador relacionado",
+          "Acción pendiente"
+        ],
+        [
+          "Macro Región Sur –\npescadores artesanales",
+          "Atención a demandas sobre cuota diferenciada de\npota, recurso perico, macrorregionalización de\nrecursos, sistema satelital, escasez de especies y\nreglamentación de la Ley N° 31749.",
+          "En seguimiento\npreventivo",
+          "Medio-alto",
+          "Caso con alerta activa y\nactores organizados",
+          "Consolidar pedidos,\ncoordinar respuestas\ntécnicas y actualizar estado\ndel plazo reportado de 45\ndías."
+        ],
+        [
+          "Balance gremial en Ilo",
+          "Bases pesqueras acuerdan respetar plazo de 45\ndías, pero advierten que podrían evaluar nuevas\nmedidas si no reciben respuestas definitivas.",
+          "Alerta activa",
+          "Medio-alto",
+          "Riesgo de posible\nescalamiento social",
+          "Mantener monitoreo\npreventivo y registrar\nnuevos pronunciamientos\nde las bases."
+        ],
+        [
+          "Recurso pota / OSPAS /\nMatarani",
+          "Pedido de cuota diferenciada de pota y revisión\ndel ordenamiento del recurso.",
+          "En seguimiento",
+          "Medio",
+          "Pedido sectorial recurrente",
+          "Coordinar con áreas\ntécnicas competentes y\nregistrar avances o\nrespuestas emitidas."
+        ],
+        [
+          "Puno – Acta 09/06/2026",
+          "Revisión de avances de compromisos\nestablecidos en acta y coordinación con DIREPRO\nPuno.",
+          "En revisión y\narticulación",
+          "Medio",
+          "Compromiso con\nseguimiento activo",
+          "Actualizar avances,\nresponsables, plazos y\nmedios de verificación\ndisponibles."
+        ],
+        [
+          "Puno / Pomata –\nproductores truchícolas",
+          "Atención a productores afectados por pérdida de\nproducción de trucha por oleajes en el lago\nTiticaca.",
+          "Nueva alerta acuícola",
+          "Medio-alto",
+          "Afectación económica\ndirecta",
+          "Coordinar evaluación de\ndaños, asistencia técnica,\nfinanciamiento, seguro\nacuícola e infraestructura\nde protección."
+        ],
+        [
+          "Arequipa / Cocachacra –\ncamaroneros del río\nTambo",
+          "Solicitud de mesa técnica descentralizada para\nabordar problemática del sector camaronero\nartesanal.",
+          "Pedido formal en\nseguimiento",
+          "Medio",
+          "Pedido de espacio de diálogo\nterritorial",
+          "Evaluar instalación de\nmesa técnica y definir\nentidades participantes."
+        ],
+        [
+          "Moquegua / Ilo –\npescadores no\nembarcados, buzos y\nmariscadores",
+          "Atención frente a afectación económica por\nincremento de temperatura del mar.",
+          "En monitoreo\npreventivo",
+          "Medio",
+          "Alerta por afectación\nproductiva",
+          "Contrastar información con\nentidades competentes y\nevaluar ruta de atención."
+        ]
+      ]
+    }
+  ],
+  "reportes_unicos": 0,
+  "reportes_duplicados": 0
+}

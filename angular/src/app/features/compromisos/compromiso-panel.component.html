@@ -9,10 +9,31 @@
   >
     <header class="drawer-head">
       <div>
-        <p class="micro-label">{{ modoAlta() ? 'Nuevo compromiso' : cabecera().codigo }}</p>
-        <h2 id="panel-compromiso-titulo">
-          {{ modoAlta() ? 'Registrar compromiso' : cabecera().accion }}
-        </h2>
+        @if (modoAlta()) {
+          <p class="micro-label">Nuevo compromiso</p>
+          <h2 id="panel-compromiso-titulo">Registrar compromiso</h2>
+        } @else {
+          <div class="panel-badges">
+            <span
+              class="badge badge-estado"
+              [class.commit-cumplido]="estadoCuatro() === 'Cumplido'"
+              [class.commit-paralizado]="estadoCuatro() === 'Desestimado'"
+            >
+              {{ etiquetaEstadoCuatro(estadoCuatro()) }}
+            </span>
+            <span class="badge">Área responsable: {{ cabecera().unidad || '—' }}</span>
+            <span class="badge">
+              Tipo de espacio: {{ cabecera().mesaTipoEspacio || '—' }}
+              @if (cabecera().mesaCodigo) {
+                · {{ cabecera().mesaCodigo }}
+              }
+            </span>
+            <a class="badge badge-enlace" [routerLink]="enlaceEspacio()">Ver expediente</a>
+          </div>
+          <p class="micro-label">Redacción</p>
+          <h2 id="panel-compromiso-titulo">{{ cabecera().accion }}</h2>
+          <p class="micro-label">{{ cabecera().codigo }}</p>
+        }
       </div>
       <div class="panel-cabecera-acciones">
         @if (!formularioVisible()) {
@@ -83,6 +104,65 @@
             <span class="due-state due-vencido">Vencido</span>
           }
         </div>
+
+        <section class="detail-section" aria-labelledby="contexto-compromiso">
+          <h3 id="contexto-compromiso">Metadatos y contexto</h3>
+          <div class="detail-data-row">
+            <div>
+              <span>Región</span>
+              <strong>{{ cabecera().region || '—' }}</strong>
+            </div>
+            <div>
+              <span>Tipo de compromiso</span>
+              <strong>{{ cabecera().tipo }}</strong>
+            </div>
+            <div>
+              <span>Última actualización</span>
+              <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
+            </div>
+          </div>
+
+          <div class="panel-linea">
+            <span class="form-label">Demanda que atiende</span>
+            @if (cabecera().casoId) {
+              <a [routerLink]="['/casos', cabecera().casoId]">{{ etiquetaDemanda(cabecera()) }}</a>
+            } @else {
+              <span>{{ etiquetaDemanda(cabecera()) }}</span>
+            }
+          </div>
+
+          <div class="panel-evento-form">
+            <h4>Nueva actualización</h4>
+            <div class="form-field">
+              <label class="form-label" for="actualizacion-detalle">
+                Detalle de la actualización
+              </label>
+              <textarea
+                id="actualizacion-detalle"
+                class="form-textarea"
+                rows="2"
+                [value]="actualizacionTexto()"
+                (input)="actualizarActualizacionTexto($event)"
+              ></textarea>
+            </div>
+            @if (!puedeModificar()) {
+              <p class="form-hint">
+                Sólo lectura: su rol no puede registrar actualizaciones.
+              </p>
+            }
+            @if (actualizacionError(); as errorActualizacion) {
+              <p class="form-error" role="alert">{{ errorActualizacion }}</p>
+            }
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="actualizacionGuardando() || !puedeModificar()"
+              (click)="registrarActualizacion()"
+            >
+              {{ actualizacionGuardando() ? 'Registrando…' : 'Registrar actualización' }}
+            </button>
+          </div>
+        </section>
 
         <section class="detail-section" aria-labelledby="datos-compromiso">
           <h3 id="datos-compromiso">Datos del compromiso</h3>
@@ -228,6 +308,31 @@
               </dl>
             </div>
           }
+        </section>
+
+        <section class="detail-section" aria-labelledby="espacio-dialogo">
+          <details class="panel-plegable">
+            <summary id="espacio-dialogo">Datos del espacio de diálogo</summary>
+            <dl class="criterios-lista">
+              <div>
+                <dt>Nivel de gobierno</dt>
+                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
+              </div>
+              <div>
+                <dt>Lugar</dt>
+                <dd>{{ cabecera().region || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Actores involucrados</dt>
+                <dd>
+                  <p class="form-hint">
+                    El detalle del compromiso no incluye los actores vinculados al caso.
+                  </p>
+                  <a class="button-secondary" [routerLink]="enlaceActores()">Ver en Actores</a>
+                </dd>
+              </div>
+            </dl>
+          </details>
         </section>
 
         <section class="detail-section" aria-labelledby="adjuntos-compromiso">
@@ -377,7 +482,7 @@
                   <p class="panel-aviso" role="alert">{{ avisoVencimiento }}</p>
                 } @else if (proximoHito(); as siguienteHito) {
                   <p class="form-hint">
-                    Vacío: se usará la fecha del próximo hito ({{ fechaTexto(siguienteHito.fecha) }}
+                    Vacío: se usará la fecha del próximo hito ({{ fechaLarga(siguienteHito.fecha) }}
                     ).
                   </p>
                 } @else {
@@ -626,7 +731,7 @@
               }}</strong>
               <span class="commit-status">{{ siguienteHito.estado }}</span>
             </p>
-            <p class="form-hint">Planificado para {{ fechaTexto(siguienteHito.fecha) }}.</p>
+            <p class="form-hint">Planificado para {{ fechaLarga(siguienteHito.fecha) }}.</p>
           } @else {
             <p class="form-hint">Sin próximo hito con fecha.</p>
           }
@@ -636,133 +741,85 @@
           <div class="detail-section-title">
             <div>
               <h3 id="hitos-compromiso">Hitos</h3>
-              <p>Estados vigentes del Anexo 14.</p>
+              <p>Progreso {{ progresoHitos() }}% · {{ hitosVencidos() }} vencidos</p>
             </div>
           </div>
 
           @if (hitos().length === 0) {
             <p class="form-hint">Sin hitos registrados.</p>
           } @else {
-            <ol class="timeline">
+            <ul class="hitos-lista">
               @for (hito of hitos(); track hito.id) {
                 @let etiquetaActual = etiquetaHito(hito.codigo, hito.descripcion);
-                <li class="timeline-event">
-                  <span
-                    class="timeline-dot"
-                    [class.dot-validated]="hito.estado === 'Cumplido'"
-                    [class.dot-pending]="hito.estado !== 'Cumplido'"
-                  ></span>
-                  <div>
-                    <div class="timeline-meta">
-                      <strong class="hito-etiqueta" [attr.title]="etiquetaActual">{{
-                        etiquetaActual
-                      }}</strong>
-                      <time>{{ fechaTexto(hito.fecha) }}</time>
-                    </div>
-                    <div class="timeline-actions">
-                      <span
-                        class="commit-status"
-                        [class.commit-cumplido]="hito.estado === 'Cumplido'"
-                        [class.commit-paralizado]="
-                          hito.estado === 'Paralizado' || hito.estado === 'No cumplido'
-                        "
-                      >
-                        {{ hito.estado }}
-                      </span>
-                      @if (hito.terminal) {
-                        <span class="badge">Terminal</span>
-                      }
-                      @if (hito.validacion) {
-                        <span class="badge">Validación: {{ hito.validacion }}</span>
-                      }
-                      @if (hito.fechaReal) {
-                        <span class="badge badge-formal">
-                          Real: {{ fechaTexto(hito.fechaReal) }}
-                        </span>
-                      } @else if (hito.fechaRealTexto) {
-                        <span class="badge badge-formal">Real: {{ hito.fechaRealTexto }}</span>
-                      } @else {
-                        <span class="badge badge-unclassified">Sin fecha real</span>
-                      }
-                      @if (hito.fechaTexto && !hito.fecha) {
-                        <span class="badge badge-unclassified">{{ hito.fechaTexto }}</span>
-                      }
-                      @if (hito.responsableTexto && !puedeModificar()) {
-                        <span class="badge">Responsable: {{ hito.responsableTexto }}</span>
-                      }
-                      <button
-                        type="button"
-                        class="panel-hito-toggle"
-                        [attr.aria-expanded]="adjuntosHitoAbiertos(hito.id)"
-                        (click)="alternarAdjuntosHito(hito.id)"
-                      >
-                        {{ adjuntosHitoAbiertos(hito.id) ? 'Ocultar adjuntos' : 'Adjuntos' }}
-                      </button>
-                      @if (puedeModificar()) {
-                        <label class="hito-estado">
-                          <span class="sr-only">
-                            Cambiar estado del hito {{ codigoHito(hito.codigo) }}
-                          </span>
-                          <select
-                            class="form-select hito-select"
-                            [disabled]="hitoCambiando() === hito.id"
-                            (change)="cambiarEstadoHito(hito, $event)"
-                          >
-                            @for (estado of estadosHito; track estado) {
-                              <option [value]="estado" [selected]="estado === hito.estado">
-                                {{ estado }}
-                              </option>
-                            }
-                          </select>
-                        </label>
-                        <label class="hito-responsable">
-                          <span class="sr-only">
-                            Responsable del hito {{ codigoHito(hito.codigo) }}
-                          </span>
-                          <input
-                            class="form-input hito-responsable-input"
-                            type="text"
-                            maxlength="200"
-                            autocomplete="off"
-                            placeholder="Responsable"
-                            [value]="hito.responsableTexto ?? ''"
-                            [disabled]="hitoCambiando() === hito.id"
-                            (change)="cambiarResponsableHito(hito, $event)"
-                          />
-                        </label>
-                      }
-                    </div>
-                    @if (hito.descripcionEvidencia || hito.linkEvidencia) {
-                      <div class="panel-linea">
-                        <span class="form-label">Evidencia</span>
-                        @if (hito.descripcionEvidencia) {
-                          <span>{{ hito.descripcionEvidencia }}</span>
-                        }
-                        @if (hito.linkEvidencia; as enlaceEvidencia) {
-                          @if (esEnlace(enlaceEvidencia)) {
-                            <a [href]="enlaceEvidencia" target="_blank" rel="noopener">
-                              {{ enlaceEvidencia }}
-                            </a>
-                          } @else {
-                            <span>{{ enlaceEvidencia }}</span>
-                          }
-                        }
-                      </div>
-                    }
-                    @if (adjuntosHitoAbiertos(hito.id)) {
-                      <div class="panel-hito-adjuntos">
-                        <app-adjuntos-panel
-                          entidadTipo="hito"
-                          [entidadId]="hito.id"
-                          titulo="Adjuntos del hito"
-                          [editable]="puedeModificar()"
-                        />
-                      </div>
+                <li class="hito-fila">
+                  <div class="hito-campo hito-texto">
+                    <span class="hito-campo-etiqueta">Texto</span>
+                    <strong [attr.title]="etiquetaActual">{{
+                      hito.descripcion || etiquetaActual
+                    }}</strong>
+                  </div>
+                  <div class="hito-campo hito-area">
+                    <span class="hito-campo-etiqueta">Área encargada</span>
+                    @if (puedeModificar()) {
+                      <input
+                        class="form-input hito-responsable-input"
+                        type="text"
+                        maxlength="200"
+                        autocomplete="off"
+                        placeholder="Área encargada"
+                        [value]="hito.responsableTexto || cabecera().unidad || ''"
+                        [disabled]="hitoCambiando() === hito.id"
+                        (change)="cambiarResponsableHito(hito, $event)"
+                      />
+                    } @else {
+                      <span>{{ hito.responsableTexto || cabecera().unidad || '—' }}</span>
                     }
                   </div>
+                  <div class="hito-campo hito-estado">
+                    <span class="hito-campo-etiqueta">Estado</span>
+                    <select
+                      class="form-select hito-select"
+                      [disabled]="!puedeModificar() || hitoCambiando() === hito.id"
+                      (change)="cambiarEstadoHito(hito, $event)"
+                    >
+                      @for (estado of estadosHitoCuatro; track estado) {
+                        <option [value]="estado" [selected]="estado === estadoHitoCuatro(hito)">
+                          {{ estado }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="hito-campo hito-fecha">
+                    <span class="hito-campo-etiqueta">Actualizado</span>
+                    <time>{{ fechaLarga(hito.actualizadoEn ?? hito.fechaReal ?? hito.fecha) }}</time>
+                  </div>
+                  <div class="hito-campo hito-usuario">
+                    <span class="hito-campo-etiqueta">Usuario</span>
+                    <span>{{ hito.actualizadoPorNombre ?? '—' }}</span>
+                  </div>
+                  <div class="hito-campo hito-adjuntos">
+                    <button
+                      type="button"
+                      class="panel-hito-toggle"
+                      [attr.aria-expanded]="adjuntosHitoAbiertos(hito.id)"
+                      (click)="alternarAdjuntosHito(hito.id)"
+                    >
+                      {{ adjuntosHitoAbiertos(hito.id) ? 'Ocultar adjuntos' : 'Adjuntos' }}
+                    </button>
+                  </div>
+                  @if (adjuntosHitoAbiertos(hito.id)) {
+                    <div class="panel-hito-adjuntos hito-adjuntos-panel">
+                      <app-adjuntos-panel
+                        entidadTipo="hito"
+                        [entidadId]="hito.id"
+                        titulo="Adjuntos del hito"
+                        [editable]="puedeModificar()"
+                      />
+                    </div>
+                  }
                 </li>
               }
-            </ol>
+            </ul>
           }
 
           @if (puedeModificar()) {
@@ -798,19 +855,16 @@
                     [value]="hitoNuevo().fechaReal"
                     (input)="actualizarHito('fechaReal', $event)"
                   />
-                  @if (hitoNuevo().estado === 'Cumplido') {
-                    <p class="form-hint">Obligatoria para un hito cumplido.</p>
-                  }
                 </div>
                 <div class="form-field">
-                  <label class="form-label" for="hito-responsable">Responsable del hito</label>
+                  <label class="form-label" for="hito-responsable">Área encargada</label>
                   <input
                     id="hito-responsable"
                     class="form-input"
                     maxlength="200"
                     [value]="hitoNuevo().responsableTexto"
                     (input)="actualizarHito('responsableTexto', $event)"
-                    placeholder="Persona o área responsable"
+                    [placeholder]="cabecera().unidad || 'Área encargada'"
                   />
                 </div>
                 <div class="form-field">
@@ -820,7 +874,7 @@
                     class="form-select"
                     (change)="actualizarEstadoHitoNuevo($event)"
                   >
-                    @for (estado of estadosHito; track estado) {
+                    @for (estado of estadosHitoCuatro; track estado) {
                       <option [value]="estado" [selected]="estado === hitoNuevo().estado">
                         {{ estado }}
                       </option>
@@ -839,7 +893,7 @@
                 [disabled]="hitoGuardando()"
                 (click)="anadirHito()"
               >
-                {{ hitoGuardando() ? 'Añadiendo…' : 'Añadir hito' }}
+                {{ hitoGuardando() ? 'Agregando…' : 'Agregar hito' }}
               </button>
             </div>
           } @else if (hitosError(); as errorHito) {
@@ -910,7 +964,7 @@
                             etiquetaHistorial
                           }}</strong>
                           <time>{{
-                            fechaTexto(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
+                            fechaLarga(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
                           }}</time>
                         </div>
                         <div class="timeline-actions">
@@ -992,6 +1046,53 @@
             } @else if (eventoError(); as errorEvento) {
               <p class="form-error" role="alert">{{ errorEvento }}</p>
             }
+          }
+        </section>
+
+        <section class="detail-section" aria-labelledby="reportes-avance">
+          <h3 id="reportes-avance">Reportes de avance</h3>
+          @if (estadoReportes() === 'inactivo' || estadoReportes() === 'cargando') {
+            <p class="form-hint" role="status">Cargando reportes de avance…</p>
+          } @else if (estadoReportes() === 'error') {
+            <div class="panel-aviso" role="alert">
+              <p>No se pudieron cargar los reportes de avance.</p>
+              <button type="button" class="button-secondary" (click)="recargarReportes()">
+                Reintentar
+              </button>
+            </div>
+          } @else if (reportes().length === 0) {
+            <p class="form-hint">Sin reportes de avance recibidos.</p>
+          } @else {
+            <ul class="reportes-lista">
+              @for (reporte of reportes(); track reporte.id) {
+                <li class="reporte-fila">
+                  <div class="reporte-meta">
+                    <strong>{{ reporte.reportadoPor || '—' }}</strong>
+                    @if (reporte.reportadoPorCargo) {
+                      <span>{{ reporte.reportadoPorCargo }}</span>
+                    }
+                    <time>{{ fechaHoraTexto(reporte.creadoEn) }}</time>
+                  </div>
+                  <div class="reporte-hito">
+                    @if (reporte.hitoCodigo || reporte.hitoDescripcion) {
+                      <span>
+                        {{ reporte.hitoCodigo ? codigoHito(reporte.hitoCodigo) : ''
+                        }}{{ reporte.hitoCodigo && reporte.hitoDescripcion ? ' · ' : ''
+                        }}{{ reporte.hitoDescripcion || '' }}
+                      </span>
+                    } @else {
+                      <span>Sin hito asociado</span>
+                    }
+                    @if (reporte.estadoReportado) {
+                      <span class="badge">{{ reporte.estadoReportado }}</span>
+                    }
+                  </div>
+                  @if (reporte.comentario) {
+                    <p>{{ reporte.comentario }}</p>
+                  }
+                </li>
+              }
+            </ul>
           }
         </section>
       }

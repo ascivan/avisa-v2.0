@@ -1,66 +1,38 @@
 <section class="franja" aria-labelledby="franja-compromisos-titulo">
   <div class="franja-cabecera">
     <h2 id="franja-compromisos-titulo">Panorama de compromisos</h2>
-    <p>
-      Sobre todos los compromisos vigentes (sin anulados): no depende de los filtros ni de la página
-      visible.
-    </p>
+    <p>Respeta los filtros activos del listado y no depende de la página visible.</p>
   </div>
 
-  <div class="executive-kpis franja-kpis">
-    <!--
-      Las tres primeras tarjetas enlazan con la lista limpiando los demás
-      filtros: la cifra es la del universo (no la de la página), así que la
-      lista de destino tiene que medir lo mismo. «Vencidos» no enlaza porque su
-      corte es por hito vencido y la tabla filtra por vencimiento efectivo.
-    -->
-    <a
-      class="stat-card franja-card"
-      routerLink="/compromisos"
-      [queryParams]="filtroTotal"
-      queryParamsHandling="merge"
-      aria-label="Ver todos los compromisos"
-    >
-      <span class="stat-icon"><app-icono nombre="compromisos" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Compromisos</span>
-        <strong>{{ cifraTotal() }}</strong>
+  <div class="franja-resumen" role="group" aria-label="Resumen de compromisos">
+    <div class="franja-metrica">
+      <span class="franja-metrica-etiqueta">
+        Establecidos
+        <app-glosario termino="establecidos" />
       </span>
-    </a>
+      <strong>{{ cifraEstablecidos() }}</strong>
+      <small>Desestimados + Cumplidos + Vigentes</small>
+    </div>
 
-    <a
-      class="stat-card franja-card"
-      routerLink="/compromisos"
-      [queryParams]="filtroCumplidos"
-      queryParamsHandling="merge"
-      aria-label="Ver los compromisos cumplidos"
-    >
-      <span class="stat-icon green"><app-icono nombre="check" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Cumplidos</span>
-        <strong>{{ cifraCumplidos() }}</strong>
+    <div class="franja-metrica franja-metrica-vigentes">
+      <span class="franja-metrica-etiqueta">
+        Vigentes
+        <app-glosario termino="vigentes" />
       </span>
-    </a>
-
-    <a
-      class="stat-card franja-card"
-      routerLink="/compromisos"
-      [queryParams]="filtroEnProceso"
-      queryParamsHandling="merge"
-      aria-label="Ver los compromisos en proceso"
-    >
-      <span class="stat-icon amber"><app-icono nombre="reloj" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>En proceso</span>
-        <strong>{{ cifraEnProceso() }}</strong>
-      </span>
-    </a>
-
-    <div class="stat-card franja-card" title="Compromisos con al menos un hito vencido sin cumplir">
-      <span class="stat-icon red"><app-icono nombre="alerta" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Vencidos</span>
-        <strong>{{ cifraVencidos() }}</strong>
+      <strong>{{ cifraVigentes() }}</strong>
+      <div class="franja-desglose">
+        <span>
+          <b>{{ cifraVigentesPendientes() }}</b> pendientes
+          <app-glosario termino="pendiente" />
+        </span>
+        <span>
+          <b>{{ cifraVigentesVencidos() }}</b> vencidos
+          <app-glosario termino="vencido" />
+        </span>
+      </div>
+      <span class="franja-barra" aria-hidden="true">
+        <i class="franja-barra-pendiente" [style.width.%]="porcentajePendientes()"></i>
+        <i class="franja-barra-vencido" [style.width.%]="porcentajeVencidos()"></i>
       </span>
     </div>
   </div>

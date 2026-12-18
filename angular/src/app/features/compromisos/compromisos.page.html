@@ -8,7 +8,13 @@
       <button type="button" class="button-primary" (click)="abrirAlta()">
         Registrar compromiso
       </button>
-      } @if (!verPapelera() && !vistaMatriz()) {
+      <button type="button" class="button-secondary" (click)="abrirCompartir()">
+        Compartir formulario
+      </button>
+      }
+      <a class="button-secondary" [href]="urlAnexo14Xlsx()" download>Excel Anexo 14</a>
+      <a class="button-secondary" [href]="urlReporteMensualXlsx()" download>Reporte mensual</a>
+      @if (!verPapelera() && !vistaMatriz()) {
       <app-barra-seleccion
         entidad="compromisos"
         anulable="compromisos"
@@ -34,40 +40,11 @@
   } @if (avisoCreacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (!verPapelera() && !vistaMatriz() && !vistaEstadisticas()) {
-  <div class="reality-strip" role="group" aria-label="Indicadores del listado de compromisos">
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'todos'"
-      (click)="filtrarIndicador('todos')"
-    >
-      <b>{{ cifraCompromisos() }}</b>
-      <span>compromisos</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'cumplido'"
-      (click)="filtrarIndicador('cumplido')"
-    >
-      <b>{{ cifraCumplidos() }}</b>
-      <span>cumplidos</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'enProceso'"
-      (click)="filtrarIndicador('enProceso')"
-    >
-      <b>{{ cifraEnProceso() }}</b>
-      <span>en proceso</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'vencidos'"
-      (click)="filtrarIndicador('vencidos')"
-    >
-      <b>{{ cifraVencidos() }}</b>
-      <span>vencidos</span>
-    </button>
-  </div>
+  <app-compromisos-franja
+    [soloMesas]="vistaMesas()"
+    [unidadActiva]="filtros().unidad"
+    [filtros]="filtrosCompartir()"
+  />
   } @if (!vistaMatriz() && !vistaEstadisticas()) {
   <div class="filter-bar filter-bar-wrap">
     <label class="search-field">
@@ -92,6 +69,28 @@
     </label>
 
     <label class="select-filter">
+      Región
+      <select aria-label="Filtrar por región" (change)="filtrarRegion($event)">
+        <option value="" [selected]="!filtros().region">Todas</option>
+        @for (region of regiones; track region) {
+        <option [value]="region" [selected]="region === filtros().region">{{ region }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Área responsable
+      <select aria-label="Filtrar por área responsable" (change)="filtrarUnidad($event)">
+        <option value="" [selected]="!filtros().unidad">Todas</option>
+        @for (unidad of unidades(); track unidad.valor) {
+        <option [value]="unidad.valor" [selected]="unidad.valor === filtros().unidad">
+          {{ unidad.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
       Tipo de compromiso
       <select aria-label="Filtrar por tipo de compromiso" (change)="filtrarTipo($event)">
         <option value="" [selected]="!filtros().tipo">Todos</option>
@@ -101,10 +100,19 @@
       </select>
     </label>
 
+    <label class="select-filter">
+      Origen
+      <select aria-label="Filtrar por origen" (change)="filtrarOrigen($event)">
+        <option value="" [selected]="!filtros().origen">Todos</option>
+        <option value="espacio" [selected]="filtros().origen === 'espacio'">Espacio de diálogo</option>
+        <option value="mesa" [selected]="filtros().origen === 'mesa'">Mesa</option>
+      </select>
+    </label>
+
     @if (mesas().length > 0 && !vistaMesas()) {
     <label class="select-filter">
-      Espacio de diálogo
-      <select aria-label="Filtrar por espacio de diálogo" (change)="filtrarMesa($event)">
+      Espacio o mesa
+      <select aria-label="Filtrar por espacio de diálogo o mesa" (change)="filtrarMesa($event)">
         <option value="" [selected]="!filtros().mesa">Todos</option>
         @for (mesa of mesas(); track mesa.codigo) {
         <option
@@ -117,7 +125,20 @@
         }
       </select>
     </label>
-    } @if (filtros().unidad; as unidad) {
+    }
+
+    <label class="select-filter">
+      Temática
+      <select aria-label="Filtrar por temática" (change)="filtrarTematica($event)">
+        <option value="" [selected]="!filtros().tematica">Todas</option>
+        @for (tematica of tematicas(); track tematica.valor) {
+        <option [value]="tematica.valor" [selected]="tematica.valor === filtros().tematica">
+          {{ tematica.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+    @if (filtros().unidad; as unidad) {
     <span class="filtro-oficina">
       Oficina responsable: <strong>{{ unidad }}</strong>
       <button type="button" class="link-button" (click)="quitarUnidad()">Quitar</button>
@@ -131,6 +152,35 @@
   }
 
   <div class="view-toolbar">
+    @if (!verPapelera()) {
+    <div class="segmented" role="group" aria-label="Pestañas de compromisos">
+      @for (tab of tabs; track tab.valor) {
+      <button
+        type="button"
+        [attr.aria-pressed]="(filtros().tab || '') === tab.valor"
+        (click)="cambiarTab(tab.valor)"
+      >
+        {{ tab.etiqueta }}
+      </button>
+      }
+    </div>
+    <div class="segmented" role="group" aria-label="Vista de lista o indicadores">
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'tabla'"
+        (click)="cambiarVista('lista')"
+      >
+        Lista
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'estadisticas'"
+        (click)="cambiarVista('indicadores')"
+      >
+        Indicadores
+      </button>
+    </div>
+    }
     @if (puedeVerPapelera() && !vistaMatriz()) {
     <div class="segmented" role="group" aria-label="Registros activos o anulados">
       <button type="button" [attr.aria-pressed]="!verPapelera()" (click)="cambiarVer('activos')">
@@ -352,7 +402,6 @@
     </app-tabla>
   </div>
   } @else {
-  <app-compromisos-franja [soloMesas]="vistaMesas()" [unidadActiva]="filtros().unidad" />
   <app-tabla
     [columnas]="vistaMesas() ? columnasMesas : columnasListado"
     [filas]="filasVisibles()"
@@ -371,6 +420,53 @@
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >
+    <ng-template appCeldaTabla="codigo" let-fila>
+      <button
+        type="button"
+        class="table-link compromiso-codigo"
+        [attr.aria-label]="'Abrir el compromiso ' + fila.codigo + ': ' + fila.accion"
+        (click)="abrir(fila); $event.stopPropagation()"
+      >
+        {{ fila.codigo }}
+      </button>
+    </ng-template>
+
+    <ng-template appCeldaTabla="region" let-fila>
+      <span>{{ fila.region || '—' }}</span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="compromiso" let-fila>
+      <span class="compromiso-accion">{{ fila.accion }}</span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="tipo" let-fila>
+      <span>{{ fila.tipo || '—' }}</span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="estadoCuatro" let-fila>
+      <div class="celda-estado-cuatro">
+        <span class="estado-cuatro-texto">{{ estadoCuatro(fila) }}</span>
+        <span class="estado-cuatro-barra" aria-hidden="true">
+          <i [style.width.%]="progreso(fila)"></i>
+        </span>
+        <small>
+          {{ progreso(fila) }}% de avance
+          @if (hitosVencidos(fila) > 0) {
+          · <strong class="estado-cuatro-vencidos">{{ hitosVencidos(fila) }} vencido{{ hitosVencidos(fila) === 1 ? '' : 's' }}</strong>
+          }
+        </small>
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="area" let-fila>
+      <div class="celda-area">
+        <span>{{ fila.unidad || '—' }}</span>
+        @if (fila.institucionSiglas || fila.institucionNombre) {
+        <small>{{ fila.institucionSiglas || fila.institucionNombre }}</small>
+        }
+      </div>
+    </ng-template>
+
     <ng-template appCeldaTabla="redaccion" let-fila>
       <div class="celda-compromiso">
         <button
@@ -550,6 +646,13 @@
   (cerrado)="cerrarPanel()"
   (actualizado)="alActualizar()"
   (anular)="abrirAnulacion(compromisoSel)"
+/>
+} @if (compartirAbierto()) {
+<app-compartir-formulario
+  [filtros]="filtrosCompartir()"
+  [unidades]="unidades()"
+  [mesas]="mesas()"
+  (cerrado)="cerrarCompartir()"
 />
 } @if (compromisoAnulacion(); as compromisoAnular) {
 <app-anular-panel

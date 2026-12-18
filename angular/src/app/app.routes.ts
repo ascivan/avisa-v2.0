@@ -17,6 +17,15 @@ export const routes: Routes = [
     loadComponent: () => import('./layouts/acceso/acceso.page').then((m) => m.AccesoPage),
   },
   {
+    // Formulario público de avance de compromisos: la única credencial es el
+    // token del enlace. Vive fuera del shell y no exige sesión.
+    path: 'formulario-compromisos/:token',
+    loadComponent: () =>
+      import('./features/compromisos/formulario-publico.page').then(
+        (m) => m.FormularioPublicoPage,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () => import('./layouts/shell/shell.component').then((m) => m.ShellComponent),

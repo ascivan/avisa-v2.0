@@ -419,24 +419,67 @@ export function generarPdf(doc: DocumentoPdf): Uint8Array {
     if (y - altura < LIMITE_INFERIOR) nuevaPagina();
   };
 
-  const anchosDe = (columnas: readonly ColumnaPdf[]): number[] => {
+  const anchosDe = (
+    columnas: readonly ColumnaPdf[],
+    filas: readonly (readonly (string | number | null | undefined)[])[] = [],
+  ): number[] => {
     const conAncho = columnas.every(
       (columna) => typeof columna.ancho === "number" && columna.ancho > 0,
     );
 
+    let base: number[];
     if (conAncho) {
       const suma = columnas.reduce(
         (total, columna) => total + (columna.ancho ?? 0),
         0,
       );
-      if (suma > 0) {
-        return columnas.map(
-          (columna) => ((columna.ancho ?? 0) / suma) * ANCHO_UTIL,
+      base =
+        suma > 0
+          ? columnas.map(
+              (columna) => ((columna.ancho ?? 0) / suma) * ANCHO_UTIL,
+            )
+          : columnas.map(() => ANCHO_UTIL / Math.max(1, columnas.length));
+    } else {
+      base = columnas.map(() => ANCHO_UTIL / Math.max(1, columnas.length));
+    }
+
+    // Ancho mínimo para no partir por caracteres una palabra sin espacios
+    // (códigos, identificadores): el mayor token de la columna más el padding.
+    const minimos = columnas.map((_, indice) => {
+      let maximo = 0;
+      for (const fila of filas) {
+        for (const palabra of limpiar(aTexto(fila[indice])).split(/\s+/)) {
+          if (!palabra) continue;
+          const ancho = anchoTexto(palabra, TAM_CELDA) + PADDING * 2;
+          if (ancho > maximo) maximo = ancho;
+        }
+      }
+      return maximo;
+    });
+
+    const sumaMinimos = minimos.reduce((total, ancho) => total + ancho, 0);
+    // Si los mínimos no caben en la página, se conserva el reparto relativo.
+    if (sumaMinimos === 0 || sumaMinimos > ANCHO_UTIL) return base;
+
+    const anchos = base.map((ancho, indice) =>
+      Math.max(ancho, minimos[indice] ?? 0),
+    );
+    const sobra = anchos.reduce((total, ancho) => total + ancho, 0) - ANCHO_UTIL;
+    if (sobra > 0) {
+      const holgura = anchos.reduce(
+        (total, ancho, indice) =>
+          total + Math.max(0, ancho - (minimos[indice] ?? 0)),
+        0,
+      );
+      if (holgura > 0) {
+        return anchos.map(
+          (ancho, indice) =>
+            ancho -
+            (Math.max(0, ancho - (minimos[indice] ?? 0)) / holgura) * sobra,
         );
       }
     }
-
-    return columnas.map(() => ANCHO_UTIL / Math.max(1, columnas.length));
+    return anchos;
   };
 
   /** Desplazamiento horizontal de una línea según la alineación de su columna. */
@@ -613,7 +656,7 @@ export function generarPdf(doc: DocumentoPdf): Uint8Array {
       return;
     }
 
-    const anchos = anchosDe(columnas);
+    const anchos = anchosDe(columnas, filas);
     // Cabecera sólo si hay algún título; las columnas inferidas van sin ella.
     const conCabecera = columnas.some(
       (columna) => columna.titulo.trim().length > 0,

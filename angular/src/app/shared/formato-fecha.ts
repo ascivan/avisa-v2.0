@@ -73,6 +73,18 @@ export function formatearFecha(valor: string | null | undefined): string {
   return `${dosDigitos(dia)}${nombreMes.toUpperCase()}${anio}`;
 }
 
+/** `2026-12-09` → `9 dic 2026`; sin fecha → `—`. */
+export function formatearFechaLarga(valor: string | null | undefined): string {
+  const partes = partesFecha(valor);
+  if (!partes) return '—';
+
+  const [anio, mes, dia] = partes;
+  const nombreMes = MESES[mes - 1];
+  if (!nombreMes) return '—';
+
+  return `${dia} ${nombreMes} ${anio}`;
+}
+
 /** Alias de `formatearFecha` conservado por compatibilidad. */
 export const formatearFechaCompacta = formatearFecha;
 

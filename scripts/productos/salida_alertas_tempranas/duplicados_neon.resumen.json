@@ -1,0 +1,58 @@
+{
+  "total_alertas": 90,
+  "grupos_candidatos": 5,
+  "alertas_en_grupos": 11,
+  "grupos": [
+    {
+      "grupo": 1,
+      "codigos": [
+        "AT-2026-12",
+        "AT-2026-47",
+        "AT-2026-48"
+      ],
+      "veredicto": "mixto",
+      "recomendacion": "Revisar cuál fecha/fuente conservar (2026-01-22 vs 2026-01-28); el contenido narrativo es idéntico. | AT-2026-48 es otra alerta (CAMBIO DE FECHA..., 2026-03-10) pero su situación/hechos fueron copiados de AT-2026-12/47; corregir su narrativa desde la fuente correcta.",
+      "evidencia": "Mismo título, situación y hechos; misma caso; fechas distintas. | Título y fecha distintos; situación y hechos idénticos a AT-2026-12/47."
+    },
+    {
+      "grupo": 2,
+      "codigos": [
+        "AT-2026-20",
+        "AT-2026-22"
+      ],
+      "veredicto": "relacionada_no_duplicado",
+      "recomendacion": "Son alertas distintas del mismo caso/territorio (silo vs infraestructura de concreto/metal). Revisar la fecha de AT-2026-20 (2025-04-17) frente al contenido de 2026.",
+      "evidencia": "Título casi idéntico; situación y hechos distintos; mismo caso y distrito."
+    },
+    {
+      "grupo": 3,
+      "codigos": [
+        "AT-2026-25",
+        "AT-2026-87"
+      ],
+      "veredicto": "duplicado_probable",
+      "recomendacion": "Conservar AT-2026-87 (caso CS-2025-0001, fecha 2026-04-22) y archivar/mergear AT-2026-25, que tiene caso CS-2022-0001 y fecha 2026-07-20.",
+      "evidencia": "Título, situación y hechos idénticos; distinto caso y fecha."
+    },
+    {
+      "grupo": 4,
+      "codigos": [
+        "AT-2026-38",
+        "AT-2026-84"
+      ],
+      "veredicto": "revisar",
+      "recomendacion": "Mismo caso (CS-2026-0003), fechas consecutivas (11 y 12 jun 2026) y evento muy parecido. Revisar si son dos alertas o versiones de la misma.",
+      "evidencia": "Título similar; situación/hechos parcialmente similares; mismo caso."
+    },
+    {
+      "grupo": 5,
+      "codigos": [
+        "AT-2026-63",
+        "AT-2026-64"
+      ],
+      "veredicto": "relacionada_no_duplicado",
+      "recomendacion": "AT-2026-63 es alcance Macro Sur (Arequipa) y AT-2026-64 es Ilo/Moquegua; son relacionadas, no duplicadas.",
+      "evidencia": "Título similar; situación/hechos distintos; distinta región/provincia/distrito."
+    }
+  ]
+}

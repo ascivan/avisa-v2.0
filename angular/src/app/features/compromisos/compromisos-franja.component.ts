@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import {
   aEstadisticasCompromisos,
@@ -46,7 +47,7 @@ const SIN_FILTROS = {
  */
 @Component({
   selector: 'app-compromisos-franja',
-  imports: [RouterLink, IconoComponent],
+  imports: [RouterLink, IconoComponent, GlosarioComponent],
   templateUrl: './compromisos-franja.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -74,6 +75,91 @@ const SIN_FILTROS = {
       margin: 0;
       color: #8995a0;
       font-size: 11.5px;
+    }
+
+    .franja-resumen {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr);
+      gap: 10px;
+    }
+
+    .franja-metrica {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .franja-metrica-etiqueta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #526577;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .franja-metrica strong {
+      color: #23384d;
+      font-size: 26px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .franja-metrica small {
+      color: #8995a0;
+      font-size: 11.5px;
+    }
+
+    .franja-desglose {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      color: #526577;
+      font-size: 12.5px;
+    }
+
+    .franja-desglose span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .franja-desglose b {
+      color: #23384d;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .franja-barra {
+      display: flex;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #eef1f4;
+    }
+
+    .franja-barra i {
+      display: block;
+      height: 100%;
+    }
+
+    .franja-barra-pendiente {
+      background: var(--amber);
+    }
+
+    .franja-barra-vencido {
+      background: var(--red);
+    }
+
+    @media (max-width: 720px) {
+      .franja-resumen {
+        grid-template-columns: 1fr;
+      }
     }
 
     /*
@@ -273,6 +359,9 @@ export class CompromisosFranjaComponent {
   /** El modo mesas acota el listado; la franja debe medir el mismo recorte. */
   readonly soloMesas = input(false);
 
+  /** Filtros activos de la lista; la franja respeta el mismo recorte. */
+  readonly filtros = input<Record<string, string>>({});
+
   /** Siglas de la oficina filtrada en la lista, para marcarla en el ranking. */
   readonly unidadActiva = input('');
 
@@ -280,6 +369,7 @@ export class CompromisosFranjaComponent {
     fuente: () =>
       urlConParametros(urlApi('/v1/commitments/estadisticas'), {
         soloMesas: this.soloMesas() ? '1' : '',
+        ...this.filtros(),
       }),
     esquema: aEstadisticasCompromisos,
   });
@@ -323,6 +413,26 @@ export class CompromisosFranjaComponent {
   readonly cifraCumplidos = computed(() => this.cifra(this.datos()?.cumplidos));
   readonly cifraEnProceso = computed(() => this.cifra(this.datos()?.enProceso));
   readonly cifraVencidos = computed(() => this.cifra(this.datos()?.porPlazo.vencidos));
+
+  /** Métricas agregadas del modelo de hitos. */
+  readonly cifraEstablecidos = computed(() => this.cifra(this.datos()?.establecidos));
+  readonly cifraVigentes = computed(() => this.cifra(this.datos()?.vigentes));
+  readonly cifraVigentesPendientes = computed(() =>
+    this.cifra(this.datos()?.vigentesPendientes),
+  );
+  readonly cifraVigentesVencidos = computed(() => this.cifra(this.datos()?.vigentesVencidos));
+
+  readonly porcentajePendientes = computed(() => {
+    const datos = this.datos();
+    if (!datos || datos.vigentes <= 0) return 0;
+    return Math.round((datos.vigentesPendientes / datos.vigentes) * 100);
+  });
+
+  readonly porcentajeVencidos = computed(() => {
+    const datos = this.datos();
+    if (!datos || datos.vigentes <= 0) return 0;
+    return Math.max(0, 100 - this.porcentajePendientes());
+  });
 
   /** «…» mientras carga, «—» sólo si la petición falló; nunca un cero fingido. */
   private cifra(valor: number | undefined): string {

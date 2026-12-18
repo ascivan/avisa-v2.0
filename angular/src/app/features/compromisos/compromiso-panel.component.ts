@@ -11,8 +11,10 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -26,7 +28,14 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { aCaso, aDetalleCaso, type DemandaCaso } from '../../dominio/mapeo';
+import {
+  aCaso,
+  aDetalleCaso,
+  esRegistro,
+  leer,
+  texto,
+  type DemandaCaso,
+} from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
@@ -39,7 +48,6 @@ import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
   ESTADOS_COMPROMISO,
-  ESTADOS_HITO,
   ETIQUETA_ASUMIDO_MINISTRO,
   FORMAS_VERBALES,
   NIVELES_GOBIERNO,
@@ -50,15 +58,21 @@ import {
   aHistorialCompromiso,
   aSugerenciaUsuario,
   avanceHitosDe,
+  estadoCuatroDe,
   estadoCumplimientoDe,
+  estadoHitoCuatroDe,
   etiquetaClasificacionAlcance,
+  etiquetaEstadoCuatro as etiquetaEstadoCuatroDe,
   etiquetaDemandaVinculada,
   etiquetaFormalVerbal,
   etiquetaFuente,
   etiquetaNivelGobierno,
   etiquetaPuntoFocal as etiquetaPuntoFocalDe,
   formatearFecha,
+  formatearFechaLarga,
   fuenteDe,
+  hitosVencidosDe,
+  progresoHitosDe,
   resolverVencimiento,
   resumenValidacionHitos,
   situacionDe,
@@ -66,7 +80,7 @@ import {
   type Compromiso,
   type DetalleCompromiso,
   type EstadoCumplimiento,
-  type EstadoHito,
+  type EstadoHitoCuatro,
   type EventoCompromiso,
   type FuenteCompromiso,
   type Hito,
@@ -106,9 +120,47 @@ type FormularioHito = {
   descripcion: string;
   fecha: string;
   fechaReal: string;
-  estado: EstadoHito;
+  estado: EstadoHitoCuatro;
   responsableTexto: string;
 };
+
+type ReporteAvance = {
+  id: string;
+  hitoId: string | null;
+  hitoCodigo: string | null;
+  hitoDescripcion: string | null;
+  estadoReportado: string | null;
+  comentario: string | null;
+  reportadoPor: string | null;
+  reportadoPorCargo: string | null;
+  creadoEn: string | null;
+};
+
+function aReporteAvance(bruto: unknown): ReporteAvance | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']) ?? '';
+  if (!id) return null;
+  return {
+    id,
+    hitoId: texto(bruto, ['hitoId', 'hito_id']),
+    hitoCodigo: texto(bruto, ['hitoCodigo', 'hito_codigo']),
+    hitoDescripcion: texto(bruto, ['hitoDescripcion', 'hito_descripcion']),
+    estadoReportado: texto(bruto, ['estadoReportado', 'estado_reportado']),
+    comentario: texto(bruto, ['comentario']),
+    reportadoPor: texto(bruto, ['reportadoPor', 'reportado_por']),
+    reportadoPorCargo: texto(bruto, ['reportadoPorCargo', 'reportado_por_cargo']),
+    creadoEn: texto(bruto, ['creadoEn', 'creado_en', 'fecha']),
+  };
+}
+
+function aReportesAvance(bruto: unknown): readonly ReporteAvance[] {
+  if (!esRegistro(bruto)) return [];
+  const crudos = leer(bruto, ['reportes']);
+  if (!Array.isArray(crudos)) return [];
+  return crudos
+    .map(aReporteAvance)
+    .filter((reporte): reporte is ReporteAvance => reporte !== null);
+}
 
 type ResultadoCriterios = { ok: true; valor: unknown } | { ok: false };
 
@@ -180,7 +232,13 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
 
 @Component({
   selector: 'app-compromiso-panel',
-  imports: [IconoComponent, BotonAccionComponent, GlosarioComponent, AdjuntosPanelComponent],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    BotonAccionComponent,
+    GlosarioComponent,
+    AdjuntosPanelComponent,
+  ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -464,6 +522,121 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       gap: 3px;
       min-width: 0;
     }
+    .badge-enlace {
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .badge-enlace:hover {
+      text-decoration: underline;
+    }
+    .panel-plegable {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+    }
+    .panel-plegable > summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .panel-plegable[open] > summary {
+      margin-bottom: 8px;
+    }
+    .hitos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hito-fila {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr)
+        minmax(0, 0.8fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .hito-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .hito-campo-etiqueta {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .hito-texto strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hito-fila .hito-select {
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+    .hito-fila .hito-responsable-input {
+      min-width: 0;
+      width: 100%;
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+    .hito-adjuntos-panel {
+      grid-column: 1 / -1;
+    }
+    .reportes-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .reporte-fila {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+      font-size: 12.5px;
+    }
+    .reporte-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .reporte-meta time {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .reporte-hito {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-2);
+    }
+    .reporte-fila p {
+      margin: 0;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
   `,
 })
 export class CompromisoPanelComponent {
@@ -478,7 +651,13 @@ export class CompromisoPanelComponent {
   readonly anular = output<void>();
 
   readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO;
-  readonly estadosHito: readonly string[] = ESTADOS_HITO;
+  readonly estadosHitoCuatro: readonly EstadoHitoCuatro[] = [
+    'Pendiente',
+    'Vencido',
+    'Cumplido',
+    'Desestimado',
+  ];
+  readonly etiquetaEstadoCuatro = etiquetaEstadoCuatroDe;
   readonly tiposCompromiso: readonly string[] = TIPOS_COMPROMISO;
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
   readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
@@ -512,7 +691,7 @@ export class CompromisoPanelComponent {
     descripcion: '',
     fecha: '',
     fechaReal: '',
-    estado: 'Registrado',
+    estado: 'Pendiente',
     responsableTexto: '',
   });
   readonly hitoGuardando = signal(false);
@@ -527,6 +706,9 @@ export class CompromisoPanelComponent {
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
   readonly eventoError = signal<string | null>(null);
+  readonly actualizacionTexto = signal('');
+  readonly actualizacionGuardando = signal(false);
+  readonly actualizacionError = signal<string | null>(null);
 
   private readonly recurso = consulta<DetalleCompromiso>({
     fuente: () => {
@@ -634,15 +816,40 @@ export class CompromisoPanelComponent {
   readonly eventosHistorial = computed(() => this.historial()?.eventos ?? []);
   readonly lineaHistorial = computed(() => this.historial()?.linea ?? []);
 
+  /** Reportes de avance recibidos desde formularios compartidos (sólo lectura). */
+  private readonly reportesRecurso = consulta<readonly ReporteAvance[]>({
+    fuente: () => {
+      const id = this.compromiso()?.id;
+      return id ? urlApi(`/v1/commitments/${encodeURIComponent(id)}/reportes`) : null;
+    },
+    esquema: aReportesAvance,
+  });
+
+  readonly reportes = computed(() => this.reportesRecurso.valor() ?? []);
+  readonly estadoReportes = this.reportesRecurso.estado;
+  readonly errorReportes = this.reportesRecurso.error;
+
   readonly modoAlta = computed(() => this.compromiso() === null);
   readonly formularioVisible = computed(() => this.modoAlta() || this.editando());
 
   readonly cabecera = computed<Compromiso>(
     () => this.detalle()?.compromiso ?? this.compromiso() ?? COMPROMISO_VACIO,
   );
+  readonly unidadCabecera = computed(() => this.cabecera().unidad ?? '');
 
   readonly hitos = computed(() => this.cabecera().hitos);
   readonly proximoHito = computed(() => this.cabecera().proximoHito);
+  readonly estadoCuatro = computed(() => estadoCuatroDe(this.cabecera()));
+  readonly progresoHitos = computed(() => progresoHitosDe(this.hitos()));
+  readonly hitosVencidos = computed(() => hitosVencidosDe(this.hitos()));
+  readonly enlaceEspacio = computed<string[]>(() => {
+    const casoId = this.cabecera().casoId;
+    return casoId ? ['/casos', casoId] : ['/mesas'];
+  });
+  readonly enlaceActores = computed<string[]>(() => {
+    const casoId = this.cabecera().casoId;
+    return casoId ? ['/casos', casoId] : ['/directorio/actores'];
+  });
   readonly vencimiento = computed<ResolucionVencimiento>(() =>
     resolverVencimiento(this.cabecera()),
   );
@@ -773,6 +980,25 @@ export class CompromisoPanelComponent {
       this.adjuntosHito.set(new Set());
       this.eventoTexto.set('');
       this.eventoError.set(null);
+      this.actualizacionTexto.set('');
+      this.actualizacionError.set(null);
+      this.hitoNuevo.set({
+        descripcion: '',
+        fecha: '',
+        fechaReal: '',
+        estado: 'Pendiente',
+        responsableTexto: this.compromiso()?.unidad ?? '',
+      });
+    });
+
+    // El área encargada del nuevo hito arranca con la unidad del compromiso.
+    effect(() => {
+      const unidad = this.unidadCabecera();
+      if (!unidad) return;
+      const actual = untracked(this.hitoNuevo);
+      if (!actual.responsableTexto.trim()) {
+        this.hitoNuevo.set({ ...actual, responsableTexto: unidad });
+      }
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -888,6 +1114,10 @@ export class CompromisoPanelComponent {
     this.historialRecurso.recargar();
   }
 
+  recargarReportes(): void {
+    this.reportesRecurso.recargar();
+  }
+
   /** Expande o contrae los adjuntos de un hito; el panel se monta bajo `@if`. */
   alternarAdjuntosHito(id: string): void {
     this.adjuntosHito.update((actual) => {
@@ -904,6 +1134,48 @@ export class CompromisoPanelComponent {
 
   actualizarEventoTexto(evento: Event): void {
     this.eventoTexto.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  actualizarActualizacionTexto(evento: Event): void {
+    this.actualizacionTexto.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  /** «Nueva actualización»: misma nota de historial que el formulario de eventos. */
+  async registrarActualizacion(): Promise<void> {
+    if (!this.puedeModificar()) {
+      this.actualizacionError.set('No tiene permisos para registrar actualizaciones.');
+      return;
+    }
+
+    const texto = this.actualizacionTexto().trim();
+    if (!texto) {
+      this.actualizacionError.set('Escriba el detalle de la actualización.');
+      return;
+    }
+
+    const id = this.cabecera().id;
+    if (!id) {
+      this.actualizacionError.set('El compromiso no tiene identificador.');
+      return;
+    }
+
+    this.actualizacionGuardando.set(true);
+    this.actualizacionError.set(null);
+
+    try {
+      await firstValueFrom(
+        this.http.post<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}/historial`), {
+          tipo: 'nota',
+          detalle: { texto },
+        }),
+      );
+      this.actualizacionTexto.set('');
+      this.historialRecurso.recargar();
+    } catch (fallo) {
+      this.actualizacionError.set(this.mensajeDeError(fallo));
+    } finally {
+      this.actualizacionGuardando.set(false);
+    }
   }
 
   /**
@@ -1030,7 +1302,7 @@ export class CompromisoPanelComponent {
    */
   actualizarEstadoHitoNuevo(evento: Event): void {
     const valor = leerValor(evento);
-    if (!this.esEstadoHito(valor)) return;
+    if (!this.esEstadoHitoCuatro(valor)) return;
     this.hitoNuevo.update((actual) => ({
       ...actual,
       estado: valor,
@@ -1230,11 +1502,6 @@ export class CompromisoPanelComponent {
       return;
     }
 
-    if (form.estado === 'Cumplido' && !form.fechaReal.trim()) {
-      this.hitosError.set('La fecha real es obligatoria para un hito cumplido.');
-      return;
-    }
-
     const id = this.cabecera().id;
     if (!id) {
       this.hitosError.set('El compromiso no tiene identificador.');
@@ -1262,8 +1529,8 @@ export class CompromisoPanelComponent {
         descripcion: '',
         fecha: '',
         fechaReal: '',
-        estado: 'Registrado',
-        responsableTexto: '',
+        estado: 'Pendiente',
+        responsableTexto: this.cabecera().unidad ?? '',
       });
       this.recurso.recargar();
       this.historialRecurso.recargar();
@@ -1278,18 +1545,19 @@ export class CompromisoPanelComponent {
   async cambiarEstadoHito(hito: Hito, evento: Event): Promise<void> {
     const select = evento.target as HTMLSelectElement;
     const nuevo = select.value;
+    const estadoActual = estadoHitoCuatroDe(hito);
 
-    if (!this.esEstadoHito(nuevo) || nuevo === hito.estado) return;
+    if (!this.esEstadoHitoCuatro(nuevo) || nuevo === estadoActual) return;
 
     if (!this.puedeModificar()) {
-      select.value = hito.estado;
+      select.value = estadoActual;
       this.hitosError.set('No tiene permisos para modificar este compromiso.');
       return;
     }
 
     const id = this.cabecera().id;
     if (!id) {
-      select.value = hito.estado;
+      select.value = estadoActual;
       this.hitosError.set('El compromiso no tiene identificador.');
       return;
     }
@@ -1308,7 +1576,7 @@ export class CompromisoPanelComponent {
       this.historialRecurso.recargar();
       this.actualizado.emit();
     } catch (fallo) {
-      select.value = hito.estado;
+      select.value = estadoActual;
       this.hitosError.set(this.mensajeDeError(fallo));
     } finally {
       this.hitoCambiando.set(null);
@@ -1358,6 +1626,14 @@ export class CompromisoPanelComponent {
 
   fechaTexto(valor: string | null | undefined): string {
     return formatearFecha(valor);
+  }
+
+  fechaLarga(valor: string | null | undefined): string {
+    return formatearFechaLarga(valor);
+  }
+
+  estadoHitoCuatro(hito: Hito): EstadoHitoCuatro {
+    return estadoHitoCuatroDe(hito);
   }
 
   /**
@@ -1433,8 +1709,8 @@ export class CompromisoPanelComponent {
     }
   }
 
-  private esEstadoHito(valor: string): valor is EstadoHito {
-    return (ESTADOS_HITO as readonly string[]).includes(valor);
+  private esEstadoHitoCuatro(valor: string): valor is EstadoHitoCuatro {
+    return (this.estadosHitoCuatro as readonly string[]).includes(valor);
   }
 
   /** `plazo_entrega` / `plazoEntrega` → «Plazo entrega», sin jerga en la ficha. */

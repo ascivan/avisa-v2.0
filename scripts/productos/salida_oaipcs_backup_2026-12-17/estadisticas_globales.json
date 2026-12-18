@@ -1,0 +1,604 @@
+{
+  "resumen_general": {
+    "sectoristas": 8,
+    "carpetas": 11,
+    "pdfs_utiles": 44,
+    "paginas_totales": 3386,
+    "paginas_utiles": 2938,
+    "paginas_ruido_filtrado": 448,
+    "porcentaje_ruido": 13.23,
+    "total_reportes": 433,
+    "total_tablas": 221,
+    "total_filas_tablas": 2018,
+    "codigos_caso_unicos": [
+      "CS-MI-REG-2019-20",
+      "CS-MI-REG-2019-21",
+      "CS-MI-REG-2019-22",
+      "CS-MI-REG-2019-32",
+      "CS-MI-REG-2020-22",
+      "CS-MI-REG-2020-23",
+      "CS-MI-REG-2025-30",
+      "CS-PA-INF-2017-26",
+      "CS-PA-INF-2017-29",
+      "CS-PA-INF-2017-31",
+      "CS-PA-INF-2020-03",
+      "CS-PA-INF-2023-18",
+      "CS-PA-INF-2025-02",
+      "CS-PA-INF-2025-05",
+      "CS-PA-REG-2019-13",
+      "CS-PA-REG-2019-14",
+      "CS-PA-REG-2019-17",
+      "CS-PA-REG-2019-18",
+      "CS-PA-REG-2019-23",
+      "CS-PA-REG-2019-24",
+      "CS-PA-REG-2019-25",
+      "CS-PA-REG-2020-06",
+      "CS-PA-REG-2020-31",
+      "CS-PA-REG-2021-11",
+      "CS-PA-REG-2021-12",
+      "CS-PA-REG-2022-15",
+      "CS-PA-REG-2022-16",
+      "CS-PA-REG-2024-01",
+      "CS-PA-REG-2024-08",
+      "CS-PA-REG-2024-11",
+      "CS-PA-REG-2024-16",
+      "CS-PA-REG-2024-17",
+      "CS-PA-REG-2025-04",
+      "CS-PA-REG-2025-07",
+      "CS-PA-REG-2025-10",
+      "CS-PA-REG-2026-09",
+      "CS-PA-SOC-2016-12",
+      "CS-PA-SOC-2016-13",
+      "CS-PA-SOC-2019-27",
+      "CS-PA-SOC-2019-28",
+      "CS-PA-SOC-2022-19",
+      "CS-PA-SOC-2022-20",
+      "CS-PA-SOC-2023-14",
+      "CS-PA-SOC-2023-15"
+    ]
+  },
+  "por_categoria": {
+    "reporte_rapido_intervencion": {
+      "cantidad": 126,
+      "porcentaje": 29.1,
+      "promedio_palabras": 2611.1
+    },
+    "clima_social": {
+      "cantidad": 105,
+      "porcentaje": 24.25,
+      "promedio_palabras": 1247.0
+    },
+    "alerta_temprana": {
+      "cantidad": 88,
+      "porcentaje": 20.32,
+      "promedio_palabras": 1011.4
+    },
+    "ayuda_memoria": {
+      "cantidad": 50,
+      "porcentaje": 11.55,
+      "promedio_palabras": 1665.3
+    },
+    "plan_accion_argumentario": {
+      "cantidad": 29,
+      "porcentaje": 6.7,
+      "promedio_palabras": 2196.4
+    },
+    "analisis_caso_percepciones": {
+      "cantidad": 18,
+      "porcentaje": 4.16,
+      "promedio_palabras": 1953.3
+    },
+    "matriz_o_ficha_caso": {
+      "cantidad": 17,
+      "porcentaje": 3.93,
+      "promedio_palabras": 1027.9
+    }
+  },
+  "por_sectorista": {
+    "ANA DE LOS ANGELES ARENAS": {
+      "rango_meses": "FEB 2026 - MAR 2026 (+1 sin mes)",
+      "meses_detectados": [
+        "2026-02",
+        "2026-03"
+      ],
+      "entregables_sin_mes": 1,
+      "meses_computables": 3,
+      "entregables": 3,
+      "paginas_totales": 180,
+      "paginas_utiles": 159,
+      "total_reportes": 29,
+      "total_tablas": 19,
+      "filas_tablas": 199,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 53.0,
+        "reportes_por_mes": 9.7,
+        "tablas_por_mes": 6.3
+      },
+      "reportes_por_periodo": {
+        "Sin mes (2026)": 4,
+        "FEB 2026": 15,
+        "MAR 2026": 10
+      },
+      "desglose_categorias": {
+        "clima_social": 4,
+        "reporte_rapido_intervencion": 11,
+        "alerta_temprana": 8,
+        "ayuda_memoria": 5,
+        "plan_accion_argumentario": 1
+      }
+    },
+    "ANDRE JIMENEZ": {
+      "rango_meses": "FEB 2026 - OCT 2026 (+1 sin mes)",
+      "meses_detectados": [
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-09",
+        "2026-10"
+      ],
+      "entregables_sin_mes": 1,
+      "meses_computables": 9,
+      "entregables": 9,
+      "paginas_totales": 783,
+      "paginas_utiles": 721,
+      "total_reportes": 95,
+      "total_tablas": 67,
+      "filas_tablas": 917,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 80.1,
+        "reportes_por_mes": 10.6,
+        "tablas_por_mes": 7.4
+      },
+      "reportes_por_periodo": {
+        "OCT 2026": 3,
+        "Sin mes (2026)": 2,
+        "FEB 2026": 8,
+        "MAR 2026": 17,
+        "ABR 2026": 15,
+        "MAY 2026": 16,
+        "JUN 2026": 19,
+        "JUL 2026": 5,
+        "SET 2026": 10
+      },
+      "desglose_categorias": {
+        "analisis_caso_percepciones": 10,
+        "clima_social": 13,
+        "reporte_rapido_intervencion": 27,
+        "alerta_temprana": 21,
+        "plan_accion_argumentario": 7,
+        "ayuda_memoria": 2,
+        "matriz_o_ficha_caso": 15
+      }
+    },
+    "COMPLETO DANIEL VELA": {
+      "rango_meses": "NOV",
+      "meses_detectados": [],
+      "entregables_sin_mes": 0,
+      "meses_computables": 1,
+      "entregables": 1,
+      "paginas_totales": 115,
+      "paginas_utiles": 106,
+      "total_reportes": 4,
+      "total_tablas": 2,
+      "filas_tablas": 9,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 106.0,
+        "reportes_por_mes": 4.0,
+        "tablas_por_mes": 2.0
+      },
+      "reportes_por_periodo": {
+        "NOV (sin año)": 4
+      },
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 2,
+        "clima_social": 1,
+        "ayuda_memoria": 1
+      }
+    },
+    "ESTEBAN VIDAL": {
+      "rango_meses": "AGO - OCT 2026 (+1 sin mes)",
+      "meses_detectados": [
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-10"
+      ],
+      "entregables_sin_mes": 1,
+      "meses_computables": 9,
+      "entregables": 9,
+      "paginas_totales": 626,
+      "paginas_utiles": 499,
+      "total_reportes": 105,
+      "total_tablas": 32,
+      "filas_tablas": 235,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 55.4,
+        "reportes_por_mes": 11.7,
+        "tablas_por_mes": 3.6
+      },
+      "reportes_por_periodo": {
+        "OCT 2026": 27,
+        "NOV (sin año)": 20,
+        "Sin mes (2026)": 4,
+        "FEB 2026": 13,
+        "MAR 2026": 8,
+        "ABR 2026": 2,
+        "MAY 2026": 0,
+        "JUN 2026": 7,
+        "AGO (sin año)": 24
+      },
+      "desglose_categorias": {
+        "clima_social": 43,
+        "plan_accion_argumentario": 4,
+        "reporte_rapido_intervencion": 38,
+        "ayuda_memoria": 9,
+        "alerta_temprana": 11
+      }
+    },
+    "FREDDY LLANOS": {
+      "rango_meses": "JUL - SET 2026",
+      "meses_detectados": [
+        "2026-08",
+        "2026-09"
+      ],
+      "entregables_sin_mes": 0,
+      "meses_computables": 3,
+      "entregables": 3,
+      "paginas_totales": 244,
+      "paginas_utiles": 223,
+      "total_reportes": 23,
+      "total_tablas": 10,
+      "filas_tablas": 40,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 74.3,
+        "reportes_por_mes": 7.7,
+        "tablas_por_mes": 3.3
+      },
+      "reportes_por_periodo": {
+        "JUL (sin año)": 12,
+        "AGO 2026": 11,
+        "SET 2026": 0
+      },
+      "desglose_categorias": {
+        "alerta_temprana": 2,
+        "clima_social": 5,
+        "reporte_rapido_intervencion": 6,
+        "plan_accion_argumentario": 3,
+        "ayuda_memoria": 7
+      }
+    },
+    "IVAN ASCURRA": {
+      "rango_meses": "NOV - OCT 2026",
+      "meses_detectados": [
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "entregables_sin_mes": 0,
+      "meses_computables": 7,
+      "entregables": 7,
+      "paginas_totales": 493,
+      "paginas_utiles": 379,
+      "total_reportes": 78,
+      "total_tablas": 21,
+      "filas_tablas": 89,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 54.1,
+        "reportes_por_mes": 11.1,
+        "tablas_por_mes": 3.0
+      },
+      "reportes_por_periodo": {
+        "OCT 2026": 27,
+        "NOV (sin año)": 10,
+        "MAY 2026": 8,
+        "JUN 2026": 8,
+        "JUL 2026": 5,
+        "AGO 2026": 10,
+        "SET 2026": 10
+      },
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 18,
+        "alerta_temprana": 38,
+        "clima_social": 14,
+        "analisis_caso_percepciones": 7,
+        "ayuda_memoria": 1
+      }
+    },
+    "PEGGY CONTRERAS": {
+      "rango_meses": "JUL - OCT 2026 (+1 sin mes)",
+      "meses_detectados": [
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "entregables_sin_mes": 1,
+      "meses_computables": 11,
+      "entregables": 11,
+      "paginas_totales": 901,
+      "paginas_utiles": 810,
+      "total_reportes": 97,
+      "total_tablas": 65,
+      "filas_tablas": 503,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 73.6,
+        "reportes_por_mes": 8.8,
+        "tablas_por_mes": 5.9
+      },
+      "reportes_por_periodo": {
+        "OCT 2026": 18,
+        "NOV (sin año)": 11,
+        "Sin mes (2026)": 2,
+        "FEB 2026": 8,
+        "MAR 2026": 4,
+        "ABR 2026": 14,
+        "MAY 2026": 6,
+        "JUN 2026": 7,
+        "JUL (sin año)": 2,
+        "AGO 2026": 15,
+        "SET 2026": 10
+      },
+      "desglose_categorias": {
+        "clima_social": 25,
+        "ayuda_memoria": 23,
+        "plan_accion_argumentario": 14,
+        "alerta_temprana": 8,
+        "reporte_rapido_intervencion": 24,
+        "analisis_caso_percepciones": 1,
+        "matriz_o_ficha_caso": 2
+      }
+    },
+    "PRIMER ENTREGABLE ESTEBAN VIDAL": {
+      "rango_meses": "JUL 2026",
+      "meses_detectados": [
+        "2026-07"
+      ],
+      "entregables_sin_mes": 0,
+      "meses_computables": 1,
+      "entregables": 1,
+      "paginas_totales": 44,
+      "paginas_utiles": 41,
+      "total_reportes": 2,
+      "total_tablas": 5,
+      "filas_tablas": 26,
+      "promedio_mensual": {
+        "entregables_por_mes": 1.0,
+        "paginas_utiles_por_mes": 41.0,
+        "reportes_por_mes": 2.0,
+        "tablas_por_mes": 5.0
+      },
+      "reportes_por_periodo": {
+        "JUL 2026": 2
+      },
+      "desglose_categorias": {
+        "ayuda_memoria": 2
+      }
+    }
+  },
+  "niveles_riesgo": {
+    "MEDIO": 68,
+    "ALTO": 50,
+    "BAJO": 50,
+    "CRITICO": 11,
+    "INTERMEDIO": 9,
+    "INMINENTE": 7
+  },
+  "regiones": {
+    "LIMA": 155,
+    "PIURA": 114,
+    "AREQUIPA": 97,
+    "MOQUEGUA": 92,
+    "CALLAO": 92,
+    "TACNA": 70,
+    "ICA": 63,
+    "TUMBES": 50,
+    "ANCASH": 48,
+    "LAMBAYEQUE": 42,
+    "PUNO": 39,
+    "LA LIBERTAD": 39,
+    "LORETO": 33,
+    "JUNIN": 26,
+    "SAN MARTIN": 13,
+    "UCAYALI": 12,
+    "PASCO": 11,
+    "AMAZONAS": 11,
+    "CUSCO": 10,
+    "HUANUCO": 9,
+    "CAJAMARCA": 8,
+    "AYACUCHO": 6,
+    "APURIMAC": 5,
+    "MADRE DE DIOS": 4,
+    "HUANCAVELICA": 3
+  },
+  "por_carpeta": {
+    "10octubre": {
+      "pdfs": 4,
+      "paginas_totales": 459,
+      "paginas_utiles": 417,
+      "reportes": 75,
+      "tablas": 18,
+      "filas_tablas": 90,
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 10,
+        "alerta_temprana": 14,
+        "clima_social": 29,
+        "analisis_caso_percepciones": 7,
+        "plan_accion_argumentario": 2,
+        "ayuda_memoria": 13
+      }
+    },
+    "11noviembre": {
+      "pdfs": 4,
+      "paginas_totales": 441,
+      "paginas_utiles": 410,
+      "reportes": 45,
+      "tablas": 20,
+      "filas_tablas": 105,
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 18,
+        "alerta_temprana": 7,
+        "plan_accion_argumentario": 2,
+        "ayuda_memoria": 7,
+        "clima_social": 9,
+        "analisis_caso_percepciones": 2
+      }
+    },
+    "1enero": {
+      "pdfs": 4,
+      "paginas_totales": 280,
+      "paginas_utiles": 236,
+      "reportes": 12,
+      "tablas": 15,
+      "filas_tablas": 149,
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 4,
+        "alerta_temprana": 4,
+        "analisis_caso_percepciones": 1,
+        "clima_social": 3
+      }
+    },
+    "2febrero": {
+      "pdfs": 4,
+      "paginas_totales": 297,
+      "paginas_utiles": 253,
+      "reportes": 44,
+      "tablas": 23,
+      "filas_tablas": 307,
+      "desglose_categorias": {
+        "alerta_temprana": 9,
+        "reporte_rapido_intervencion": 23,
+        "clima_social": 9,
+        "analisis_caso_percepciones": 2,
+        "ayuda_memoria": 1
+      }
+    },
+    "3marzo": {
+      "pdfs": 4,
+      "paginas_totales": 262,
+      "paginas_utiles": 216,
+      "reportes": 39,
+      "tablas": 29,
+      "filas_tablas": 371,
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 17,
+        "clima_social": 5,
+        "alerta_temprana": 5,
+        "plan_accion_argumentario": 4,
+        "analisis_caso_percepciones": 2,
+        "ayuda_memoria": 6
+      }
+    },
+    "4abril": {
+      "pdfs": 3,
+      "paginas_totales": 181,
+      "paginas_utiles": 146,
+      "reportes": 31,
+      "tablas": 12,
+      "filas_tablas": 152,
+      "desglose_categorias": {
+        "alerta_temprana": 11,
+        "clima_social": 6,
+        "reporte_rapido_intervencion": 7,
+        "analisis_caso_percepciones": 1,
+        "plan_accion_argumentario": 5,
+        "ayuda_memoria": 1
+      }
+    },
+    "5mayo": {
+      "pdfs": 4,
+      "paginas_totales": 268,
+      "paginas_utiles": 230,
+      "reportes": 30,
+      "tablas": 31,
+      "filas_tablas": 361,
+      "desglose_categorias": {
+        "alerta_temprana": 10,
+        "matriz_o_ficha_caso": 10,
+        "reporte_rapido_intervencion": 8,
+        "plan_accion_argumentario": 1,
+        "ayuda_memoria": 1
+      }
+    },
+    "6junio": {
+      "pdfs": 4,
+      "paginas_totales": 239,
+      "paginas_utiles": 206,
+      "reportes": 41,
+      "tablas": 27,
+      "filas_tablas": 274,
+      "desglose_categorias": {
+        "reporte_rapido_intervencion": 11,
+        "ayuda_memoria": 4,
+        "plan_accion_argumentario": 4,
+        "clima_social": 3,
+        "alerta_temprana": 12,
+        "matriz_o_ficha_caso": 7
+      }
+    },
+    "7julio": {
+      "pdfs": 5,
+      "paginas_totales": 335,
+      "paginas_utiles": 291,
+      "reportes": 26,
+      "tablas": 17,
+      "filas_tablas": 92,
+      "desglose_categorias": {
+        "ayuda_memoria": 3,
+        "clima_social": 8,
+        "alerta_temprana": 8,
+        "reporte_rapido_intervencion": 3,
+        "plan_accion_argumentario": 4
+      }
+    },
+    "8agosto": {
+      "pdfs": 4,
+      "paginas_totales": 328,
+      "paginas_utiles": 287,
+      "reportes": 60,
+      "tablas": 15,
+      "filas_tablas": 55,
+      "desglose_categorias": {
+        "clima_social": 28,
+        "plan_accion_argumentario": 4,
+        "reporte_rapido_intervencion": 18,
+        "ayuda_memoria": 7,
+        "alerta_temprana": 3
+      }
+    },
+    "9setiembre": {
+      "pdfs": 4,
+      "paginas_totales": 296,
+      "paginas_utiles": 246,
+      "reportes": 30,
+      "tablas": 14,
+      "filas_tablas": 62,
+      "desglose_categorias": {
+        "clima_social": 5,
+        "analisis_caso_percepciones": 3,
+        "ayuda_memoria": 7,
+        "reporte_rapido_intervencion": 7,
+        "alerta_temprana": 5,
+        "plan_accion_argumentario": 3
+      }
+    }
+  }
+}

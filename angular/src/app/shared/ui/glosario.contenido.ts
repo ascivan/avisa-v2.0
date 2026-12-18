@@ -95,4 +95,75 @@ export const GLOSARIO: Record<string, EntradaGlosario> = {
     fuente: 'Guía §7.4',
     ayudaId: 'niveles-gobierno',
   },
+  establecidos: {
+    id: 'establecidos',
+    termino: 'Establecidos',
+    definicion:
+      'Métrica agregada que suma Desestimados + Cumplidos + Vigentes. No es un estado propio del compromiso.',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  vigentes: {
+    id: 'vigentes',
+    termino: 'Vigentes',
+    definicion:
+      'Métrica agregada que suma Pendientes + Vencidos (compromisos vigentes).',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  pendiente: {
+    id: 'pendiente',
+    termino: 'Pendiente',
+    definicion:
+      'Hito o compromiso vigente sin vencimiento. El compromiso recién registrado sin hitos es Vigente_Pendiente con avance 0 %.',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  vencido: {
+    id: 'vencido',
+    termino: 'Vencido',
+    definicion:
+      'Hito atrasado; basta un hito vencido para que el compromiso pase a Vigente_Vencido. Es una alerta operativa y no modifica el denominador del avance.',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  cumplido: {
+    id: 'cumplido',
+    termino: 'Cumplido',
+    definicion:
+      'Todos los hitos están cumplidos o desestimados y al menos uno está cumplido.',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  desestimado: {
+    id: 'desestimado',
+    termino: 'Desestimado',
+    definicion:
+      'Todos los hitos están desestimados; el compromiso sale de los vigentes y se conserva en el histórico.',
+    fuente: 'Guía §8.3.2 · Glosario §1.8',
+    ayudaId: 'estados',
+  },
+  'espacio-dialogo': {
+    id: 'espacio-dialogo',
+    termino: 'Espacio de diálogo',
+    definicion:
+      'Espacio de diálogo (espacio sin norma) frente a mesa (espacio constituido por norma).',
+    fuente: 'Guía §VI · Tabla 2',
+    ayudaId: 'definiciones',
+  },
+  mesa: {
+    id: 'mesa',
+    termino: 'Mesa',
+    definicion: 'Espacio constituido por norma (mesa de diálogo formalizada).',
+    fuente: 'Guía §VI · Tabla 2',
+    ayudaId: 'definiciones',
+  },
+  tematica: {
+    id: 'tematica',
+    termino: 'Temática',
+    definicion:
+      'Temática de la demanda que atiende el compromiso; se hereda automáticamente de la demanda seleccionada.',
+    fuente: 'Guía §7.6',
+    ayudaId: 'demandas',
+  },
 };

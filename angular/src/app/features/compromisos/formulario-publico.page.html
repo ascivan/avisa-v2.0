@@ -1,0 +1,255 @@
+<main class="pagina">
+  <div class="contenedor">
+    <header class="cabecera">
+      <div class="marca">
+        <app-icono nombre="compromisos" [tamano]="22" />
+        <span>AVISA · Formulario público</span>
+      </div>
+      @if (formulario(); as datos) {
+        <h1>{{ datos.formulario.titulo }}</h1>
+      } @else {
+        <h1>Formulario de avance de compromisos</h1>
+      }
+      <p class="nota">
+        Este enlace sirve para informar avances sobre los compromisos listados. Los estados
+        reportados serán validados por el sectorista OAIPCS.
+      </p>
+    </header>
+
+    @if (cargando()) {
+      <section class="panel estado-panel" role="status" aria-live="polite">
+        <app-icono nombre="reloj" [tamano]="20" />
+        <p>Cargando el formulario…</p>
+      </section>
+    } @else if (errorCarga()) {
+      <section class="panel error-panel" role="alert">
+        <app-icono nombre="alerta" [tamano]="20" />
+        <div>
+          <h2>No se pudo abrir el formulario</h2>
+          <p>{{ errorCarga() }}</p>
+          <button type="button" class="boton-secundario" (click)="recargar()">Reintentar</button>
+        </div>
+      </section>
+    } @else {
+      @if (formulario(); as datos) {
+        <form class="formulario" (submit)="enviar($event)" novalidate>
+          <section class="panel remitente" aria-labelledby="titulo-remitente">
+            <h2 id="titulo-remitente">Datos de quien reporta</h2>
+            <p class="ayuda">Opcional, pero ayuda a identificar el origen del avance.</p>
+            <div class="campos-remitente">
+              <div class="campo">
+                <label for="reportado-por">Nombre de quien reporta</label>
+                <input
+                  id="reportado-por"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Nombres y apellidos"
+                  [value]="reportadoPor()"
+                  (input)="cambiarReportadoPor($event)"
+                />
+              </div>
+              <div class="campo">
+                <label for="reportado-cargo">Cargo / Área</label>
+                <input
+                  id="reportado-cargo"
+                  type="text"
+                  autocomplete="organization-title"
+                  placeholder="Ej. Jefe de la Oficina de…"
+                  [value]="reportadoPorCargo()"
+                  (input)="cambiarReportadoPorCargo($event)"
+                />
+              </div>
+            </div>
+          </section>
+
+          <div class="resumen-lista">
+            <p>
+              <strong>{{ datos.total }}</strong>
+              compromiso{{ datos.total === 1 ? '' : 's' }} en este formulario
+            </p>
+          </div>
+
+          @if (compromisos().length === 0) {
+            <section class="panel estado-panel" role="status">
+              <p>Este formulario no tiene compromisos para reportar.</p>
+            </section>
+          }
+
+          @for (item of compromisos(); track item.compromiso.id; let ci = $index) {
+            <article class="panel compromiso" [attr.aria-labelledby]="'compromiso-' + ci">
+              <header class="compromiso-cabecera">
+                <div>
+                  <p class="codigo">{{ item.compromiso.codigo }}</p>
+                  <h2 [id]="'compromiso-' + ci">{{ item.compromiso.accion }}</h2>
+                </div>
+                <span [class]="claseEstado(item.compromiso.estado)">
+                  {{ item.compromiso.estado || 'Sin estado' }}
+                </span>
+              </header>
+
+              <dl class="meta">
+                <div>
+                  <dt>Tipo</dt>
+                  <dd>{{ item.compromiso.tipo || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Región</dt>
+                  <dd>{{ item.compromiso.region || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Área responsable</dt>
+                  <dd>{{ areaResponsable(item.compromiso) }}</dd>
+                </div>
+                <div>
+                  <dt>Temática</dt>
+                  <dd>{{ item.compromiso.tematica || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Caso / espacio</dt>
+                  <dd>{{ referenciaCaso(item.compromiso) }}</dd>
+                </div>
+              </dl>
+
+              <section class="hitos" aria-label="Hitos del compromiso">
+                <h3>Hitos</h3>
+                @if (item.hitos.length === 0) {
+                  <p class="ayuda">Este compromiso no tiene hitos registrados.</p>
+                }
+                @for (hito of item.hitos; track hito.hito.id; let hi = $index) {
+                  <div class="hito" [class.hito-modificado]="esHitoModificado(hito)">
+                    <div class="hito-info">
+                      <div class="hito-titulo">
+                        @if (hito.hito.codigo) {
+                          <span class="hito-codigo">{{ hito.hito.codigo }}</span>
+                        }
+                        <p class="hito-descripcion">
+                          {{ hito.hito.descripcion || 'Sin descripción' }}
+                        </p>
+                      </div>
+                      <p class="hito-meta">
+                        <span>
+                          <strong>Área encargada:</strong>
+                          {{ hito.hito.responsableTexto || 'Sin responsable asignado' }}
+                        </span>
+                        <span>
+                          <strong>Estado actual:</strong>
+                          <span [class]="claseEstado(hito.hito.estado)">
+                            {{ hito.hito.estado || '—' }}
+                          </span>
+                        </span>
+                      </p>
+                      @if (hito.hito.fecha || hito.hito.fechaReal) {
+                        <p class="hito-meta">
+                          @if (hito.hito.fecha) {
+                            <span>
+                              <strong>Fecha prevista:</strong>
+                              {{ fecha(hito.hito.fecha) }}
+                            </span>
+                          }
+                          @if (hito.hito.fechaReal) {
+                            <span>
+                              <strong>Fecha real:</strong>
+                              {{ fecha(hito.hito.fechaReal) }}
+                            </span>
+                          }
+                        </p>
+                      }
+                      @if (hito.hito.actualizadoEn || hito.hito.actualizadoPorNombre) {
+                        <p class="hito-actualizacion">
+                          @if (hito.hito.actualizadoEn) {
+                            Actualizado: {{ fechaHora(hito.hito.actualizadoEn) }}
+                          }
+                          @if (hito.hito.actualizadoPorNombre) {
+                            · {{ hito.hito.actualizadoPorNombre }}
+                          }
+                        </p>
+                      }
+                    </div>
+
+                    <div class="hito-controles">
+                      <div class="campo">
+                        <label [attr.for]="'estado-' + ci + '-' + hi">Estado reportado</label>
+                        <select
+                          [id]="'estado-' + ci + '-' + hi"
+                          (change)="cambiarEstado(ci, hi, $event)"
+                        >
+                          @for (opcion of estadosHito(); track opcion) {
+                            <option [value]="opcion" [selected]="opcion === hito.estado">
+                              {{ opcion }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <div class="campo">
+                        <label [attr.for]="'comentario-' + ci + '-' + hi">
+                          Comentario (opcional)
+                        </label>
+                        <input
+                          [id]="'comentario-' + ci + '-' + hi"
+                          type="text"
+                          placeholder="Detalle del avance o sustento"
+                          [value]="hito.comentario"
+                          (input)="cambiarComentario(ci, hi, $event)"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                }
+              </section>
+
+              <div class="campo">
+                <label [attr.for]="'actualizacion-' + ci">Nueva actualización</label>
+                <textarea
+                  [id]="'actualizacion-' + ci"
+                  rows="3"
+                  placeholder="Describe avances generales del compromiso…"
+                  [value]="item.nuevaActualizacion"
+                  (input)="cambiarActualizacion(ci, $event)"
+                ></textarea>
+              </div>
+            </article>
+          }
+
+          <section class="panel envio" aria-labelledby="titulo-envio">
+            <h2 id="titulo-envio">Enviar avance</h2>
+            <p class="ayuda">
+              Solo se enviarán los hitos con estado modificado o con comentario, y los
+              compromisos con nueva actualización.
+            </p>
+
+            <div class="mensajes" aria-live="polite">
+              @if (validacion()) {
+                <p class="mensaje mensaje-aviso" role="alert">{{ validacion() }}</p>
+              }
+              @if (errorEnvio()) {
+                <p class="mensaje mensaje-error" role="alert">{{ errorEnvio() }}</p>
+              }
+              @if (exito(); as resultado) {
+                <p class="mensaje mensaje-ok" role="status">
+                  <app-icono nombre="check" [tamano]="18" />
+                  Avance enviado correctamente. Se registraron {{ resultado.reportes }}
+                  reporte{{ resultado.reportes === 1 ? '' : 's' }}.
+                </p>
+              }
+            </div>
+
+            <div class="acciones">
+              <button
+                type="submit"
+                class="boton-primario"
+                [disabled]="enviando() || exito() !== null"
+              >
+                {{ enviando() ? 'Enviando…' : 'Enviar avance' }}
+              </button>
+              @if (exito()) {
+                <span class="ayuda">
+                  Si modificas algún valor podrás enviar otro avance.
+                </span>
+              }
+            </div>
+          </section>
+        </form>
+      }
+    }
+  </div>
+</main>

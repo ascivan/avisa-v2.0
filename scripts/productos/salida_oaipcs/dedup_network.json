@@ -1,0 +1,4434 @@
+{
+  "params": {
+    "len_ratio_threshold": 0.85,
+    "sim_threshold": 0.88
+  },
+  "summary": {
+    "total_reports": 541,
+    "unique_reports": 434,
+    "duplicate_reports": 107,
+    "duplicate_clusters": 45,
+    "network_edges": 310
+  },
+  "clusters": [
+    {
+      "cluster_id": 2,
+      "size": 3,
+      "canonical_node_id": 2,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Clima Social",
+      "members": [
+        {
+          "node_id": 2,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 12
+        },
+        {
+          "node_id": 6,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 12
+        },
+        {
+          "node_id": 205,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 12
+        }
+      ]
+    },
+    {
+      "cluster_id": 15,
+      "size": 2,
+      "canonical_node_id": 16,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Análisis de casos",
+      "members": [
+        {
+          "node_id": 16,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 1628
+        },
+        {
+          "node_id": 133,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1531
+        }
+      ]
+    },
+    {
+      "cluster_id": 16,
+      "size": 2,
+      "canonical_node_id": 17,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Análisis de caso.",
+      "members": [
+        {
+          "node_id": 17,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 58
+        },
+        {
+          "node_id": 134,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 58
+        }
+      ]
+    },
+    {
+      "cluster_id": 17,
+      "size": 2,
+      "canonical_node_id": 18,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Alerta temprana",
+      "members": [
+        {
+          "node_id": 18,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 3237
+        },
+        {
+          "node_id": 135,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 3223
+        }
+      ]
+    },
+    {
+      "cluster_id": 19,
+      "size": 2,
+      "canonical_node_id": 20,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Análisis de caso",
+      "members": [
+        {
+          "node_id": 20,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 548
+        },
+        {
+          "node_id": 137,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 511
+        }
+      ]
+    },
+    {
+      "cluster_id": 20,
+      "size": 2,
+      "canonical_node_id": 21,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "Alerta temprana, PAR, Clima",
+      "members": [
+        {
+          "node_id": 21,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 926
+        },
+        {
+          "node_id": 138,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 911
+        }
+      ]
+    },
+    {
+      "cluster_id": 21,
+      "size": 2,
+      "canonical_node_id": 22,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "REPORTE DE ALERTA TEMPRANA - [Título",
+      "members": [
+        {
+          "node_id": 22,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 1400
+        },
+        {
+          "node_id": 139,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1400
+        }
+      ]
+    },
+    {
+      "cluster_id": 22,
+      "size": 2,
+      "canonical_node_id": 23,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "REPORTE DE ALERTA TEMPRANA",
+      "members": [
+        {
+          "node_id": 23,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2599
+        },
+        {
+          "node_id": 140,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 2588
+        }
+      ]
+    },
+    {
+      "cluster_id": 24,
+      "size": 2,
+      "canonical_node_id": 25,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "REPORTE DE ALERTA TEMPRANA*",
+      "members": [
+        {
+          "node_id": 25,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2336
+        },
+        {
+          "node_id": 142,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 2336
+        }
+      ]
+    },
+    {
+      "cluster_id": 25,
+      "size": 2,
+      "canonical_node_id": 26,
+      "canonical_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "encabezado": "REPORTE DE ALERTA TEMPRANA - MOVILIZACIÓN DE REPRESENTANTES DEL AA. HH.",
+      "members": [
+        {
+          "node_id": 26,
+          "pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2845
+        },
+        {
+          "node_id": 143,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 2845
+        }
+      ]
+    },
+    {
+      "cluster_id": 46,
+      "size": 2,
+      "canonical_node_id": 47,
+      "canonical_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "encabezado": "CLIMA SOCIAL –",
+      "members": [
+        {
+          "node_id": 47,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2068
+        },
+        {
+          "node_id": 61,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2025
+        }
+      ]
+    },
+    {
+      "cluster_id": 48,
+      "size": 2,
+      "canonical_node_id": 62,
+      "canonical_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "encabezado": "🔔 REPORTE DE CLIMA SOCIAL – REACTIVACIÓN DE LA PESCA DE POTA EN PIURA",
+      "members": [
+        {
+          "node_id": 49,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2261
+        },
+        {
+          "node_id": 62,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2364
+        }
+      ]
+    },
+    {
+      "cluster_id": 51,
+      "size": 2,
+      "canonical_node_id": 52,
+      "canonical_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "encabezado": "CLIMA SOCIAL –",
+      "members": [
+        {
+          "node_id": 52,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 3035
+        },
+        {
+          "node_id": 63,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 3016
+        }
+      ]
+    },
+    {
+      "cluster_id": 53,
+      "size": 2,
+      "canonical_node_id": 64,
+      "canonical_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "encabezado": "🔔 REPORTE DE CLIMA SOCIAL – REUNIÓN CON OSPAs DE TACNA | OAIPCS",
+      "members": [
+        {
+          "node_id": 54,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2717
+        },
+        {
+          "node_id": 64,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 2803
+        }
+      ]
+    },
+    {
+      "cluster_id": 57,
+      "size": 2,
+      "canonical_node_id": 58,
+      "canonical_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "encabezado": "RELATORÍA",
+      "members": [
+        {
+          "node_id": 58,
+          "pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 9
+        },
+        {
+          "node_id": 160,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 9
+        }
+      ]
+    },
+    {
+      "cluster_id": 64,
+      "size": 4,
+      "canonical_node_id": 69,
+      "canonical_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "encabezado": "Ayuda Memoria",
+      "members": [
+        {
+          "node_id": 69,
+          "pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 13
+        },
+        {
+          "node_id": 70,
+          "pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 13
+        },
+        {
+          "node_id": 71,
+          "pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 13
+        },
+        {
+          "node_id": 75,
+          "pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+          "carpeta": "10octubre",
+          "norm_len": 13
+        }
+      ]
+    },
+    {
+      "cluster_id": 97,
+      "size": 2,
+      "canonical_node_id": 449,
+      "canonical_pdf": "INFORME PRIMER ENTREGABLE - ESTEBAN VIDAL JULIO -2026.pdf",
+      "encabezado": "AYUDA MEMORIA DETALLADA: PROBLEMÁTICA PARA LA REMEDIACIÓN AMBIENTAL DE LA CUENCA",
+      "members": [
+        {
+          "node_id": 105,
+          "pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 7777
+        },
+        {
+          "node_id": 449,
+          "pdf": "INFORME PRIMER ENTREGABLE - ESTEBAN VIDAL JULIO -2026.pdf",
+          "carpeta": "7julio",
+          "norm_len": 7918
+        }
+      ]
+    },
+    {
+      "cluster_id": 101,
+      "size": 4,
+      "canonical_node_id": 145,
+      "canonical_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "encabezado": "clima social y escenarios de riesgo.",
+      "members": [
+        {
+          "node_id": 109,
+          "pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 348
+        },
+        {
+          "node_id": 145,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 356
+        },
+        {
+          "node_id": 163,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 356
+        },
+        {
+          "node_id": 172,
+          "pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 356
+        }
+      ]
+    },
+    {
+      "cluster_id": 102,
+      "size": 4,
+      "canonical_node_id": 110,
+      "canonical_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "encabezado": "clima social y escenarios de riesgo,",
+      "members": [
+        {
+          "node_id": 110,
+          "pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 115
+        },
+        {
+          "node_id": 146,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 115
+        },
+        {
+          "node_id": 164,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 115
+        },
+        {
+          "node_id": 173,
+          "pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 115
+        }
+      ]
+    },
+    {
+      "cluster_id": 103,
+      "size": 4,
+      "canonical_node_id": 111,
+      "canonical_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "encabezado": "relatorías, ayudas memoria, en",
+      "members": [
+        {
+          "node_id": 111,
+          "pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1180
+        },
+        {
+          "node_id": 147,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1167
+        },
+        {
+          "node_id": 165,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1172
+        },
+        {
+          "node_id": 174,
+          "pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 1168
+        }
+      ]
+    },
+    {
+      "cluster_id": 128,
+      "size": 3,
+      "canonical_node_id": 148,
+      "canonical_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "encabezado": "clima social y escenarios de riesgo.",
+      "members": [
+        {
+          "node_id": 148,
+          "pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 463
+        },
+        {
+          "node_id": 166,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 463
+        },
+        {
+          "node_id": 175,
+          "pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+          "carpeta": "11noviembre",
+          "norm_len": 463
+        }
+      ]
+    },
+    {
+      "cluster_id": 172,
+      "size": 2,
+      "canonical_node_id": 201,
+      "canonical_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "encabezado": "Alerta temprana",
+      "members": [
+        {
+          "node_id": 201,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 130
+        },
+        {
+          "node_id": 218,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 129
+        }
+      ]
+    },
+    {
+      "cluster_id": 173,
+      "size": 2,
+      "canonical_node_id": 202,
+      "canonical_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "encabezado": "Reporte rápido",
+      "members": [
+        {
+          "node_id": 202,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 14
+        },
+        {
+          "node_id": 206,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 14
+        }
+      ]
+    },
+    {
+      "cluster_id": 174,
+      "size": 3,
+      "canonical_node_id": 203,
+      "canonical_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "encabezado": "Reporte rápido",
+      "members": [
+        {
+          "node_id": 203,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 231
+        },
+        {
+          "node_id": 219,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 207
+        },
+        {
+          "node_id": 221,
+          "pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 207
+        }
+      ]
+    },
+    {
+      "cluster_id": 213,
+      "size": 2,
+      "canonical_node_id": 247,
+      "canonical_pdf": "SEGUNDO ENTREGABLE ESTEBAN VIDAL FEBRERO-2026.pdf",
+      "encabezado": "Reunión de trabajo (continuación) – Mesa de Diálogo Cuenca del Río Coralaque",
+      "members": [
+        {
+          "node_id": 247,
+          "pdf": "SEGUNDO ENTREGABLE ESTEBAN VIDAL FEBRERO-2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 124
+        },
+        {
+          "node_id": 249,
+          "pdf": "SEGUNDO ENTREGABLE ESTEBAN VIDAL FEBRERO-2026.pdf",
+          "carpeta": "2febrero",
+          "norm_len": 123
+        }
+      ]
+    },
+    {
+      "cluster_id": 248,
+      "size": 2,
+      "canonical_node_id": 283,
+      "canonical_pdf": "TERCER ENTREGABLE -ANDRE JIMENEZ-MARZO 2026.pdf",
+      "encabezado": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "members": [
+        {
+          "node_id": 283,
+          "pdf": "TERCER ENTREGABLE -ANDRE JIMENEZ-MARZO 2026.pdf",
+          "carpeta": "3marzo",
+          "norm_len": 9931
+        },
+        {
+          "node_id": 310,
+          "pdf": "TERCER ENTREGABLE PEGGY CONTRERAS -MARZO 2026.pdf",
+          "carpeta": "3marzo",
+          "norm_len": 9931
+        }
+      ]
+    },
+    {
+      "cluster_id": 255,
+      "size": 2,
+      "canonical_node_id": 303,
+      "canonical_pdf": "TERCER ENTREGABLE -ANGELES ARENAS -MARZO 2026.pdf",
+      "encabezado": "Reunión entre PRODUCE y MYPES denominado “Situación y Perspectivas del Programa Nacional Compras MYPErú y Núcleos Ejecutores de Compras”",
+      "members": [
+        {
+          "node_id": 290,
+          "pdf": "TERCER ENTREGABLE -ANGELES ARENAS -MARZO 2026.pdf",
+          "carpeta": "3marzo",
+          "norm_len": 163
+        },
+        {
+          "node_id": 303,
+          "pdf": "TERCER ENTREGABLE -ANGELES ARENAS -MARZO 2026.pdf",
+          "carpeta": "3marzo",
+          "norm_len": 179
+        }
+      ]
+    },
+    {
+      "cluster_id": 285,
+      "size": 5,
+      "canonical_node_id": 324,
+      "canonical_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "encabezado": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "members": [
+        {
+          "node_id": 322,
+          "pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+          "carpeta": "4abril",
+          "norm_len": 8899
+        },
+        {
+          "node_id": 324,
+          "pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+          "carpeta": "4abril",
+          "norm_len": 10218
+        },
+        {
+          "node_id": 328,
+          "pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+          "carpeta": "4abril",
+          "norm_len": 9882
+        },
+        {
+          "node_id": 349,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 8562
+        },
+        {
+          "node_id": 381,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 8562
+        }
+      ]
+    },
+    {
+      "cluster_id": 291,
+      "size": 3,
+      "canonical_node_id": 330,
+      "canonical_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "encabezado": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores locales,",
+      "members": [
+        {
+          "node_id": 330,
+          "pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+          "carpeta": "4abril",
+          "norm_len": 35683
+        },
+        {
+          "node_id": 377,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35637
+        },
+        {
+          "node_id": 409,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35637
+        }
+      ]
+    },
+    {
+      "cluster_id": 308,
+      "size": 2,
+      "canonical_node_id": 347,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Alerta Temprana N.° 05 – Bloqueo de Panamericana Norte (Los Órganos, 05MAY2026)",
+      "members": [
+        {
+          "node_id": 347,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 703
+        },
+        {
+          "node_id": 379,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 703
+        }
+      ]
+    },
+    {
+      "cluster_id": 309,
+      "size": 2,
+      "canonical_node_id": 348,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Alerta Temprana N.° 06 – Restricciones internacionales a especies de tiburón (Mayo 2026)",
+      "members": [
+        {
+          "node_id": 348,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 64957
+        },
+        {
+          "node_id": 380,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 64957
+        }
+      ]
+    },
+    {
+      "cluster_id": 310,
+      "size": 11,
+      "canonical_node_id": 350,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 1 - Piura:",
+      "members": [
+        {
+          "node_id": 350,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 358,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 366,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 372,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 382,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 390,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 398,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 404,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 428,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 436,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        },
+        {
+          "node_id": 442,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 57
+        }
+      ]
+    },
+    {
+      "cluster_id": 311,
+      "size": 2,
+      "canonical_node_id": 351,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 7 - Callao:",
+      "members": [
+        {
+          "node_id": 351,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 41
+        },
+        {
+          "node_id": 383,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 41
+        }
+      ]
+    },
+    {
+      "cluster_id": 312,
+      "size": 2,
+      "canonical_node_id": 352,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Alerta Temprana en desarrollo",
+      "members": [
+        {
+          "node_id": 352,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 60
+        },
+        {
+          "node_id": 384,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 60
+        }
+      ]
+    },
+    {
+      "cluster_id": 313,
+      "size": 11,
+      "canonical_node_id": 353,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 4 - Nacional:",
+      "members": [
+        {
+          "node_id": 353,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 361,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 367,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 373,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 385,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 393,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 399,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 405,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 431,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 437,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        },
+        {
+          "node_id": 443,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 31
+        }
+      ]
+    },
+    {
+      "cluster_id": 314,
+      "size": 5,
+      "canonical_node_id": 354,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 5 - Nacional:",
+      "members": [
+        {
+          "node_id": 354,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 25
+        },
+        {
+          "node_id": 362,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 25
+        },
+        {
+          "node_id": 386,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 25
+        },
+        {
+          "node_id": 394,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 25
+        },
+        {
+          "node_id": 432,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 25
+        }
+      ]
+    },
+    {
+      "cluster_id": 315,
+      "size": 11,
+      "canonical_node_id": 355,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 2 - Callao:",
+      "members": [
+        {
+          "node_id": 355,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 363,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 368,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 374,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 387,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 395,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 400,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 406,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 433,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 438,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        },
+        {
+          "node_id": 444,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 35
+        }
+      ]
+    },
+    {
+      "cluster_id": 316,
+      "size": 8,
+      "canonical_node_id": 364,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 3 - Nacional:",
+      "members": [
+        {
+          "node_id": 356,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2758
+        },
+        {
+          "node_id": 364,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2801
+        },
+        {
+          "node_id": 370,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2783
+        },
+        {
+          "node_id": 388,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2758
+        },
+        {
+          "node_id": 396,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2801
+        },
+        {
+          "node_id": 402,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2783
+        },
+        {
+          "node_id": 434,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2801
+        },
+        {
+          "node_id": 440,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 2783
+        }
+      ]
+    },
+    {
+      "cluster_id": 317,
+      "size": 3,
+      "canonical_node_id": 357,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "members": [
+        {
+          "node_id": 357,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 9694
+        },
+        {
+          "node_id": 389,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 9694
+        },
+        {
+          "node_id": 427,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 9694
+        }
+      ]
+    },
+    {
+      "cluster_id": 318,
+      "size": 3,
+      "canonical_node_id": 359,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 6 - Callao:",
+      "members": [
+        {
+          "node_id": 359,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 41
+        },
+        {
+          "node_id": 391,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 41
+        },
+        {
+          "node_id": 429,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 41
+        }
+      ]
+    },
+    {
+      "cluster_id": 319,
+      "size": 3,
+      "canonical_node_id": 360,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Alerta Temprana en desarrollo",
+      "members": [
+        {
+          "node_id": 360,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 61
+        },
+        {
+          "node_id": 392,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 61
+        },
+        {
+          "node_id": 430,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 61
+        }
+      ]
+    },
+    {
+      "cluster_id": 320,
+      "size": 6,
+      "canonical_node_id": 371,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "members": [
+        {
+          "node_id": 365,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 7669
+        },
+        {
+          "node_id": 371,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 8245
+        },
+        {
+          "node_id": 397,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 7669
+        },
+        {
+          "node_id": 403,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 8245
+        },
+        {
+          "node_id": 435,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 7669
+        },
+        {
+          "node_id": 441,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 8245
+        }
+      ]
+    },
+    {
+      "cluster_id": 321,
+      "size": 6,
+      "canonical_node_id": 369,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 3 - Nacional:",
+      "members": [
+        {
+          "node_id": 369,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        },
+        {
+          "node_id": 375,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        },
+        {
+          "node_id": 401,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        },
+        {
+          "node_id": 407,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        },
+        {
+          "node_id": 439,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        },
+        {
+          "node_id": 445,
+          "pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 47
+        }
+      ]
+    },
+    {
+      "cluster_id": 322,
+      "size": 2,
+      "canonical_node_id": 376,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Caso 5 - Nacional:",
+      "members": [
+        {
+          "node_id": 376,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 742
+        },
+        {
+          "node_id": 408,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 742
+        }
+      ]
+    },
+    {
+      "cluster_id": 323,
+      "size": 2,
+      "canonical_node_id": 378,
+      "canonical_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "encabezado": "Plan de Acción - Órganos",
+      "members": [
+        {
+          "node_id": 378,
+          "pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 18851
+        },
+        {
+          "node_id": 410,
+          "pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+          "carpeta": "5mayo",
+          "norm_len": 18851
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": 58,
+      "target": 160,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "RELATORÍA",
+      "target_header": "RELATORÍA"
+    },
+    {
+      "source": 2,
+      "target": 6,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "Clima Social",
+      "target_header": "Clima Social"
+    },
+    {
+      "source": 2,
+      "target": 205,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Clima Social",
+      "target_header": "Clima Social"
+    },
+    {
+      "source": 6,
+      "target": 205,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Clima Social",
+      "target_header": "Clima Social"
+    },
+    {
+      "source": 69,
+      "target": 70,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda Memoria"
+    },
+    {
+      "source": 69,
+      "target": 71,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda Memoria"
+    },
+    {
+      "source": 69,
+      "target": 75,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda memoria"
+    },
+    {
+      "source": 70,
+      "target": 71,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda Memoria"
+    },
+    {
+      "source": 70,
+      "target": 75,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda memoria"
+    },
+    {
+      "source": 71,
+      "target": 75,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE PEGGY CONTRERAS OCTUBRE 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Ayuda memoria"
+    },
+    {
+      "source": 202,
+      "target": 206,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Reporte rápido",
+      "target_header": "Reporte rápido"
+    },
+    {
+      "source": 354,
+      "target": 362,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 354,
+      "target": 386,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 354,
+      "target": 394,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 354,
+      "target": 432,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 362,
+      "target": 386,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 362,
+      "target": 394,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 362,
+      "target": 432,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 386,
+      "target": 394,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 386,
+      "target": 432,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 394,
+      "target": 432,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 361,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 367,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 373,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 385,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 393,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 353,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 367,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 373,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 385,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 393,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 361,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 373,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 385,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 393,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 367,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 385,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 393,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 373,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 393,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 385,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 393,
+      "target": 399,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 393,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 393,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 393,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 393,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 399,
+      "target": 405,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 399,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 399,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 399,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 405,
+      "target": 431,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 405,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 405,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 431,
+      "target": 437,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 431,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 437,
+      "target": 443,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 4 - Nacional:",
+      "target_header": "Caso 4 - Nacional:"
+    },
+    {
+      "source": 355,
+      "target": 363,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 368,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 374,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 387,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 395,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 355,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 368,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 374,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 387,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 395,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 363,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 374,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 387,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 395,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 368,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 387,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 395,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 374,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 395,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 387,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 395,
+      "target": 400,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 395,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 395,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 395,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 395,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 400,
+      "target": 406,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 400,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 400,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 400,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 406,
+      "target": 433,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 406,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 406,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 433,
+      "target": 438,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 433,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 438,
+      "target": 444,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 2 - Callao:",
+      "target_header": "Caso 2 - Callao:"
+    },
+    {
+      "source": 351,
+      "target": 383,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 7 - Callao:",
+      "target_header": "Caso 7 - Callao:"
+    },
+    {
+      "source": 359,
+      "target": 391,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 6 - Callao:",
+      "target_header": "Caso 6 - Callao:"
+    },
+    {
+      "source": 359,
+      "target": 429,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 6 - Callao:",
+      "target_header": "Caso 6 - Callao:"
+    },
+    {
+      "source": 391,
+      "target": 429,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 6 - Callao:",
+      "target_header": "Caso 6 - Callao:"
+    },
+    {
+      "source": 369,
+      "target": 375,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 369,
+      "target": 401,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 369,
+      "target": 407,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 369,
+      "target": 439,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 369,
+      "target": 445,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 375,
+      "target": 401,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 375,
+      "target": 407,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 375,
+      "target": 439,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 375,
+      "target": 445,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 401,
+      "target": 407,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 401,
+      "target": 439,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 401,
+      "target": 445,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 407,
+      "target": 439,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 407,
+      "target": 445,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 439,
+      "target": 445,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 350,
+      "target": 358,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 366,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 372,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 382,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 390,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 350,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 366,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 372,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 382,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 390,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 358,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 372,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 382,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 390,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 366,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 382,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 390,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 372,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 390,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 382,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 390,
+      "target": 398,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 390,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 390,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 390,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 390,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 398,
+      "target": 404,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 398,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 398,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 398,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 404,
+      "target": 428,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 404,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 404,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 428,
+      "target": 436,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 428,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 436,
+      "target": 442,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 1 - Piura:",
+      "target_header": "Caso 1 - Piura:"
+    },
+    {
+      "source": 17,
+      "target": 134,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "Análisis de caso.",
+      "target_header": "Análisis de caso."
+    },
+    {
+      "source": 352,
+      "target": 384,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana en desarrollo",
+      "target_header": "Alerta Temprana en desarrollo"
+    },
+    {
+      "source": 360,
+      "target": 392,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana en desarrollo",
+      "target_header": "Alerta Temprana en desarrollo"
+    },
+    {
+      "source": 360,
+      "target": 430,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana en desarrollo",
+      "target_header": "Alerta Temprana en desarrollo"
+    },
+    {
+      "source": 392,
+      "target": 430,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana en desarrollo",
+      "target_header": "Alerta Temprana en desarrollo"
+    },
+    {
+      "source": 110,
+      "target": 146,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 110,
+      "target": 164,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 110,
+      "target": 173,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 146,
+      "target": 164,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 146,
+      "target": 173,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 164,
+      "target": 173,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo,",
+      "target_header": "clima social y escenarios de riesgo,"
+    },
+    {
+      "source": 249,
+      "target": 247,
+      "similarity": 0.9444,
+      "length_ratio": 0.9919,
+      "source_pdf": "SEGUNDO ENTREGABLE ESTEBAN VIDAL FEBRERO-2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ESTEBAN VIDAL FEBRERO-2026.pdf",
+      "source_header": "Reunión de trabajo (continuación) – Mesa de Diálogo Cuenca del Río Coralaque",
+      "target_header": "Reunión de trabajo (continuación) – Mesa de Diálogo Cuenca del Río Coralaque"
+    },
+    {
+      "source": 218,
+      "target": 201,
+      "similarity": 0.8889,
+      "length_ratio": 0.9923,
+      "source_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Supervisión feria realizada por AAMEC en predio colindante al Parque Industrial ANCON",
+      "target_header": "Alerta temprana"
+    },
+    {
+      "source": 290,
+      "target": 303,
+      "similarity": 0.9583,
+      "length_ratio": 0.9106,
+      "source_pdf": "TERCER ENTREGABLE -ANGELES ARENAS -MARZO 2026.pdf",
+      "target_pdf": "TERCER ENTREGABLE -ANGELES ARENAS -MARZO 2026.pdf",
+      "source_header": "Ayuda Memoria",
+      "target_header": "Reunión entre PRODUCE y MYPES denominado “Situación y Perspectivas del Programa Nacional C"
+    },
+    {
+      "source": 219,
+      "target": 221,
+      "similarity": 0.9655,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Reunión multisectorial preparatoria para la atención de Memorial N° 3 de Asociación de Pes",
+      "target_header": "Reunión multisectorial preparatoria para la atención de Memorial N° 3 de Asociación de Pes"
+    },
+    {
+      "source": 219,
+      "target": 203,
+      "similarity": 0.9508,
+      "length_ratio": 0.8961,
+      "source_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Reunión multisectorial preparatoria para la atención de Memorial N° 3 de Asociación de Pes",
+      "target_header": "Reporte rápido"
+    },
+    {
+      "source": 221,
+      "target": 203,
+      "similarity": 0.918,
+      "length_ratio": 0.8961,
+      "source_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE ANA DE LOS ANGELE ARENAS FEBRE 2026.pdf",
+      "source_header": "Reunión multisectorial preparatoria para la atención de Memorial N° 3 de Asociación de Pes",
+      "target_header": "Reporte rápido"
+    },
+    {
+      "source": 109,
+      "target": 145,
+      "similarity": 0.9583,
+      "length_ratio": 0.9775,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 109,
+      "target": 163,
+      "similarity": 0.9583,
+      "length_ratio": 0.9775,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 109,
+      "target": 172,
+      "similarity": 0.9583,
+      "length_ratio": 0.9775,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 145,
+      "target": 163,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 145,
+      "target": 172,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 163,
+      "target": 172,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 148,
+      "target": 166,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 148,
+      "target": 175,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 166,
+      "target": 175,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "clima social y escenarios de riesgo.",
+      "target_header": "clima social y escenarios de riesgo."
+    },
+    {
+      "source": 137,
+      "target": 20,
+      "similarity": 0.9524,
+      "length_ratio": 0.9325,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "Análisis de caso",
+      "target_header": "Análisis de caso"
+    },
+    {
+      "source": 347,
+      "target": 379,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana N.° 05 – Bloqueo de Panamericana Norte (Los Órganos, 05MAY2026)",
+      "target_header": "Alerta Temprana N.° 05 – Bloqueo de Panamericana Norte (Los Órganos, 05MAY2026)"
+    },
+    {
+      "source": 376,
+      "target": 408,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 138,
+      "target": 21,
+      "similarity": 0.988,
+      "length_ratio": 0.9838,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "Alerta temprana, PAR, Clima",
+      "target_header": "Alerta temprana, PAR, Clima"
+    },
+    {
+      "source": 147,
+      "target": 174,
+      "similarity": 0.9879,
+      "length_ratio": 0.9991,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 147,
+      "target": 165,
+      "similarity": 0.9879,
+      "length_ratio": 0.9957,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 147,
+      "target": 111,
+      "similarity": 0.9341,
+      "length_ratio": 0.989,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 174,
+      "target": 165,
+      "similarity": 0.9879,
+      "length_ratio": 0.9966,
+      "source_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 174,
+      "target": 111,
+      "similarity": 0.9341,
+      "length_ratio": 0.9898,
+      "source_pdf": "PRIMER ENTREGABLE COMPLETO DANIEL VELA NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 165,
+      "target": 111,
+      "similarity": 0.9461,
+      "length_ratio": 0.9932,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS NOVIEMBRE.pdf",
+      "target_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "source_header": "relatorías, ayudas memoria, en",
+      "target_header": "relatorías, ayudas memoria, en"
+    },
+    {
+      "source": 22,
+      "target": 139,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "REPORTE DE ALERTA TEMPRANA - [Título",
+      "target_header": "REPORTE DE ALERTA TEMPRANA - [Título"
+    },
+    {
+      "source": 133,
+      "target": 16,
+      "similarity": 0.9667,
+      "length_ratio": 0.9404,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "Análisis de casos",
+      "target_header": "Análisis de casos"
+    },
+    {
+      "source": 61,
+      "target": 47,
+      "similarity": 0.9645,
+      "length_ratio": 0.9792,
+      "source_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "source_header": "🔔 REPORTE DE CLIMA SOCIAL – VISITA A LOS DPAs DE PUERTO MORÍN, SALAVERRY Y MALABRIGO | OAI",
+      "target_header": "CLIMA SOCIAL –"
+    },
+    {
+      "source": 49,
+      "target": 62,
+      "similarity": 0.9693,
+      "length_ratio": 0.9564,
+      "source_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "source_header": "CLIMA SOCIAL –",
+      "target_header": "🔔 REPORTE DE CLIMA SOCIAL – REACTIVACIÓN DE LA PESCA DE POTA EN PIURA"
+    },
+    {
+      "source": 25,
+      "target": 142,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "REPORTE DE ALERTA TEMPRANA*",
+      "target_header": "REPORTE DE ALERTA TEMPRANA*"
+    },
+    {
+      "source": 140,
+      "target": 23,
+      "similarity": 0.9889,
+      "length_ratio": 0.9958,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "REPORTE DE ALERTA TEMPRANA",
+      "target_header": "REPORTE DE ALERTA TEMPRANA"
+    },
+    {
+      "source": 54,
+      "target": 64,
+      "similarity": 0.9759,
+      "length_ratio": 0.9693,
+      "source_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "source_header": "CLIMA SOCIAL –",
+      "target_header": "🔔 REPORTE DE CLIMA SOCIAL – REUNIÓN CON OSPAs DE TACNA | OAIPCS"
+    },
+    {
+      "source": 356,
+      "target": 388,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 370,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 402,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 440,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 364,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 396,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 356,
+      "target": 434,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 370,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 402,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 440,
+      "similarity": 0.9795,
+      "length_ratio": 0.991,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 364,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 396,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 388,
+      "target": 434,
+      "similarity": 0.9786,
+      "length_ratio": 0.9846,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 370,
+      "target": 402,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 370,
+      "target": 440,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 370,
+      "target": 364,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 370,
+      "target": 396,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 370,
+      "target": 434,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 402,
+      "target": 440,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 5 - Nacional:"
+    },
+    {
+      "source": 402,
+      "target": 364,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 402,
+      "target": 396,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 402,
+      "target": 434,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 440,
+      "target": 364,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 440,
+      "target": 396,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 440,
+      "target": 434,
+      "similarity": 0.9674,
+      "length_ratio": 0.9936,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 5 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 364,
+      "target": 396,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 364,
+      "target": 434,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 396,
+      "target": 434,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Caso 3 - Nacional:",
+      "target_header": "Caso 3 - Nacional:"
+    },
+    {
+      "source": 26,
+      "target": 143,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "source_header": "REPORTE DE ALERTA TEMPRANA - MOVILIZACIÓN DE REPRESENTANTES DEL AA. HH.",
+      "target_header": "REPORTE DE ALERTA TEMPRANA - MOVILIZACIÓN DE REPRESENTANTES DEL AA. HH."
+    },
+    {
+      "source": 63,
+      "target": 52,
+      "similarity": 0.9677,
+      "length_ratio": 0.9937,
+      "source_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "target_pdf": "SEGUNDO ENTREGABLE -ESTEBAN VIDAL OCTUBRE 2026.pdf",
+      "source_header": "🔔 REPORTE DE CLIMA SOCIAL – VISITA MINISTERIAL A MOLLENDO | OAIPCS",
+      "target_header": "CLIMA SOCIAL –"
+    },
+    {
+      "source": 135,
+      "target": 18,
+      "similarity": 0.9915,
+      "length_ratio": 0.9957,
+      "source_pdf": "PRIMER ENTREGABLE -IVAN ASCURRA NOVIEMBRE.pdf",
+      "target_pdf": "SEGUNDO ENTRAGABLE IVAN ASCURRRA OCTUBRE 2026.pdf",
+      "source_header": "Alerta temprana",
+      "target_header": "Alerta temprana"
+    },
+    {
+      "source": 365,
+      "target": 397,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 365,
+      "target": 435,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 365,
+      "target": 371,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 365,
+      "target": 403,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 365,
+      "target": 441,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 397,
+      "target": 435,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 397,
+      "target": 371,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 397,
+      "target": 403,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 397,
+      "target": 441,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 435,
+      "target": 371,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 435,
+      "target": 403,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 435,
+      "target": 441,
+      "similarity": 0.961,
+      "length_ratio": 0.9301,
+      "source_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 105,
+      "target": 449,
+      "similarity": 0.9533,
+      "length_ratio": 0.9822,
+      "source_pdf": "PRIMER ENTREGABLE - ESTEBAN VIDAL OS 4452 NOVIEMBRE.pdf",
+      "target_pdf": "INFORME PRIMER ENTREGABLE - ESTEBAN VIDAL JULIO -2026.pdf",
+      "source_header": "AYUDA MEMORIA DETALLADA: PROBLEMÁTICA PARA LA REMEDIACIÓN AMBIENTAL DE LA CUENCA",
+      "target_header": "AYUDA MEMORIA DETALLADA: PROBLEMÁTICA PARA LA REMEDIACIÓN AMBIENTAL DE LA CUENCA"
+    },
+    {
+      "source": 371,
+      "target": 403,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 371,
+      "target": 441,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 403,
+      "target": 441,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 349,
+      "target": 381,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 349,
+      "target": 328,
+      "similarity": 0.8959,
+      "length_ratio": 0.8664,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 381,
+      "target": 328,
+      "similarity": 0.8959,
+      "length_ratio": 0.8664,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 322,
+      "target": 328,
+      "similarity": 0.8928,
+      "length_ratio": 0.9005,
+      "source_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 322,
+      "target": 324,
+      "similarity": 0.9151,
+      "length_ratio": 0.8709,
+      "source_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 357,
+      "target": 389,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 357,
+      "target": 427,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 389,
+      "target": 427,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -PEGGY CONTRERAS -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 328,
+      "target": 324,
+      "similarity": 0.9706,
+      "length_ratio": 0.9671,
+      "source_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 283,
+      "target": 310,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "TERCER ENTREGABLE -ANDRE JIMENEZ-MARZO 2026.pdf",
+      "target_pdf": "TERCER ENTREGABLE PEGGY CONTRERAS -MARZO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de"
+    },
+    {
+      "source": 378,
+      "target": 410,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Plan de Acción - Órganos",
+      "target_header": "Plan de Acción - Órganos"
+    },
+    {
+      "source": 377,
+      "target": 409,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l"
+    },
+    {
+      "source": 377,
+      "target": 330,
+      "similarity": 0.9986,
+      "length_ratio": 0.9987,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l"
+    },
+    {
+      "source": 409,
+      "target": 330,
+      "similarity": 0.9986,
+      "length_ratio": 0.9987,
+      "source_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "target_pdf": "UNICO ENTREGABLE -ANDRE JIMENEZ -ABRIL 2026.pdf",
+      "source_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l",
+      "target_header": "Reunión de trabajo entre PRODUCE, DIREPRO Piura y Dirigentes y presidentes de pescadores l"
+    },
+    {
+      "source": 348,
+      "target": 380,
+      "similarity": 1.0,
+      "length_ratio": 1.0,
+      "source_pdf": "PRIMER ENTREGABLE -ANDRE JIMENEZ-MAYO 2026.pdf",
+      "target_pdf": "PRIMER ENTREGABLE -ESTEBAN VIDAL -MAYO 2026.pdf",
+      "source_header": "Alerta Temprana N.° 06 – Restricciones internacionales a especies de tiburón (Mayo 2026)",
+      "target_header": "Alerta Temprana N.° 06 – Restricciones internacionales a especies de tiburón (Mayo 2026)"
+    }
+  ]
+}
