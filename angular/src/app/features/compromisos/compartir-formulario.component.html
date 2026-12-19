@@ -80,40 +80,46 @@
             />
           </div>
 
-          <div class="form-field">
-            <label class="form-label" for="compartir-unidad">Área responsable</label>
-            <select id="compartir-unidad" class="form-select" (change)="alCambiarUnidad($event)">
-              <option value="" [selected]="!unidad()">Todas / según filtros actuales</option>
-              @for (opcion of unidades(); track opcion.valor) {
-                <option [value]="opcion.valor" [selected]="opcion.valor === unidad()">
-                  {{ opcion.etiqueta }}
-                </option>
-              }
-            </select>
-          </div>
+          @if (compromiso()) {
+            <p class="form-hint">
+              Se generará un enlace público únicamente para el compromiso seleccionado.
+            </p>
+          } @else {
+            <div class="form-field">
+              <label class="form-label" for="compartir-unidad">Área responsable</label>
+              <select id="compartir-unidad" class="form-select" (change)="alCambiarUnidad($event)">
+                <option value="" [selected]="!unidad()">Todas / según filtros actuales</option>
+                @for (opcion of unidades(); track opcion.valor) {
+                  <option [value]="opcion.valor" [selected]="opcion.valor === unidad()">
+                    {{ opcion.etiqueta }}
+                  </option>
+                }
+              </select>
+            </div>
 
-          <div class="form-field">
-            <label class="form-label" for="compartir-mesa">Origen / Espacio de Diálogo</label>
-            <select id="compartir-mesa" class="form-select" (change)="alCambiarMesa($event)">
-              <option value="" [selected]="!mesa()">Todos</option>
-              @for (opcion of mesas(); track opcion.codigo) {
-                <option [value]="opcion.codigo" [selected]="opcion.codigo === mesa()">
-                  {{ opcion.titulo }}
-                </option>
-              }
-            </select>
-          </div>
+            <div class="form-field">
+              <label class="form-label" for="compartir-mesa">Origen / Espacio de Diálogo</label>
+              <select id="compartir-mesa" class="form-select" (change)="alCambiarMesa($event)">
+                <option value="" [selected]="!mesa()">Todos</option>
+                @for (opcion of mesas(); track opcion.codigo) {
+                  <option [value]="opcion.codigo" [selected]="opcion.codigo === mesa()">
+                    {{ opcion.titulo }}
+                  </option>
+                }
+              </select>
+            </div>
 
-          <div class="form-field">
-            <label class="form-label" for="compartir-tab">Pestaña / Estado</label>
-            <select id="compartir-tab" class="form-select" (change)="alCambiarTab($event)">
-              @for (opcion of opcionesTab; track opcion.valor) {
-                <option [value]="opcion.valor" [selected]="opcion.valor === tab()">
-                  {{ opcion.etiqueta }}
-                </option>
-              }
-            </select>
-          </div>
+            <div class="form-field">
+              <label class="form-label" for="compartir-tab">Pestaña / Estado</label>
+              <select id="compartir-tab" class="form-select" (change)="alCambiarTab($event)">
+                @for (opcion of opcionesTab; track opcion.valor) {
+                  <option [value]="opcion.valor" [selected]="opcion.valor === tab()">
+                    {{ opcion.etiqueta }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
 
           <div class="form-field">
             <label class="form-label" for="compartir-expira">Fecha de expiración (opcional)</label>

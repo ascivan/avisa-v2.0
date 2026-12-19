@@ -315,6 +315,8 @@ export class CompartirFormularioComponent {
 
   /** Filtros activos de la página que se copian al formulario. */
   readonly filtros = input<Record<string, string>>({});
+  /** Compromiso concreto cuando el enlace se genera desde una fila. */
+  readonly compromiso = input<string | null>(null);
   /** Unidades disponibles para el selector de Área responsable. */
   readonly unidades = input<readonly { valor: string; etiqueta: string }[]>([]);
   /** Mesas de diálogo disponibles para el selector de Origen. */
@@ -398,6 +400,9 @@ export class CompartirFormularioComponent {
 
   /** Filtros efectivos: los activos más las sobrescrituras elegidas. */
   private construirFiltros(): Record<string, string> {
+    const compromiso = this.compromiso();
+    if (compromiso) return { compromiso };
+
     const efectivos: Record<string, string> = {};
     for (const [clave, valor] of Object.entries(this.filtros())) {
       if (typeof valor === 'string' && valor.trim() !== '') efectivos[clave] = valor;

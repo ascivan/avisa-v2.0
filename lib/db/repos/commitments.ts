@@ -189,6 +189,8 @@ export type CommitmentListQuery = {
   atiendeGenero?: string;
   /** Región heredada del caso (`core.regiones.nombre`). */
   region?: string;
+  /** Compromiso concreto (id o código) para el formulario compartido. */
+  compromiso?: string;
   /** Temática del compromiso (`core.cat_tematicas.nombre`). */
   tematica?: string;
   /**
@@ -489,6 +491,10 @@ export async function listCommitments(
   );
   if (porTexto) where.push(porTexto);
   if (query.caso) where.push(`c.codigo_caso = ${bind(query.caso)}`);
+  if (query.compromiso) {
+    const ref = bind(query.compromiso);
+    where.push(`(cmp.id::text = ${ref} or cmp.codigo_compromiso = ${ref})`);
+  }
   if (query.mesa) where.push(`m.codigo = ${bind(query.mesa)}`);
   // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
   // left join a `core.mesas_dialogo` que ya forma parte de COMMITMENT_FROM.
@@ -1962,6 +1968,10 @@ export async function getCommitmentsEstadisticas(
   );
   if (porTexto) where.push(porTexto);
   if (filtros.caso) where.push(`cs.codigo_caso = ${bind(filtros.caso)}`);
+  if (filtros.compromiso) {
+    const ref = bind(filtros.compromiso);
+    where.push(`(c.id::text = ${ref} or c.codigo_compromiso = ${ref})`);
+  }
   if (filtros.mesa) where.push(`m.codigo = ${bind(filtros.mesa)}`);
   if (filtros.estado) {
     where.push(

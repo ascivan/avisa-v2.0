@@ -98,6 +98,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FILTROS_PERMITIDOS = new Set([
   "q",
   "caso",
+  "compromiso",
   "mesa",
   "estado",
   "unidad",

@@ -9,10 +9,6 @@
         Registrar compromiso
       </button>
       }
-      <button type="button" class="button-secondary" (click)="abrirCompartir()">
-        Compartir formulario
-      </button>
-      <a class="button-secondary" [href]="urlAnexo14Xlsx()" download>Excel Anexo 14</a>
       <a class="button-secondary" [href]="urlReporteMensualXlsx()" download>Reporte mensual</a>
       @if (!verPapelera() && !vistaMatriz()) {
       <app-barra-seleccion
@@ -388,6 +384,18 @@
       </div>
     </ng-template>
 
+    <ng-template appCeldaTabla="compartir" let-fila>
+      <button
+        type="button"
+        class="icon-button"
+        [attr.aria-label]="'Compartir formulario del compromiso ' + fila.codigo"
+        [attr.title]="'Compartir formulario del compromiso ' + fila.codigo"
+        (click)="abrirCompartir(fila); $event.stopPropagation()"
+      >
+        <app-icono nombre="compartir" [tamano]="16" />
+      </button>
+    </ng-template>
+
     <ng-template appCeldaTabla="redaccion" let-fila>
       <div class="celda-compromiso">
         <button
@@ -571,6 +579,7 @@
 } @if (compartirAbierto()) {
 <app-compartir-formulario
   [filtros]="filtrosCompartir()"
+  [compromiso]="compartirCompromiso()"
   [unidades]="unidades()"
   [mesas]="mesas()"
   (cerrado)="cerrarCompartir()"

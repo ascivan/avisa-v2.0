@@ -746,6 +746,8 @@ export class CompromisosPage {
 
   /** Modal para generar un enlace de formulario de avance. */
   readonly compartirAbierto = signal(false);
+  /** Compromiso seleccionado para el enlace de compartir. */
+  readonly compartirCompromiso = signal<string | null>(null);
 
   /** Regiones del catálogo INEI para el filtro y el modal de compartir. */
   readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
@@ -784,14 +786,7 @@ export class CompromisosPage {
     }),
   );
 
-  /** Enlaces de descarga directa de los reportes Excel del listado. */
-  readonly urlAnexo14Xlsx = computed(() =>
-    urlConParametros(urlApi('/v1/export/anexo-14'), {
-      formato: 'xlsx',
-      ...this.filtrosExportacion(),
-    }),
-  );
-
+  /** Enlace de descarga directa del reporte mensual. */
   readonly urlReporteMensualXlsx = computed(() =>
     urlConParametros(urlApi('/v1/export/reporte-mensual'), {
       formato: 'xlsx',
@@ -898,6 +893,7 @@ export class CompromisosPage {
     { clave: 'tipo', titulo: 'Tipo de compromiso', ordenable: true },
     { clave: 'estadoCuatro', titulo: 'Estado', ordenable: true },
     { clave: 'area', titulo: 'Área responsable', ordenable: true },
+    { clave: 'compartir', titulo: 'Compartir' },
   ];
 
 
@@ -1313,12 +1309,14 @@ export class CompromisosPage {
     this.cambiarModo(vista === 'lista' ? 'tabla' : 'estadisticas');
   }
 
-  abrirCompartir(): void {
+  abrirCompartir(compromiso?: Compromiso): void {
+    this.compartirCompromiso.set(compromiso?.id ?? null);
     this.compartirAbierto.set(true);
   }
 
   cerrarCompartir(): void {
     this.compartirAbierto.set(false);
+    this.compartirCompromiso.set(null);
   }
 
   /** Estado del compromiso en el modelo de cuatro estados. */

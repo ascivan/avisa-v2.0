@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 const FILTERS = [
   "q",
   "caso",
+  "compromiso",
   "mesa",
   "estado",
   "unidad",
