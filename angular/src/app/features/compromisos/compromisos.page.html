@@ -9,7 +9,11 @@
         Registrar compromiso
       </button>
       }
-      <a class="button-secondary" [href]="urlReporteMensualXlsx()" download>Reporte mensual</a>
+      @if (seleccion.ids().size > 0) {
+      <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
+        Compartir compromisos
+      </button>
+      }
       @if (!verPapelera() && !vistaMatriz()) {
       <app-barra-seleccion
         entidad="compromisos"
@@ -139,35 +143,6 @@
   </div>
   }
   <div class="view-toolbar">
-    @if (!verPapelera()) {
-    <div class="segmented" role="group" aria-label="Pestañas de compromisos">
-      @for (tab of tabs; track tab.valor) {
-      <button
-        type="button"
-        [attr.aria-pressed]="(filtros().tab || '') === tab.valor"
-        (click)="cambiarTab(tab.valor)"
-      >
-        {{ tab.etiqueta }}
-      </button>
-      }
-    </div>
-    <div class="segmented" role="group" aria-label="Vista de lista o indicadores">
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'tabla'"
-        (click)="cambiarVista('lista')"
-      >
-        Lista
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'estadisticas'"
-        (click)="cambiarVista('indicadores')"
-      >
-        Indicadores
-      </button>
-    </div>
-    }
     @if (!verPapelera() && !vistaMatriz()) {
     <div class="segmented" role="group" aria-label="Alternar entre casos y espacios de diálogo">
       <button type="button" [attr.aria-pressed]="filtros().espacio === 'casos'" (click)="cambiarEspacio('casos')">
@@ -211,6 +186,19 @@
       >
         Estadísticas
       </button>
+    </div>
+    }
+    @if (!verPapelera()) {
+    <div class="segmented tabs-estado" role="group" aria-label="Pestañas de compromisos">
+      @for (tab of tabs; track tab.valor) {
+      <button
+        type="button"
+        [attr.aria-pressed]="(filtros().tab || '') === tab.valor"
+        (click)="cambiarTab(tab.valor)"
+      >
+        {{ tab.etiqueta }}
+      </button>
+      }
     </div>
     }
   </div>
@@ -579,7 +567,7 @@
 } @if (compartirAbierto()) {
 <app-compartir-formulario
   [filtros]="filtrosCompartir()"
-  [compromiso]="compartirCompromiso()"
+  [compromisos]="compartirCompromisos()"
   [unidades]="unidades()"
   [mesas]="mesas()"
   (cerrado)="cerrarCompartir()"

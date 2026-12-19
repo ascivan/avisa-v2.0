@@ -191,6 +191,8 @@ export type CommitmentListQuery = {
   region?: string;
   /** Compromiso concreto (id o código) para el formulario compartido. */
   compromiso?: string;
+  /** Lista de compromisos seleccionados (ids o códigos) para el formulario compartido. */
+  compromisos?: string[];
   /** Temática del compromiso (`core.cat_tematicas.nombre`). */
   tematica?: string;
   /**
@@ -494,6 +496,12 @@ export async function listCommitments(
   if (query.compromiso) {
     const ref = bind(query.compromiso);
     where.push(`(cmp.id::text = ${ref} or cmp.codigo_compromiso = ${ref})`);
+  }
+  if (query.compromisos && query.compromisos.length > 0) {
+    const refs = bind(query.compromisos);
+    where.push(
+      `(cmp.id::text = any(${refs}::text[]) or cmp.codigo_compromiso = any(${refs}::text[]))`,
+    );
   }
   if (query.mesa) where.push(`m.codigo = ${bind(query.mesa)}`);
   // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
@@ -1971,6 +1979,12 @@ export async function getCommitmentsEstadisticas(
   if (filtros.compromiso) {
     const ref = bind(filtros.compromiso);
     where.push(`(c.id::text = ${ref} or c.codigo_compromiso = ${ref})`);
+  }
+  if (filtros.compromisos && filtros.compromisos.length > 0) {
+    const refs = bind(filtros.compromisos);
+    where.push(
+      `(c.id::text = any(${refs}::text[]) or c.codigo_compromiso = any(${refs}::text[]))`,
+    );
   }
   if (filtros.mesa) where.push(`m.codigo = ${bind(filtros.mesa)}`);
   if (filtros.estado) {

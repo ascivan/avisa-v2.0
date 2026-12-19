@@ -80,9 +80,9 @@
             />
           </div>
 
-          @if (compromiso()) {
+          @if (compromisos().length > 0) {
             <p class="form-hint">
-              Se generará un enlace público únicamente para el compromiso seleccionado.
+              Se generará un enlace público únicamente para los compromisos seleccionados.
             </p>
           } @else {
             <div class="form-field">

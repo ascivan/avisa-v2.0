@@ -23,7 +23,7 @@ type RespuestaFormulario = {
   id: string;
   token: string;
   titulo: string;
-  filtros: Record<string, string>;
+  filtros: Record<string, unknown>;
   creadoEn: string;
   expiraEn: string | null;
   activo: boolean;
@@ -315,8 +315,8 @@ export class CompartirFormularioComponent {
 
   /** Filtros activos de la página que se copian al formulario. */
   readonly filtros = input<Record<string, string>>({});
-  /** Compromiso concreto cuando el enlace se genera desde una fila. */
-  readonly compromiso = input<string | null>(null);
+  /** Compromisos seleccionados (ids) cuando el enlace se genera desde la tabla. */
+  readonly compromisos = input<readonly string[]>([]);
   /** Unidades disponibles para el selector de Área responsable. */
   readonly unidades = input<readonly { valor: string; etiqueta: string }[]>([]);
   /** Mesas de diálogo disponibles para el selector de Origen. */
@@ -399,9 +399,9 @@ export class CompartirFormularioComponent {
   }
 
   /** Filtros efectivos: los activos más las sobrescrituras elegidas. */
-  private construirFiltros(): Record<string, string> {
-    const compromiso = this.compromiso();
-    if (compromiso) return { compromiso };
+  private construirFiltros(): Record<string, unknown> {
+    const compromisos = this.compromisos();
+    if (compromisos.length > 0) return { compromisos: [...compromisos] };
 
     const efectivos: Record<string, string> = {};
     for (const [clave, valor] of Object.entries(this.filtros())) {
@@ -429,7 +429,7 @@ export class CompartirFormularioComponent {
 
     const cuerpo: {
       titulo?: string;
-      filtros: Record<string, string>;
+      filtros: Record<string, unknown>;
       expiraEn?: string;
     } = { filtros: this.construirFiltros() };
 

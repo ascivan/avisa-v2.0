@@ -26,7 +26,7 @@ import {
   serializarJson,
 } from "@/lib/export/json";
 import { generarPdf, type TablaPdf } from "@/lib/export/pdf";
-import { escribirXlsx } from "@/lib/export/xlsx";
+import { escribirXlsx, type HojaXlsx } from "@/lib/export/xlsx";
 
 import {
   anchoDeColumna,
@@ -448,6 +448,156 @@ function filasObjeto(filas: readonly unknown[]): Record<string, unknown>[] {
   return filas.filter(esFila);
 }
 
+function claveReporte(valor: unknown): string {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+/**
+ * Exportación Excel de compromisos con la misma estructura del reporte mensual
+ * (Resumen, Por área, Por tipo y Por temática), calculada sobre las filas
+ * efectivamente exportadas: la selección de la tabla o el filtro vigente.
+ */
+function hojasReporteCompromisos(
+  filas: readonly Record<string, unknown>[],
+): HojaXlsx[] {
+  const esCumplido = (fila: Record<string, unknown>) =>
+    claveReporte(fila["estado"]) === "cumplido";
+  const esDesestimado = (fila: Record<string, unknown>) =>
+    claveReporte(fila["estado"]) === "desestimado";
+  const esTerminal = (fila: Record<string, unknown>) =>
+    fila["terminal"] === true || esCumplido(fila) || esDesestimado(fila);
+  const esVencido = (fila: Record<string, unknown>) => {
+    if (fila["vencido"] === true) return true;
+    if (claveReporte(fila["estado"]).includes("vencid")) return true;
+    const hitos = fila["hitos"];
+    return (
+      Array.isArray(hitos) &&
+      hitos.some(
+        (hito) =>
+          hito !== null &&
+          typeof hito === "object" &&
+          claveReporte((hito as Record<string, unknown>)["estado"]).includes(
+            "vencid",
+          ),
+      )
+    );
+  };
+
+  const total = filas.length;
+  const vigentes = filas.filter((fila) => !esTerminal(fila));
+  const vigentesVencidos = vigentes.filter(esVencido);
+  const vigentesPendientes = vigentes.length - vigentesVencidos.length;
+  const cumplidos = filas.filter(esCumplido);
+  const desestimados = filas.filter(esDesestimado);
+  const noCumplidos = filas.filter(
+    (fila) => esTerminal(fila) && !esCumplido(fila),
+  );
+  const enProceso = filas.filter(
+    (fila) => claveReporte(fila["estado"]) === "vigentevencido",
+  );
+  const pendientes = filas.filter(
+    (fila) => claveReporte(fila["estado"]) === "vigentependiente",
+  );
+
+  const resumen: HojaXlsx = {
+    nombre: "Resumen",
+    columnas: ["Indicador", "Total"],
+    filas: [
+      { Indicador: "Establecidos", Total: total },
+      { Indicador: "Vigentes", Total: vigentes.length },
+      { Indicador: "Vigentes pendientes", Total: vigentesPendientes },
+      { Indicador: "Vigentes vencidos", Total: vigentesVencidos.length },
+      { Indicador: "Cumplidos", Total: cumplidos.length },
+      { Indicador: "Desestimados", Total: desestimados.length },
+      { Indicador: "No cumplidos", Total: noCumplidos.length },
+      { Indicador: "En proceso", Total: enProceso.length },
+      { Indicador: "Por iniciar", Total: pendientes.length },
+    ],
+  };
+
+  const agrupar = (
+    etiquetaDe: (fila: Record<string, unknown>) => string,
+  ): [string, { total: number; cumplidos: number; noCumplidos: number }][] => {
+    const mapa = new Map<
+      string,
+      { total: number; cumplidos: number; noCumplidos: number }
+    >();
+    for (const fila of filas) {
+      const etiqueta = etiquetaDe(fila) || "—";
+      const actual = mapa.get(etiqueta) ?? {
+        total: 0,
+        cumplidos: 0,
+        noCumplidos: 0,
+      };
+      actual.total += 1;
+      if (esCumplido(fila)) actual.cumplidos += 1;
+      if (esTerminal(fila) && !esCumplido(fila)) actual.noCumplidos += 1;
+      mapa.set(etiqueta, actual);
+    }
+    return [...mapa.entries()].sort(
+      (a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0], "es"),
+    );
+  };
+
+  const nombresArea = new Map<string, string>();
+  for (const fila of filas) {
+    const area = String(fila["unidad"] ?? "—");
+    if (!nombresArea.has(area)) {
+      nombresArea.set(
+        area,
+        String(fila["institucionNombre"] ?? fila["institucionSiglas"] ?? ""),
+      );
+    }
+  }
+
+  const porArea: HojaXlsx = {
+    nombre: "Por área",
+    columnas: [
+      "Área",
+      "Nombre",
+      "Total",
+      "Cumplidos",
+      "No cumplidos",
+      "% cumplimiento",
+    ],
+    filas: agrupar((fila) => String(fila["unidad"] ?? "—")).map(
+      ([area, datos]) => ({
+        "Área": area,
+        "Nombre": nombresArea.get(area) ?? "",
+        "Total": datos.total,
+        "Cumplidos": datos.cumplidos,
+        "No cumplidos": datos.noCumplidos,
+        "% cumplimiento": datos.total
+          ? Math.round((datos.cumplidos / datos.total) * 1000) / 10
+          : 0,
+      }),
+    ),
+  };
+
+  const porTipo: HojaXlsx = {
+    nombre: "Por tipo",
+    columnas: ["Tipo de compromiso", "Total"],
+    filas: agrupar((fila) => String(fila["tipo"] ?? "—")).map(
+      ([tipo, datos]) => ({ "Tipo de compromiso": tipo, Total: datos.total }),
+    ),
+  };
+
+  const porTematica: HojaXlsx = {
+    nombre: "Por temática",
+    columnas: ["Temática", "Total"],
+    filas: agrupar((fila) => String(fila["tematica"] ?? "—")).map(
+      ([tematica, datos]) => ({ "Temática": tematica, Total: datos.total }),
+    ),
+  };
+
+  return [resumen, porArea, porTipo, porTematica];
+}
+
 function columnasPdf(
   filas: readonly Record<string, unknown>[],
   clave: string,
@@ -676,12 +826,18 @@ export async function GET(request: Request) {
         );
       }
     } else if (formato === "excel") {
-      cuerpo = escribirXlsx(
-        tablas.map((tabla) => ({
-          nombre: tabla.titulo,
-          filas: filasObjeto(tabla.filas),
-        })),
-      );
+      if (claveEntidad === "compromisos") {
+        cuerpo = escribirXlsx(
+          hojasReporteCompromisos(filasObjeto(tablas[0]?.filas ?? [])),
+        );
+      } else {
+        cuerpo = escribirXlsx(
+          tablas.map((tabla) => ({
+            nombre: tabla.titulo,
+            filas: filasObjeto(tabla.filas),
+          })),
+        );
+      }
     } else {
       const conTabla = tablas.map((tabla) => {
         const pdf = tablaParaPdf(tabla, tabla.clave);

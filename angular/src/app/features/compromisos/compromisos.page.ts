@@ -229,6 +229,9 @@ function isoAyer(): string {
     .filter-bar {
       flex-wrap: wrap;
     }
+    .tabs-estado {
+      margin-left: auto;
+    }
     /* El ranking de la franja fija la oficina por URL; el chip la hace visible
        y permite quitarla aunque el panel de ranking no esté a la vista. */
     .filtro-oficina {
@@ -746,8 +749,8 @@ export class CompromisosPage {
 
   /** Modal para generar un enlace de formulario de avance. */
   readonly compartirAbierto = signal(false);
-  /** Compromiso seleccionado para el enlace de compartir. */
-  readonly compartirCompromiso = signal<string | null>(null);
+  /** Compromisos seleccionados para el enlace de compartir. */
+  readonly compartirCompromisos = signal<readonly string[]>([]);
 
   /** Regiones del catálogo INEI para el filtro y el modal de compartir. */
   readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
@@ -786,13 +789,6 @@ export class CompromisosPage {
     }),
   );
 
-  /** Enlace de descarga directa del reporte mensual. */
-  readonly urlReporteMensualXlsx = computed(() =>
-    urlConParametros(urlApi('/v1/export/reporte-mensual'), {
-      formato: 'xlsx',
-      ...this.filtrosExportacion(),
-    }),
-  );
 
   /** Aviso posterior a un alta correcta. */
   readonly avisoCreacion = signal<string | null>(null);
@@ -1304,19 +1300,22 @@ export class CompromisosPage {
     void this.actualizar({ espacio, pagina: 1 });
   }
 
-  /** Selector de vistas Lista · Indicadores. */
-  cambiarVista(vista: 'lista' | 'indicadores'): void {
-    this.cambiarModo(vista === 'lista' ? 'tabla' : 'estadisticas');
+  abrirCompartir(compromiso?: Compromiso): void {
+    this.compartirCompromisos.set(compromiso ? [compromiso.id] : []);
+    this.compartirAbierto.set(true);
   }
 
-  abrirCompartir(compromiso?: Compromiso): void {
-    this.compartirCompromiso.set(compromiso?.id ?? null);
+  /** Comparte un formulario sólo con los compromisos marcados en la tabla. */
+  abrirCompartirSeleccion(): void {
+    const ids = this.seleccion.lista();
+    if (ids.length === 0) return;
+    this.compartirCompromisos.set(ids);
     this.compartirAbierto.set(true);
   }
 
   cerrarCompartir(): void {
     this.compartirAbierto.set(false);
-    this.compartirCompromiso.set(null);
+    this.compartirCompromisos.set([]);
   }
 
   /** Estado del compromiso en el modelo de cuatro estados. */

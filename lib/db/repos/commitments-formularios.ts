@@ -99,6 +99,7 @@ const FILTROS_PERMITIDOS = new Set([
   "q",
   "caso",
   "compromiso",
+  "compromisos",
   "mesa",
   "estado",
   "unidad",
@@ -169,6 +170,14 @@ function filtrosDe(body: Record<string, unknown>): CommitmentListQuery {
   const filtros: CommitmentListQuery = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!FILTROS_PERMITIDOS.has(key)) continue;
+    if (key === "compromisos" && Array.isArray(value)) {
+      const ids = value
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      if (ids.length > 0) filtros.compromisos = ids;
+      continue;
+    }
     if (FILTROS_BOOLEANOS.has(key)) {
       if (booleanoDeFiltro(value) === true) {
         (filtros as Record<string, unknown>)[key] = true;
