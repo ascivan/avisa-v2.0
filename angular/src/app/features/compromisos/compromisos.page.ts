@@ -7,7 +7,6 @@ import {
   effect,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,7 +22,7 @@ import {
   urlConParametros,
   type Coleccion,
 } from '../../core/http/coleccion';
-import { consulta, type Consulta } from '../../core/http/consulta';
+import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import {
@@ -53,7 +52,6 @@ import {
   estadoCumplimientoDe,
   estadoCuatroDe,
   etiquetaEstadoCuatro,
-  etiquetaNivelGobierno,
   etiquetaPuntoFocal,
   formatearFecha,
   formatearFechaHora,
@@ -73,8 +71,6 @@ import {
 } from './compromiso.mapeo';
 import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
-import { CompromisosFranjaComponent } from './compromisos-franja.component';
-import { CompromisosGraficosComponent } from './compromisos-graficos.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
 import { MatrizEquipoComponent } from './matriz-equipo.component';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
@@ -102,23 +98,18 @@ type FiltrosCompromisos = {
   origen: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
+  /** Recorte principal: compromisos de casos o de Espacios de Diálogo. */
+  espacio: 'casos' | 'espacios';
   ver: VerRegistros;
 };
 
-/** Cifra de la franja de indicadores; cada una filtra la tabla. */
-type IndicadorCompromisos = 'todos' | 'cumplido' | 'enProceso' | 'vencidos';
 
 type ModoVista =
   | 'tabla'
-  | 'mesas'
   | 'calendario'
-  | 'resumen'
   | 'matriz'
   | 'anexo14'
   | 'estadisticas';
-
-/** Una fila del desglose: la etiqueta agrupada y cuántos compromisos suma. */
-type FilaDesglose = { etiqueta: string; total: number };
 
 /** La papelera lista sólo lo anulado; «activos» es la vista de siempre. */
 type VerRegistros = 'activos' | 'anulados';
@@ -188,31 +179,7 @@ const MAX_PASTILLAS = 3;
 /** Tope de la vista de calendario: coincide con el máximo de la API. */
 const TAMANO_CALENDARIO = 100;
 
-/** Tope de lectura del desglose: también el máximo por página que admite la API. */
-const TAMANO_DESGLOSE = 100;
-
 const MS_DIA = 86_400_000;
-
-/**
- * Conteo por etiqueta, de mayor a menor y luego alfabético en español. Un
- * valor ausente se cuenta como «—», nunca se descarta el registro.
- */
-function agruparPor(
-  compromisos: readonly Compromiso[],
-  etiquetaDe: (compromiso: Compromiso) => string,
-): FilaDesglose[] {
-  const conteo = new Map<string, number>();
-
-  for (const compromiso of compromisos) {
-    const etiqueta = etiquetaDe(compromiso) || '—';
-    conteo.set(etiqueta, (conteo.get(etiqueta) ?? 0) + 1);
-  }
-
-  return Array.from(conteo, ([etiqueta, total]) => ({ etiqueta, total })).sort(
-    (izquierda, derecha) =>
-      derecha.total - izquierda.total || izquierda.etiqueta.localeCompare(derecha.etiqueta, 'es'),
-  );
-}
 
 /** Fecha de una rejilla construida en UTC (`YYYY-MM-DD`). */
 function isoDia(fecha: Date): string {
@@ -241,10 +208,6 @@ function isoAyer(): string {
   return `${anio}-${mes}-${dia}`;
 }
 
-/** `total` del sobre paginado sin construir las filas (consultas de indicadores). */
-function totalDe(bruto: unknown): number {
-  return normalizarColeccion<unknown>(bruto).total;
-}
 
 @Component({
   selector: 'app-compromisos',
@@ -255,8 +218,6 @@ function totalDe(bruto: unknown): number {
     CompartirFormularioComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
-    CompromisosFranjaComponent,
-    CompromisosGraficosComponent,
     EstadisticasCompromisosComponent,
     MatrizEquipoComponent,
     TablaComponent,
@@ -769,7 +730,6 @@ export class CompromisosPage {
   /** Error al resolver `?abrir`; se puede reintentar sin recargar la página. */
   readonly errorApertura = signal<string | null>(null);
 
-  private readonly franja = viewChild(CompromisosFranjaComponent);
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
 
@@ -819,6 +779,8 @@ export class CompromisosPage {
       tematica: this.filtros().tematica,
       tab: this.filtros().tab,
       origen: this.filtros().origen,
+      soloMesas: this.filtros().espacio === 'espacios' ? '1' : '',
+      soloCasos: this.filtros().espacio === 'casos' ? '1' : '',
     }),
   );
 
@@ -938,36 +900,6 @@ export class CompromisosPage {
     { clave: 'area', titulo: 'Área responsable', ordenable: true },
   ];
 
-  /**
-   * Columnas del modo mesas: compromiso, espacio de diálogo, plazo, estado y
-   * avance. La primera clave reutiliza la plantilla «redaccion» (código y
-   * acción) y las demás sus plantillas de seguimiento; la fila sigue abriendo
-   * el modal de siempre.
-   */
-  readonly columnasMesas: readonly ColumnaTabla[] = [
-    { clave: 'redaccion', titulo: 'Compromiso', ordenable: true },
-    {
-      clave: 'mesa',
-      titulo: 'Espacio de diálogo',
-      ordenable: true,
-      acceso: (fila) => {
-        const compromiso = fila as Compromiso;
-        return compromiso.mesaCodigo ?? compromiso.mesaTitulo ?? '';
-      },
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-    },
-    { clave: 'cumplimiento', titulo: 'Estado de cumplimiento', ordenable: true },
-    {
-      clave: 'avance',
-      titulo: 'Avance',
-      acceso: (fila) => this.avanceTexto(fila as Compromiso),
-    },
-  ];
 
   /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
@@ -1036,6 +968,7 @@ export class CompromisosPage {
         tab: params.get('tab') ?? '',
         origen: params.get('origen') ?? '',
         vencidos: params.get('vencidos') === '1',
+        espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
       })),
     ),
@@ -1055,6 +988,7 @@ export class CompromisosPage {
         tab: '',
         origen: '',
         vencidos: false,
+        espacio: 'casos',
         ver: 'activos',
       } satisfies FiltrosCompromisos,
     },
@@ -1082,6 +1016,8 @@ export class CompromisosPage {
       tab: filtros.tab,
       origen: filtros.origen,
       mesa: filtros.mesa,
+      soloMesas: filtros.espacio === 'espacios' ? '1' : '',
+      soloCasos: filtros.espacio === 'casos' ? '1' : '',
     };
 
     if (this.vistaCalendario()) {
@@ -1089,9 +1025,6 @@ export class CompromisosPage {
       parametros['vencimiento_desde'] = calendario.desde;
       parametros['vencimiento_hasta'] = calendario.hasta;
     }
-
-    // El modo mesas exporta el mismo recorte que lista la tabla.
-    if (this.vistaMesas()) parametros['soloMesas'] = '1';
 
     return parametrosConValor(parametros);
   });
@@ -1102,15 +1035,6 @@ export class CompromisosPage {
   /** El calendario no existe para registros anulados. */
   readonly vistaCalendario = computed(() => !this.verPapelera() && this.modo() === 'calendario');
 
-  /**
-   * Modo mesas: la tabla se acota a compromisos con espacio de diálogo
-   * (`soloMesas=1`) y añade las columnas del seguimiento de mesas. La papelera
-   * sigue siendo una tabla aparte de restauración.
-   */
-  readonly vistaMesas = computed(() => !this.verPapelera() && this.modo() === 'mesas');
-
-  /** El desglose tampoco: la papelera se lista como tabla de restauración. */
-  readonly vistaResumen = computed(() => !this.verPapelera() && this.modo() === 'resumen');
 
   /** La matriz del equipo (Anexo 15 × Anexo 14, formato A..W) tampoco lista la papelera. */
   readonly vistaMatriz = computed(() => !this.verPapelera() && this.modo() === 'matriz');
@@ -1123,10 +1047,6 @@ export class CompromisosPage {
     () => !this.verPapelera() && this.modo() === 'estadisticas',
   );
 
-  /** Los gráficos acompañan a las vistas que listan la tabla (y su modo mesas). */
-  readonly vistaTabla = computed(
-    () => !this.verPapelera() && (this.modo() === 'tabla' || this.vistaMesas()),
-  );
 
   /**
    * Rejilla del mes visible, de lunes a domingo. Incluye los días de los meses
@@ -1159,8 +1079,8 @@ export class CompromisosPage {
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
-        // El modo mesas acota el listado a compromisos con espacio de diálogo.
-        soloMesas: this.vistaMesas() ? '1' : '',
+        soloMesas: filtros.espacio === 'espacios' ? '1' : '',
+        soloCasos: filtros.espacio === 'casos' ? '1' : '',
         // «Vencidos» es el mismo corte que usa el semáforo de la fila:
         // vencimiento efectivo anterior a hoy (la API compara <= hasta).
         vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
@@ -1207,91 +1127,6 @@ export class CompromisosPage {
 
   readonly mesas = computed(() => this.recursoMesas.valor() ?? []);
 
-  /**
-   * Indicadores de la pantalla (item 112): totales del servidor, no de la página
-   * visible. Cada cifra repite el recorte de filtros con un `estado` adicional (o
-   * el corte de vencidos) y lee `total` con `pageSize=1`. Se ocultan en la papelera.
-   */
-  private contar(extra: Record<string, string | undefined>) {
-    return consulta<number>({
-      fuente: () => {
-        const filtros = this.parametros();
-        return urlConParametros(urlApi('/v1/commitments'), {
-          ...paramsDePagina({ pagina: 1, tamano: 1 }),
-          anulados: filtros.ver === 'anulados' ? 'true' : '',
-          q: filtros.q,
-          estado: filtros.estado,
-          tipo: filtros.tipo,
-          mesa: filtros.mesa,
-          nivelGobierno: filtros.nivelGobierno,
-          atiendeGenero: filtros.atiendeGenero,
-          unidad: filtros.unidad,
-          region: filtros.region,
-          tematica: filtros.tematica,
-          tab: filtros.tab,
-          origen: filtros.origen,
-          soloMesas: this.vistaMesas() ? '1' : '',
-          vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
-          ...extra,
-        });
-      },
-      esquema: totalDe,
-    });
-  }
-
-  /*
-   * Cuatro cifras, cada una independiente de la dimensión que representa:
-   * «compromisos» ignora estado y vencidos; «cumplidos» y «en proceso» fijan su
-   * estado; «vencidos» aplica el mismo corte de vencimiento efectivo que el
-   * semáforo de la tabla. «Sin hitos» y «sin validar» no se muestran porque la
-   * API no ofrece ni filtro ni agregado para ellos.
-   */
-  private readonly todosRec = this.contar({ estado: undefined, vencimiento_hasta: undefined });
-  private readonly cumplidosRec = this.contar({
-    estado: 'Cumplido',
-    vencimiento_hasta: undefined,
-  });
-  private readonly enProcesoRec = this.contar({
-    estado: 'En proceso',
-    vencimiento_hasta: undefined,
-  });
-  private readonly vencidosRec = this.contar({ estado: undefined, vencimiento_hasta: isoAyer() });
-
-  /**
-   * Texto de una cifra: «…» mientras la consulta no resuelve y «—» sólo si
-   * falló. Antes cualquier valor ausente (incluida la carga) se pintaba «—»,
-   * que se leía como un cero desconocido.
-   */
-  private textoCifra(recurso: Consulta<number>): string {
-    if (recurso.estado() === 'error') return '—';
-    const valor = recurso.valor();
-    return valor === undefined ? '…' : String(valor);
-  }
-
-  readonly cifraCompromisos = computed(() => this.textoCifra(this.todosRec));
-  readonly cifraCumplidos = computed(() => this.textoCifra(this.cumplidosRec));
-  readonly cifraEnProceso = computed(() => this.textoCifra(this.enProcesoRec));
-  readonly cifraVencidos = computed(() => this.textoCifra(this.vencidosRec));
-
-  /** Cifra que corresponde al filtro vigente; se marca con `aria-pressed`. */
-  readonly indicadorActivo = computed<IndicadorCompromisos>(() => {
-    const { estado, vencidos } = this.parametros();
-    if (vencidos) return 'vencidos';
-    if (estado === 'Cumplido') return 'cumplido';
-    if (estado === 'En proceso') return 'enProceso';
-    return 'todos';
-  });
-
-  /** Cada cifra filtra la tabla: fija su dimensión y reinicia la paginación. */
-  filtrarIndicador(indicador: IndicadorCompromisos): void {
-    const cambios: Partial<FiltrosCompromisos> = { pagina: 1, estado: '', vencidos: false };
-    if (indicador === 'cumplido') cambios.estado = 'Cumplido';
-    if (indicador === 'enProceso') cambios.estado = 'En proceso';
-    if (indicador === 'vencidos') cambios.vencidos = true;
-    // Las cifras describen la tabla; si se pulsa desde otra vista, se vuelve a ella.
-    this.modo.set('tabla');
-    void this.actualizar(cambios);
-  }
 
   /**
    * El calendario no pagina de 25 en 25: pide el rango completo de la rejilla
@@ -1320,6 +1155,8 @@ export class CompromisosPage {
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
+        soloMesas: filtros.espacio === 'espacios' ? '1' : '',
+        soloCasos: filtros.espacio === 'casos' ? '1' : '',
       });
     },
     esquema: (bruto) => {
@@ -1336,61 +1173,6 @@ export class CompromisosPage {
   readonly estadoCalendario = this.recursoCalendario.estado;
   readonly errorCalendario = this.recursoCalendario.error;
 
-  /**
-   * Conjunto filtrado para el desglose por responsable y nivel de gobierno. Se
-   * calcula sobre lo que devuelve el filtro, no sobre la página: se pide el tope
-   * de la API y, si quedan filas fuera, la pantalla lo avisa (misma regla que
-   * el calendario) en lugar de inventar el resto.
-   */
-  private readonly recursoResumen = consulta<Coleccion<Compromiso>>({
-    fuente: () => {
-      if (!this.vistaResumen()) return null;
-
-      const filtros = this.parametros();
-
-      return urlConParametros(urlApi('/v1/commitments'), {
-        ...paramsDePagina({ pagina: 1, tamano: TAMANO_DESGLOSE }),
-        q: filtros.q,
-        estado: filtros.estado,
-        tipo: filtros.tipo,
-        mesa: filtros.mesa,
-        nivelGobierno: filtros.nivelGobierno,
-        atiendeGenero: filtros.atiendeGenero,
-        unidad: filtros.unidad,
-        region: filtros.region,
-        tematica: filtros.tematica,
-        tab: filtros.tab,
-        origen: filtros.origen,
-      });
-    },
-    esquema: (bruto) => {
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      return {
-        ...coleccion,
-        elementos: coleccion.elementos.map(aCompromiso),
-      } satisfies Coleccion<Compromiso>;
-    },
-  });
-
-  readonly compromisosResumen = computed(() => this.recursoResumen.valor()?.elementos ?? []);
-  readonly totalResumen = computed(() => this.recursoResumen.valor()?.total ?? 0);
-  readonly estadoResumen = this.recursoResumen.estado;
-  readonly errorResumen = this.recursoResumen.error;
-
-  /** `true` cuando el filtro devuelve más filas que el tope leído. */
-  readonly desgloseTruncado = computed(
-    () => this.totalResumen() > this.compromisosResumen().length,
-  );
-
-  readonly desgloseResponsable = computed(() =>
-    agruparPor(this.compromisosResumen(), (compromiso) => compromiso.unidad ?? '—'),
-  );
-
-  readonly desgloseNivel = computed(() =>
-    agruparPor(this.compromisosResumen(), (compromiso) =>
-      etiquetaNivelGobierno(compromiso.nivelGobierno),
-    ),
-  );
 
   readonly maxPastillas = MAX_PASTILLAS;
   readonly diasSemana = DIAS_SEMANA;
@@ -1522,13 +1304,16 @@ export class CompromisosPage {
     void this.actualizar({ tab, pagina: 1 });
   }
 
+  cambiarEspacio(espacio: 'casos' | 'espacios'): void {
+    void this.actualizar({ espacio, pagina: 1 });
+  }
+
   /** Selector de vistas Lista · Indicadores. */
   cambiarVista(vista: 'lista' | 'indicadores'): void {
     this.cambiarModo(vista === 'lista' ? 'tabla' : 'estadisticas');
   }
 
   abrirCompartir(): void {
-    if (!this.puedeRegistrar()) return;
     this.compartirAbierto.set(true);
   }
 
@@ -1569,14 +1354,8 @@ export class CompromisosPage {
     const cambios: Partial<FiltrosCompromisos> = {};
     // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario,
     // resumen o matriz no aplica.
-    if (modo !== 'tabla' && modo !== 'mesas' && modo !== 'anexo14' && this.parametros().vencidos) {
+    if (modo !== 'tabla' && modo !== 'anexo14' && this.parametros().vencidos) {
       cambios.vencidos = false;
-    }
-    // En mesas el espacio de diálogo es la propia vista: el select se oculta y
-    // su filtro no puede quedar activo sin un control visible.
-    if (modo === 'mesas' && this.parametros().mesa) {
-      cambios.mesa = '';
-      cambios.pagina = 1;
     }
     if (Object.keys(cambios).length > 0) void this.actualizar(cambios);
   }
@@ -1617,15 +1396,6 @@ export class CompromisosPage {
     this.recursoCalendario.recargar();
   }
 
-  recargarResumen(): void {
-    this.recursoResumen.recargar();
-  }
-
-  /** Porcentaje de una fila del desglose sobre el conjunto leído. */
-  porcentaje(cantidad: number): number {
-    const base = this.compromisosResumen().length;
-    return base ? Math.round((cantidad / base) * 100) : 0;
-  }
 
   limpiar(): void {
     void this.router.navigate([], {
@@ -1760,9 +1530,7 @@ export class CompromisosPage {
 
   alActualizar(): void {
     this.recurso.recargar();
-    this.franja()?.recargar();
     if (this.vistaCalendario()) this.recursoCalendario.recargar();
-    if (this.vistaResumen()) this.recursoResumen.recargar();
   }
 
   /** Anular exige el privilegio de anulación y escritura sobre la clasificación. */
@@ -2031,6 +1799,7 @@ export class CompromisosPage {
         tab: siguiente.tab || null,
         origen: siguiente.origen || null,
         vencidos: siguiente.vencidos ? '1' : null,
+        espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
       },
       queryParamsHandling: 'merge',

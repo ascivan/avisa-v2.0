@@ -181,8 +181,8 @@ function maximo(filas: readonly FilaBarra[]): number {
   `,
 })
 export class MesasGraficosComponent {
-  readonly tituloVista = 'Indicadores de mesas de diálogo';
-  readonly etiquetaRegion = 'Indicadores de las mesas de diálogo';
+  readonly tituloVista = 'Indicadores de Espacios de Diálogo';
+  readonly etiquetaRegion = 'Indicadores de los Espacios de Diálogo';
 
   private readonly recurso = consulta<IndicadoresMesas>({
     fuente: () => urlApi('/v1/mesas/indicadores'),

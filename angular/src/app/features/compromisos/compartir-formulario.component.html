@@ -93,7 +93,7 @@
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="compartir-mesa">Origen / Espacio de diálogo</label>
+            <label class="form-label" for="compartir-mesa">Origen / Espacio de Diálogo</label>
             <select id="compartir-mesa" class="form-select" (change)="alCambiarMesa($event)">
               <option value="" [selected]="!mesa()">Todos</option>
               @for (opcion of mesas(); track opcion.codigo) {

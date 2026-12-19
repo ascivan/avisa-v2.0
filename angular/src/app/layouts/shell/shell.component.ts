@@ -148,13 +148,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     ruta: '/compromisos',
     icono: 'compromisos',
   },
-  {
-    grupo: 'SEGUIMIENTO',
-    etiqueta: 'Mesas de diálogo',
-    ruta: '/mesas',
-    icono: 'instituciones',
-    exacto: true,
-  },
+
   {
     grupo: 'GESTIÓN DE IYC',
     etiqueta: 'Documentos',

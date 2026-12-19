@@ -154,7 +154,7 @@ export const GLOSARIO: Record<string, EntradaGlosario> = {
   mesa: {
     id: 'mesa',
     termino: 'Mesa',
-    definicion: 'Espacio constituido por norma (mesa de diálogo formalizada).',
+    definicion: 'Espacio constituido por norma (espacio de diálogo formalizado).',
     fuente: 'Guía §VI · Tabla 2',
     ayudaId: 'definiciones',
   },

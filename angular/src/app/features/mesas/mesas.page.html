@@ -1,12 +1,12 @@
 <section class="view-body" aria-labelledby="titulo-mesas">
   <header class="view-head">
     <div>
-      <h1 id="titulo-mesas">Mesas de diálogo</h1>
+      <h1 id="titulo-mesas">Espacios de Diálogo</h1>
       <p class="view-subtitle">Espacios de diálogo registrados y su vigencia</p>
     </div>
   </header>
 
-  <div class="reality-strip" role="group" aria-label="Indicadores de las mesas de diálogo">
+  <div class="reality-strip" role="group" aria-label="Indicadores de los espacios de diálogo">
     <button
       type="button"
       [attr.aria-pressed]="indicadorActivo() === 'todos'"
@@ -48,7 +48,7 @@
         type="search"
         placeholder="Buscar por código, título o ámbito"
         [value]="filtros().q"
-        aria-label="Buscar mesas de diálogo"
+        aria-label="Buscar espacios de diálogo"
         (input)="buscar($event)"
       />
     </label>
@@ -95,7 +95,7 @@
     vacio="No hay mesas que coincidan con los filtros."
     [claveFila]="'codigo'"
     [clicable]="true"
-    resumen="Mesas de diálogo y su vigencia"
+    resumen="Espacios de Diálogo y su vigencia"
     (filaClic)="alClicFila($event)"
   >
     <ng-template appCeldaTabla="mesa" let-fila>

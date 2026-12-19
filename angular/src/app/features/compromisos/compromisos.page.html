@@ -8,10 +8,10 @@
       <button type="button" class="button-primary" (click)="abrirAlta()">
         Registrar compromiso
       </button>
+      }
       <button type="button" class="button-secondary" (click)="abrirCompartir()">
         Compartir formulario
       </button>
-      }
       <a class="button-secondary" [href]="urlAnexo14Xlsx()" download>Excel Anexo 14</a>
       <a class="button-secondary" [href]="urlReporteMensualXlsx()" download>Reporte mensual</a>
       @if (!verPapelera() && !vistaMatriz()) {
@@ -39,12 +39,6 @@
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (avisoCreacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-  } @if (!verPapelera() && !vistaMatriz() && !vistaEstadisticas()) {
-  <app-compromisos-franja
-    [soloMesas]="vistaMesas()"
-    [unidadActiva]="filtros().unidad"
-    [filtros]="filtrosCompartir()"
-  />
   } @if (!vistaMatriz() && !vistaEstadisticas()) {
   <div class="filter-bar filter-bar-wrap">
     <label class="search-field">
@@ -104,15 +98,15 @@
       Origen
       <select aria-label="Filtrar por origen" (change)="filtrarOrigen($event)">
         <option value="" [selected]="!filtros().origen">Todos</option>
-        <option value="espacio" [selected]="filtros().origen === 'espacio'">Espacio de diálogo</option>
+        <option value="espacio" [selected]="filtros().origen === 'espacio'">Espacio de Diálogo</option>
         <option value="mesa" [selected]="filtros().origen === 'mesa'">Mesa</option>
       </select>
     </label>
 
-    @if (mesas().length > 0 && !vistaMesas()) {
+    @if (mesas().length > 0) {
     <label class="select-filter">
-      Espacio o mesa
-      <select aria-label="Filtrar por espacio de diálogo o mesa" (change)="filtrarMesa($event)">
+      Espacio de Diálogo
+      <select aria-label="Filtrar por Espacio de Diálogo" (change)="filtrarMesa($event)">
         <option value="" [selected]="!filtros().mesa">Todos</option>
         @for (mesa of mesas(); track mesa.codigo) {
         <option
@@ -147,10 +141,6 @@
 
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>
-  } @if (vistaTabla()) {
-  <app-compromisos-graficos [soloMesas]="vistaMesas()" />
-  }
-
   <div class="view-toolbar">
     @if (!verPapelera()) {
     <div class="segmented" role="group" aria-label="Pestañas de compromisos">
@@ -181,13 +171,13 @@
       </button>
     </div>
     }
-    @if (puedeVerPapelera() && !vistaMatriz()) {
-    <div class="segmented" role="group" aria-label="Registros activos o anulados">
-      <button type="button" [attr.aria-pressed]="!verPapelera()" (click)="cambiarVer('activos')">
-        Activos
+    @if (!verPapelera() && !vistaMatriz()) {
+    <div class="segmented" role="group" aria-label="Alternar entre casos y espacios de diálogo">
+      <button type="button" [attr.aria-pressed]="filtros().espacio === 'casos'" (click)="cambiarEspacio('casos')">
+        Casos
       </button>
-      <button type="button" [attr.aria-pressed]="verPapelera()" (click)="cambiarVer('anulados')">
-        Anulados
+      <button type="button" [attr.aria-pressed]="filtros().espacio === 'espacios'" (click)="cambiarEspacio('espacios')">
+        Espacios de Diálogo
       </button>
     </div>
     } @if (!verPapelera()) {
@@ -202,16 +192,7 @@
       >
         Calendario
       </button>
-      <button type="button" [attr.aria-pressed]="modo() === 'mesas'" (click)="cambiarModo('mesas')">
-        Mesas de diálogo
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'resumen'"
-        (click)="cambiarModo('resumen')"
-      >
-        Resumen
-      </button>
+
       <button
         type="button"
         [attr.aria-pressed]="modo() === 'matriz'"
@@ -306,64 +287,7 @@
     (paginaCambia)="cambiarPagina($event)"
     (tamanoCambia)="cambiarTamano($event)"
   />
-  } } } @else if (vistaResumen()) { @if (estadoResumen() === 'inactivo' || estadoResumen() ===
-  'cargando') {
-  <div class="empty-state" role="status">Cargando el desglose…</div>
-  } @else if (estadoResumen() === 'error') {
-  <div class="empty-state" role="alert">
-    <p>{{ errorResumen()?.message }}</p>
-    <button type="button" class="button-secondary" (click)="recargarResumen()">Reintentar</button>
-  </div>
-  } @else if (compromisosResumen().length === 0) {
-  <div class="empty-state">
-    <strong>Sin compromisos</strong>
-    <p>No hay compromisos para los filtros seleccionados.</p>
-  </div>
-  } @else { @if (desgloseTruncado()) {
-  <p class="calendario-aviso" role="status">
-    El desglose cuenta {{ compromisosResumen().length }} de {{ totalResumen() }} compromisos del
-    filtro. Acote los filtros para ver el resto.
-  </p>
-  }
-  <div class="desglose-grid">
-    <section class="desglose-card" aria-labelledby="desglose-responsable">
-      <h3 id="desglose-responsable">Por responsable</h3>
-      <ul class="desglose-lista">
-        @for (fila of desgloseResponsable(); track fila.etiqueta) {
-        <li class="desglose-fila">
-          <span class="desglose-etiqueta">{{ fila.etiqueta }}</span>
-          <span class="desglose-cuenta">
-            {{ fila.total }}<small>{{ porcentaje(fila.total) }}%</small>
-          </span>
-          <span class="desglose-barra" aria-hidden="true">
-            <i [style.width.%]="porcentaje(fila.total)"></i>
-          </span>
-        </li>
-        }
-      </ul>
-    </section>
-    <section class="desglose-card" aria-labelledby="desglose-nivel">
-      <h3 id="desglose-nivel">Por nivel de gobierno</h3>
-      <ul class="desglose-lista">
-        @for (fila of desgloseNivel(); track fila.etiqueta) {
-        <li class="desglose-fila">
-          <span class="desglose-etiqueta">{{ fila.etiqueta }}</span>
-          <span class="desglose-cuenta">
-            {{ fila.total }}<small>{{ porcentaje(fila.total) }}%</small>
-          </span>
-          <span class="desglose-barra" aria-hidden="true">
-            <i [style.width.%]="porcentaje(fila.total)"></i>
-          </span>
-        </li>
-        }
-      </ul>
-    </section>
-  </div>
-  <p class="desglose-nota">
-    Conteo sobre {{ compromisosResumen().length }} compromisos con los filtros activos; «GORE»
-    corresponde al nivel regional.
-  </p>
-  } } @else if (vistaEstadisticas()) {
+  } } } @else if (vistaEstadisticas()) {
   <app-estadisticas-compromisos />
   } @else if (!vistaCalendario()) { @if (estado() === 'error') {
   <div class="empty-state" role="alert">
@@ -403,7 +327,7 @@
   </div>
   } @else {
   <app-tabla
-    [columnas]="vistaMesas() ? columnasMesas : columnasListado"
+    [columnas]="columnasListado"
     [filas]="filasVisibles()"
     [orden]="ordenTabla()"
     [ordenServidor]="true"
@@ -411,11 +335,7 @@
     [seleccion]="idsSeleccionados()"
     [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
     [clicable]="true"
-    [vacio]="
-      vistaMesas()
-        ? 'Aún no hay compromisos registrados en mesas de diálogo.'
-        : 'No hay compromisos para los filtros seleccionados.'
-    "
+    vacio="No hay compromisos para los filtros seleccionados."
     (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"

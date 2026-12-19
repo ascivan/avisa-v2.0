@@ -108,7 +108,20 @@ const FILTROS_PERMITIDOS = new Set([
   "tematica",
   "tab",
   "origen",
+  "soloMesas",
+  "soloCasos",
 ]);
+
+const FILTROS_BOOLEANOS = new Set(["soloMesas", "soloCasos"]);
+
+function booleanoDeFiltro(value: unknown): boolean | null {
+  if (typeof value === "boolean") return value;
+  if (typeof value !== "string") return null;
+  const normalizado = value.trim().toLowerCase();
+  if (["1", "true", "si", "sí", "on"].includes(normalizado)) return true;
+  if (["", "0", "false", "no", "off"].includes(normalizado)) return false;
+  return null;
+}
 
 function asObject(body: unknown): Record<string, unknown> {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -155,6 +168,12 @@ function filtrosDe(body: Record<string, unknown>): CommitmentListQuery {
   const filtros: CommitmentListQuery = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!FILTROS_PERMITIDOS.has(key)) continue;
+    if (FILTROS_BOOLEANOS.has(key)) {
+      if (booleanoDeFiltro(value) === true) {
+        (filtros as Record<string, unknown>)[key] = true;
+      }
+      continue;
+    }
     if (typeof value === "string" && value.trim()) {
       (filtros as Record<string, unknown>)[key] = value.trim();
     }
@@ -253,9 +272,19 @@ async function leerFormulario(
   }
   const filtros =
     row.filtros && typeof row.filtros === "object" && !Array.isArray(row.filtros)
-      ? (row.filtros as CommitmentListQuery)
+      ? { ...(row.filtros as Record<string, unknown>) }
       : {};
-  return { ...row, filtros };
+  // Normaliza los filtros booleanos: los formularios antiguos pudieron guardar
+  // `soloMesas` como texto y `listCommitments` espera un booleano.
+  for (const key of FILTROS_BOOLEANOS) {
+    if (!(key in filtros)) continue;
+    if (booleanoDeFiltro(filtros[key]) === true) {
+      filtros[key] = true;
+    } else {
+      delete filtros[key];
+    }
+  }
+  return { ...row, filtros: filtros as CommitmentListQuery };
 }
 
 export async function createFormulario(

@@ -63,6 +63,9 @@ export async function GET(request: Request) {
     if (leerBooleano(params.get("excluir_terminales"))) {
       filtros.excluirTerminales = true;
     }
+    if (leerBooleano(params.get("soloCasos"))) {
+      filtros.soloCasos = true;
+    }
 
     const estadisticas = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

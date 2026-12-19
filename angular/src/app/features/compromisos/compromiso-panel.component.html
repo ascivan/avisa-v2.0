@@ -168,14 +168,14 @@
           <h3 id="datos-compromiso">Datos del compromiso</h3>
           <div class="detail-data-row">
             <div>
-              <span>Caso / Espacio de diálogo</span>
+              <span>Caso / Espacio de Diálogo</span>
               <strong>{{ casoTexto() }}</strong>
               @if (detalle()?.caso?.estado; as estadoCaso) {
                 <small class="form-hint">Estado del caso: {{ estadoCaso }}</small>
               }
               @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
                 <small class="form-hint">
-                  Espacio de diálogo: {{ cabecera().mesaCodigo
+                  Espacio de Diálogo: {{ cabecera().mesaCodigo
                   }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
                   }}{{ cabecera().mesaTitulo }}
                 </small>
@@ -312,7 +312,7 @@
 
         <section class="detail-section" aria-labelledby="espacio-dialogo">
           <details class="panel-plegable">
-            <summary id="espacio-dialogo">Datos del espacio de diálogo</summary>
+            <summary id="espacio-dialogo">Datos del Espacio de Diálogo</summary>
             <dl class="criterios-lista">
               <div>
                 <dt>Nivel de gobierno</dt>
@@ -1050,18 +1050,21 @@
         </section>
 
         <section class="detail-section" aria-labelledby="reportes-avance">
-          <h3 id="reportes-avance">Reportes de avance</h3>
+          <h3 id="reportes-avance">Modificaciones sugeridas por el área</h3>
+          <p class="form-hint">
+            Enviadas desde el formulario público. Requieren revisión del sectorista OAIPCS.
+          </p>
           @if (estadoReportes() === 'inactivo' || estadoReportes() === 'cargando') {
-            <p class="form-hint" role="status">Cargando reportes de avance…</p>
+            <p class="form-hint" role="status">Cargando modificaciones sugeridas…</p>
           } @else if (estadoReportes() === 'error') {
             <div class="panel-aviso" role="alert">
-              <p>No se pudieron cargar los reportes de avance.</p>
+              <p>No se pudieron cargar las modificaciones sugeridas.</p>
               <button type="button" class="button-secondary" (click)="recargarReportes()">
                 Reintentar
               </button>
             </div>
           } @else if (reportes().length === 0) {
-            <p class="form-hint">Sin reportes de avance recibidos.</p>
+            <p class="form-hint">Sin modificaciones sugeridas por el área.</p>
           } @else {
             <ul class="reportes-lista">
               @for (reporte of reportes(); track reporte.id) {

@@ -176,6 +176,12 @@ export type CommitmentListQuery = {
    * mesas»; un caso común sin mesa queda fuera. Sin el campo no se filtra.
    */
   soloMesas?: boolean;
+  /**
+   * `true` restringe a los compromisos que no cuelgan de una mesa de diálogo
+   * (`core.mesas_dialogo.caso_id` nulo), es decir, los compromisos de casos
+   * comunes. Es el complemento de `soloMesas`; sin el campo no se filtra.
+   */
+  soloCasos?: boolean;
   estado?: string;
   unidad?: string;
   tipo?: string;
@@ -487,6 +493,9 @@ export async function listCommitments(
   // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
   // left join a `core.mesas_dialogo` que ya forma parte de COMMITMENT_FROM.
   if (query.soloMesas) where.push("m.id is not null");
+  // «Solo casos»: complemento de «solo mesas», excluye los casos enlazados a
+  // una mesa de diálogo.
+  if (query.soloCasos) where.push("m.id is null");
   if (query.estado) {
     where.push(
       `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind(query.estado)})`,
@@ -1945,6 +1954,7 @@ export async function getCommitmentsEstadisticas(
   ];
 
   if (opciones.soloMesas) where.push("m.id is not null");
+  if (filtros.soloCasos) where.push("m.id is null");
   const porTexto = filtroTexto(
     ["c.codigo_compromiso", "c.accion_compromiso"],
     filtros.q,

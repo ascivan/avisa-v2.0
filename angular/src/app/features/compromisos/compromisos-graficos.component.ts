@@ -253,12 +253,12 @@ export class CompromisosGraficosComponent {
 
   readonly tituloVista = computed(() =>
     this.soloMesas()
-      ? 'Indicadores de compromisos de mesas de diálogo'
+      ? 'Indicadores de compromisos de Espacios de Diálogo'
       : 'Indicadores de compromisos',
   );
 
   readonly etiquetaRegion = computed(
-    () => `Indicadores de compromisos${this.soloMesas() ? ' registrados en mesas de diálogo' : ''}`,
+    () => `Indicadores de compromisos${this.soloMesas() ? ' registrados en Espacios de Diálogo' : ''}`,
   );
 
   readonly filasEstado = computed(() => filasEstado(this.datos()?.porEstado ?? []));

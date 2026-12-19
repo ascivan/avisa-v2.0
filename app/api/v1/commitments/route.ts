@@ -155,6 +155,11 @@ export async function GET(request: Request) {
     if (leerBooleano(params.get("soloMesas"))) {
       query.soloMesas = true;
     }
+    // «Solo casos»: complemento de «solo mesas», excluye los compromisos de
+    // espacios de diálogo.
+    if (leerBooleano(params.get("soloCasos"))) {
+      query.soloCasos = true;
+    }
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

@@ -72,6 +72,9 @@ export async function GET(request: Request) {
       if (value) filtros[key] = value;
     }
     const soloMesas = leerBooleano(params.get("soloMesas"));
+    if (leerBooleano(params.get("soloCasos"))) {
+      filtros.soloCasos = true;
+    }
 
     const datos = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

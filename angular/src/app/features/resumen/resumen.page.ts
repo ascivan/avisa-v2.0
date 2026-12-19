@@ -676,7 +676,7 @@ export class ResumenPage {
       seguimiento: {
         id: 'dim-seguimiento',
         resumen:
-          'Cumplimiento de lo asumido en mesas de diálogo: qué se pactó, en qué hito se mide y qué plazo lo hace exigible.',
+          'Cumplimiento de lo asumido en Espacios de Diálogo: qué se pactó, en qué hito se mide y qué plazo lo hace exigible.',
         metricas: [
           this.metricaResumen(
             'compromisos-registrados',

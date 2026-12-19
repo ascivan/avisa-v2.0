@@ -10,7 +10,7 @@
     <header class="drawer-head">
       <div>
         <p class="micro-label">{{ codigo() }}</p>
-        <h2 id="panel-mesa-titulo">{{ mesa()?.titulo ?? 'Mesa de diálogo' }}</h2>
+        <h2 id="panel-mesa-titulo">{{ mesa()?.titulo ?? 'Espacio de Diálogo' }}</h2>
       </div>
       <button
         type="button"
@@ -33,7 +33,7 @@
         <div class="empty-state" role="alert">
           @if (noEncontrada()) {
             <strong>La mesa no existe</strong>
-            <p>No hay una mesa de diálogo con el código «{{ codigo() }}».</p>
+            <p>No hay un espacio de diálogo con el código «{{ codigo() }}».</p>
           } @else {
             <p>{{ error()?.message }}</p>
           }

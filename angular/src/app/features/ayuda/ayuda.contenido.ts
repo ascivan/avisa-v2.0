@@ -215,7 +215,7 @@ export const SECCIONES_AYUDA: readonly SeccionAyuda[] = [
         definicion:
           'El diálogo social es el mecanismo principal de la gestión social para la prevención y gestión pacífica de diferencias, controversias y conflictos. Consiste en un proceso de interacción, comunicación y construcción de consensos entre actores públicos, privados y de la sociedad civil.',
         detalles: [
-          'Los espacios de diálogo son instancias formales o informales (mesas de diálogo, mesas técnicas, grupos de trabajo, comités de seguimiento u otros) orientadas a identificar, discutir o construir soluciones pacíficas e institucionales.',
+          'Los espacios de diálogo son instancias formales o informales (mesas técnicas, grupos de trabajo, comités de seguimiento u otros) orientadas a identificar, discutir o construir soluciones pacíficas e institucionales.',
         ],
       },
       {
