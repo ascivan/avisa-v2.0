@@ -155,17 +155,9 @@ const ALERTA_ESTADO = `case
     else 'Pendiente de revisión'
   end`;
 
-const VENCIMIENTO_COMPROMISO = `coalesce(
-    cmp.fecha_vencimiento,
-    (
-      select min(h.fecha_vencimiento)
-        from core.hitos_compromiso h
-        left join core.cat_estados_hito eh on eh.id = h.estado_id
-       where h.compromiso_id = cmp.id
-         and h.fecha_vencimiento is not null
-         and coalesce(eh.es_terminal, false) = false
-    )
-  )`;
+// El modelo de seguimiento no guarda plazo por hito: el vencimiento es el
+// estado `Vencido`. La tarjeta conserva la columna sin fecha.
+const VENCIMIENTO_COMPROMISO = "null::date";
 
 /**
  * Entidad dueña de una tarjeta, resuelta con un LATERAL que une las cuatro

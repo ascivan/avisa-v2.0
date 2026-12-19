@@ -235,20 +235,19 @@ const HITOS_CUMPLIDOS = `(select count(*)::int
           where h.compromiso_id = cmp.id and h.anulado_en is null
             and eh.codigo = 'Cumplido')`;
 
-/** Primer hito con fecha y no terminal; mismo criterio que `commitments.ts`. */
+/** Primer hito no terminal; el modelo de seguimiento no guarda plazo por hito. */
 const PROXIMO_HITO = `(
   select json_build_object(
            'codigo', h.codigo_hito,
            'descripcion', h.descripcion_hito,
            'estado', replace(eh.codigo, '_', ' '),
-           'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD')
+           'fecha', null::text
          )
     from core.hitos_compromiso h
     left join core.cat_estados_hito eh on eh.id = h.estado_id
    where h.compromiso_id = cmp.id and h.anulado_en is null
-     and h.fecha_vencimiento is not null
      and coalesce(eh.es_terminal, false) = false
-   order by h.fecha_vencimiento, h.codigo_hito
+   order by h.codigo_hito
    limit 1
 )`;
 
@@ -257,8 +256,8 @@ const HITOS_JSON = `coalesce((
            'codigo', h.codigo_hito,
            'descripcion', h.descripcion_hito,
            'estado', replace(eh.codigo, '_', ' '),
-           'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD')
-         ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
+           'fecha', null::text
+         ) order by h.codigo_hito)
     from core.hitos_compromiso h
     left join core.cat_estados_hito eh on eh.id = h.estado_id
    where h.compromiso_id = cmp.id and h.anulado_en is null
@@ -457,7 +456,7 @@ async function compromisosDeCaso(
             cmp.accion_compromiso as titulo,
             replace(ec.codigo, '_', ' ') as estado,
             uo.siglas as area,
-            to_char(cmp.fecha_vencimiento, 'YYYY-MM-DD') as "fechaLimite",
+            null::text as "fechaLimite",
             ${HITOS_TOTAL} as "hitosTotal",
             ${HITOS_CUMPLIDOS} as "hitosCumplidos",
             ${PROXIMO_HITO} as "proximoHito",

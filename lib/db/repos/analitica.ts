@@ -188,7 +188,6 @@ const COLUMNAS_REQUERIDAS: readonly (readonly [string, string])[] = [
   ["core.compromisos", "caso_id"],
   ["core.compromisos", "fecha_inicio"],
   ["core.compromisos", "estado_id"],
-  ["core.compromisos", "fecha_vencimiento"],
   ["core.compromisos", "created_at"],
   ["core.compromisos", "created_by"],
   ["core.compromisos", "origen_dato"],
@@ -208,7 +207,6 @@ const COLUMNAS_REQUERIDAS: readonly (readonly [string, string])[] = [
   ["core.reuniones_dialogo", "origen_dato"],
   ["core.reuniones_dialogo", "archivado_en"],
   ["core.hitos_compromiso", "compromiso_id"],
-  ["core.hitos_compromiso", "fecha_real"],
   ["core.hitos_compromiso", "estado_id"],
   ["core.hitos_compromiso", "anulado_en"],
   ["core.regiones", "id"],
@@ -425,7 +423,7 @@ select 'compromisos'::text,
        cm.origen_dato::text,
        null::text,
        cm.estado_id,
-       cm.fecha_vencimiento
+       null::date
   from core.compromisos cm
   left join core.casos c on c.id = cm.caso_id and c.anulado_en is null
  where cm.anulado_en is null
@@ -807,12 +805,12 @@ export async function cargarAnalitica(
     with cumplidos as (
       select b.registro_id,
              b.fecha as inicio,
-             max(h.fecha_real) as cumplimiento
+             max(h.actualizado_en)::date as cumplimiento
         from analitica_base b
         join core.hitos_compromiso h
           on h.compromiso_id = b.registro_id
          and h.anulado_en is null
-         and h.fecha_real is not null
+         and h.actualizado_en is not null
        where b.clave = 'compromisos'
          and b.estado = 3
          and ($1::date is null or b.fecha is null or b.fecha >= $1::date)
@@ -833,12 +831,12 @@ export async function cargarAnalitica(
     with hitos as (
       select b.registro_id,
              b.fecha as inicio,
-             max(h.fecha_real) as cumplimiento
+             max(h.actualizado_en)::date as cumplimiento
         from analitica_base b
         join core.hitos_compromiso h
           on h.compromiso_id = b.registro_id
          and h.anulado_en is null
-         and h.fecha_real is not null
+         and h.actualizado_en is not null
        where b.clave = 'compromisos'
          and ($1::date is null or b.fecha is null or b.fecha >= $1::date)
          and ($2::date is null or b.fecha is null or b.fecha <= $2::date)
