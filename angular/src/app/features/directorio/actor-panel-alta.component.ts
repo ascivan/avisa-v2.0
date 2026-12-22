@@ -22,6 +22,10 @@ import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
+import {
   aActorDirectorio,
   aCatalogosDirectorio,
   errorDeCorreo,
@@ -29,6 +33,7 @@ import {
   errorDeExpedienteOspa,
   errorDeRuc,
   errorDeTelefono,
+  NIVELES_IDENTIFICACION,
   TIPOS_ACTOR,
   TIPO_ACTOR_PUBLICO,
   type ActorDirectorio,
@@ -67,7 +72,7 @@ const MOTIVO_DUPLICADOS = 5;
  */
 @Component({
   selector: 'app-actor-panel-alta',
-  imports: [IconoComponent],
+  imports: [IconoComponent, TerritorioBuscadorComponent],
   templateUrl: './actor-panel-alta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -178,7 +183,7 @@ const MOTIVO_DUPLICADOS = 5;
       grid-column: 1 / -1;
     }
 
-    .alta-grid input:not([type='radio']),
+    .alta-grid input:not([type='radio']):not([type='checkbox']),
     .alta-grid select {
       height: 36px;
       padding: 0 10px;
@@ -209,6 +214,13 @@ const MOTIVO_DUPLICADOS = 5;
       align-items: center;
       gap: 6px;
       font-weight: 500;
+    }
+
+    .alta-check {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 6px !important;
+      font-weight: 500 !important;
     }
 
     .alta-pista {
@@ -300,12 +312,15 @@ export class ActorPanelAltaComponent {
   private readonly destruccion = inject(DestroyRef);
 
   readonly naturaleza = signal<NaturalezaAlta>('persona');
-  readonly identificacion = signal<'dni' | 'otro' | 'sin'>('sin');
+  readonly nivelIdentificacion = signal('IDENTIFICADO_DNI');
   readonly nombre = signal('');
   readonly abreviatura = signal('');
   readonly cargo = signal('');
   readonly nivelGobierno = signal('');
   readonly region = signal('');
+  readonly distritoId = signal<number | null>(null);
+  readonly distritoNombre = signal('');
+  readonly provincia = signal('');
   readonly tipo = signal('');
   readonly funcion = signal('');
   readonly posicionamiento = signal('');
@@ -320,6 +335,8 @@ export class ActorPanelAltaComponent {
   readonly organizacionUid = signal('');
   readonly membresiaCargo = signal('');
   readonly membresiaDesde = signal('');
+  readonly priorizado = signal(false);
+  readonly porCompletar = signal(false);
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
@@ -343,6 +360,7 @@ export class ActorPanelAltaComponent {
 
   readonly nivelesGobierno = NIVELES_GOBIERNO;
   readonly tiposActor = TIPOS_ACTOR;
+  readonly nivelesIdentificacion = NIVELES_IDENTIFICACION;
 
   private readonly catalogos = consulta<CatalogosDirectorio>({
     fuente: () => urlApi('/v1/catalogs'),
@@ -374,7 +392,11 @@ export class ActorPanelAltaComponent {
 
   constructor() {
     effect(() => {
-      this.naturaleza.set(this.naturalezaInicial());
+      const naturaleza = this.naturalezaInicial();
+      this.naturaleza.set(naturaleza);
+      this.nivelIdentificacion.set(
+        naturaleza === 'organizacion' ? 'IDENTIFICADO_OTRO_DOC' : 'IDENTIFICADO_DNI',
+      );
       const tipo = this.tipoInicial();
       if (tipo) this.tipo.set(tipo);
       const nivel = this.nivelGobiernoInicial();
@@ -400,9 +422,24 @@ export class ActorPanelAltaComponent {
 
   cambiarNaturaleza(valor: NaturalezaAlta): void {
     this.naturaleza.set(valor);
-    this.identificacion.set('sin');
+    this.nivelIdentificacion.set(
+      valor === 'organizacion' ? 'IDENTIFICADO_OTRO_DOC' : 'IDENTIFICADO_DNI',
+    );
     this.dni.set('');
     this.ruc.set('');
+  }
+
+  alElegirDistrito(opcion: OpcionTerritorio | null): void {
+    if (!opcion || opcion.tipo !== 'distrito') {
+      this.distritoId.set(null);
+      this.distritoNombre.set('');
+      this.provincia.set('');
+      return;
+    }
+    this.distritoId.set(opcion.id);
+    this.distritoNombre.set(opcion.nombre);
+    this.provincia.set(opcion.provincia ?? '');
+    if (opcion.region) this.region.set(opcion.region);
   }
 
   alEscribirNombre(evento: Event): void {
@@ -422,8 +459,10 @@ export class ActorPanelAltaComponent {
 
     this.buscandoDuplicados.set(true);
     this.temporizadorDuplicados = setTimeout(() => {
+      const region = this.region().trim();
       const url = urlConParametros(urlApi('/v1/actors'), {
         q,
+        region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
         tamano: String(MOTIVO_DUPLICADOS),
         pagina: '1',
       });
@@ -449,7 +488,7 @@ export class ActorPanelAltaComponent {
   private validar(): string | null {
     if (!this.nombre().trim()) return 'El nombre del actor es obligatorio.';
 
-    if (this.identificacion() === 'dni') {
+    if (this.nivelIdentificacion() === 'IDENTIFICADO_DNI') {
       const error = errorDeDni(this.dni());
       if (error) return error;
     }
@@ -501,11 +540,15 @@ export class ActorPanelAltaComponent {
       funcion: this.funcion() || undefined,
       posicionamiento: this.posicionamiento() || undefined,
       region: this.region() || undefined,
+      distritoId: this.distritoId() ?? undefined,
+      nivelIdentificacion: this.nivelIdentificacion() || undefined,
+      priorizado: this.priorizado(),
+      porCompletar: this.porCompletar(),
       baseLegal: BASE_LEGAL,
     };
 
     const dni = this.dni().trim();
-    if (!esOrganizacion && this.identificacion() === 'dni' && dni) {
+    if (!esOrganizacion && this.nivelIdentificacion() === 'IDENTIFICADO_DNI' && dni) {
       payload['dni'] = dni;
     }
 

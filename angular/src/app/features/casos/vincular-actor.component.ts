@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   inject,
   input,
   output,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
+import { urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { POSICIONAMIENTOS_ACTOR } from '../directorio/directorio.mapeo';
@@ -135,6 +137,8 @@ export class VincularActorComponent {
   private readonly destruir = inject(DestroyRef);
 
   readonly codigoCaso = input.required<string>();
+  /** Región heredada del caso; el usuario puede cambiarla antes de guardar. */
+  readonly regionCaso = input<string>('');
   readonly vinculo = input<CasoActorVinculoFlags | null>(null);
   readonly vinculados = input<readonly string[]>([]);
   readonly guardando = input(false);
@@ -149,6 +153,11 @@ export class VincularActorComponent {
   readonly buscandoAlgo = signal(false);
   readonly seleccionado = signal<ActorOpcion | null>(null);
   readonly posicion = signal('');
+  readonly rolEnCaso = signal('');
+  readonly institucion = signal('');
+  readonly cargo = signal('');
+  readonly region = signal('');
+  readonly agenda = signal('');
   readonly vigenteDesde = signal('');
   readonly errorLocal = signal<string | null>(null);
 
@@ -156,6 +165,13 @@ export class VincularActorComponent {
   private turno = 0;
 
   constructor() {
+    // La región se hereda del caso (o «Nacional» si el caso es de ámbito
+    // nacional) y el usuario puede editarla antes de guardar.
+    effect(() => {
+      const heredada = this.regionCaso().trim() || 'Nacional';
+      if (!this.region()) this.region.set(heredada);
+    });
+
     // Escape cierra el panel aunque el foco esté en el buscador de actores.
     const alEscape = (evento: KeyboardEvent): void => {
       if (evento.key !== 'Escape') return;
@@ -198,7 +214,12 @@ export class VincularActorComponent {
 
   private buscar(consulta: string): void {
     const turnoActual = ++this.turno;
-    const url = urlApi(`/v1/actors?q=${encodeURIComponent(consulta)}&pageSize=20`);
+    const region = this.region().trim();
+    const url = urlConParametros(urlApi('/v1/actors'), {
+      q: consulta,
+      pageSize: '20',
+      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
+    });
 
     this.http.get<unknown>(url).subscribe({
       next: (bruto) => {
@@ -218,15 +239,39 @@ export class VincularActorComponent {
 
   elegir(actor: ActorOpcion): void {
     this.seleccionado.set(actor);
+    this.institucion.set(actor.institucion ?? '');
+    this.cargo.set(actor.cargo ?? '');
     this.errorLocal.set(null);
   }
 
   quitarSeleccion(): void {
     this.seleccionado.set(null);
+    this.institucion.set('');
+    this.cargo.set('');
+  }
+
+  alCambiarInstitucion(evento: Event): void {
+    this.institucion.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarCargo(evento: Event): void {
+    this.cargo.set((evento.target as HTMLInputElement).value);
   }
 
   alCambiarPosicion(evento: Event): void {
     this.posicion.set((evento.target as HTMLSelectElement).value);
+  }
+
+  alCambiarRol(evento: Event): void {
+    this.rolEnCaso.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarRegion(evento: Event): void {
+    this.region.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarAgenda(evento: Event): void {
+    this.agenda.set((evento.target as HTMLTextAreaElement).value);
   }
 
   alCambiarVigencia(evento: Event): void {
@@ -254,6 +299,11 @@ export class VincularActorComponent {
 
     const cuerpo: CuerpoVincularActor = { actorId: actor.id };
     if (this.posicion()) cuerpo.posicion = this.posicion();
+    if (this.rolEnCaso().trim()) cuerpo.rolEnCaso = this.rolEnCaso().trim();
+    if (this.institucion().trim()) cuerpo.institucion = this.institucion().trim();
+    if (this.cargo().trim()) cuerpo.cargo = this.cargo().trim();
+    if (this.region().trim()) cuerpo.region = this.region().trim();
+    if (this.agenda().trim()) cuerpo.agenda = this.agenda().trim();
     if (this.vigenteDesde().trim()) {
       cuerpo.vigenteDesde = this.vigenteDesde().trim();
     }

@@ -1,4 +1,4 @@
-import type { ActorDirectorio } from './directorio.mapeo';
+import { SIN_DATO, type ActorDirectorio } from './directorio.mapeo';
 
 /** Una línea del padrón; es lo que se imprime para que cada asistente firme. */
 export type FilaPadron = {
@@ -327,8 +327,8 @@ export function filaPadronDeActor(
   return {
     nombre: actor.nombre,
     cargo: actor.cargo || actor.funcion || '',
-    dni: pii?.dni ?? '',
-    celular: pii?.telefono ?? '',
+    dni: pii?.dni || SIN_DATO,
+    celular: pii?.telefono || SIN_DATO,
     provincia: actor.provincia ?? '',
     distrito: actor.distrito ?? '',
     ospa: ospaDeMembresia || actor.organizacionAncla || actor.abreviatura || '',

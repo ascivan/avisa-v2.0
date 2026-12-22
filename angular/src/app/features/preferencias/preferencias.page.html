@@ -212,6 +212,60 @@
         </div>
       </section>
 
+      <section class="surface detail-section" aria-labelledby="titulo-ayudas">
+        <div class="pref-section">
+          <div class="pref-section-head">
+            <h3 id="titulo-ayudas">Ayudas contextuales</h3>
+            <span class="pref-hint">Ventanas emergentes y mensajes</span>
+          </div>
+
+          <div class="pref-options">
+            <button
+              type="button"
+              class="pref-option"
+              role="switch"
+              [class.selected]="ayudasVentanas()"
+              [attr.aria-checked]="ayudasVentanas()"
+              (click)="alternarAyudasVentanas()"
+            >
+              <span class="pref-option-icon"><app-icono nombre="ayuda" [tamano]="14" /></span>
+              <span class="pref-option-copy">
+                <strong>Ventanas emergentes en plantillas</strong>
+                <small>
+                  Al mantener el cursor 1 s sobre una columna de carga masiva, indica si es
+                  obligatoria u opcional y qué debe contener.
+                </small>
+              </span>
+              <span class="pref-switch-track" aria-hidden="true">
+                <span class="pref-switch-thumb"></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="pref-option"
+              role="switch"
+              [class.selected]="ayudasMensajes()"
+              [attr.aria-checked]="ayudasMensajes()"
+              (click)="alternarAyudasMensajes()"
+            >
+              <span class="pref-option-icon"><app-icono nombre="documentos" [tamano]="14" /></span>
+              <span class="pref-option-copy">
+                <strong>Mensajes incrustados en formularios</strong>
+                <small>Instrucciones breves dentro de los formularios y fichas.</small>
+              </span>
+              <span class="pref-switch-track" aria-hidden="true">
+                <span class="pref-switch-thumb"></span>
+              </span>
+            </button>
+          </div>
+
+          <p class="pref-note">
+            Cada modalidad se desactiva por separado y se guarda en este navegador al instante.
+          </p>
+        </div>
+      </section>
+
       <section class="surface detail-section" aria-labelledby="titulo-avisos">
         <div class="pref-section">
           <div class="pref-section-head">

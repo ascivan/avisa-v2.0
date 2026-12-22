@@ -1,0 +1,192 @@
+<div class="drawer-scrim" (click)="cerrarPanel()">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="extraccion-ia-titulo">
+    <header class="drawer-head">
+      <div>
+        <p class="evento-panel-codigo">{{ codigoCaso() }}</p>
+        <h2 id="extraccion-ia-titulo">Extraer con IA</h2>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Cerrar la extracción asistida con IA"
+        (click)="cerrarPanel()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <p class="extraccion-aviso" role="note">
+        Modelo visual de referencia: el flujo de extracción asistida con IA no está conectado a un
+        motor real en esta entrega. Las propuestas son de ejemplo y no se crean registros.
+      </p>
+
+      @if (aviso(); as mensaje) {
+        <p class="form-hint" role="status">{{ mensaje }}</p>
+      }
+
+      @if (paso() === 1) {
+        <section class="extraccion-bloque" aria-labelledby="extraccion-docs">
+          <h3 id="extraccion-docs">Paso 1 · Documentos adjuntos</h3>
+          @if (documentos().length === 0) {
+            <p class="extraccion-vacio">
+              El expediente no tiene documentos adjuntos. Adjunte al menos un documento para
+              habilitar la extracción.
+            </p>
+          } @else {
+            <ul class="extraccion-lista">
+              @for (documento of documentos(); track documento.id) {
+                <li>
+                  <label class="extraccion-opcion">
+                    <input
+                      type="checkbox"
+                      [checked]="estaSeleccionado(documento.id)"
+                      (change)="alternarDocumento(documento.id)"
+                    />
+                    <span>
+                      {{ documento.titulo }}
+                      <small
+                        >{{ documento.codigo || 'Sin código' }} ·
+                        {{ documento.tipoNombre || documento.tipo || 'Sin tipo' }}</small
+                      >
+                    </span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="extraccion-bloque" aria-labelledby="extraccion-tipos">
+          <h3 id="extraccion-tipos">Tipos de información a proponer</h3>
+          <ul class="extraccion-lista">
+            @for (tipo of tipos; track tipo.clave) {
+              <li>
+                <label class="extraccion-opcion">
+                  <input
+                    type="checkbox"
+                    [checked]="estaTipoSeleccionado(tipo.clave)"
+                    (change)="alternarTipo(tipo.clave)"
+                  />
+                  <span>{{ tipo.etiqueta }}</span>
+                </label>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <div class="extraccion-acciones">
+          <button
+            type="button"
+            class="button-primary"
+            [disabled]="!puedeContinuar()"
+            (click)="continuar()"
+          >
+            Continuar a la bandeja de revisión
+          </button>
+          <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
+        </div>
+      } @else {
+        <section class="extraccion-bloque" aria-labelledby="extraccion-revision">
+          <h3 id="extraccion-revision">Paso 2 · Bandeja de revisión</h3>
+          <div class="extraccion-acciones">
+            <button type="button" class="button-secondary" (click)="aceptarTodos()">
+              Aceptar todos
+            </button>
+            <button type="button" class="button-secondary" (click)="descartarTodos()">
+              Descartar todos
+            </button>
+            <button
+              type="button"
+              class="button-primary"
+              [disabled]="aceptadas() === 0"
+              (click)="aplicar()"
+            >
+              Aplicar seleccionados ({{ aceptadas() }})
+            </button>
+          </div>
+        </section>
+
+        @if (propuestasAgrupadas().length === 0) {
+          <p class="extraccion-vacio">No hay propuestas para los documentos y tipos elegidos.</p>
+        } @else {
+          @for (grupo of propuestasAgrupadas(); track grupo.tipo) {
+            <section class="extraccion-grupo" [attr.aria-label]="grupo.etiqueta">
+              <h3>{{ grupo.etiqueta }} ({{ grupo.items.length }})</h3>
+              <div class="table-wrap">
+                <table class="extraccion-tabla">
+                  <thead>
+                    <tr>
+                      <th scope="col">Propuesta</th>
+                      <th scope="col">Confianza</th>
+                      <th scope="col">Origen</th>
+                      <th scope="col">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (propuesta of grupo.items; track propuesta.id) {
+                      <tr>
+                        <td>
+                          <input
+                            type="text"
+                            [value]="propuesta.titulo"
+                            [attr.aria-label]="'Editar propuesta de ' + grupo.etiqueta"
+                            (input)="editarTitulo(propuesta.id, $event)"
+                          />
+                          <small class="form-hint">{{ propuesta.fragmento }}</small>
+                        </td>
+                        <td>
+                          <span [class]="'extraccion-confianza ' + propuesta.confianza">
+                            {{ confianzaTexto(propuesta.confianza) }}
+                          </span>
+                        </td>
+                        <td>
+                          <a
+                            class="table-link"
+                            [href]="propuesta.documentoEnlace"
+                            target="_blank"
+                            rel="noopener"
+                          >
+                            {{ propuesta.documentoCodigo }}
+                          </a>
+                        </td>
+                        <td>
+                          <div class="extraccion-fila-acciones">
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              [disabled]="propuesta.estado === 'aceptado'"
+                              (click)="cambiarEstado(propuesta.id, 'aceptado')"
+                            >
+                              Aceptar
+                            </button>
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              [disabled]="propuesta.estado === 'descartado'"
+                              (click)="cambiarEstado(propuesta.id, 'descartado')"
+                            >
+                              Descartar
+                            </button>
+                          </div>
+                          @if (propuesta.estado !== 'pendiente') {
+                            <small class="form-hint">{{ propuesta.estado }}</small>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        }
+
+        <div class="extraccion-acciones">
+          <button type="button" class="button-secondary" (click)="volver()">Volver</button>
+          <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
+        </div>
+      }
+    </div>
+  </aside>
+</div>

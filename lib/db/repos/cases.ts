@@ -769,6 +769,14 @@ export async function getCaseByCode(
   const row = result.rows[0];
   if (!row) return null;
 
+  const presencia = await presenciaSoportes(client);
+  const institucionExpr = presencia.actoresSesion
+    ? "coalesce(ca.institucion_sesion, oa.nombre_actual, om.nombre_actual)"
+    : "coalesce(oa.nombre_actual, om.nombre_actual)";
+  const cargoExpr = presencia.actoresSesion
+    ? "coalesce(ca.cargo_sesion, a.cargo_actual)"
+    : "a.cargo_actual";
+
   const [
     actors,
     events,
@@ -796,8 +804,8 @@ export async function getCaseByCode(
               -- se resuelve como en el directorio (ACTOR_FROM de actors.ts):
               -- primero organizacion_ancla_uid y, si no está, la membresía
               -- vigente más reciente. ADITIVO: no quita campos existentes.
-              coalesce(oa.nombre_actual, om.nombre_actual) as organizacion,
-              a.cargo_actual as cargo,
+              ${institucionExpr} as organizacion,
+              ${cargoExpr} as cargo,
               -- Teléfono de contacto público (no PII), columna de la migración 55.
               a.telefono_contacto as telefono
          from core.casos_actores ca
@@ -1906,6 +1914,10 @@ export async function createCase(
     "Sector-01",
   );
 
+  const riesgoRaw = readField(body, ["riesgo"]).value;
+  const riesgoAlto =
+    typeof riesgoRaw === "string" && normalizarClave(riesgoRaw) === "alto";
+
   const fields: SqlField[] = [
     { column: "nombre_caso", value: title },
     { column: "region_principal_id", value: regions[0]?.id ?? null },
@@ -1914,10 +1926,13 @@ export async function createCase(
       value: await resolveCatalogOrDefault(
         client,
         "riesgo",
-        readField(body, ["riesgo"]).value,
+        riesgoRaw,
         "Bajo",
       ),
     },
+    // Regla RF-03: un caso con riesgo Alto se marca automáticamente como
+    // priorizado, sin tocar los demás campos.
+    ...(riesgoAlto ? [{ column: "priorizado", value: true }] : []),
     { column: "tematica_id", value: tematicaId },
     { column: "subsector_id", value: subsectorId },
     {
@@ -2141,6 +2156,15 @@ export async function updateCase(
   const riesgo = readField(body, ["riesgo"]);
   if (riesgo.present) {
     add("nivel_riesgo_id", await catalogValue(client, "riesgo", riesgo.value));
+    // Regla RF-03: si el riesgo pasa a Alto, el caso queda priorizado. No se
+    // pisa un `priorizado` explícito enviado en el mismo PATCH.
+    if (
+      typeof riesgo.value === "string" &&
+      normalizarClave(riesgo.value) === "alto" &&
+      !readField(body, ["priorizado"]).present
+    ) {
+      add("priorizado", true);
+    }
   }
 
   const tematica = readField(body, ["tematica"]);
@@ -2395,6 +2419,10 @@ type PresenciaSoportes = {
   actoresRol: boolean;
   actoresVigencia: boolean;
   actoresBaja: boolean;
+  actoresRegion: boolean;
+  actoresAgenda: boolean;
+  /** `institucion_sesion` / `cargo_sesion` (migración 97). */
+  actoresSesion: boolean;
   actoresPosicionObligatoria: boolean;
   actoresInfluenciaObligatoria: boolean;
 };
@@ -2426,6 +2454,9 @@ async function presenciaSoportes(
     actores_rol: boolean;
     actores_vigencia: boolean;
     actores_baja: boolean;
+    actores_region: boolean;
+    actores_agenda: boolean;
+    actores_sesion: boolean;
     actores_posicion_obligatoria: boolean;
     actores_influencia_obligatoria: boolean;
   }>(`
@@ -2477,6 +2508,21 @@ async function presenciaSoportes(
               where table_schema = 'core' and table_name = 'casos_actores'
                 and column_name = 'anulado_en'
            ) as actores_baja,
+           exists (
+             select 1 from information_schema.columns
+              where table_schema = 'core' and table_name = 'casos_actores'
+                and column_name = 'region'
+           ) as actores_region,
+           exists (
+             select 1 from information_schema.columns
+              where table_schema = 'core' and table_name = 'casos_actores'
+                and column_name = 'agenda'
+           ) as actores_agenda,
+           exists (
+             select 1 from information_schema.columns
+              where table_schema = 'core' and table_name = 'casos_actores'
+                and column_name = 'institucion_sesion'
+           ) as actores_sesion,
            coalesce((
              select is_nullable = 'NO' from information_schema.columns
               where table_schema = 'core' and table_name = 'casos_actores'
@@ -2503,6 +2549,9 @@ async function presenciaSoportes(
     actoresRol: row?.actores_rol === true,
     actoresVigencia: row?.actores_vigencia === true,
     actoresBaja: row?.actores_baja === true,
+    actoresRegion: row?.actores_region === true,
+    actoresAgenda: row?.actores_agenda === true,
+    actoresSesion: row?.actores_sesion === true,
     actoresPosicionObligatoria: row?.actores_posicion_obligatoria === true,
     actoresInfluenciaObligatoria: row?.actores_influencia_obligatoria === true,
   };
@@ -3632,6 +3681,8 @@ export type CasoActorVinculo = {
   rolEnCaso: boolean;
   vigencia: boolean;
   bajaLogica: boolean;
+  region: boolean;
+  agenda: boolean;
   posicionObligatoria: boolean;
   influenciaObligatoria: boolean;
 };
@@ -3645,11 +3696,16 @@ export type CasoActor = {
   naturaleza: string | null;
   posicionamiento: string | null;
   correo: string | null;
+  /** Organización e institución conservadas al vincular (migración 97). */
+  organizacion?: string | null;
+  cargo?: string | null;
   /** Teléfono de contacto público, no PII (`core.actores.telefono_contacto`); aditivo. */
   telefono: string | null;
   posicion: string | null;
   nivelInfluencia: number | null;
   rolEnCaso: string | null;
+  region: string | null;
+  agenda: string | null;
   vigenteDesde: string | null;
   vigenteHasta: string | null;
   vigente: boolean;
@@ -3697,6 +3753,8 @@ export async function listarActoresCaso(
   }
 
   const rolExpr = presencia.actoresRol ? "ca.rol_en_caso" : "null::text";
+  const regionExpr = presencia.actoresRegion ? "ca.region" : "null::text";
+  const agendaExpr = presencia.actoresAgenda ? "ca.agenda" : "null::text";
   const desdeExpr = presencia.actoresVigencia
     ? "to_char(ca.vigente_desde, 'YYYY-MM-DD')"
     : "null::text";
@@ -3710,6 +3768,12 @@ export async function listarActoresCaso(
     ? "ca.motivo_anulacion"
     : "null::text";
   const vigenteExpr = presencia.actoresBaja ? "ca.anulado_en is null" : "true";
+  const institucionExpr = presencia.actoresSesion
+    ? "coalesce(ca.institucion_sesion, oa.nombre_actual, om.nombre_actual)"
+    : "coalesce(oa.nombre_actual, om.nombre_actual)";
+  const cargoExpr = presencia.actoresSesion
+    ? "coalesce(ca.cargo_sesion, a.cargo_actual)"
+    : "a.cargo_actual";
 
   const result = await client.query(
     `select a.actor_uid as id,
@@ -3721,6 +3785,8 @@ export async function listarActoresCaso(
             pf.nombre as posicionamiento,
             a.email_contacto as correo,
             a.telefono_contacto as telefono,
+            ${institucionExpr} as organizacion,
+            ${cargoExpr} as cargo,
             ca.nivel_influencia,
             replace(ca.posicion, '_', ' ') as posicion,
             ${rolExpr} as rol_en_caso,
@@ -3734,6 +3800,17 @@ export async function listarActoresCaso(
        left join core.cat_tipos_actor ta on ta.id = a.tipo_actor_id
        left join core.cat_roles_actor ra on ra.id = a.rol_actor_id
        left join core.cat_perfiles_actor pf on pf.id = a.perfil_id
+       left join core.actores oa on oa.actor_uid = a.organizacion_ancla_uid
+       left join lateral (
+         select org.nombre_actual
+           from core.actor_membresia m
+           join core.actores org on org.actor_uid = m.organizacion_uid
+          where m.persona_uid = a.actor_uid
+            and (m.valid_from is null or m.valid_from <= current_date)
+            and (m.valid_to is null or m.valid_to > current_date)
+          order by m.valid_from desc nulls last
+          limit 1
+       ) om on true
       where ca.caso_id = $1
       order by ${presencia.actoresBaja ? "(ca.anulado_en is null) desc, " : ""}${ordenActores(sort)}`,
     [caso.id],
@@ -3748,6 +3825,8 @@ export async function listarActoresCaso(
     naturaleza: (row.naturaleza as string | null) ?? null,
     posicionamiento: (row.posicionamiento as string | null) ?? null,
     correo: (row.correo as string | null) ?? null,
+    organizacion: (row.organizacion as string | null) ?? null,
+    cargo: (row.cargo as string | null) ?? null,
     telefono: (row.telefono as string | null) ?? null,
     posicion: (row.posicion as string | null) ?? null,
     nivelInfluencia:
@@ -3755,6 +3834,8 @@ export async function listarActoresCaso(
         ? null
         : Number(row.nivel_influencia),
     rolEnCaso: (row.rol_en_caso as string | null) ?? null,
+    region: (row.region as string | null) ?? null,
+    agenda: (row.agenda as string | null) ?? null,
     vigenteDesde: (row.vigente_desde as string | null) ?? null,
     vigenteHasta: (row.vigente_hasta as string | null) ?? null,
     vigente: row.vigente === true,
@@ -3771,6 +3852,8 @@ export async function listarActoresCaso(
       rolEnCaso: presencia.actoresRol,
       vigencia: presencia.actoresVigencia,
       bajaLogica: presencia.actoresBaja,
+      region: presencia.actoresRegion,
+      agenda: presencia.actoresAgenda,
       posicionObligatoria: presencia.actoresPosicionObligatoria,
       influenciaObligatoria: presencia.actoresInfluenciaObligatoria,
     },
@@ -3783,8 +3866,13 @@ export type VincularActorInput = {
   posicion?: unknown;
   nivelInfluencia?: unknown;
   rolEnCaso?: unknown;
+  region?: unknown;
+  agenda?: unknown;
   vigenteDesde?: unknown;
   vigenteHasta?: unknown;
+  /** Institución y cargo conservados para esta sesión (A-S8). */
+  institucion?: unknown;
+  cargo?: unknown;
 };
 
 export async function vincularActorCaso(
@@ -3809,7 +3897,22 @@ export async function vincularActorCaso(
   }
 
   const actorResult = await client.query(
-    `select actor_uid from core.actores where actor_uid = $1::uuid`,
+    `select a.actor_uid,
+            a.cargo_actual as cargo,
+            coalesce(oa.nombre_actual, om.nombre_actual) as institucion
+       from core.actores a
+       left join core.actores oa on oa.actor_uid = a.organizacion_ancla_uid
+       left join lateral (
+         select org.nombre_actual
+           from core.actor_membresia m
+           join core.actores org on org.actor_uid = m.organizacion_uid
+          where m.persona_uid = a.actor_uid
+            and (m.valid_from is null or m.valid_from <= current_date)
+            and (m.valid_to is null or m.valid_to > current_date)
+          order by m.valid_from desc nulls last
+          limit 1
+       ) om on true
+      where a.actor_uid = $1::uuid`,
     [actorId],
   );
   if (!actorResult.rows[0]) {
@@ -3819,6 +3922,10 @@ export async function vincularActorCaso(
       "NOT_FOUND",
     );
   }
+  const actorActual = actorResult.rows[0] as {
+    cargo: string | null;
+    institucion: string | null;
+  };
 
   let posicion: string | null = null;
   if (
@@ -3873,6 +3980,22 @@ export async function vincularActorCaso(
     typeof body.rolEnCaso === "string" && body.rolEnCaso.trim() !== ""
       ? body.rolEnCaso.trim().slice(0, 120)
       : null;
+  const institucionSesion =
+    typeof body.institucion === "string" && body.institucion.trim() !== ""
+      ? body.institucion.trim().slice(0, 255)
+      : (actorActual.institucion ?? null);
+  const cargoSesion =
+    typeof body.cargo === "string" && body.cargo.trim() !== ""
+      ? body.cargo.trim().slice(0, 150)
+      : (actorActual.cargo ?? null);
+  const region =
+    typeof body.region === "string" && body.region.trim() !== ""
+      ? body.region.trim().slice(0, 120)
+      : null;
+  const agenda =
+    typeof body.agenda === "string" && body.agenda.trim() !== ""
+      ? body.agenda.trim().slice(0, 2000)
+      : null;
   const vigenteDesde =
     typeof body.vigenteDesde === "string" && body.vigenteDesde.trim() !== ""
       ? body.vigenteDesde.trim()
@@ -3886,6 +4009,20 @@ export async function vincularActorCaso(
     throw new ApiError(
       503,
       `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.rol_en_caso y vigencia (migración 50).`,
+      "MIGRACION_PENDIENTE",
+    );
+  }
+  if (region && !presencia.actoresRegion) {
+    throw new ApiError(
+      503,
+      `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.region (migración 97/98).`,
+      "MIGRACION_PENDIENTE",
+    );
+  }
+  if (agenda && !presencia.actoresAgenda) {
+    throw new ApiError(
+      503,
+      `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.agenda (migración 97/98).`,
       "MIGRACION_PENDIENTE",
     );
   }
@@ -3937,6 +4074,14 @@ export async function vincularActorCaso(
     agregar("nivel_influencia", "::smallint", nivelInfluencia);
   }
   if (rolEnCaso !== null) agregar("rol_en_caso", "", rolEnCaso);
+  if (region !== null) agregar("region", "", region);
+  if (agenda !== null) agregar("agenda", "", agenda);
+  if (presencia.actoresSesion) {
+    if (institucionSesion !== null) {
+      agregar("institucion_sesion", "", institucionSesion);
+    }
+    if (cargoSesion !== null) agregar("cargo_sesion", "", cargoSesion);
+  }
   if (vigenteDesde !== null) agregar("vigente_desde", "::date", vigenteDesde);
   if (vigenteHasta !== null) agregar("vigente_hasta", "::date", vigenteHasta);
 
@@ -3985,6 +4130,8 @@ export async function vincularActorCaso(
       posicion,
       nivelInfluencia,
       rolEnCaso,
+      region,
+      agenda,
       vigenteDesde,
       vigenteHasta,
       reactivado,
@@ -4001,6 +4148,387 @@ export async function vincularActorCaso(
     );
   }
   return { ...resultado, reactivado, actor };
+}
+
+/**
+ * Actualiza el vínculo vigente de un actor en el caso. Cada cambio queda en
+ * `audit.cambios` con el estado anterior y el nuevo, que es la fuente del
+ * historial versionado de posiciones defendidas.
+ */
+export async function actualizarActorCaso(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  actorId: string,
+  body: VincularActorInput,
+): Promise<CasoActoresResult> {
+  const caso = await casoPorCodigo(client, code);
+  const presencia = await presenciaSoportes(client);
+  if (!presencia.actores) {
+    throw errorSoportePendiente(["core.casos_actores"]);
+  }
+  const actor = actorId.trim();
+  if (!UUID_RE.test(actor)) {
+    throw new ApiError(
+      422,
+      "El actor debe llegar como identificador UUID del Directorio.",
+      "INVALID_INPUT",
+    );
+  }
+
+  const actual = await client.query(
+    `select * from core.casos_actores
+      where caso_id = $1 and actor_id = $2::uuid
+        ${presencia.actoresBaja ? "and anulado_en is null" : ""}`,
+    [caso.id, actor],
+  );
+  const row = actual.rows[0];
+  if (!row) {
+    throw new ApiError(404, "El actor no está vinculado al caso.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast?: string) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ""}`);
+  };
+
+  if (body.posicion !== undefined) {
+    if (body.posicion === null || body.posicion === "") {
+      add("posicion", null);
+    } else {
+      if (typeof body.posicion !== "string") {
+        throw new ApiError(422, "Posicionamiento inválido.", "INVALID_INPUT");
+      }
+      const normalizado = POSICIONES.get(normalizarClave(body.posicion));
+      if (!normalizado) {
+        throw new ApiError(
+          422,
+          "El posicionamiento debe ser Dialogante, Legitimante o Conflictivo.",
+          "INVALID_INPUT",
+        );
+      }
+      add("posicion", normalizado);
+    }
+  }
+
+  if (body.nivelInfluencia !== undefined) {
+    if (body.nivelInfluencia === null || body.nivelInfluencia === "") {
+      add("nivel_influencia", null, "smallint");
+    } else {
+      const numero = Number(body.nivelInfluencia);
+      if (!Number.isInteger(numero) || numero < 1 || numero > 100) {
+        throw new ApiError(
+          422,
+          "El nivel de influencia debe ser un entero entre 1 y 100.",
+          "INVALID_INPUT",
+        );
+      }
+      add("nivel_influencia", numero, "smallint");
+    }
+  }
+
+  if (body.rolEnCaso !== undefined) {
+    const valor =
+      typeof body.rolEnCaso === "string" && body.rolEnCaso.trim() !== ""
+        ? body.rolEnCaso.trim().slice(0, 120)
+        : null;
+    if (valor !== null && !presencia.actoresRol) {
+      throw new ApiError(
+        503,
+        `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.rol_en_caso (migración 50).`,
+        "MIGRACION_PENDIENTE",
+      );
+    }
+    add("rol_en_caso", valor);
+  }
+
+  if (body.region !== undefined) {
+    const valor =
+      typeof body.region === "string" && body.region.trim() !== ""
+        ? body.region.trim().slice(0, 120)
+        : null;
+    if (valor !== null && !presencia.actoresRegion) {
+      throw new ApiError(
+        503,
+        `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.region (migración 97/98).`,
+        "MIGRACION_PENDIENTE",
+      );
+    }
+    add("region", valor);
+  }
+
+  if (body.agenda !== undefined) {
+    const valor =
+      typeof body.agenda === "string" && body.agenda.trim() !== ""
+        ? body.agenda.trim().slice(0, 2000)
+        : null;
+    if (valor !== null && !presencia.actoresAgenda) {
+      throw new ApiError(
+        503,
+        `${MENSAJE_ESQUEMA_SOPORTES} Falta: core.casos_actores.agenda (migración 97/98).`,
+        "MIGRACION_PENDIENTE",
+      );
+    }
+    add("agenda", valor);
+  }
+
+  if (body.vigenteDesde !== undefined) {
+    const valor =
+      typeof body.vigenteDesde === "string" && body.vigenteDesde.trim() !== ""
+        ? body.vigenteDesde.trim()
+        : null;
+    if (valor && !FECHA_SIMPLE.test(valor)) {
+      throw new ApiError(
+        422,
+        "Las fechas de vigencia deben llegar como AAAA-MM-DD.",
+        "INVALID_INPUT",
+      );
+    }
+    if (valor !== null && !presencia.actoresVigencia) {
+      throw new ApiError(
+        503,
+        `${MENSAJE_ESQUEMA_SOPORTES} Falta: vigencia en core.casos_actores (migración 50).`,
+        "MIGRACION_PENDIENTE",
+      );
+    }
+    add("vigente_desde", valor, "date");
+  }
+
+  if (body.vigenteHasta !== undefined) {
+    const valor =
+      typeof body.vigenteHasta === "string" && body.vigenteHasta.trim() !== ""
+        ? body.vigenteHasta.trim()
+        : null;
+    if (valor && !FECHA_SIMPLE.test(valor)) {
+      throw new ApiError(
+        422,
+        "Las fechas de vigencia deben llegar como AAAA-MM-DD.",
+        "INVALID_INPUT",
+      );
+    }
+    if (valor !== null && !presencia.actoresVigencia) {
+      throw new ApiError(
+        503,
+        `${MENSAJE_ESQUEMA_SOPORTES} Falta: vigencia en core.casos_actores (migración 50).`,
+        "MIGRACION_PENDIENTE",
+      );
+    }
+    add("vigente_hasta", valor, "date");
+  }
+
+  if (sets.length === 0) {
+    throw new ApiError(422, "No hay cambios que guardar.", "INVALID_INPUT");
+  }
+
+  params.push(caso.id, actor);
+  const updated = await client.query(
+    `update core.casos_actores
+        set ${sets.join(", ")}
+      where caso_id = $${params.length - 1} and actor_id = $${params.length}::uuid
+      returning *`,
+    params,
+  );
+  const updatedRow = updated.rows[0] ?? {};
+
+  await auditChange(client, {
+    tabla: "core.casos_actores",
+    registroId: `${caso.id}/${actor}`,
+    accion: "UPDATE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: {
+      posicion: row.posicion ?? null,
+      nivelInfluencia: row.nivel_influencia ?? null,
+      rolEnCaso: row.rol_en_caso ?? null,
+      region: row.region ?? null,
+      agenda: row.agenda ?? null,
+      vigenteDesde: row.vigente_desde ?? null,
+      vigenteHasta: row.vigente_hasta ?? null,
+    },
+    despues: {
+      posicion: updatedRow.posicion ?? null,
+      nivelInfluencia: updatedRow.nivel_influencia ?? null,
+      rolEnCaso: updatedRow.rol_en_caso ?? null,
+      region: updatedRow.region ?? null,
+      agenda: updatedRow.agenda ?? null,
+      vigenteDesde: updatedRow.vigente_desde ?? null,
+      vigenteHasta: updatedRow.vigente_hasta ?? null,
+    },
+  });
+
+  return listarActoresCaso(client, code);
+}
+
+export type PosicionHistorialEntrada = {
+  id: string;
+  fecha: string | null;
+  usuario: string | null;
+  accion: string;
+  posicion: string | null;
+  rolEnCaso: string | null;
+  agenda: string | null;
+  region: string | null;
+};
+
+export type PosicionHistorialGrupo = {
+  actorId: string;
+  nombre: string;
+  naturaleza: string | null;
+  posicion: string | null;
+  rolEnCaso: string | null;
+  agenda: string | null;
+  region: string | null;
+  entradas: PosicionHistorialEntrada[];
+};
+
+export type HistorialPosicionesCaso = {
+  caso: { id: string; codigo: string; titulo: string };
+  grupos: PosicionHistorialGrupo[];
+  generadoEn: string;
+};
+
+function registroJson(valor: unknown): Record<string, unknown> {
+  if (typeof valor === "string") {
+    try {
+      const parsed: unknown = JSON.parse(valor);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return valor && typeof valor === "object" && !Array.isArray(valor)
+    ? (valor as Record<string, unknown>)
+    : {};
+}
+
+function textoJson(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const limpio = valor.trim();
+  return limpio === "" ? null : limpio;
+}
+
+/**
+ * Historial versionado de posiciones, roles y agendas de los actores del caso.
+ *
+ * La fuente es `audit.cambios`: cada alta o actualización de
+ * `core.casos_actores` guarda el estado anterior y el nuevo. Así se conservan
+ * íntegramente las posturas previas sin crear una tabla paralela.
+ */
+export async function historialPosicionesCaso(
+  client: PoolClient,
+  code: string,
+): Promise<HistorialPosicionesCaso> {
+  const caso = await casoPorCodigo(client, code);
+  const presencia = await presenciaSoportes(client);
+  if (!presencia.actores) {
+    throw errorSoportePendiente(["core.casos_actores"]);
+  }
+
+  const rolExpr = presencia.actoresRol ? "ca.rol_en_caso" : "null::text";
+  const regionExpr = presencia.actoresRegion ? "ca.region" : "null::text";
+  const agendaExpr = presencia.actoresAgenda ? "ca.agenda" : "null::text";
+  const actuales = await client.query(
+    `select a.actor_uid as id,
+            a.nombre_actual as nombre,
+            a.naturaleza,
+            replace(ca.posicion, '_', ' ') as posicion,
+            ${rolExpr} as rol_en_caso,
+            ${regionExpr} as region,
+            ${agendaExpr} as agenda
+       from core.casos_actores ca
+       join core.actores a on a.actor_uid = ca.actor_id
+      where ca.caso_id = $1
+        ${presencia.actoresBaja ? "and ca.anulado_en is null" : ""}
+      order by a.nombre_actual`,
+    [caso.id],
+  );
+
+  const grupos = new Map<string, PosicionHistorialGrupo>();
+  for (const row of actuales.rows) {
+    const id = String(row.id);
+    grupos.set(id, {
+      actorId: id,
+      nombre: String(row.nombre ?? "Sin nombre"),
+      naturaleza: (row.naturaleza as string | null) ?? null,
+      posicion: (row.posicion as string | null) ?? null,
+      rolEnCaso: (row.rol_en_caso as string | null) ?? null,
+      agenda: (row.agenda as string | null) ?? null,
+      region: (row.region as string | null) ?? null,
+      entradas: [],
+    });
+  }
+
+  const cambios = await client.query(
+    `select ac.id,
+            ac.accion,
+            ac.datos_antes,
+            ac.datos_despues,
+            to_char(ac.created_at at time zone 'America/Lima', 'YYYY-MM-DD HH24:MI') as fecha,
+            u.nombre as usuario,
+            split_part(ac.registro_id, '/', 2) as actor_id
+       from audit.cambios ac
+       left join core.usuarios u on u.id = ac.usuario_id
+      where ac.tabla = 'core.casos_actores'
+        and ac.registro_id like $1
+      order by ac.created_at desc`,
+    [`${caso.id}/%`],
+  );
+
+  for (const row of cambios.rows) {
+    const actorId = String(row.actor_id ?? "");
+    if (!actorId) continue;
+    let grupo = grupos.get(actorId);
+    if (!grupo) {
+      const actor = await client.query(
+        `select nombre_actual as nombre, naturaleza
+           from core.actores
+          where actor_uid = $1::uuid`,
+        [actorId],
+      );
+      grupo = {
+        actorId,
+        nombre: String(actor.rows[0]?.nombre ?? "Actor"),
+        naturaleza: (actor.rows[0]?.naturaleza as string | null) ?? null,
+        posicion: null,
+        rolEnCaso: null,
+        agenda: null,
+        region: null,
+        entradas: [],
+      };
+      grupos.set(actorId, grupo);
+    }
+
+    const despues = registroJson(row.datos_despues);
+    const antes = registroJson(row.datos_antes);
+    const fuente = Object.keys(despues).length > 0 ? despues : antes;
+    const posicion = textoJson(fuente.posicion);
+    const rolEnCaso = textoJson(fuente.rolEnCaso);
+    const agenda = textoJson(fuente.agenda);
+    const region = textoJson(fuente.region);
+    if (!posicion && !rolEnCaso && !agenda && !region && row.accion !== "INSERT") {
+      continue;
+    }
+    grupo.entradas.push({
+      id: String(row.id),
+      fecha: (row.fecha as string | null) ?? null,
+      usuario: (row.usuario as string | null) ?? null,
+      accion: String(row.accion ?? ""),
+      posicion,
+      rolEnCaso,
+      agenda,
+      region,
+    });
+  }
+
+  return {
+    caso,
+    grupos: [...grupos.values()],
+    generadoEn: new Date().toISOString(),
+  };
 }
 
 export async function desvincularActorCaso(

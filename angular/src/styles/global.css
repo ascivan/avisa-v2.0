@@ -7513,6 +7513,19 @@ html[data-theme='dark'] .leaflet-tooltip.map-cluster-tooltip {
   text-transform: uppercase;
 }
 
+/* ── Ayudas contextuales desactivables (T-S4) ───────────────────────────── */
+html[data-ayudas-mensajes='off'] .alta-pista,
+html[data-ayudas-mensajes='off'] .pref-note,
+html[data-ayudas-mensajes='off'] .importar-nota,
+html[data-ayudas-mensajes='off'] .importar-descripcion,
+html[data-ayudas-mensajes='off'] .importar-columnas,
+html[data-ayudas-mensajes='off'] .importar-limite,
+html[data-ayudas-mensajes='off'] .detail-hint,
+html[data-ayudas-mensajes='off'] .ayuda-ambito,
+html[data-ayudas-mensajes='off'] .form-hint:not(.aviso-ok):not([role='alert']):not([role='status']) {
+  display: none !important;
+}
+
 /* Oscuro: el tema generado pinta hover y color a .side-nav; se anula aquí. */
 html[data-theme='dark'] .avisa-sidebar .side-nav-pending,
 html[data-theme='dark'] .avisa-sidebar .side-nav-pending:hover {

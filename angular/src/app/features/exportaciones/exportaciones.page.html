@@ -23,7 +23,7 @@
       <span class="campo-etq">Formato</span>
       <select [value]="formato()" (change)="cambiarFormato($event)">
         @for (opcion of formatos; track opcion) {
-        <option [value]="opcion">{{ etiquetaFormato(opcion) }}</option>
+          <option [value]="opcion">{{ etiquetaFormato(opcion) }}</option>
         }
       </select>
     </label>
@@ -68,95 +68,145 @@
   </p>
 
   @if (errorCarga(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  } @if (errorAccion(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  } @if (cargando()) {
-  <p class="estado-carga">Cargando el catálogo de anexos…</p>
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (errorAccion(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (cargando()) {
+    <p class="estado-carga">Cargando el catálogo de anexos…</p>
   } @else if (anexos().length === 0) {
-  <p class="estado-carga">
-    No hay anexos disponibles para su perfil. Si espera ver alguno, verifique su rol o cree el
-    registro de origen (alerta, documento, reunión o reporte).
-  </p>
+    <p class="estado-carga">
+      No hay anexos disponibles para su perfil. Si espera ver alguno, verifique su rol o cree el
+      registro de origen (alerta, documento, reunión o reporte).
+    </p>
   } @else {
-  <div class="anexos-grid">
-    @for (anexo of anexos(); track anexo.numero) {
-    <article
-      class="anexo-card"
-      [class.no-disponible]="!anexo.disponible"
-      [class.activo]="seleccionado()?.numero === anexo.numero"
-    >
-      <header class="anexo-head">
-        <span class="anexo-icono"><app-icono nombre="documentos" [tamano]="18" /></span>
-        <div class="anexo-titulo">
-          <p class="anexo-ref">{{ anexo.referencia }}</p>
-          <h2>{{ anexo.titulo }}</h2>
-        </div>
-        <span class="pill" [class.pill-ok]="anexo.disponible" [class.pill-off]="!anexo.disponible">
-          {{ anexo.disponible ? 'Generable' : 'No generable' }}
-        </span>
-      </header>
+    <div class="anexos-grid">
+      @for (anexo of anexos(); track anexo.numero) {
+        <article
+          class="anexo-card"
+          [class.no-disponible]="!anexo.disponible"
+          [class.activo]="seleccionado()?.numero === anexo.numero"
+        >
+          <header class="anexo-head">
+            <span class="anexo-icono"><app-icono nombre="documentos" [tamano]="18" /></span>
+            <div class="anexo-titulo">
+              <p class="anexo-ref">{{ anexo.referencia }}</p>
+              <h2>{{ anexo.titulo }}</h2>
+            </div>
+            <span
+              class="pill"
+              [class.pill-ok]="anexo.disponible"
+              [class.pill-off]="!anexo.disponible"
+            >
+              {{ anexo.disponible ? 'Generable' : 'No generable' }}
+            </span>
+          </header>
 
-      <p class="anexo-meta">
-        <strong>{{ anexo.registros }}</strong> de {{ anexo.total }} registros con cuerpo · formatos:
-        {{ anexo.formatos.join(', ') }}
-      </p>
+          <p class="anexo-meta">
+            <strong>{{ anexo.registros }}</strong> de {{ anexo.total }} registros con cuerpo ·
+            formatos:
+            {{ anexo.formatos.join(', ') }}
+          </p>
 
-      @if (anexo.faltantes.length > 0) {
-      <ul class="faltantes">
-        @for (falta of anexo.faltantes; track falta) {
-        <li>{{ falta }}</li>
-        }
-      </ul>
-      } @else {
-      <p class="sin-faltantes">Sin campos faltantes declarados.</p>
+          @if (anexo.faltantes.length > 0) {
+            <ul class="faltantes">
+              @for (falta of anexo.faltantes; track falta) {
+                <li>{{ falta }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-faltantes">Sin campos faltantes declarados.</p>
+          }
+
+          <div class="anexo-acciones">
+            <button type="button" class="button-secondary" (click)="seleccionar(anexo)">
+              Seleccionar
+            </button>
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="!puedePrevisualizar(anexo) || ocupado() === anexo.numero"
+              (click)="previsualizar(anexo)"
+            >
+              <app-icono nombre="ojo" [tamano]="15" />
+              Previsualizar
+            </button>
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="!anexo.disponible || !soportaFormato(anexo) || ocupado() === anexo.numero"
+              (click)="descargar(anexo)"
+            >
+              <app-icono nombre="archivo" [tamano]="15" />
+              {{ ocupado() === anexo.numero ? 'Generando…' : 'Descargar' }}
+            </button>
+          </div>
+        </article>
       }
+    </div>
+  }
 
-      <div class="anexo-acciones">
-        <button type="button" class="button-secondary" (click)="seleccionar(anexo)">
-          Seleccionar
-        </button>
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="!puedePrevisualizar(anexo) || ocupado() === anexo.numero"
-          (click)="previsualizar(anexo)"
-        >
-          <app-icono nombre="ojo" [tamano]="15" />
-          Previsualizar
-        </button>
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="!anexo.disponible || !soportaFormato(anexo) || ocupado() === anexo.numero"
-          (click)="descargar(anexo)"
-        >
-          <app-icono nombre="archivo" [tamano]="15" />
-          {{ ocupado() === anexo.numero ? 'Generando…' : 'Descargar' }}
-        </button>
-      </div>
-    </article>
-    }
-  </div>
-  } @if (previsualizacion(); as vista) {
-  <section class="vista-previa" aria-label="Vista previa del anexo">
-    <header class="vista-cabecera">
-      <h2>Vista previa · {{ vista.nombre }}</h2>
-      <div class="vista-acciones">
-        <button type="button" class="button-secondary" (click)="abrirEnPestana()">
-          Abrir en pestaña nueva
-        </button>
-        <button type="button" class="button-secondary" (click)="cerrarPrevisualizacion()">
-          Cerrar
-        </button>
-      </div>
-    </header>
-    <iframe
-      class="vista-frame"
-      title="Vista previa del anexo"
-      [src]="vista.seguro"
-      referrerpolicy="no-referrer"
-    ></iframe>
+  <section class="detail-section" aria-labelledby="trazabilidad-anexos">
+    <h2 id="trazabilidad-anexos">Trazabilidad con los 17 anexos de la Guía institucional</h2>
+    <p class="nota-filtros">
+      Matriz de verificación explícita frente a los formatos oficiales de la Guía de Prevención y
+      Gestión de Conflictos Sociales en el Sector Producción. «Parcial» y «Pendiente» requieren
+      validación o módulos posteriores.
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Anexo</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Cobertura</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (anexo of anexosGuia; track anexo.numero) {
+            <tr>
+              <td>
+                <strong>N° {{ anexo.numero }}</strong>
+              </td>
+              <td>{{ anexo.titulo }}</td>
+              <td>
+                <span
+                  class="pill"
+                  [class.pill-ok]="anexo.estado === 'Cubierto'"
+                  [class.pill-off]="anexo.estado !== 'Cubierto'"
+                >
+                  {{ anexo.estado }}
+                </span>
+              </td>
+              <td>{{ anexo.detalle }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </section>
+
+  @if (previsualizacion(); as vista) {
+    <section class="vista-previa" aria-label="Vista previa del anexo">
+      <header class="vista-cabecera">
+        <h2>Vista previa · {{ vista.nombre }}</h2>
+        <div class="vista-acciones">
+          <button type="button" class="button-secondary" (click)="abrirEnPestana()">
+            Abrir en pestaña nueva
+          </button>
+          <button type="button" class="button-secondary" (click)="cerrarPrevisualizacion()">
+            Cerrar
+          </button>
+        </div>
+      </header>
+      <iframe
+        class="vista-frame"
+        title="Vista previa del anexo"
+        [src]="vista.seguro"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </section>
   }
 </section>

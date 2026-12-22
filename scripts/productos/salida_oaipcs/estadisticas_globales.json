@@ -4,12 +4,12 @@
     "carpetas": 10,
     "pdfs_utiles": 39,
     "paginas_totales": 3050,
-    "paginas_utiles": 2527,
-    "paginas_ruido_filtrado": 523,
-    "porcentaje_ruido": 17.15,
-    "total_reportes": 385,
-    "total_tablas": 185,
-    "total_filas_tablas": 1709,
+    "paginas_utiles": 2526,
+    "paginas_ruido_filtrado": 524,
+    "porcentaje_ruido": 17.18,
+    "total_reportes": 434,
+    "total_tablas": 152,
+    "total_filas_tablas": 1448,
     "codigos_caso_unicos": [
       "CS-MI-REG-2019-20",
       "CS-MI-REG-2019-21",
@@ -59,43 +59,48 @@
   },
   "por_categoria": {
     "reporte_rapido_intervencion": {
-      "cantidad": 104,
-      "porcentaje": 27.01,
-      "promedio_palabras": 2552.4
-    },
-    "clima_social": {
-      "cantidad": 96,
-      "porcentaje": 24.94,
-      "promedio_palabras": 1333.4
+      "cantidad": 120,
+      "porcentaje": 27.65,
+      "promedio_palabras": 2227.5
     },
     "alerta_temprana": {
-      "cantidad": 93,
-      "porcentaje": 24.16,
-      "promedio_palabras": 918.1
+      "cantidad": 105,
+      "porcentaje": 24.19,
+      "promedio_palabras": 817.5
+    },
+    "clima_social": {
+      "cantidad": 104,
+      "porcentaje": 23.96,
+      "promedio_palabras": 1229.9
     },
     "ayuda_memoria": {
-      "cantidad": 39,
-      "porcentaje": 10.13,
-      "promedio_palabras": 1915.2
+      "cantidad": 43,
+      "porcentaje": 9.91,
+      "promedio_palabras": 1761.4
     },
     "plan_accion_argumentario": {
-      "cantidad": 24,
-      "porcentaje": 6.23,
-      "promedio_palabras": 2482
+      "cantidad": 25,
+      "porcentaje": 5.76,
+      "promedio_palabras": 2480.9
     },
     "analisis_caso_percepciones": {
       "cantidad": 18,
-      "porcentaje": 4.68,
+      "porcentaje": 4.15,
       "promedio_palabras": 1950.9
     },
     "matriz_o_ficha_caso": {
-      "cantidad": 10,
-      "porcentaje": 2.6,
-      "promedio_palabras": 738.8
+      "cantidad": 11,
+      "porcentaje": 2.53,
+      "promedio_palabras": 672.9
+    },
+    "otro_instrumento": {
+      "cantidad": 7,
+      "porcentaje": 1.61,
+      "promedio_palabras": 13
     },
     "reporte_seguimiento": {
       "cantidad": 1,
-      "porcentaje": 0.26,
+      "porcentaje": 0.23,
       "promedio_palabras": 293
     }
   },
@@ -111,25 +116,26 @@
       "entregables": 3,
       "paginas_totales": 180,
       "paginas_utiles": 159,
-      "total_reportes": 29,
-      "total_tablas": 19,
-      "filas_tablas": 199,
+      "total_reportes": 45,
+      "total_tablas": 5,
+      "filas_tablas": 21,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
         "paginas_utiles_por_mes": 53.0,
-        "reportes_por_mes": 9.7,
-        "tablas_por_mes": 6.3
+        "reportes_por_mes": 15.0,
+        "tablas_por_mes": 1.7
       },
       "reportes_por_periodo": {
-        "Sin mes (2026)": 4,
-        "FEB 2026": 15,
-        "MAR 2026": 10
+        "Sin mes (2026)": 8,
+        "FEB 2026": 20,
+        "MAR 2026": 17
       },
       "desglose_categorias": {
-        "clima_social": 4,
-        "reporte_rapido_intervencion": 11,
-        "alerta_temprana": 8,
-        "ayuda_memoria": 5,
+        "clima_social": 6,
+        "reporte_rapido_intervencion": 14,
+        "alerta_temprana": 14,
+        "otro_instrumento": 3,
+        "ayuda_memoria": 7,
         "plan_accion_argumentario": 1
       }
     },
@@ -186,20 +192,20 @@
       "entregables": 1,
       "paginas_totales": 115,
       "paginas_utiles": 106,
-      "total_reportes": 4,
+      "total_reportes": 5,
       "total_tablas": 2,
       "filas_tablas": 9,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
         "paginas_utiles_por_mes": 106.0,
-        "reportes_por_mes": 4.0,
+        "reportes_por_mes": 5.0,
         "tablas_por_mes": 2.0
       },
       "reportes_por_periodo": {
-        "NOV (sin año)": 4
+        "NOV (sin año)": 5
       },
       "desglose_categorias": {
-        "reporte_rapido_intervencion": 2,
+        "reporte_rapido_intervencion": 3,
         "clima_social": 1,
         "ayuda_memoria": 1
       }
@@ -218,31 +224,32 @@
       "entregables": 8,
       "paginas_totales": 590,
       "paginas_utiles": 379,
-      "total_reportes": 85,
-      "total_tablas": 27,
-      "filas_tablas": 210,
+      "total_reportes": 103,
+      "total_tablas": 19,
+      "filas_tablas": 177,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
         "paginas_utiles_por_mes": 47.4,
-        "reportes_por_mes": 10.6,
-        "tablas_por_mes": 3.4
+        "reportes_por_mes": 12.9,
+        "tablas_por_mes": 2.4
       },
       "reportes_por_periodo": {
         "OCT 2026": 27,
-        "NOV (sin año)": 25,
+        "NOV (sin año)": 33,
         "Sin mes (2026)": 4,
-        "FEB 2026": 13,
+        "FEB 2026": 23,
         "MAR 2026": 8,
         "ABR 2026": 3,
         "MAY 2026": 0,
         "AGO (sin año)": 5
       },
       "desglose_categorias": {
-        "clima_social": 34,
-        "plan_accion_argumentario": 2,
-        "reporte_rapido_intervencion": 30,
-        "ayuda_memoria": 6,
-        "alerta_temprana": 13
+        "clima_social": 38,
+        "plan_accion_argumentario": 3,
+        "reporte_rapido_intervencion": 38,
+        "ayuda_memoria": 5,
+        "alerta_temprana": 17,
+        "otro_instrumento": 2
       }
     },
     "FREDDY LLANOS": {
@@ -290,18 +297,18 @@
       "entregables": 6,
       "paginas_totales": 453,
       "paginas_utiles": 331,
-      "total_reportes": 87,
+      "total_reportes": 89,
       "total_tablas": 17,
       "filas_tablas": 76,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
         "paginas_utiles_por_mes": 55.2,
-        "reportes_por_mes": 14.5,
+        "reportes_por_mes": 14.8,
         "tablas_por_mes": 2.8
       },
       "reportes_por_periodo": {
         "OCT 2026": 33,
-        "NOV (sin año)": 12,
+        "NOV (sin año)": 14,
         "MAY 2026": 11,
         "JUL 2026": 10,
         "AGO 2026": 6,
@@ -310,7 +317,7 @@
       "desglose_categorias": {
         "reporte_rapido_intervencion": 15,
         "alerta_temprana": 48,
-        "clima_social": 15,
+        "clima_social": 17,
         "analisis_caso_percepciones": 7,
         "ayuda_memoria": 1,
         "reporte_seguimiento": 1
@@ -331,20 +338,20 @@
       "meses_computables": 10,
       "entregables": 10,
       "paginas_totales": 821,
-      "paginas_utiles": 734,
-      "total_reportes": 90,
-      "total_tablas": 54,
-      "filas_tablas": 405,
+      "paginas_utiles": 733,
+      "total_reportes": 100,
+      "total_tablas": 43,
+      "filas_tablas": 355,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
-        "paginas_utiles_por_mes": 73.4,
-        "reportes_por_mes": 9.0,
-        "tablas_por_mes": 5.4
+        "paginas_utiles_por_mes": 73.3,
+        "reportes_por_mes": 10.0,
+        "tablas_por_mes": 4.3
       },
       "reportes_por_periodo": {
-        "OCT 2026": 18,
+        "OCT 2026": 21,
         "NOV (sin año)": 11,
-        "Sin mes (2026)": 2,
+        "Sin mes (2026)": 9,
         "FEB 2026": 8,
         "MAR 2026": 4,
         "ABR 2026": 14,
@@ -355,12 +362,13 @@
       },
       "desglose_categorias": {
         "clima_social": 25,
-        "ayuda_memoria": 21,
+        "ayuda_memoria": 22,
         "plan_accion_argumentario": 14,
-        "alerta_temprana": 4,
-        "reporte_rapido_intervencion": 24,
-        "analisis_caso_percepciones": 1,
-        "matriz_o_ficha_caso": 1
+        "alerta_temprana": 6,
+        "otro_instrumento": 2,
+        "reporte_rapido_intervencion": 28,
+        "matriz_o_ficha_caso": 2,
+        "analisis_caso_percepciones": 1
       }
     },
     "PRIMER ENTREGABLE ESTEBAN VIDAL": {
@@ -373,48 +381,48 @@
       "entregables": 1,
       "paginas_totales": 44,
       "paginas_utiles": 41,
-      "total_reportes": 2,
+      "total_reportes": 4,
       "total_tablas": 5,
       "filas_tablas": 26,
       "promedio_mensual": {
         "entregables_por_mes": 1.0,
         "paginas_utiles_por_mes": 41.0,
-        "reportes_por_mes": 2.0,
+        "reportes_por_mes": 4.0,
         "tablas_por_mes": 5.0
       },
       "reportes_por_periodo": {
-        "JUL 2026": 2
+        "JUL 2026": 4
       },
       "desglose_categorias": {
-        "ayuda_memoria": 2
+        "ayuda_memoria": 4
       }
     }
   },
   "niveles_riesgo": {
-    "MEDIO": 59,
+    "MEDIO": 60,
     "BAJO": 49,
-    "ALTO": 47,
+    "ALTO": 48,
     "INTERMEDIO": 7,
     "INMINENTE": 6,
     "CRITICO": 6
   },
   "regiones": {
-    "LIMA": 134,
+    "LIMA": 147,
     "PIURA": 104,
-    "CALLAO": 83,
+    "CALLAO": 89,
     "AREQUIPA": 81,
-    "MOQUEGUA": 75,
+    "MOQUEGUA": 80,
     "TACNA": 56,
-    "ICA": 53,
-    "TUMBES": 43,
-    "ANCASH": 40,
+    "ICA": 56,
+    "TUMBES": 44,
+    "ANCASH": 42,
     "LAMBAYEQUE": 38,
-    "LA LIBERTAD": 35,
-    "LORETO": 31,
-    "PUNO": 24,
-    "JUNIN": 20,
+    "LA LIBERTAD": 37,
+    "LORETO": 33,
+    "PUNO": 26,
+    "JUNIN": 21,
     "SAN MARTIN": 13,
-    "UCAYALI": 11,
+    "UCAYALI": 12,
     "AMAZONAS": 10,
     "PASCO": 9,
     "CUSCO": 9,
@@ -429,32 +437,34 @@
     "10octubre": {
       "pdfs": 4,
       "paginas_totales": 459,
-      "paginas_utiles": 417,
-      "reportes": 81,
-      "tablas": 18,
-      "filas_tablas": 90,
+      "paginas_utiles": 416,
+      "reportes": 84,
+      "tablas": 9,
+      "filas_tablas": 53,
       "desglose_categorias": {
         "reporte_rapido_intervencion": 11,
-        "alerta_temprana": 17,
+        "alerta_temprana": 18,
         "clima_social": 31,
         "analisis_caso_percepciones": 7,
         "plan_accion_argumentario": 2,
-        "ayuda_memoria": 13
+        "ayuda_memoria": 14,
+        "otro_instrumento": 1
       }
     },
     "11noviembre": {
       "pdfs": 4,
       "paginas_totales": 441,
       "paginas_utiles": 410,
-      "reportes": 52,
-      "tablas": 20,
-      "filas_tablas": 105,
+      "reportes": 63,
+      "tablas": 12,
+      "filas_tablas": 72,
       "desglose_categorias": {
-        "reporte_rapido_intervencion": 18,
-        "alerta_temprana": 9,
-        "plan_accion_argumentario": 2,
-        "ayuda_memoria": 7,
-        "clima_social": 13,
+        "reporte_rapido_intervencion": 22,
+        "alerta_temprana": 10,
+        "plan_accion_argumentario": 3,
+        "ayuda_memoria": 6,
+        "clima_social": 18,
+        "otro_instrumento": 1,
         "analisis_caso_percepciones": 2,
         "reporte_seguimiento": 1
       }
@@ -463,27 +473,30 @@
       "pdfs": 4,
       "paginas_totales": 280,
       "paginas_utiles": 236,
-      "reportes": 12,
-      "tablas": 15,
-      "filas_tablas": 149,
+      "reportes": 23,
+      "tablas": 12,
+      "filas_tablas": 131,
       "desglose_categorias": {
-        "reporte_rapido_intervencion": 4,
-        "alerta_temprana": 4,
+        "reporte_rapido_intervencion": 8,
+        "alerta_temprana": 7,
         "analisis_caso_percepciones": 1,
-        "clima_social": 3
+        "clima_social": 4,
+        "matriz_o_ficha_caso": 1,
+        "otro_instrumento": 2
       }
     },
     "2febrero": {
       "pdfs": 4,
       "paginas_totales": 297,
       "paginas_utiles": 253,
-      "reportes": 44,
-      "tablas": 23,
-      "filas_tablas": 307,
+      "reportes": 59,
+      "tablas": 17,
+      "filas_tablas": 236,
       "desglose_categorias": {
-        "alerta_temprana": 9,
-        "reporte_rapido_intervencion": 23,
-        "clima_social": 9,
+        "alerta_temprana": 15,
+        "reporte_rapido_intervencion": 28,
+        "clima_social": 11,
+        "otro_instrumento": 2,
         "analisis_caso_percepciones": 2,
         "ayuda_memoria": 1
       }
@@ -492,16 +505,17 @@
       "pdfs": 4,
       "paginas_totales": 262,
       "paginas_utiles": 216,
-      "reportes": 39,
-      "tablas": 29,
-      "filas_tablas": 371,
+      "reportes": 46,
+      "tablas": 22,
+      "filas_tablas": 269,
       "desglose_categorias": {
-        "reporte_rapido_intervencion": 17,
+        "reporte_rapido_intervencion": 20,
         "clima_social": 5,
-        "alerta_temprana": 5,
+        "alerta_temprana": 6,
         "plan_accion_argumentario": 4,
         "analisis_caso_percepciones": 2,
-        "ayuda_memoria": 6
+        "ayuda_memoria": 8,
+        "otro_instrumento": 1
       }
     },
     "4abril": {
@@ -539,11 +553,11 @@
       "pdfs": 5,
       "paginas_totales": 335,
       "paginas_utiles": 291,
-      "reportes": 31,
+      "reportes": 33,
       "tablas": 17,
       "filas_tablas": 92,
       "desglose_categorias": {
-        "ayuda_memoria": 3,
+        "ayuda_memoria": 5,
         "clima_social": 8,
         "alerta_temprana": 13,
         "reporte_rapido_intervencion": 3,

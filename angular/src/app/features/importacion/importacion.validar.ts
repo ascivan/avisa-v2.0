@@ -263,6 +263,10 @@ function construirFila(
       return filaDeActor(tipo, fila, valores);
     case 'asistencia':
       return filaDeAsistencia(fila, valores);
+    case 'compromisos':
+      return filaDeCompromiso(fila, valores);
+    case 'hitos':
+      return filaDeHito(fila, valores);
     default:
       return faltante(fila, 'tipo de importación');
   }
@@ -438,6 +442,149 @@ function filaDeActor(
   return {
     clave: normalizarEncabezado(nombre),
     fila: { fila, etiqueta: nombre, payload, demandas: [], foto: foto || null },
+  };
+}
+
+function normalizarTipoCompromiso(valor: string): 'Actividad' | 'PIP' | null {
+  const clave = normalizarEncabezado(valor);
+  if (clave === '' || clave === 'actividad') return 'Actividad';
+  if (clave === 'pip') return 'PIP';
+  return null;
+}
+
+function normalizarEstadoHito(
+  valor: string,
+): 'Pendiente' | 'Vencido' | 'Cumplido' | 'Desestimado' | null {
+  const clave = normalizarEncabezado(valor);
+  if (clave === '' || clave === 'pendiente') return 'Pendiente';
+  if (clave === 'vencido' || clave === 'atrasado') return 'Vencido';
+  if (clave === 'cumplido') return 'Cumplido';
+  if (clave === 'desestimado') return 'Desestimado';
+  return null;
+}
+
+function normalizarBooleano(valor: string): boolean | null {
+  const clave = normalizarEncabezado(valor);
+  if (clave === '' || clave === 'no' || clave === 'false' || clave === '0') return false;
+  if (clave === 'si' || clave === 'true' || clave === '1' || clave === 'x') return true;
+  return null;
+}
+
+function filaDeCompromiso(fila: number, valores: Record<string, string>): FilaConstruida {
+  const caso = valores['caso'] ?? '';
+  if (caso === '') return faltante(fila, 'Caso');
+
+  const redaccion = valores['redaccion'] ?? '';
+  if (redaccion === '') return faltante(fila, 'Redacción');
+
+  const tipo = normalizarTipoCompromiso(valores['tipo'] ?? '');
+  if (!tipo) {
+    return {
+      clave: '',
+      rechazo: {
+        fila,
+        codigo: 'TIPO_COMPROMISO_INVALIDO',
+        motivo: `El tipo de compromiso «${valores['tipo']}» no es válido (Actividad o PIP).`,
+      },
+    };
+  }
+
+  const brecha = normalizarBooleano(valores['brecha'] ?? '');
+  if (brecha === null) {
+    return {
+      clave: '',
+      rechazo: {
+        fila,
+        codigo: 'BRECHA_INVALIDA',
+        motivo: `«${valores['brecha']}» no es un valor válido para Brecha de género (Sí o No).`,
+      },
+    };
+  }
+
+  return {
+    clave: `${normalizarEncabezado(caso)}|${normalizarEncabezado(redaccion)}`,
+    fila: {
+      fila,
+      etiqueta: redaccion,
+      payload: {
+        casoCode: caso,
+        accion: redaccion,
+        unidad: valores['area'] || undefined,
+        tipo,
+        demandaId: valores['demanda'] || undefined,
+        atiendeGenero: brecha,
+      },
+      demandas: [],
+    },
+  };
+}
+
+function filaDeHito(fila: number, valores: Record<string, string>): FilaConstruida {
+  const texto = valores['texto'] ?? '';
+  if (texto === '') return faltante(fila, 'Texto del hito');
+
+  const compromiso = valores['compromiso'] ?? '';
+  const caso = valores['caso'] ?? '';
+  const redaccion = valores['redaccion'] ?? '';
+  if (compromiso === '' && (caso === '' || redaccion === '')) {
+    return faltante(fila, 'Compromiso o Caso y Redacción');
+  }
+
+  const estado = normalizarEstadoHito(valores['estado'] ?? '');
+  if (!estado) {
+    return {
+      clave: '',
+      rechazo: {
+        fila,
+        codigo: 'ESTADO_HITO_INVALIDO',
+        motivo: `El estado «${valores['estado']}» no es válido (Pendiente, Vencido, Cumplido o Desestimado).`,
+      },
+    };
+  }
+
+  const tipo = normalizarTipoCompromiso(valores['tipo'] ?? '');
+  if (!tipo) {
+    return {
+      clave: '',
+      rechazo: {
+        fila,
+        codigo: 'TIPO_COMPROMISO_INVALIDO',
+        motivo: `El tipo de compromiso «${valores['tipo']}» no es válido (Actividad o PIP).`,
+      },
+    };
+  }
+
+  const brecha = normalizarBooleano(valores['brecha'] ?? '');
+  if (brecha === null) {
+    return {
+      clave: '',
+      rechazo: {
+        fila,
+        codigo: 'BRECHA_INVALIDA',
+        motivo: `«${valores['brecha']}» no es un valor válido para Brecha de género (Sí o No).`,
+      },
+    };
+  }
+
+  return {
+    clave: `${normalizarEncabezado(compromiso || `${caso}|${redaccion}`)}|${normalizarEncabezado(texto)}`,
+    fila: {
+      fila,
+      etiqueta: texto,
+      payload: {
+        compromisoCodigo: compromiso || undefined,
+        casoCode: caso || undefined,
+        accion: redaccion || undefined,
+        unidad: valores['area'] || undefined,
+        tipo,
+        demandaId: valores['demanda'] || undefined,
+        atiendeGenero: brecha,
+        descripcion: texto,
+        estado,
+        responsableTexto: valores['areaHito'] || valores['area'] || undefined,
+      },
+      demandas: [],
+    },
   };
 }
 

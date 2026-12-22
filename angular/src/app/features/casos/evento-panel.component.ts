@@ -51,6 +51,7 @@ export type CuerpoEvento = {
   tipoHecho?: string | null;
   descripcion?: string;
   evidencia?: string | null;
+  critico?: boolean;
 };
 
 /**
@@ -68,6 +69,7 @@ type BorradorEvento = {
   tipo: string;
   descripcion: string;
   evidencia: string;
+  critico: boolean;
 };
 
 type CampoBorrador = keyof BorradorEvento;
@@ -155,6 +157,7 @@ export class EventoPanelComponent {
     tipo: '',
     descripcion: '',
     evidencia: '',
+    critico: false,
   });
   readonly mensajeLocal = signal<string | null>(null);
 
@@ -206,6 +209,7 @@ export class EventoPanelComponent {
         tipo: evento?.tipo ?? '',
         descripcion: evento?.descripcion ?? '',
         evidencia: evento?.evidencia ?? '',
+        critico: evento?.critico ?? false,
       });
     });
   }
@@ -214,6 +218,11 @@ export class EventoPanelComponent {
     const objetivo = evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     const valor = objetivo.value;
     this.borrador.update((actual) => ({ ...actual, [clave]: valor }));
+  }
+
+  alCambiarCritico(evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.borrador.update((actual) => ({ ...actual, critico: marcado }));
   }
 
   alEnviarFormulario(evento: Event): void {
@@ -242,6 +251,7 @@ export class EventoPanelComponent {
       if (fecha) cambios.fecha = fecha;
       if (tipo) cambios.tipoHecho = tipo;
       if (evidencia) cambios.evidencia = evidencia;
+      if (borrador.critico) cambios.critico = true;
       this.mensajeLocal.set(null);
       this.guardar.emit(cambios);
       return;
@@ -254,6 +264,7 @@ export class EventoPanelComponent {
     if (fecha && fecha !== (actual.fecha || null)) cambios.fecha = fecha;
     if (tipo !== (actual.tipo || null)) cambios.tipoHecho = tipo;
     if (evidencia !== (actual.evidencia || null)) cambios.evidencia = evidencia;
+    if (borrador.critico !== actual.critico) cambios.critico = borrador.critico;
 
     if (Object.keys(cambios).length === 0) {
       this.mensajeLocal.set('No hay cambios que guardar.');

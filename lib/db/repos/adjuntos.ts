@@ -71,8 +71,15 @@ const ROLES_ESCRITURA = new Set([
   "curador_politica",
 ]);
 
-export function puedeEditarAdjuntos(rolCodigo: string): boolean {
-  return ROLES_ESCRITURA.has(rolCodigo);
+export function puedeEditarAdjuntos(
+  rolCodigo: string,
+  entidadTipo?: string,
+): boolean {
+  if (ROLES_ESCRITURA.has(rolCodigo)) return true;
+  // El área técnica (punto focal) puede adjuntar archivos al compromiso sin
+  // editar el estado de sus hitos. En la matriz actual ese perfil es
+  // `consulta_lectura`; el permiso se limita a la entidad compromiso.
+  return rolCodigo === "consulta_lectura" && entidadTipo === "compromiso";
 }
 
 type FilaAdjunto = {
@@ -225,11 +232,10 @@ export async function createAdjunto(
   scope: DbSession,
   input: NuevoAdjunto,
 ): Promise<Adjunto> {
-  if (!puedeEditarAdjuntos(scope.rolCodigo)) {
+  const tipo = validarEntidad(input.entidadTipo, input.entidadId);
+  if (!puedeEditarAdjuntos(scope.rolCodigo, tipo)) {
     throw new ApiError(403, "Sin permiso para adjuntar archivos.", "SIN_PERMISO");
   }
-
-  const tipo = validarEntidad(input.entidadTipo, input.entidadId);
   const nombre = input.nombre.trim();
   if (!nombre || nombre.length > 255) {
     throw new ApiError(

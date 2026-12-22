@@ -91,6 +91,16 @@
             Actores
           </a>
         </li>
+        <li>
+          <a
+            class="previa-acceso"
+            [routerLink]="['/casos', caso().codigo]"
+            fragment="historial-posiciones-caso"
+          >
+            <app-icono nombre="actividad" [tamano]="14" />
+            Historial de posiciones
+          </a>
+        </li>
         <li class="previa-canva">
           @if (caso().enlaceAnalisis; as enlace) {
             <a class="previa-acceso" [href]="enlace" target="_blank" rel="noopener noreferrer">

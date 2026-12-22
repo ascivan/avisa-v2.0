@@ -49,6 +49,7 @@ import {
   aActorDirectorio,
   aCatalogosDirectorio,
   aMembresiaActor,
+  MASCARA_CORREO,
   REGIONES_RESERVA,
   SIN_DATO,
   type ActorDirectorio,
@@ -67,6 +68,7 @@ type FiltrosActores = {
   naturaleza: string;
   tipo: string;
   region: string;
+  porCompletar: string;
   organizacion: string;
   organizacionNombre: string;
   pagina: number;
@@ -78,6 +80,7 @@ const FILTROS_INICIALES: FiltrosActores = {
   naturaleza: '',
   tipo: '',
   region: '',
+  porCompletar: '',
   organizacion: '',
   organizacionNombre: '',
   pagina: 1,
@@ -281,6 +284,31 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       vertical-align: middle;
     }
 
+    .actor-priorizado,
+    .actor-por-completar {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .actor-priorizado {
+      border: 1px solid #f0d9a8;
+      background: #fdf6e3;
+      color: #8a5a00;
+    }
+
+    .actor-por-completar {
+      border: 1px solid #cfe0f5;
+      background: #eef5fd;
+      color: #2455a2;
+    }
+
     .actor-actualizando {
       margin: 0;
       color: #8d99a6;
@@ -305,6 +333,8 @@ export class ActoresPage {
 
   /** Texto único para un dato ausente; nunca se presenta como error. */
   readonly sinDato = SIN_DATO;
+  /** Máscara del correo para roles sin permiso de PII. */
+  readonly mascaraCorreo = MASCARA_CORREO;
 
   /**
    * Naturaleza del listado. Las pestañas se retiraron: cada listado tiene su
@@ -319,6 +349,7 @@ export class ActoresPage {
         q: params.get('q') ?? '',
         tipo: params.get('tipo') ?? '',
         region: params.get('region') ?? '',
+        porCompletar: params.get('porCompletar') ?? '',
         organizacion: params.get('organizacion') ?? '',
         organizacionNombre: params.get('organizacionNombre') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
@@ -359,6 +390,7 @@ export class ActoresPage {
         naturaleza: filtros.naturaleza,
         tipo: filtros.tipo,
         region: filtros.region,
+        porCompletar: filtros.porCompletar,
         organizacion: filtros.organizacion,
       });
     },
@@ -754,6 +786,11 @@ export class ActoresPage {
     void this.actualizar({ region: valor, pagina: 1 });
   }
 
+  cambiarPorCompletar(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    void this.actualizar({ porCompletar: valor, pagina: 1 });
+  }
+
   cambiarPagina(pagina: number): void {
     void this.actualizar({ pagina });
   }
@@ -802,6 +839,7 @@ export class ActoresPage {
         q: siguiente.q || null,
         tipo: siguiente.tipo || null,
         region: siguiente.region || null,
+        porCompletar: siguiente.porCompletar || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

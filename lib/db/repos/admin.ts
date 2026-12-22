@@ -546,7 +546,15 @@ export type CatalogoCodigo =
   | "estados_caso"
   | "tipos_actor"
   | "roles_actor"
-  | "roles";
+  | "roles"
+  | "tematicas"
+  | "tipos_espacio"
+  | "tipos_documento"
+  | "prioridades_alerta"
+  | "estados_compromiso"
+  | "perfiles_actor"
+  | "tipos_compromiso"
+  | "niveles_gobierno";
 
 export const CATALOGO_CODIGOS: readonly CatalogoCodigo[] = [
   "niveles_conflicto",
@@ -555,6 +563,14 @@ export const CATALOGO_CODIGOS: readonly CatalogoCodigo[] = [
   "tipos_actor",
   "roles_actor",
   "roles",
+  "tematicas",
+  "tipos_espacio",
+  "tipos_documento",
+  "prioridades_alerta",
+  "estados_compromiso",
+  "perfiles_actor",
+  "tipos_compromiso",
+  "niveles_gobierno",
 ];
 
 export function esCatalogoCodigo(valor: string): valor is CatalogoCodigo {
@@ -569,6 +585,14 @@ const TABLA_CATALOGO: Record<CatalogoCodigo, string> = {
   tipos_actor: "core.cat_tipos_actor",
   roles_actor: "core.cat_roles_actor",
   roles: "core.roles",
+  tematicas: "core.cat_tematicas",
+  tipos_espacio: "core.cat_tipos_espacio_dialogo",
+  tipos_documento: "core.cat_tipos_documento",
+  prioridades_alerta: "core.cat_prioridades_alerta",
+  estados_compromiso: "core.cat_estados_compromiso",
+  perfiles_actor: "core.cat_perfiles_actor",
+  tipos_compromiso: "core.cat_tipos_compromiso",
+  niveles_gobierno: "core.cat_niveles_gobierno",
 };
 
 type MetaCatalogo = {
@@ -632,6 +656,78 @@ const META_CATALOGO: Record<CatalogoCodigo, MetaCatalogo> = {
     motivoSoloLectura: null,
     permiteEliminar: false,
     campos: ["maxClasificacion", "puedeCrear", "puedeEditar", "puedeEliminar"],
+  },
+  tematicas: {
+    etiqueta: "Temáticas",
+    descripcion:
+      "Temáticas que clasifican casos, demandas y compromisos. Se edita la etiqueta; el código legado no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_espacio: {
+    etiqueta: "Tipos de espacio de diálogo",
+    descripcion:
+      "Tipos de espacio de diálogo (mesa formalizada, comisión, grupo de trabajo…).",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_documento: {
+    etiqueta: "Tipos de documento",
+    descripcion:
+      "Tipos del modelo documental institucional. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  prioridades_alerta: {
+    etiqueta: "Prioridades de alerta",
+    descripcion:
+      "Prioridades de alerta temprana y su plazo de respuesta. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  estados_compromiso: {
+    etiqueta: "Estados del compromiso",
+    descripcion:
+      "Estados del compromiso. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  perfiles_actor: {
+    etiqueta: "Tipologías (perfiles del actor)",
+    descripcion:
+      "Perfiles de comportamiento del actor: dialogante, legitimante o disruptivo.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_compromiso: {
+    etiqueta: "Tipos de compromiso",
+    descripcion:
+      "Actividad o PIP. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  niveles_gobierno: {
+    etiqueta: "Niveles de gobierno",
+    descripcion:
+      "Nacional, Regional, Local, Empresa o Sociedad Civil. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
   },
 };
 
@@ -698,6 +794,54 @@ const SQL_CATALOGO: Record<CatalogoCodigo, string> = {
                and (ur.hasta is null or ur.hasta >= current_date)) as uso
       from core.roles r
      order by r.id`,
+  tematicas: `
+    select t.id,
+           coalesce(t.codigo_legado, t.nombre) as codigo,
+           t.nombre as etiqueta,
+           (select count(*)::int from core.casos c where c.tematica_id = t.id)
+         + (select count(*)::int from core.demandas d where d.tematica_id = t.id)
+         + (select count(*)::int from core.compromisos cmp where cmp.tematica_id = t.id) as uso
+      from core.cat_tematicas t
+     order by t.nombre`,
+  tipos_espacio: `
+    select t.id, t.id::text as codigo, t.nombre as etiqueta,
+           (select count(*)::int from core.mesas_dialogo m where m.tipo_espacio_id = t.id) as uso
+      from core.cat_tipos_espacio_dialogo t
+     order by t.id`,
+  tipos_documento: `
+    select t.id, t.codigo, t.nombre as etiqueta,
+           (select count(*)::int from core.documentos d where d.tipo_id = t.id) as uso
+      from core.cat_tipos_documento t
+     order by t.id`,
+  prioridades_alerta: `
+    select p.id, p.codigo,
+           coalesce(p.nombre, replace(p.codigo, '_', ' ')) as etiqueta,
+           p.sla_horas,
+           (select count(*)::int from core.alertas_tempranas a where a.prioridad_id = p.id) as uso
+      from core.cat_prioridades_alerta p
+     order by p.id`,
+  estados_compromiso: `
+    select e.id, e.codigo,
+           coalesce(e.nombre, replace(e.codigo, '_', ' ')) as etiqueta,
+           e.categoria, e.es_terminal,
+           (select count(*)::int from core.compromisos c where c.estado_id = e.id) as uso
+      from core.cat_estados_compromiso e
+     order by e.id`,
+  perfiles_actor: `
+    select p.id,
+           coalesce(p.codigo_legado, p.nombre) as codigo,
+           p.nombre as etiqueta,
+           (select count(*)::int from core.actores a where a.perfil_id = p.id) as uso
+      from core.cat_perfiles_actor p
+     order by p.id`,
+  tipos_compromiso: `
+    select t.id, t.codigo, t.nombre as etiqueta, 0 as uso
+      from core.cat_tipos_compromiso t
+     order by t.id`,
+  niveles_gobierno: `
+    select n.id, n.codigo, n.nombre as etiqueta, 0 as uso
+      from core.cat_niveles_gobierno n
+     order by n.id`,
 };
 
 async function cargarCatalogo(
@@ -787,6 +931,21 @@ export async function actualizarValorCatalogo(
     }
     case "roles_actor": {
       const nombre = leerTexto(cambios["etiqueta"], 2, 80, "El nombre");
+      await client.query(`update ${tabla} set nombre = $1 where id = $2`, [
+        nombre,
+        id,
+      ]);
+      break;
+    }
+    case "tematicas":
+    case "tipos_espacio":
+    case "tipos_documento":
+    case "prioridades_alerta":
+    case "estados_compromiso":
+    case "perfiles_actor":
+    case "tipos_compromiso":
+    case "niveles_gobierno": {
+      const nombre = leerTexto(cambios["etiqueta"], 2, 120, "El nombre");
       await client.query(`update ${tabla} set nombre = $1 where id = $2`, [
         nombre,
         id,

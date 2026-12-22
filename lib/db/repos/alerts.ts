@@ -77,6 +77,7 @@ const ALERT_SELECT = `
   a.actores_clave,
   a.demandas_inmediatas,
   a.plantilla_whatsapp,
+  (coalesce(nr.codigo, nrc.codigo) = 'Alto' or pa.codigo = 'Crítica inmediata') as priorizado,
   a.fuente_tipo,
   a.fuente_descripcion,
   a.fuente_url,
@@ -197,6 +198,11 @@ export type AlertListQuery = {
    * filtro llega del buscador territorial y ya trae el id resuelto.
    */
   distritoId?: string;
+  /**
+   * Región declarada o derivada del distrito. El valor `Nacional` filtra por
+   * alcance nacional en lugar de por una región concreta.
+   */
+  region?: string;
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -294,6 +300,8 @@ export type AlertItem = {
   demandasInmediatas: unknown;
   /** Plantilla de WhatsApp editada a mano; `null` usa la generada. */
   plantillaWhatsapp: string | null;
+  /** Marca derivada: riesgo Alto o prioridad Crítica inmediata. */
+  priorizado: boolean;
   fuenteTipo: string | null;
   fuenteDescripcion: string | null;
   fuenteUrl: string | null;
@@ -486,6 +494,7 @@ function mapAlert(row: Record<string, any>): AlertItem {
     actoresClave: row.actores_clave,
     demandasInmediatas: row.demandas_inmediatas,
     plantillaWhatsapp: row.plantilla_whatsapp,
+    priorizado: row.priorizado === true,
     fuenteTipo: row.fuente_tipo,
     fuenteDescripcion: row.fuente_descripcion,
     fuenteUrl: row.fuente_url,
@@ -582,6 +591,16 @@ export async function listAlerts(
       );
     }
     where.push(`a.distrito_id = ${bind(id)}`);
+  }
+  const region = query.region?.trim();
+  if (region) {
+    if (region.toLowerCase() === "nacional") {
+      where.push(`ag.codigo = 'Nacional'`);
+    } else {
+      where.push(
+        `core.normalizar_ref(coalesce(rr.nombre, rd.nombre)) = core.normalizar_ref(${bind(region)})`,
+      );
+    }
   }
   const estado = query.estado?.trim();
   if (estado === "Pendiente") {
@@ -951,6 +970,19 @@ async function resolveCatalog(
   return Number(id);
 }
 
+async function esRiesgoAlto(
+  client: PoolClient,
+  riesgoId: number,
+): Promise<boolean> {
+  const result = await client.query<{ alto: boolean }>(
+    `select core.normalizar_ref(codigo) = core.normalizar_ref('Alto') as alto
+       from core.cat_niveles_riesgo
+      where id = $1`,
+    [riesgoId],
+  );
+  return result.rows[0]?.alto === true;
+}
+
 async function resolveCaseId(
   client: PoolClient,
   raw: unknown,
@@ -1196,19 +1228,32 @@ export async function createAlert(
     readField(body, ["titulo", "title"]).value,
     MAX_TITLE_LENGTH,
   );
-  // La prioridad se retiró de la interfaz: si no llega, la alerta se guarda sin
-  // ella. Se sigue aceptando por compatibilidad con clientes antiguos.
   const prioridad = readField(body, ["prioridad", "priority"]);
+  const riesgo = readField(body, ["riesgo"]);
 
   const paso = readField(body, ["pasoActual", "paso_actual"]);
   const visibilidad = readField(body, ["visibilidad"]);
 
-  const fields: SqlField[] = [{ column: "titulo", value: titulo }];
+  let riesgoId: number | null = null;
+  if (riesgo.present && riesgo.value !== null) {
+    riesgoId = await resolveCatalog(client, "riesgo", riesgo.value);
+  }
+
+  let prioridadId: number | null = null;
   if (prioridad.present && prioridad.value !== null) {
-    fields.push({
-      column: "prioridad_id",
-      value: await resolveCatalog(client, "prioridad", prioridad.value),
-    });
+    prioridadId = await resolveCatalog(client, "prioridad", prioridad.value);
+  }
+  // Regla de priorización automática: riesgo Alto fija la prioridad en Crítica.
+  if (riesgoId !== null && (await esRiesgoAlto(client, riesgoId))) {
+    prioridadId = await resolveCatalog(client, "prioridad", "Crítica inmediata");
+  }
+
+  const fields: SqlField[] = [{ column: "titulo", value: titulo }];
+  if (prioridadId !== null) {
+    fields.push({ column: "prioridad_id", value: prioridadId });
+  }
+  if (riesgoId !== null) {
+    fields.push({ column: "nivel_riesgo_id", value: riesgoId });
   }
   fields.push(
     {
@@ -1235,14 +1280,6 @@ export async function createAlert(
     fields.push({
       column: "nivel_alerta_id",
       value: await resolveCatalog(client, "nivel", nivel.value),
-    });
-  }
-
-  const riesgo = readField(body, ["riesgo"]);
-  if (riesgo.present && riesgo.value !== null) {
-    fields.push({
-      column: "nivel_riesgo_id",
-      value: await resolveCatalog(client, "riesgo", riesgo.value),
     });
   }
 
@@ -1633,13 +1670,26 @@ export async function updateAlert(
   }
 
   const prioridad = readField(body, ["prioridad", "priority"]);
+  const riesgo = readField(body, ["riesgo"]);
+  let prioridadId: number | null | undefined = undefined;
   if (prioridad.present) {
-    add(
-      "prioridad_id",
+    prioridadId =
       prioridad.value === null
         ? null
-        : await resolveCatalog(client, "prioridad", prioridad.value),
-    );
+        : await resolveCatalog(client, "prioridad", prioridad.value);
+  }
+  if (riesgo.present) {
+    const riesgoId =
+      riesgo.value === null
+        ? null
+        : await resolveCatalog(client, "riesgo", riesgo.value);
+    add("nivel_riesgo_id", riesgoId);
+    if (riesgoId !== null && (await esRiesgoAlto(client, riesgoId))) {
+      prioridadId = await resolveCatalog(client, "prioridad", "Crítica inmediata");
+    }
+  }
+  if (prioridadId !== undefined) {
+    add("prioridad_id", prioridadId);
   }
 
   const nivel = readField(body, ["nivel", "nivelAlerta"]);
@@ -1649,16 +1699,6 @@ export async function updateAlert(
       nivel.value === null
         ? null
         : await resolveCatalog(client, "nivel", nivel.value),
-    );
-  }
-
-  const riesgo = readField(body, ["riesgo"]);
-  if (riesgo.present) {
-    add(
-      "nivel_riesgo_id",
-      riesgo.value === null
-        ? null
-        : await resolveCatalog(client, "riesgo", riesgo.value),
     );
   }
 

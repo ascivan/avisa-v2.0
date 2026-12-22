@@ -80,6 +80,8 @@ export type ActorDirectorio = {
   telefono?: string | null;
   region: string | null;
   distrito: string | null;
+  /** `core.distritos.id` del distrito declarado; `null` si no tiene. */
+  distritoId?: number | null;
   /**
    * `core.provincias.nombre`, derivada de `distrito_id` por la API. Opcional
    * para no romper los literales existentes que no la declaran.
@@ -90,6 +92,10 @@ export type ActorDirectorio = {
   activo: boolean;
   clasificacion: number;
   perfil: string | null;
+  /** Marca de prioridad del actor (A-S1/A-S6). */
+  priorizado?: boolean;
+  /** Alta rápida pendiente de completar (A-S9). */
+  porCompletar?: boolean;
   /**
    * `core.cat_nivel_identificacion.codigo` (`IDENTIFICADO_DNI`, `SEUDONIMO`…).
    * Opcional para no romper los literales de los specs del directorio.
@@ -254,12 +260,15 @@ export function aActorDirectorio(bruto: unknown): ActorDirectorio {
     telefono: texto(registro, ['telefono', 'telefonoContacto', 'telefono_contacto']),
     region: texto(registro, ['region']),
     distrito: texto(registro, ['distrito']),
+    distritoId: numero(registro, ['distritoId', 'distrito_id']),
     provincia: texto(registro, ['provincia']),
     organizacionAncla: texto(registro, ['organizacionAncla', 'organizacion_ancla']),
     validado: booleano(registro, ['validado']),
     activo: booleano(registro, ['activo']),
     clasificacion: numero(registro, ['clasificacion']) ?? 1,
     perfil: texto(registro, ['perfilDescripcion', 'perfil_descripcion']),
+    priorizado: booleano(registro, ['priorizado']),
+    porCompletar: booleano(registro, ['porCompletar', 'por_completar']),
     nivelIdentificacion: texto(registro, ['nivelIdentificacion', 'nivel_identificacion']),
     expedienteOspa: texto(registro, ['expedienteOspa', 'expediente_ospa']),
     estadoOspa: texto(registro, ['estadoOspa', 'estado_ospa']),

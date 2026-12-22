@@ -47,7 +47,7 @@ import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hi
 import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
-  ESTADOS_COMPROMISO,
+  ESTADOS_COMPROMISO_CUATRO,
   ETIQUETA_ASUMIDO_MINISTRO,
   FORMAS_VERBALES,
   NIVELES_GOBIERNO,
@@ -177,7 +177,7 @@ function formularioVacio(): FormularioCompromiso {
     formalVerbal: '',
     asumidoMinistro: false,
     nivelGobierno: '',
-    estado: 'Por iniciar',
+    estado: 'Vigente_Pendiente',
     unidad: '',
     alcance: '',
     atiendeGenero: false,
@@ -208,7 +208,7 @@ function formularioDe(compromiso: Compromiso): FormularioCompromiso {
     formalVerbal: compromiso.formalVerbal ?? '',
     asumidoMinistro: compromiso.asumidoMinistro,
     nivelGobierno: compromiso.nivelGobierno ?? '',
-    estado: compromiso.estado,
+    estado: estadoCuatroDe(compromiso),
     unidad: compromiso.unidad ?? '',
     alcance: compromiso.alcance ?? '',
     atiendeGenero: compromiso.atiendeGenero,
@@ -650,7 +650,7 @@ export class CompromisoPanelComponent {
   readonly creado = output<void>();
   readonly anular = output<void>();
 
-  readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO;
+  readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO_CUATRO;
   readonly estadosHitoCuatro: readonly EstadoHitoCuatro[] = [
     'Pendiente',
     'Vencido',
@@ -912,6 +912,21 @@ export class CompromisoPanelComponent {
       ? this.capacidades.puedeEditar()
       : this.capacidades.puedeModificar(this.cabecera().clasificacion),
   );
+
+  /** Sólo el sectorista OAIPCS escribe el estado de los hitos. */
+  readonly puedeEscribirHitos = computed(
+    () =>
+      this.capacidades.puedeEscribirHitos() &&
+      (this.modoAlta() || this.capacidades.puedeModificar(this.cabecera().clasificacion)),
+  );
+
+  /** El área técnica puede adjuntar archivos al compromiso sin editar hitos. */
+  readonly puedeAdjuntarCompromiso = computed(() => {
+    if (!this.capacidades.puedeAdjuntarCompromiso()) return false;
+    if (this.modoAlta()) return true;
+    const clasificacion = this.cabecera().clasificacion;
+    return this.capacidades.esAdmin() || clasificacion <= this.capacidades.maxClasificacion();
+  });
 
   /** Anular exige, además de escritura sobre la clasificación, el privilegio de anulación. */
   readonly puedeAnular = computed(
@@ -1350,7 +1365,7 @@ export class CompromisoPanelComponent {
         return;
       }
 
-      if (!(ESTADOS_COMPROMISO as readonly string[]).includes(form.estado)) {
+      if (!(ESTADOS_COMPROMISO_CUATRO as readonly string[]).includes(form.estado)) {
         this.editError.set('El estado del compromiso no es válido.');
         return;
       }
@@ -1385,13 +1400,23 @@ export class CompromisoPanelComponent {
         creado = true;
       } else {
         const id = this.cabecera().id;
+        const estadoActual = estadoCuatroDe(this.cabecera());
+        const cambiaEstado = form.estado !== estadoActual;
+        const tieneHitos = this.hitos().length > 0;
+        let aplicarHitos = false;
+
+        if (cambiaEstado && tieneHitos) {
+          aplicarHitos =
+            typeof window !== 'undefined' &&
+            window.confirm('¿Aplicar estado a todos los hitos registrados?');
+        }
+
         const cuerpo: Record<string, unknown> = {
           accion,
           tipo: form.tipo,
           clasificacionAlcance: form.clasificacionAlcance || null,
           formalVerbal: form.formalVerbal || null,
           asumidoMinistro: form.asumidoMinistro,
-          estado: form.estado,
           unidad: form.unidad.trim(),
           nivelGobierno: form.nivelGobierno || null,
           alcance: form.alcance || null,
@@ -1401,6 +1426,13 @@ export class CompromisoPanelComponent {
           fechaVencimiento: form.fechaVencimiento.trim() || null,
           ...this.camposPuntoFocal(form),
         };
+
+        // Si el usuario no confirma, el cambio de estado no se envía y el
+        // compromiso conserva el estado calculado por sus hitos.
+        if (cambiaEstado && (!tieneHitos || aplicarHitos)) {
+          cuerpo['estado'] = form.estado;
+          if (tieneHitos) cuerpo['aplicarHitos'] = true;
+        }
 
         if (form.fechaInicio.trim()) {
           cuerpo['fechaInicio'] = form.fechaInicio.trim();
@@ -1490,8 +1522,8 @@ export class CompromisoPanelComponent {
   }
 
   async anadirHito(): Promise<void> {
-    if (!this.puedeModificar()) {
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
+    if (!this.puedeEscribirHitos()) {
+      this.hitosError.set('Sólo el sectorista OAIPCS puede registrar hitos.');
       return;
     }
 
@@ -1549,9 +1581,9 @@ export class CompromisoPanelComponent {
 
     if (!this.esEstadoHitoCuatro(nuevo) || nuevo === estadoActual) return;
 
-    if (!this.puedeModificar()) {
+    if (!this.puedeEscribirHitos()) {
       select.value = estadoActual;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
+      this.hitosError.set('Sólo el sectorista OAIPCS puede cambiar el estado de un hito.');
       return;
     }
 

@@ -23,6 +23,8 @@ const FILTERS = [
   "tipo",
   "region",
   "organizacion",
+  "priorizado",
+  "porCompletar",
   "sort",
 ] as const;
 

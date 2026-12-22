@@ -25,6 +25,9 @@
             </p>
             <h2 class="alerta-titulo">{{ tituloVisible(a) }}</h2>
             <div class="alerta-insignias">
+              @if (a.priorizado) {
+                <span class="alerta-priorizada">Priorizado</span>
+              }
               <span class="alerta-geografia">{{ geografia(a) }}</span>
               <span aria-hidden="true">·</span>
               <span [class]="claseRiesgoTexto(a.riesgo)"
@@ -82,6 +85,10 @@
 
       @if (mensajeLocal(); as local) {
         <p class="form-hint" role="status">{{ local }}</p>
+      }
+
+      @if (avisoRegion(); as avisoRegion) {
+        <p class="form-hint" role="status">{{ avisoRegion }}</p>
       }
 
       @if (esFormulario()) {
@@ -200,6 +207,28 @@
                 }
               </select>
             </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="alta-prioridad">Prioridad</label>
+            <select
+              id="alta-prioridad"
+              [value]="borradorAlta().prioridad"
+              (change)="cambiarPrioridadAlta($event)"
+            >
+              <option value="">Seleccione</option>
+              @for (prioridad of prioridades; track prioridad.valor) {
+                <option [value]="prioridad.valor">
+                  {{ prioridad.etiqueta }} ({{ prioridad.plazo }})
+                </option>
+              }
+            </select>
+            @if (prioridadSeleccionada(); as prioridad) {
+              <p class="form-hint">
+                Destinatario: {{ prioridad.destinatario }} ·
+                {{ prioridad.grave ? 'Grave' : 'Seguimiento' }}
+              </p>
+            }
           </div>
 
           @if (borradorAlta().alcance === 'Región') {
@@ -784,9 +813,13 @@
           </button>
         } @else {
           @if (puedeModificar()) {
-            <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
-              Enviar por WhatsApp
-            </button>
+            @if (puedeDifundirActual()) {
+              <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
+                Enviar por WhatsApp
+              </button>
+            } @else {
+              <span class="form-hint">Requiere aprobación de la Dirección para difundir.</span>
+            }
           }
         }
       </footer>

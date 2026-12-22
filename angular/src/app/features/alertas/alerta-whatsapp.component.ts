@@ -198,6 +198,8 @@ export class AlertaWhatsappComponent {
   readonly mensaje = input('');
 
   readonly cerrar = output<void>();
+  /** Emitido tras copiar el mensaje, para registrar el consumo en la API. */
+  readonly uso = output<void>();
 
   /** Cierra con la animación de salida y luego avisa al contenedor. */
   cerrarConSalida(): void {
@@ -254,6 +256,7 @@ export class AlertaWhatsappComponent {
     if (ok) {
       this.copiado.set(true);
       this.errorCopia.set(null);
+      this.uso.emit();
       return;
     }
     this.copiado.set(false);

@@ -51,6 +51,21 @@
         </button>
       }
 
+      @if (matrizCaso()) {
+        <div class="menu-separador" role="separator"></div>
+        <p class="menu-titulo" role="presentation">Matriz del caso</p>
+        <button
+          type="button"
+          role="menuitem"
+          aria-label="Exportar la matriz del caso en Excel"
+          [disabled]="descargandoMatriz()"
+          (click)="descargarMatriz()"
+        >
+          Excel
+          <small>Matriz del caso (.xlsx)</small>
+        </button>
+      }
+
       <div class="menu-separador" role="separator"></div>
 
       <p class="menu-titulo" role="presentation">Base completa</p>
@@ -86,6 +101,38 @@
           PDF
           <small>Respaldo imprimible (.pdf)</small>
         </button>
+      }
+
+      @if (permiteDatosContacto()) {
+        <div class="menu-separador" role="separator"></div>
+        <label class="menu-opcion">
+          <input
+            type="checkbox"
+            [checked]="conContacto()"
+            (change)="conContacto.set($any($event.target).checked)"
+          />
+          <span>
+            Con datos de contacto
+            <small>Incluye DNI, teléfono y correo</small>
+          </span>
+        </label>
+      }
+
+      @if (extras().length > 0) {
+        <div class="menu-separador" role="separator"></div>
+        <p class="menu-titulo" role="presentation">Reportes</p>
+        @for (extra of extras(); track extra.etiqueta) {
+          <button
+            type="button"
+            role="menuitem"
+            [attr.aria-label]="'Descargar ' + extra.etiqueta"
+            [disabled]="descargandoExtra() !== null"
+            (click)="descargarExtra(extra)"
+          >
+            {{ extra.etiqueta }}
+            <small>{{ extra.descripcion }}</small>
+          </button>
+        }
       }
     </div>
   }

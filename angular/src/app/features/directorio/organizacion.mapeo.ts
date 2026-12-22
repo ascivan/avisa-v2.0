@@ -64,6 +64,8 @@ export type OrganizacionDirectorio = {
   fotoUrl: string | null;
   facebookUrl: string | null;
   representante: string | null;
+  /** Marca heredada del actor colectivo (`core.actores.priorizado`). */
+  priorizado: boolean;
   activo: boolean;
 };
 
@@ -97,6 +99,7 @@ export function aOrganizacionDirectorio(bruto: unknown): OrganizacionDirectorio 
     fotoUrl: texto(registro, ['fotoUrl', 'foto_url']),
     facebookUrl: texto(registro, ['facebookUrl', 'facebook_url']),
     representante: texto(registro, ['representante']),
+    priorizado: booleano(registro, ['priorizado']),
     activo: booleano(registro, ['activo']),
   };
 }

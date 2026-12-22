@@ -15,7 +15,7 @@ import { withSession } from "@/lib/db/tenant";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "tipo", "activo", "vigente", "sort"] as const;
+const FILTERS = ["q", "tipo", "activo", "vigente", "priorizado", "region", "sort"] as const;
 
 // Sólo lectura: este directorio no expone POST/PATCH/DELETE.
 

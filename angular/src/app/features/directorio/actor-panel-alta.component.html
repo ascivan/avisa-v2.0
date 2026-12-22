@@ -70,46 +70,21 @@
           </label>
 
           <div class="ancho alta-campo">
-            <span>Identificación</span>
-            <div class="alta-radios" role="radiogroup" aria-label="Tipo de identificación">
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="dni"
-                  [checked]="identificacion() === 'dni'"
-                  (change)="identificacion.set('dni')"
-                />
-                <span>Con DNI</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="otro"
-                  [checked]="identificacion() === 'otro'"
-                  (change)="identificacion.set('otro')"
-                />
-                <span>Otro documento / RUC</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="sin"
-                  [checked]="identificacion() === 'sin'"
-                  (change)="identificacion.set('sin')"
-                />
-                <span>Sin documento</span>
-              </label>
-            </div>
+            <span>Nivel de identificación</span>
+            <select
+              [value]="nivelIdentificacion()"
+              (change)="nivelIdentificacion.set($any($event.target).value)"
+            >
+              @for (nivel of nivelesIdentificacion; track nivel.valor) {
+                <option [value]="nivel.valor">{{ nivel.etiqueta }}</option>
+              }
+            </select>
             <span class="alta-pista">
-              El DNI se guarda como dni_hmac y cifrado; el valor en claro no se recupera desde el
-              directorio.
+              Escala de 5 niveles: DNI, otro documento, sin documento, seudónimo o colectivo anónimo.
             </span>
           </div>
 
-          @if (!esOrganizacion() && identificacion() === 'dni') {
+          @if (!esOrganizacion() && nivelIdentificacion() === 'IDENTIFICADO_DNI') {
             <label>
               DNI
               <input
@@ -179,6 +154,18 @@
               }
             </select>
           </label>
+          <div class="ancho">
+            <app-territorio-buscador
+              etiqueta="Distrito"
+              marcador="Distrito: Castilla, Islay…"
+              [soloDistritos]="true"
+              (elegido)="alElegirDistrito($event)"
+            />
+          </div>
+          <label>
+            Provincia
+            <input type="text" [value]="provincia()" readonly />
+          </label>
           <label>
             Tipo de actor
             <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
@@ -207,6 +194,22 @@
                 <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
               }
             </select>
+          </label>
+          <label class="alta-check">
+            <input
+              type="checkbox"
+              [checked]="priorizado()"
+              (change)="priorizado.set($any($event.target).checked)"
+            />
+            <span>Priorizado</span>
+          </label>
+          <label class="alta-check">
+            <input
+              type="checkbox"
+              [checked]="porCompletar()"
+              (change)="porCompletar.set($any($event.target).checked)"
+            />
+            <span>Por completar (alta rápida)</span>
           </label>
         </div>
 

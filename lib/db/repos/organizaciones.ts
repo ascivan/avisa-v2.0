@@ -38,6 +38,7 @@ const ORGANIZACION_SELECT = `
   o.foto_url,
   o.facebook_url,
   rep.nombre_actual as representante,
+  a.priorizado,
   a.activo
 `;
 
@@ -56,6 +57,10 @@ export type OrganizacionListQuery = {
   activo?: string;
   /** `true`/`false` en texto; vigencia calculada con la fecha de hoy. */
   vigente?: string;
+  /** `true`/`false` en texto; marca heredada del actor colectivo. */
+  priorizado?: string;
+  /** Nombre de `core.regiones`; «Nacional» filtra las organizaciones sin región. */
+  region?: string;
   sort?: string;
   page?: number;
   pageSize?: number;
@@ -89,6 +94,8 @@ export type OrganizacionListItem = {
   facebookUrl: string | null;
   /** Nombre del actor que ejerce la representación legal, si es visible. */
   representante: string | null;
+  /** Marca heredada del actor colectivo (`core.actores.priorizado`). */
+  priorizado: boolean;
   activo: boolean;
 };
 
@@ -139,6 +146,7 @@ function mapOrganizacion(row: Record<string, unknown>): OrganizacionListItem {
     fotoUrl: row.foto_url as string | null,
     facebookUrl: row.facebook_url as string | null,
     representante: row.representante as string | null,
+    priorizado: row.priorizado === true,
     activo: row.activo as boolean,
   };
 }
@@ -188,6 +196,20 @@ export async function listOrganizaciones(
 
   const activo = leerBooleano(query.activo);
   if (activo !== undefined) where.push(`a.activo = ${bind(activo)}`);
+
+  const priorizado = leerBooleano(query.priorizado);
+  if (priorizado !== undefined) where.push(`a.priorizado = ${bind(priorizado)}`);
+
+  const region = query.region?.trim();
+  if (region) {
+    if (region.toLowerCase() === "nacional") {
+      where.push("r.nombre is null");
+    } else {
+      where.push(
+        `core.normalizar_ref(r.nombre) = core.normalizar_ref(${bind(region)})`,
+      );
+    }
+  }
 
   const hoy = `(o.vigencia_desde is null or o.vigencia_desde <= current_date)
               and (o.vigencia_hasta is null or o.vigencia_hasta >= current_date)`;

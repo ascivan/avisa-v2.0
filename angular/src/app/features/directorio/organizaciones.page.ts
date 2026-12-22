@@ -62,6 +62,7 @@ import { ActorPanelComponent } from './actor-panel.component';
 import { ActorPanelAltaComponent, type NaturalezaAlta } from './actor-panel-alta.component';
 import {
   TIPO_ACTOR_PUBLICO,
+  REGIONES_RESERVA,
   aActorDirectorio,
   aCatalogosDirectorio,
   type ActorDirectorio,
@@ -83,6 +84,8 @@ type FiltrosOrganizaciones = {
   tipo: string;
   activo: string;
   vigente: string;
+  priorizado: string;
+  region: string;
   pagina: number;
   tamano: number;
 };
@@ -92,6 +95,8 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
   tipo: '',
   activo: '',
   vigente: '',
+  priorizado: '',
+  region: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -100,7 +105,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
  * Directorio · Organizaciones.
  *
  * Listado paginado en servidor (`GET /api/v1/organizaciones`) con los filtros
- * que acepta el repositorio: `q`, `tipo`, `activo` y `vigente`. Los filtros
+ * que acepta el repositorio: `q`, `tipo`, `activo`, `vigente` y `region`. Los filtros
  * viven en la URL con `replaceUrl` para no llenar el historial.
  *
  * Al pulsar una fila se abre la ficha en un panel lateral; no se navega. La
@@ -372,6 +377,8 @@ export class OrganizacionesPage {
         tipo: params.get('tipo') ?? '',
         activo: params.get('activo') ?? '',
         vigente: params.get('vigente') ?? '',
+        priorizado: params.get('priorizado') ?? '',
+        region: params.get('region') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -399,6 +406,8 @@ export class OrganizacionesPage {
         tipo: filtros.tipo,
         activo: filtros.activo,
         vigente: filtros.vigente,
+        priorizado: filtros.priorizado,
+        region: filtros.region,
       });
     },
     esquema: (bruto) => {
@@ -445,6 +454,7 @@ export class OrganizacionesPage {
    */
   readonly columnas: readonly ColumnaTabla[] = [
     { clave: 'nombre', titulo: 'Nombre', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ordenable: true },
     { clave: 'foto', titulo: 'Foto', ancho: '46px' },
     { clave: 'tipo', titulo: 'Tipo', ordenable: true },
     { clave: 'ruc', titulo: 'RUC / razón social', ordenable: true },
@@ -475,6 +485,7 @@ export class OrganizacionesPage {
 
   private readonly accesores: Record<string, (fila: OrganizacionDirectorio) => unknown> = {
     nombre: (fila) => fila.nombre,
+    priorizado: (fila) => fila.priorizado,
     tipo: (fila) => fila.tipo,
     ruc: (fila) => fila.ruc ?? fila.razonSocial,
     integrantes: (fila) => fila.numeroIntegrantes,
@@ -527,6 +538,7 @@ export class OrganizacionesPage {
       nivelGobierno: null,
       categoria: null,
       region: org.region,
+      priorizado: org.priorizado,
       distrito: null,
       organizacionAncla: null,
       validado: false,
@@ -698,7 +710,10 @@ export class OrganizacionesPage {
     fuente: () => urlApi('/v1/catalogs'),
     esquema: aCatalogosDirectorio,
   });
-  readonly regionesCatalogo = computed(() => this.catalogos.valor()?.regiones ?? []);
+  readonly regionesCatalogo = computed(() => {
+    if (this.catalogos.estado() === 'error') return REGIONES_RESERVA;
+    return this.catalogos.valor()?.regiones ?? [];
+  });
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
@@ -783,6 +798,14 @@ export class OrganizacionesPage {
 
   cambiarVigente(evento: Event): void {
     void this.actualizar({ vigente: (evento.target as HTMLSelectElement).value, pagina: 1 });
+  }
+
+  cambiarPriorizado(evento: Event): void {
+    void this.actualizar({ priorizado: (evento.target as HTMLSelectElement).value, pagina: 1 });
+  }
+
+  cambiarRegion(evento: Event): void {
+    void this.actualizar({ region: (evento.target as HTMLSelectElement).value, pagina: 1 });
   }
 
   cambiarPagina(pagina: number): void {
@@ -1012,6 +1035,8 @@ export class OrganizacionesPage {
         tipo: siguiente.tipo || null,
         activo: siguiente.activo || null,
         vigente: siguiente.vigente || null,
+        priorizado: siguiente.priorizado || null,
+        region: siguiente.region || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

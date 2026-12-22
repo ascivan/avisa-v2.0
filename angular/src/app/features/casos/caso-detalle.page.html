@@ -1,339 +1,265 @@
 <section class="view-body" aria-labelledby="titulo-caso">
   @if (estado() === 'cargando' || estado() === 'inactivo') {
-  <div class="empty-state" role="status">Cargando el caso…</div>
+    <div class="empty-state" role="status">Cargando el caso…</div>
   } @else if (estado() === 'error') {
-  <div class="empty-state" role="alert">
-    <p>{{ error()?.message }}</p>
-    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
-    <a class="button-secondary" routerLink="/casos">Volver a casos</a>
-  </div>
+    <div class="empty-state" role="alert">
+      <p>{{ error()?.message }}</p>
+      <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+      <a class="button-secondary" routerLink="/casos">Volver a casos</a>
+    </div>
   } @else if (ficha(); as d) {
-  <div class="view-head">
-    <div>
-      <div class="breadcrumb-current">
-        <a routerLink="/casos">Casos</a>
-        <app-icono nombre="chevron-derecha" [tamano]="13" />
-        <strong>📁 {{ d.caso.codigo }}</strong>
-        <span class="view-actualizacion"
-          >🕒 Última actualización: {{ fechaTexto(d.caso.actualizado) }}</span
-        >
-      </div>
-      <h1 id="titulo-caso">{{ d.caso.titulo }}</h1>
-      <div class="caso-etiquetas">
-        <div class="etiquetas-linea">
-          <span class="status-badge">📍 Región: {{ d.caso.region || 'Sin región' }}</span>
-          @if (!anulado() && editando() === 'riesgo') {
-          <div class="badge-edit">
-            <select class="form-select" (change)="alCambiarCampo($event)">
-              @if (opcionDesconocida('riesgo'); as desconocida) {
-              <option [value]="desconocida" [selected]="desconocida === valorControl()">
-                {{ desconocida }}
-              </option>
-              } @for (opcion of opcionesDe('riesgo'); track opcion.valor) {
-              <option [value]="opcion.valor" [selected]="opcion.valor === valorControl()">
-                {{ opcion.etiqueta }}
-              </option>
-              }
-            </select>
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardandoCampo()"
-              (click)="guardarCampo()"
-            >
-              {{ guardandoCampo() ? 'Guardando…' : 'Guardar' }}
-            </button>
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="guardandoCampo()"
-              (click)="cancelarEdicion()"
-            >
-              Cancelar
-            </button>
-          </div>
-          } @else if (!anulado()) {
-          <span
-            [class]="
-              riesgoInactivo()
-                ? 'status-badge risk-inactivo'
-                : 'status-badge risk-' + d.caso.riesgo.toLowerCase()
-            "
+    <div class="view-head">
+      <div>
+        <div class="breadcrumb-current">
+          <a routerLink="/casos">Casos</a>
+          <app-icono nombre="chevron-derecha" [tamano]="13" />
+          <strong>📁 {{ d.caso.codigo }}</strong>
+          <span class="view-actualizacion"
+            >🕒 Última actualización: {{ fechaTexto(d.caso.actualizado) }}</span
           >
-            <span class="status-dot"></span>
-            Nivel de riesgo: {{ estaArchivado() ? 'Inactivo' : d.caso.riesgo }} @if
-            (puedeModificar() && modoEdicion()) {
-            <button
-              type="button"
-              class="badge-edit-btn"
-              aria-label="Editar el nivel de riesgo"
-              (click)="abrirEdicion('riesgo')"
-            >
-              ✎
-            </button>
-            }
-          </span>
-          }
-          <span class="status-badge">Estado: {{ d.caso.estado }}</span>
-          @if (anulado()) {
-          <span class="status-badge">Anulado</span>
-          }
         </div>
-        <div class="etiquetas-linea">
-          @if (!anulado() && editando() === 'nivelConflicto') {
-          <div class="badge-edit">
-            <select class="form-select" (change)="alCambiarCampo($event)">
-              <option value="" [selected]="!valorControl()">Sin declarar</option>
-              @if (opcionDesconocida('nivelConflicto'); as desconocida) {
-              <option [value]="desconocida" [selected]="desconocida === valorControl()">
-                {{ desconocida }}
-              </option>
-              } @for (opcion of opcionesDe('nivelConflicto'); track opcion.valor) {
-              <option [value]="opcion.valor" [selected]="opcion.valor === valorControl()">
-                {{ opcion.etiqueta }}
-              </option>
-              }
-            </select>
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardandoCampo()"
-              (click)="guardarCampo()"
-            >
-              {{ guardandoCampo() ? 'Guardando…' : 'Guardar' }}
-            </button>
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="guardandoCampo()"
-              (click)="cancelarEdicion()"
-            >
-              Cancelar
-            </button>
-          </div>
-          } @else if (!anulado()) {
-          <span class="status-badge">
-            Nivel de conflictividad: {{ d.caso.nivelConflicto || 'Sin declarar' }} @if
-            (puedeModificar() && modoEdicion()) {
-            <button
-              type="button"
-              class="badge-edit-btn"
-              aria-label="Editar el nivel de conflictividad"
-              (click)="abrirEdicion('nivelConflicto')"
-            >
-              ✎
-            </button>
+        <h1 id="titulo-caso">{{ d.caso.titulo }}</h1>
+        <div class="caso-etiquetas">
+          <div class="etiquetas-linea">
+            <span class="status-badge">📍 Región: {{ d.caso.region || 'Sin región' }}</span>
+            @if (!anulado() && editando() === 'riesgo') {
+              <div class="badge-edit">
+                <select class="form-select" (change)="alCambiarCampo($event)">
+                  @if (opcionDesconocida('riesgo'); as desconocida) {
+                    <option [value]="desconocida" [selected]="desconocida === valorControl()">
+                      {{ desconocida }}
+                    </option>
+                  }
+                  @for (opcion of opcionesDe('riesgo'); track opcion.valor) {
+                    <option [value]="opcion.valor" [selected]="opcion.valor === valorControl()">
+                      {{ opcion.etiqueta }}
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="button-primary"
+                  [disabled]="guardandoCampo()"
+                  (click)="guardarCampo()"
+                >
+                  {{ guardandoCampo() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="guardandoCampo()"
+                  (click)="cancelarEdicion()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            } @else if (!anulado()) {
+              <span
+                [class]="
+                  riesgoInactivo()
+                    ? 'status-badge risk-inactivo'
+                    : 'status-badge risk-' + d.caso.riesgo.toLowerCase()
+                "
+              >
+                <span class="status-dot"></span>
+                Nivel de riesgo: {{ estaArchivado() ? 'Inactivo' : d.caso.riesgo }}
+                @if (puedeModificar() && modoEdicion()) {
+                  <button
+                    type="button"
+                    class="badge-edit-btn"
+                    aria-label="Editar el nivel de riesgo"
+                    (click)="abrirEdicion('riesgo')"
+                  >
+                    ✎
+                  </button>
+                }
+              </span>
             }
-          </span>
-          }
+            <span class="status-badge">Estado: {{ d.caso.estado }}</span>
+            @if (anulado()) {
+              <span class="status-badge">Anulado</span>
+            }
+          </div>
+          <div class="etiquetas-linea">
+            @if (!anulado() && editando() === 'nivelConflicto') {
+              <div class="badge-edit">
+                <select class="form-select" (change)="alCambiarCampo($event)">
+                  <option value="" [selected]="!valorControl()">Sin declarar</option>
+                  @if (opcionDesconocida('nivelConflicto'); as desconocida) {
+                    <option [value]="desconocida" [selected]="desconocida === valorControl()">
+                      {{ desconocida }}
+                    </option>
+                  }
+                  @for (opcion of opcionesDe('nivelConflicto'); track opcion.valor) {
+                    <option [value]="opcion.valor" [selected]="opcion.valor === valorControl()">
+                      {{ opcion.etiqueta }}
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="button-primary"
+                  [disabled]="guardandoCampo()"
+                  (click)="guardarCampo()"
+                >
+                  {{ guardandoCampo() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="guardandoCampo()"
+                  (click)="cancelarEdicion()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            } @else if (!anulado()) {
+              <span class="status-badge">
+                Nivel de conflictividad: {{ d.caso.nivelConflicto || 'Sin declarar' }}
+                @if (puedeModificar() && modoEdicion()) {
+                  <button
+                    type="button"
+                    class="badge-edit-btn"
+                    aria-label="Editar el nivel de conflictividad"
+                    (click)="abrirEdicion('nivelConflicto')"
+                  >
+                    ✎
+                  </button>
+                }
+              </span>
+            }
+          </div>
         </div>
       </div>
-    </div>
-    <div class="caso-acciones">
-      <button
-        type="button"
-        [class]="modoEdicion() ? 'button-secondary' : 'button-primary'"
-        [disabled]="!puedeModificar()"
-        [attr.aria-pressed]="modoEdicion()"
-        [attr.aria-label]="
-          modoEdicion() ? 'Desactivar la edición de la ficha' : 'Activar la edición de la ficha'
-        "
-        (click)="alternarModoEdicion()"
-      >
-        Modificar
-      </button>
-      @if (puedeModificar()) { @if (accionEstado(); as accion) {
-      <button
-        type="button"
-        class="button-secondary"
-        [title]="accion.ayuda"
-        (click)="abrirConfirmacionArchivo()"
-      >
-        {{ accion.etiqueta }}
-      </button>
-      } } @if (puedeAnular()) {
-      <button type="button" class="button-danger" (click)="abrirAnulacion()">Anular caso</button>
-      }
-      <app-exportar-menu
-        entidad="casos"
-        [id]="d.caso.id"
-        [conIcono]="false"
-        (fallo)="alFallarExportacion($event)"
-      />
-      <button
-        type="button"
-        class="button-secondary"
-        title="Imprime la ficha; en el diálogo puede elegir «Guardar como PDF»"
-        (click)="imprimir()"
-      >
-        {{ esAdmin() ? 'Imprimir' : 'Guardar PDF' }}
-      </button>
-      @if (anulado() && puedeAnular()) {
-      <button type="button" class="button-secondary" (click)="abrirRestauracion()">
-        Restaurar caso
-      </button>
-      }
-    </div>
-  </div>
-
-  @if (confirmandoArchivo(); as modo) {
-  <div class="archivo-confirmacion" role="group" aria-label="Confirmación de cambio de estado">
-    <p class="form-hint">
-      @if (modo === 'archivar') { ¿Archivar el caso {{ d.caso.codigo }}? Pasará al estado
-      <strong>Archivado</strong>: el expediente sigue disponible y puede reabrirse. } @else {
-      ¿Reabrir el caso {{ d.caso.codigo }}? Volverá al estado <strong>Abierto</strong>. }
-    </p>
-    <div class="inline-form">
-      <button
-        type="button"
-        class="button-secondary"
-        [disabled]="enviandoArchivo()"
-        (click)="cancelarArchivo()"
-      >
-        Cancelar
-      </button>
-      <button
-        type="button"
-        class="button-primary"
-        [disabled]="enviandoArchivo()"
-        (click)="confirmarArchivo()"
-      >
-        {{ enviandoArchivo() ? 'Guardando…' : 'Confirmar' }}
-      </button>
-    </div>
-  </div>
-  } @if (errorArchivo(); as error) {
-  <p class="form-error" role="alert">{{ error }}</p>
-  } @if (avisoArchivo(); as aviso) {
-  <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-  } @if (anulado()) { } @else if (accionEstado(); as accion) { } @if (avisoAnulacion(); as aviso) {
-  <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-  } @if (exportarError(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  }
-
-  <div class="ficha-layout">
-    <div class="ficha-principal">
-      @if (avisoCampo(); as aviso) {
-      <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-      }
-      <section class="resumen-caso" aria-labelledby="resumen-caso-titulo">
-        <h2 id="resumen-caso-titulo">☰ Resumen del caso</h2>
-        @if (editando() === 'resumenEjecutivo') {
-        <div class="edit-form">
-          <textarea
-            class="form-textarea"
-            rows="5"
-            [attr.maxlength]="20000"
-            [value]="borrador()"
-            (input)="alCambiarCampo($event)"
-          ></textarea>
-          @if (errorCampo(); as error) {
-          <p class="form-error" role="alert">{{ error }}</p>
-          }
-          <div>
+      <div class="caso-acciones">
+        <button
+          type="button"
+          [class]="modoEdicion() ? 'button-secondary' : 'button-primary'"
+          [disabled]="!puedeModificar()"
+          [attr.aria-pressed]="modoEdicion()"
+          [attr.aria-label]="
+            modoEdicion() ? 'Desactivar la edición de la ficha' : 'Activar la edición de la ficha'
+          "
+          (click)="alternarModoEdicion()"
+        >
+          Modificar
+        </button>
+        @if (puedeModificar()) {
+          @if (accionEstado(); as accion) {
             <button
               type="button"
               class="button-secondary"
-              [disabled]="guardandoCampo()"
-              (click)="cancelarEdicion()"
+              [title]="accion.ayuda"
+              (click)="abrirConfirmacionArchivo()"
             >
-              Cancelar
+              {{ accion.etiqueta }}
             </button>
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardandoCampo()"
-              (click)="guardarCampo()"
-            >
-              {{ guardandoCampo() ? 'Guardando…' : 'Guardar cambios' }}
-            </button>
-          </div>
-        </div>
-        } @else {
-        <p class="resumen-texto">{{ d.caso.resumen || 'Sin resumen registrado.' }}</p>
-        @if (puedeModificar() && modoEdicion() && !editando()) {
-        <button type="button" class="link-button" (click)="abrirEdicion('resumenEjecutivo')">
-          Editar
+          }
+        }
+        @if (puedeAnular()) {
+          <button type="button" class="button-danger" (click)="abrirAnulacion()">
+            Anular caso
+          </button>
+        }
+        <app-exportar-menu
+          entidad="casos"
+          [id]="d.caso.id"
+          [matrizCaso]="d.caso.codigo"
+          [conIcono]="false"
+          (fallo)="alFallarExportacion($event)"
+        />
+        <button
+          type="button"
+          class="button-secondary"
+          [disabled]="d.documentos.length === 0"
+          [title]="
+            d.documentos.length === 0
+              ? 'Requiere al menos un documento adjunto para extraer con IA'
+              : 'Abrir la extracción asistida con IA (modelo visual de referencia)'
+          "
+          (click)="abrirExtraccion()"
+        >
+          Extraer con IA
         </button>
-        } }
-        <!-- E3: el riesgo concreto es el texto libre del caso
-             (core.casos.descripcion_riesgo); no se deriva del nivel de riesgo. -->
-        <div class="riesgo-concreto">
-          <h3>Riesgo concreto</h3>
-          <p class="resumen-texto">
-            {{ d.caso.descripcionRiesgo || 'Sin descripción de riesgo registrada.' }}
-          </p>
+        <button
+          type="button"
+          class="button-secondary"
+          title="Imprime la ficha; en el diálogo puede elegir «Guardar como PDF»"
+          (click)="imprimir()"
+        >
+          {{ esAdmin() ? 'Imprimir' : 'Guardar PDF' }}
+        </button>
+        @if (anulado() && puedeAnular()) {
+          <button type="button" class="button-secondary" (click)="abrirRestauracion()">
+            Restaurar caso
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (confirmandoArchivo(); as modo) {
+      <div class="archivo-confirmacion" role="group" aria-label="Confirmación de cambio de estado">
+        <p class="form-hint">
+          @if (modo === 'archivar') {
+            ¿Archivar el caso {{ d.caso.codigo }}? Pasará al estado <strong>Archivado</strong>: el
+            expediente sigue disponible y puede reabrirse.
+          } @else {
+            ¿Reabrir el caso {{ d.caso.codigo }}? Volverá al estado <strong>Abierto</strong>.
+          }
+        </p>
+        <div class="inline-form">
+          <button
+            type="button"
+            class="button-secondary"
+            [disabled]="enviandoArchivo()"
+            (click)="cancelarArchivo()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button-primary"
+            [disabled]="enviandoArchivo()"
+            (click)="confirmarArchivo()"
+          >
+            {{ enviandoArchivo() ? 'Guardando…' : 'Confirmar' }}
+          </button>
         </div>
-      </section>
-      <dl class="detail-grid" id="datos-caso">
-        @for (def of campos; track def.campo) {
-        <div class="campo-editable">
-          <dt>
-            {{ def.etiqueta }} @if (def.glosario; as termino) {
-            <app-glosario [termino]="termino" />
-            }
-          </dt>
-          <dd>
-            @if (editando() === def.campo) {
+      </div>
+    }
+    @if (errorArchivo(); as error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+    @if (avisoArchivo(); as aviso) {
+      <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+    }
+    @if (anulado()) {
+    } @else if (accionEstado(); as accion) {}
+    @if (avisoAnulacion(); as aviso) {
+      <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+    }
+    @if (exportarError(); as mensaje) {
+      <p class="form-error" role="alert">{{ mensaje }}</p>
+    }
+
+    <div class="ficha-layout">
+      <div class="ficha-principal">
+        @if (avisoCampo(); as aviso) {
+          <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+        }
+        <section class="resumen-caso" aria-labelledby="resumen-caso-titulo">
+          <h2 id="resumen-caso-titulo">☰ Resumen del caso</h2>
+          @if (editando() === 'resumenEjecutivo') {
             <div class="edit-form">
-              @switch (def.control) { @case ('select') { @if (cargandoCatalogos()) {
-              <p class="form-hint" role="status">Cargando catálogos…</p>
-              } @else {
-              <select class="form-select" (change)="alCambiarCampo($event)">
-                @if (def.obligatorio) { @if (!valorControl()) {
-                <option value="" selected disabled>Seleccione…</option>
-                } } @else {
-                <option value="" [selected]="!valorControl()">Sin declarar</option>
-                } @if (opcionDesconocida(def.campo); as desconocida) {
-                <option [value]="desconocida" [selected]="desconocida === valorControl()">
-                  {{ desconocida }}
-                </option>
-                } @for (opcion of opcionesDe(def.campo); track opcion.valor) {
-                <option [value]="opcion.valor" [selected]="opcion.valor === valorControl()">
-                  {{ opcion.etiqueta }}
-                </option>
-                }
-              </select>
-              } } @case ('textoLargo') {
               <textarea
                 class="form-textarea"
-                rows="3"
-                [attr.maxlength]="def.longitudMaxima ?? null"
+                rows="5"
+                [attr.maxlength]="20000"
                 [value]="borrador()"
                 (input)="alCambiarCampo($event)"
               ></textarea>
-              } @case ('numero') {
-              <input
-                class="form-input"
-                type="number"
-                min="0"
-                max="100"
-                [value]="borrador()"
-                (input)="alCambiarCampo($event)"
-              />
-              } @case ('fecha') {
-              <input
-                class="form-input"
-                type="date"
-                [value]="borrador()"
-                (input)="alCambiarCampo($event)"
-              />
-              } @default {
-              <input
-                class="form-input"
-                type="text"
-                [attr.maxlength]="def.longitudMaxima ?? null"
-                [value]="borrador()"
-                (input)="alCambiarCampo($event)"
-              />
-              } }
-              <p class="form-hint">
-                El clic fuera no cierra ni cancela: sólo «Cancelar» o «Guardar cambios» terminan la
-                edición.
-              </p>
               @if (errorCampo(); as error) {
-              <p class="form-error" role="alert">{{ error }}</p>
+                <p class="form-error" role="alert">{{ error }}</p>
               }
               <div>
                 <button
@@ -354,833 +280,1415 @@
                 </button>
               </div>
             </div>
-            } @else {
-            <span class="campo-valor">{{ valorMostrado(def.campo) }}</span>
+          } @else {
+            <p class="resumen-texto">{{ d.caso.resumen || 'Sin resumen registrado.' }}</p>
             @if (puedeModificar() && modoEdicion() && !editando()) {
-            <button type="button" class="link-button" (click)="abrirEdicion(def.campo)">
-              Editar
-            </button>
-            } }
-          </dd>
-        </div>
-        }
-        <div class="campo-editable">
-          <dt>Sectorista</dt>
-          <dd>
-            @if (editandoSectorista()) {
-            <div class="edit-form">
-              <select class="form-select" (change)="alCambiarSectorista($event)">
-                <option value="" [selected]="!borradorSectorista()">Sin asignar</option>
-                @for (opcion of sectoristas(); track opcion.id) {
-                <option [value]="opcion.id" [selected]="opcion.id === borradorSectorista()">
-                  {{ opcion.nombre }}
-                </option>
-                }
-              </select>
-              @if (errorSectorista(); as error) {
-              <p class="form-error" role="alert">{{ error }}</p>
-              }
-              <div>
-                <button
-                  type="button"
-                  class="button-secondary"
-                  [disabled]="guardandoSectorista()"
-                  (click)="cancelarSectorista()"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  class="button-primary"
-                  [disabled]="guardandoSectorista()"
-                  (click)="guardarSectorista()"
-                >
-                  {{ guardandoSectorista() ? 'Guardando…' : 'Guardar cambios' }}
-                </button>
-              </div>
-            </div>
-            } @else {
-            <span class="campo-valor">{{ sectoristaNombre() || 'sin dato' }}</span>
-            @if (puedeModificar() && modoEdicion() && sectoristas().length > 0 && !editando()) {
-            <button type="button" class="link-button" (click)="abrirSectorista()">Editar</button>
-            } }
-          </dd>
-        </div>
-        <div class="campo-editable">
-          <dt>Priorizado</dt>
-          <dd>
-            @if (esDireccion() && modoEdicion() && puedeModificar()) {
-            <label class="campo-casilla">
-              <input
-                type="checkbox"
-                [checked]="priorizadoActual()"
-                [disabled]="guardandoPriorizado()"
-                (change)="alternarPriorizado($event)"
-              />
-              <span>{{ priorizadoActual() ? 'Sí' : 'No' }}</span>
-            </label>
-            } @else {
-            <span class="campo-valor">{{ priorizadoActual() ? 'Sí' : 'No' }}</span>
-            @if (!esDireccion()) {
-            <span class="form-hint" title="La marca la decide la Dirección OAIPCS">
-              sólo Dirección
-            </span>
-            } } @if (errorPriorizado(); as error) {
-            <p class="form-error" role="alert">{{ error }}</p>
+              <button type="button" class="link-button" (click)="abrirEdicion('resumenEjecutivo')">
+                Editar
+              </button>
             }
-          </dd>
-        </div>
-      </dl>
-
-      <!-- Bloque aditivo y condicional: un caso común (sin mesa) no lo pinta. -->
-      @if (d.mesa; as mesa) {
-      <section class="detail-section" aria-labelledby="mesa-caso">
-        <h2 id="mesa-caso">Espacio de diálogo</h2>
-        <div class="etiquetas-linea">
-          <strong>{{ mesa.codigo || '—' }}</strong>
-          @if (mesa.titulo) {
-          <span>{{ mesa.titulo }}</span>
           }
-          <span [class]="'commit-status ' + claseVigencia(mesa.estadoVigencia)">
-            {{ mesa.estadoVigencia }}
-          </span>
-        </div>
-        <dl class="detail-grid">
-          @if (mesa.tipoInstrumento) {
-          <div>
-            <dt>Tipo de instrumento</dt>
-            <dd>{{ mesa.tipoInstrumento }}</dd>
+          <!-- E3: el riesgo concreto es el texto libre del caso
+             (core.casos.descripcion_riesgo); no se deriva del nivel de riesgo. -->
+          <div class="riesgo-concreto">
+            <h3>Riesgo concreto</h3>
+            <p class="resumen-texto">
+              {{ d.caso.descripcionRiesgo || 'Sin descripción de riesgo registrada.' }}
+            </p>
           </div>
-          } @if (mesa.naturaleza) {
-          <div>
-            <dt>Naturaleza</dt>
-            <dd>{{ mesa.naturaleza }}</dd>
-          </div>
-          } @if (mesa.fechaInstalacion) {
-          <div>
-            <dt>Instalación</dt>
-            <dd>{{ fechaTextoMesa(mesa.fechaInstalacion) }}</dd>
-          </div>
-          } @if (mesa.fechaFinVigencia) {
-          <div>
-            <dt>Fin de vigencia</dt>
-            <dd>{{ fechaTextoMesa(mesa.fechaFinVigencia) }}</dd>
-          </div>
-          } @if (mesa.baseLegal) {
-          <div>
-            <dt>Base legal</dt>
-            <dd>{{ mesa.baseLegal }}</dd>
-          </div>
-          } @if (mesa.ambitoDepartamento) {
-          <div>
-            <dt>Ámbito departamental</dt>
-            <dd>{{ mesa.ambitoDepartamento }}</dd>
-          </div>
-          } @if (mesa.objetivo) {
-          <div>
-            <dt>Objetivo</dt>
-            <dd>{{ mesa.objetivo }}</dd>
-          </div>
-          } @if (mesa.miembros !== null) {
-          <div>
-            <dt>Integrantes</dt>
-            <dd>{{ integrantesTexto(mesa.miembros) }}</dd>
-          </div>
-          }
-        </dl>
-        <a class="link-button" routerLink="/mesas">Ver espacios de diálogo</a>
-      </section>
-      }
-
-      <section class="detail-section" aria-labelledby="actores-caso">
-        <div class="detail-section-title">
-          <h2 id="actores-caso">Actores ({{ actoresVigentes().length }})</h2>
-          <div class="actores-acciones">
-            @if (puedeModificar()) {
-            <button type="button" class="button-primary" (click)="abrirVincularActor()">
-              Vincular actor
-            </button>
-            } @if (actoresVigentes().length > 0) {
-            <button
-              type="button"
-              class="button-secondary"
-              title="Copia una línea por actor: - Nombre - Organización - teléfono - correo"
-              (click)="copiarActoresWhatsApp(actoresVigentes())"
-            >
-              Copiar para WhatsApp
-            </button>
-            <button
-              type="button"
-              class="button-secondary"
-              title="Descarga las filas de esta tabla en un archivo CSV"
-              (click)="exportarActoresCsv(actoresVigentes())"
-            >
-              Exportar CSV
-            </button>
-            }
-          </div>
-        </div>
-        @if (avisoActores(); as aviso) {
-        <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-        } @if (actoresVigentes().length === 0) {
-        <p class="empty-inline">Sin actores vinculados.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" [appThOrden]="'actor'" [orden]="ordenActores">
-                  Actor (Apellidos, Nombres)
-                </th>
-                <th scope="col" [appThOrden]="'institucion'" [orden]="ordenActores">Institución</th>
-                <th scope="col" [appThOrden]="'contacto'" [orden]="ordenActores">Contacto</th>
-                <th scope="col" [appThOrden]="'tipologia'" [orden]="ordenActores">Tipologías</th>
-                @if (puedeModificar()) {
-                <th scope="col">Acciones</th>
+        </section>
+        <dl class="detail-grid" id="datos-caso">
+          @for (def of campos; track def.campo) {
+            <div class="campo-editable">
+              <dt>
+                {{ def.etiqueta }}
+                @if (def.glosario; as termino) {
+                  <app-glosario [termino]="termino" />
                 }
-              </tr>
-            </thead>
-            <tbody>
-              @for (actor of actoresVigentes(); track actor.id) {
-              <tr>
-                <td>
-                  <a
-                    [routerLink]="['/directorio/actores']"
-                    [queryParams]="{ q: nombreActor(actor) }"
-                    [attr.aria-label]="'Ver ' + nombreActor(actor) + ' en el directorio de actores'"
-                  >
-                    {{ nombreActor(actor) }}
-                  </a>
-                </td>
-                <td>
-                  <div>{{ institucionActor(actor) }}</div>
-                  @if (cargoActor(actor) !== '—') {
-                  <div class="actor-cargo">{{ cargoActor(actor) }}</div>
-                  }
-                </td>
-                <td>
-                  <div class="dato-contacto">
-                    <span>{{ telefonoActor(actor) }}</span>
-                    @if (actor.telefono?.trim()) {
-                    <app-boton-accion
-                      icono="copiar"
-                      etiqueta="Copiar"
-                      [ariaLabel]="'Copiar el teléfono de ' + nombreActor(actor)"
-                      [titulo]="'Copiar el teléfono de ' + nombreActor(actor)"
-                      (accion)="copiarDato(actor.telefono, 'Teléfono')"
-                    />
+              </dt>
+              <dd>
+                @if (editando() === def.campo) {
+                  <div class="edit-form">
+                    @switch (def.control) {
+                      @case ('select') {
+                        @if (cargandoCatalogos()) {
+                          <p class="form-hint" role="status">Cargando catálogos…</p>
+                        } @else {
+                          <select class="form-select" (change)="alCambiarCampo($event)">
+                            @if (def.obligatorio) {
+                              @if (!valorControl()) {
+                                <option value="" selected disabled>Seleccione…</option>
+                              }
+                            } @else {
+                              <option value="" [selected]="!valorControl()">Sin declarar</option>
+                            }
+                            @if (opcionDesconocida(def.campo); as desconocida) {
+                              <option
+                                [value]="desconocida"
+                                [selected]="desconocida === valorControl()"
+                              >
+                                {{ desconocida }}
+                              </option>
+                            }
+                            @for (opcion of opcionesDe(def.campo); track opcion.valor) {
+                              <option
+                                [value]="opcion.valor"
+                                [selected]="opcion.valor === valorControl()"
+                              >
+                                {{ opcion.etiqueta }}
+                              </option>
+                            }
+                          </select>
+                        }
+                      }
+                      @case ('textoLargo') {
+                        <textarea
+                          class="form-textarea"
+                          rows="3"
+                          [attr.maxlength]="def.longitudMaxima ?? null"
+                          [value]="borrador()"
+                          (input)="alCambiarCampo($event)"
+                        ></textarea>
+                      }
+                      @case ('numero') {
+                        <input
+                          class="form-input"
+                          type="number"
+                          min="0"
+                          max="100"
+                          [value]="borrador()"
+                          (input)="alCambiarCampo($event)"
+                        />
+                      }
+                      @case ('fecha') {
+                        <input
+                          class="form-input"
+                          type="date"
+                          [value]="borrador()"
+                          (input)="alCambiarCampo($event)"
+                        />
+                      }
+                      @default {
+                        <input
+                          class="form-input"
+                          type="text"
+                          [attr.maxlength]="def.longitudMaxima ?? null"
+                          [value]="borrador()"
+                          (input)="alCambiarCampo($event)"
+                        />
+                      }
                     }
-                  </div>
-                  <div class="dato-contacto">
-                    <span class="correo-contacto">{{ actor.correo || '—' }}</span>
-                    @if (actor.correo?.trim()) {
-                    <app-boton-accion
-                      icono="copiar"
-                      etiqueta="Copiar"
-                      [ariaLabel]="'Copiar el correo de ' + nombreActor(actor)"
-                      [titulo]="'Copiar el correo de ' + nombreActor(actor)"
-                      (accion)="copiarDato(actor.correo, 'Correo')"
-                    />
-                    }
-                  </div>
-                </td>
-                <td>{{ textoTipologias(actor) || '—' }}</td>
-                @if (puedeModificar()) {
-                <td>
-                  <button
-                    type="button"
-                    class="button-secondary timeline-edit"
-                    [attr.aria-label]="'Desvincular a ' + nombreActor(actor) + ' del caso'"
-                    (click)="pedirDesvincular(actor.id)"
-                  >
-                    Desvincular
-                  </button>
-                  @if (modoEdicion()) {
-                  <a
-                    class="button-secondary timeline-edit"
-                    [routerLink]="['/directorio/actores']"
-                    [queryParams]="{ q: nombreActor(actor) }"
-                    [attr.aria-label]="'Editar ' + nombreActor(actor) + ' en el directorio de actores'"
-                  >
-                    Editar
-                  </a>
-                  }
-                </td>
-                }
-              </tr>
-              @if (actorADesvincular() === actor.id) {
-              <tr>
-                <td [attr.colspan]="puedeModificar() ? 5 : 4">
-                  <div class="baja-inline">
-                    <p class="form-hint baja-pregunta">
-                      ¿Desvincular a <strong>{{ nombreActor(actor) }}</strong> del caso? La baja es
-                      lógica: se conserva el histórico con autor y fecha.
+                    <p class="form-hint">
+                      El clic fuera no cierra ni cancela: sólo «Cancelar» o «Guardar cambios»
+                      terminan la edición.
                     </p>
-                    <button
-                      type="button"
-                      class="button-primary"
-                      [disabled]="enviandoBaja()"
-                      (click)="confirmarDesvincular()"
-                    >
-                      {{ enviandoBaja() ? 'Desvinculando…' : 'Confirmar desvinculación' }}
+                    @if (errorCampo(); as error) {
+                      <p class="form-error" role="alert">{{ error }}</p>
+                    }
+                    <div>
+                      <button
+                        type="button"
+                        class="button-secondary"
+                        [disabled]="guardandoCampo()"
+                        (click)="cancelarEdicion()"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="guardandoCampo()"
+                        (click)="guardarCampo()"
+                      >
+                        {{ guardandoCampo() ? 'Guardando…' : 'Guardar cambios' }}
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <span class="campo-valor">{{ valorMostrado(def.campo) }}</span>
+                  @if (puedeModificar() && modoEdicion() && !editando()) {
+                    <button type="button" class="link-button" (click)="abrirEdicion(def.campo)">
+                      Editar
                     </button>
+                  }
+                }
+              </dd>
+            </div>
+          }
+          <div class="campo-editable">
+            <dt>Sectorista</dt>
+            <dd>
+              @if (editandoSectorista()) {
+                <div class="edit-form">
+                  <select class="form-select" (change)="alCambiarSectorista($event)">
+                    <option value="" [selected]="!borradorSectorista()">Sin asignar</option>
+                    @for (opcion of sectoristas(); track opcion.id) {
+                      <option [value]="opcion.id" [selected]="opcion.id === borradorSectorista()">
+                        {{ opcion.nombre }}
+                      </option>
+                    }
+                  </select>
+                  @if (errorSectorista(); as error) {
+                    <p class="form-error" role="alert">{{ error }}</p>
+                  }
+                  <div>
                     <button
                       type="button"
                       class="button-secondary"
-                      [disabled]="enviandoBaja()"
-                      (click)="cancelarDesvincular()"
+                      [disabled]="guardandoSectorista()"
+                      (click)="cancelarSectorista()"
                     >
                       Cancelar
                     </button>
+                    <button
+                      type="button"
+                      class="button-primary"
+                      [disabled]="guardandoSectorista()"
+                      (click)="guardarSectorista()"
+                    >
+                      {{ guardandoSectorista() ? 'Guardando…' : 'Guardar cambios' }}
+                    </button>
                   </div>
-                </td>
-              </tr>
-              } }
-            </tbody>
-          </table>
-        </div>
-        } @if (errorActoresVinculo(); as error) {
-        <p class="form-error" role="alert">{{ error.message }}</p>
-        } @if (errorBaja(); as error) {
-        <p class="form-error" role="alert">{{ error }}</p>
-        }
-      </section>
+                </div>
+              } @else {
+                <span class="campo-valor">{{ sectoristaNombre() || 'sin dato' }}</span>
+                @if (puedeModificar() && modoEdicion() && sectoristas().length > 0 && !editando()) {
+                  <button type="button" class="link-button" (click)="abrirSectorista()">
+                    Editar
+                  </button>
+                }
+              }
+            </dd>
+          </div>
+          <div class="campo-editable">
+            <dt>Priorizado</dt>
+            <dd>
+              @if (esDireccion() && modoEdicion() && puedeModificar()) {
+                <label class="campo-casilla">
+                  <input
+                    type="checkbox"
+                    [checked]="priorizadoActual()"
+                    [disabled]="guardandoPriorizado()"
+                    (change)="alternarPriorizado($event)"
+                  />
+                  <span>{{ priorizadoActual() ? 'Sí' : 'No' }}</span>
+                </label>
+              } @else {
+                <span class="campo-valor">{{ priorizadoActual() ? 'Sí' : 'No' }}</span>
+                @if (!esDireccion()) {
+                  <span class="form-hint" title="La marca la decide la Dirección OAIPCS">
+                    sólo Dirección
+                  </span>
+                }
+              }
+              @if (errorPriorizado(); as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </dd>
+          </div>
+        </dl>
 
-      <section class="detail-section" aria-labelledby="eventos-caso">
-        <div class="detail-section-title">
-          <h2 id="eventos-caso">Línea de tiempo ({{ hechosVisibles().length }})</h2>
-          <div class="cronologia-acciones">
-            @if (puedeModificar()) {
-            <button type="button" class="button-secondary" (click)="registrarHecho()">
-              <app-icono nombre="documentos" [tamano]="14" />
-              Registrar hecho
-            </button>
-            } @if (hechosVisibles().length > 0) {
+        <!-- Bloque aditivo y condicional: un caso común (sin mesa) no lo pinta. -->
+        @if (d.mesa; as mesa) {
+          <section class="detail-section" aria-labelledby="mesa-caso">
+            <h2 id="mesa-caso">Espacio de diálogo</h2>
+            <div class="etiquetas-linea">
+              <strong>{{ mesa.codigo || '—' }}</strong>
+              @if (mesa.titulo) {
+                <span>{{ mesa.titulo }}</span>
+              }
+              <span [class]="'commit-status ' + claseVigencia(mesa.estadoVigencia)">
+                {{ mesa.estadoVigencia }}
+              </span>
+            </div>
+            <dl class="detail-grid">
+              @if (mesa.tipoInstrumento) {
+                <div>
+                  <dt>Tipo de instrumento</dt>
+                  <dd>{{ mesa.tipoInstrumento }}</dd>
+                </div>
+              }
+              @if (mesa.naturaleza) {
+                <div>
+                  <dt>Naturaleza</dt>
+                  <dd>{{ mesa.naturaleza }}</dd>
+                </div>
+              }
+              @if (mesa.fechaInstalacion) {
+                <div>
+                  <dt>Instalación</dt>
+                  <dd>{{ fechaTextoMesa(mesa.fechaInstalacion) }}</dd>
+                </div>
+              }
+              @if (mesa.fechaFinVigencia) {
+                <div>
+                  <dt>Fin de vigencia</dt>
+                  <dd>{{ fechaTextoMesa(mesa.fechaFinVigencia) }}</dd>
+                </div>
+              }
+              @if (mesa.baseLegal) {
+                <div>
+                  <dt>Base legal</dt>
+                  <dd>{{ mesa.baseLegal }}</dd>
+                </div>
+              }
+              @if (mesa.ambitoDepartamento) {
+                <div>
+                  <dt>Ámbito departamental</dt>
+                  <dd>{{ mesa.ambitoDepartamento }}</dd>
+                </div>
+              }
+              @if (mesa.objetivo) {
+                <div>
+                  <dt>Objetivo</dt>
+                  <dd>{{ mesa.objetivo }}</dd>
+                </div>
+              }
+              @if (mesa.miembros !== null) {
+                <div>
+                  <dt>Integrantes</dt>
+                  <dd>{{ integrantesTexto(mesa.miembros) }}</dd>
+                </div>
+              }
+            </dl>
+            <a class="link-button" routerLink="/mesas">Ver espacios de diálogo</a>
+          </section>
+        }
+
+        <section
+          class="detail-section"
+          aria-labelledby="actores-caso"
+          [style.order]="ordenDeSeccion('actores')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('actores')"
+        >
+          <div class="detail-section-title seccion-cabecera">
             <button
               type="button"
-              class="button-secondary"
-              title="Copia la cronología en formato WhatsApp"
-              (click)="copiarCronologia(hechosVisibles())"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('actores')"
+              aria-label="Mostrar u ocultar Mapeo de actores"
+              (click)="alternarSeccion('actores')"
             >
-              <app-icono nombre="copiar" [tamano]="14" />
-              Copiar
+              {{ estaSeccionAbierta('actores') ? '▾' : '▸' }}
             </button>
-            }
-          </div>
-        </div>
-        @if (avisoCronologia(); as aviso) {
-        <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-        } @if (errorCronologia(); as error) {
-        <p class="form-error" role="alert">{{ error }}</p>
-        } @if (d.eventos.length === 0) {
-        <p class="empty-inline">Sin hechos registrados.</p>
-        } @else if (hechosVisibles().length === 0) {
-        <!-- Hay eventos en la API, pero ninguno trae una fecha reconocible: se
-             dice en voz alta para que no parezca que el expediente perdió datos. -->
-        <p class="empty-inline">Hay eventos registrados, pero ninguno tiene una fecha válida.</p>
-        } @else {
-        <ol class="timeline-list">
-          @for (evento of hechosVisibles(); track evento.id) {
-          <li>
-            <span class="tl-fecha">{{ fechaCorta(evento.fecha) }} -</span>
-            <span class="tl-texto">{{ evento.descripcion }}</span>
-            @if (modoEdicion() && puedeModificar()) {
-            <div class="timeline-acciones">
-              <app-boton-accion
-                icono="lapiz"
-                etiqueta="Editar"
-                [ariaLabel]="'Editar el hecho del ' + fechaCorta(evento.fecha)"
-                [titulo]="'Editar el hecho del ' + fechaCorta(evento.fecha)"
-                (accion)="editarHecho(evento)"
-              />
-              <app-boton-accion
-                icono="menos"
-                etiqueta="Quitar"
-                tono="peligro"
-                [ariaLabel]="'Quitar el hecho del ' + fechaCorta(evento.fecha)"
-                [titulo]="'Quitar el hecho del ' + fechaCorta(evento.fecha)"
-                (accion)="pedirQuitarHecho(evento.id)"
-              />
+            <h2 id="actores-caso">Actores ({{ actoresVigentes().length }})</h2>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('actores', -1)"
+                aria-label="Subir Mapeo de actores"
+                (click)="moverSeccion('actores', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('actores', 1)"
+                aria-label="Bajar Mapeo de actores"
+                (click)="moverSeccion('actores', 1)"
+              >
+                ↓
+              </button>
             </div>
-            } @if (hechoAQuitar() === evento.id) {
-            <div class="baja-inline timeline-confirmacion">
+            <div class="actores-acciones">
+              @if (puedeModificar()) {
+                <button type="button" class="button-primary" (click)="abrirVincularActor()">
+                  Vincular actor
+                </button>
+              }
+              @if (actoresVigentes().length > 0) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  title="Copia una línea por actor: - Nombre - Organización - teléfono - correo"
+                  (click)="copiarActoresWhatsApp(actoresVigentes())"
+                >
+                  Copiar para WhatsApp
+                </button>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  title="Descarga las filas de esta tabla en un archivo CSV"
+                  (click)="exportarActoresCsv(actoresVigentes())"
+                >
+                  Exportar CSV
+                </button>
+              }
+            </div>
+          </div>
+          @if (avisoActores(); as aviso) {
+            <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+          }
+          @if (actoresVigentes().length === 0) {
+            <p class="empty-inline">Sin actores vinculados.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [appThOrden]="'actor'" [orden]="ordenActores">
+                      Actor (Apellidos, Nombres)
+                    </th>
+                    <th scope="col" [appThOrden]="'institucion'" [orden]="ordenActores">
+                      Institución
+                    </th>
+                    <th scope="col" [appThOrden]="'contacto'" [orden]="ordenActores">Contacto</th>
+                    <th scope="col" [appThOrden]="'tipologia'" [orden]="ordenActores">
+                      Tipologías
+                    </th>
+                    @if (puedeModificar()) {
+                      <th scope="col">Acciones</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (actor of actoresVigentes(); track actor.id) {
+                    <tr>
+                      <td>
+                        <a
+                          [routerLink]="['/directorio/actores']"
+                          [queryParams]="{ q: nombreActor(actor) }"
+                          [attr.aria-label]="
+                            'Ver ' + nombreActor(actor) + ' en el directorio de actores'
+                          "
+                        >
+                          {{ nombreActor(actor) }}
+                        </a>
+                        @if (actorVinculo(actor.id)?.rolEnCaso; as rol) {
+                          <div class="actor-cargo">{{ rol }}</div>
+                        }
+                        @if (actorVinculo(actor.id)?.agenda; as agenda) {
+                          <div class="actor-cargo">{{ agenda }}</div>
+                        }
+                      </td>
+                      <td>
+                        <div>{{ institucionActor(actor) }}</div>
+                        @if (cargoActor(actor) !== '—') {
+                          <div class="actor-cargo">{{ cargoActor(actor) }}</div>
+                        }
+                        @if (actorVinculo(actor.id)?.region; as region) {
+                          <div class="actor-cargo">{{ region }}</div>
+                        }
+                      </td>
+                      <td>
+                        <div class="dato-contacto">
+                          <span>{{ telefonoActor(actor) }}</span>
+                          @if (actor.telefono?.trim()) {
+                            <app-boton-accion
+                              icono="copiar"
+                              etiqueta="Copiar"
+                              [ariaLabel]="'Copiar el teléfono de ' + nombreActor(actor)"
+                              [titulo]="'Copiar el teléfono de ' + nombreActor(actor)"
+                              (accion)="copiarDato(actor.telefono, 'Teléfono')"
+                            />
+                          }
+                        </div>
+                        <div class="dato-contacto">
+                          <span class="correo-contacto">{{ actor.correo || '—' }}</span>
+                          @if (actor.correo?.trim()) {
+                            <app-boton-accion
+                              icono="copiar"
+                              etiqueta="Copiar"
+                              [ariaLabel]="'Copiar el correo de ' + nombreActor(actor)"
+                              [titulo]="'Copiar el correo de ' + nombreActor(actor)"
+                              (accion)="copiarDato(actor.correo, 'Correo')"
+                            />
+                          }
+                        </div>
+                      </td>
+                      <td>{{ textoTipologias(actor) || '—' }}</td>
+                      @if (puedeModificar()) {
+                        <td>
+                          <button
+                            type="button"
+                            class="button-secondary timeline-edit"
+                            [attr.aria-label]="'Desvincular a ' + nombreActor(actor) + ' del caso'"
+                            (click)="pedirDesvincular(actor.id)"
+                          >
+                            Desvincular
+                          </button>
+                          @if (modoEdicion()) {
+                            <a
+                              class="button-secondary timeline-edit"
+                              [routerLink]="['/directorio/actores']"
+                              [queryParams]="{ q: nombreActor(actor) }"
+                              [attr.aria-label]="
+                                'Editar ' + nombreActor(actor) + ' en el directorio de actores'
+                              "
+                            >
+                              Editar
+                            </a>
+                          }
+                        </td>
+                      }
+                    </tr>
+                    @if (actorADesvincular() === actor.id) {
+                      <tr>
+                        <td [attr.colspan]="puedeModificar() ? 5 : 4">
+                          <div class="baja-inline">
+                            <p class="form-hint baja-pregunta">
+                              ¿Desvincular a <strong>{{ nombreActor(actor) }}</strong> del caso? La
+                              baja es lógica: se conserva el histórico con autor y fecha.
+                            </p>
+                            <button
+                              type="button"
+                              class="button-primary"
+                              [disabled]="enviandoBaja()"
+                              (click)="confirmarDesvincular()"
+                            >
+                              {{ enviandoBaja() ? 'Desvinculando…' : 'Confirmar desvinculación' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              [disabled]="enviandoBaja()"
+                              (click)="cancelarDesvincular()"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (errorActoresVinculo(); as error) {
+            <p class="form-error" role="alert">{{ error.message }}</p>
+          }
+          @if (errorBaja(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+        </section>
+
+        <section
+          class="detail-section"
+          aria-labelledby="historial-posiciones-caso"
+          [style.order]="ordenDeSeccion('posiciones')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('posiciones')"
+        >
+          <div class="detail-section-title seccion-cabecera">
+            <button
+              type="button"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('posiciones')"
+              aria-label="Mostrar u ocultar Historial de posiciones"
+              (click)="alternarSeccion('posiciones')"
+            >
+              {{ estaSeccionAbierta('posiciones') ? '▾' : '▸' }}
+            </button>
+            <h2 id="historial-posiciones-caso">
+              Historial de posiciones ({{ gruposPosiciones().length }})
+            </h2>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('posiciones', -1)"
+                aria-label="Subir Historial de posiciones"
+                (click)="moverSeccion('posiciones', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('posiciones', 1)"
+                aria-label="Bajar Historial de posiciones"
+                (click)="moverSeccion('posiciones', 1)"
+              >
+                ↓
+              </button>
+            </div>
+          </div>
+          @if (avisoPosicion(); as aviso) {
+            <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+          }
+          @if (errorPosiciones(); as error) {
+            <p class="form-error" role="alert">{{ error.message }}</p>
+          }
+          @if (estadoPosiciones() === 'cargando') {
+            <p class="empty-inline" role="status">Cargando historial de posiciones…</p>
+          } @else if (gruposPosiciones().length === 0) {
+            <p class="empty-inline">Sin actores vinculados.</p>
+          } @else {
+            <ul class="posiciones-lista">
+              @for (grupo of gruposPosiciones(); track grupo.actorId) {
+                <li class="posicion-grupo">
+                  <button
+                    type="button"
+                    class="posicion-cabecera"
+                    [attr.aria-expanded]="estaPosicionAbierta(grupo.actorId)"
+                    (click)="alternarPosicion(grupo.actorId)"
+                  >
+                    <span class="posicion-nombre">{{ grupo.nombre }}</span>
+                    <span class="posicion-actual">
+                      {{ grupo.posicion || 'Sin posición' }} · {{ grupo.rolEnCaso || 'Sin rol' }}
+                    </span>
+                    <span class="posicion-flecha" aria-hidden="true">
+                      {{ estaPosicionAbierta(grupo.actorId) ? '▾' : '▸' }}
+                    </span>
+                  </button>
+                  @if (estaPosicionAbierta(grupo.actorId)) {
+                    <div class="posicion-cuerpo">
+                      <dl class="detail-grid">
+                        <div>
+                          <dt>Posición</dt>
+                          <dd>{{ grupo.posicion || '—' }}</dd>
+                        </div>
+                        <div>
+                          <dt>Rol</dt>
+                          <dd>{{ grupo.rolEnCaso || '—' }}</dd>
+                        </div>
+                        <div>
+                          <dt>Región</dt>
+                          <dd>{{ grupo.region || '—' }}</dd>
+                        </div>
+                        <div>
+                          <dt>Agenda</dt>
+                          <dd>{{ grupo.agenda || '—' }}</dd>
+                        </div>
+                      </dl>
+                      @if (puedeModificar()) {
+                        @if (editandoPosicion() === grupo.actorId) {
+                          <div class="posicion-form">
+                            <label class="form-campo">
+                              <span>Posición</span>
+                              <select
+                                class="form-select"
+                                (change)="alCambiarCampoPosicion('posicion', $event)"
+                              >
+                                <option value="" [selected]="!borradorPosicion().posicion">
+                                  Sin declarar
+                                </option>
+                                @for (opcion of posicionesActor; track opcion) {
+                                  <option
+                                    [value]="opcion"
+                                    [selected]="borradorPosicion().posicion === opcion"
+                                  >
+                                    {{ opcion }}
+                                  </option>
+                                }
+                              </select>
+                            </label>
+                            <label class="form-campo">
+                              <span>Rol</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="borradorPosicion().rolEnCaso"
+                                (input)="alCambiarCampoPosicion('rolEnCaso', $event)"
+                              />
+                            </label>
+                            <label class="form-campo">
+                              <span>Región</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="borradorPosicion().region"
+                                (input)="alCambiarCampoPosicion('region', $event)"
+                              />
+                            </label>
+                            <label class="form-campo">
+                              <span>Agenda</span>
+                              <textarea
+                                class="form-textarea"
+                                rows="2"
+                                [value]="borradorPosicion().agenda"
+                                (input)="alCambiarCampoPosicion('agenda', $event)"
+                              ></textarea>
+                            </label>
+                            @if (errorPosicion(); as error) {
+                              <p class="form-error" role="alert">{{ error }}</p>
+                            }
+                            <div class="posicion-acciones">
+                              <button
+                                type="button"
+                                class="button-primary"
+                                [disabled]="guardandoPosicion()"
+                                (click)="guardarPosicion(grupo)"
+                              >
+                                {{ guardandoPosicion() ? 'Guardando…' : 'Guardar' }}
+                              </button>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="guardandoPosicion()"
+                                (click)="cancelarEdicionPosicion()"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        } @else {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="abrirEdicionPosicion(grupo)"
+                          >
+                            Actualizar posición
+                          </button>
+                        }
+                      }
+                      @if (grupo.entradas.length === 0) {
+                        <p class="empty-inline">Sin cambios registrados.</p>
+                      } @else {
+                        <ol class="posicion-historial">
+                          @for (entrada of grupo.entradas; track entrada.id) {
+                            <li>
+                              <span class="posicion-fecha">{{ entrada.fecha || '—' }}</span>
+                              <span class="posicion-usuario">{{
+                                entrada.usuario || 'Sistema'
+                              }}</span>
+                              <span class="posicion-valor">
+                                {{ entrada.posicion || 'Sin posición' }} ·
+                                {{ entrada.rolEnCaso || 'Sin rol' }}
+                                @if (entrada.region) {
+                                  · {{ entrada.region }}
+                                }
+                                @if (entrada.agenda) {
+                                  · {{ entrada.agenda }}
+                                }
+                              </span>
+                            </li>
+                          }
+                        </ol>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section
+          class="detail-section"
+          aria-labelledby="eventos-caso"
+          [style.order]="ordenDeSeccion('eventos')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('eventos')"
+        >
+          <div class="detail-section-title seccion-cabecera">
+            <button
+              type="button"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('eventos')"
+              aria-label="Mostrar u ocultar Línea de tiempo"
+              (click)="alternarSeccion('eventos')"
+            >
+              {{ estaSeccionAbierta('eventos') ? '▾' : '▸' }}
+            </button>
+            <h2 id="eventos-caso">Línea de tiempo ({{ hechosVisibles().length }})</h2>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('eventos', -1)"
+                aria-label="Subir Línea de tiempo"
+                (click)="moverSeccion('eventos', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('eventos', 1)"
+                aria-label="Bajar Línea de tiempo"
+                (click)="moverSeccion('eventos', 1)"
+              >
+                ↓
+              </button>
+            </div>
+            <div class="cronologia-acciones">
+              @if (puedeModificar()) {
+                <button type="button" class="button-secondary" (click)="registrarHecho()">
+                  <app-icono nombre="documentos" [tamano]="14" />
+                  Registrar hecho
+                </button>
+              }
+              @if (hechosVisibles().length > 0) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [class.active]="soloCriticos()"
+                  [attr.aria-pressed]="soloCriticos()"
+                  title="Mostrar sólo los hechos marcados como críticos"
+                  (click)="alternarSoloCriticos()"
+                >
+                  Críticos ({{ totalCriticos() }})
+                </button>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  title="Copia la cronología en formato WhatsApp"
+                  (click)="copiarCronologia(hechosMostrados())"
+                >
+                  <app-icono nombre="copiar" [tamano]="14" />
+                  Copiar
+                </button>
+              }
+            </div>
+          </div>
+          @if (avisoCronologia(); as aviso) {
+            <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+          }
+          @if (errorCronologia(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+          @if (d.eventos.length === 0) {
+            <p class="empty-inline">Sin hechos registrados.</p>
+          } @else if (hechosVisibles().length === 0) {
+            <!-- Hay eventos en la API, pero ninguno trae una fecha reconocible: se
+             dice en voz alta para que no parezca que el expediente perdió datos. -->
+            <p class="empty-inline">
+              Hay eventos registrados, pero ninguno tiene una fecha válida.
+            </p>
+          } @else if (hechosMostrados().length === 0) {
+            <p class="empty-inline">No hay hechos marcados como críticos.</p>
+          } @else {
+            <ol class="timeline-list">
+              @for (evento of hechosMostrados(); track evento.id) {
+                <li>
+                  <span class="tl-fecha">{{ fechaCorta(evento.fecha) }} -</span>
+                  <span class="tl-texto">{{ evento.descripcion }}</span>
+                  @if (evento.critico) {
+                    <span class="status-badge">Crítico</span>
+                  }
+                  @if (modoEdicion() && puedeModificar()) {
+                    <div class="timeline-acciones">
+                      <app-boton-accion
+                        icono="lapiz"
+                        etiqueta="Editar"
+                        [ariaLabel]="'Editar el hecho del ' + fechaCorta(evento.fecha)"
+                        [titulo]="'Editar el hecho del ' + fechaCorta(evento.fecha)"
+                        (accion)="editarHecho(evento)"
+                      />
+                      <app-boton-accion
+                        icono="menos"
+                        etiqueta="Quitar"
+                        tono="peligro"
+                        [ariaLabel]="'Quitar el hecho del ' + fechaCorta(evento.fecha)"
+                        [titulo]="'Quitar el hecho del ' + fechaCorta(evento.fecha)"
+                        (accion)="pedirQuitarHecho(evento.id)"
+                      />
+                    </div>
+                  }
+                  @if (hechoAQuitar() === evento.id) {
+                    <div class="baja-inline timeline-confirmacion">
+                      <p class="form-hint baja-pregunta">
+                        ¿Quitar <strong>{{ evento.descripcion }}</strong> de la cronología? La baja
+                        es lógica: se conserva el histórico con autor y fecha.
+                      </p>
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="quitandoHecho()"
+                        (click)="confirmarQuitarHecho(evento.id)"
+                      >
+                        {{ quitandoHecho() ? 'Quitando…' : 'Confirmar' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="button-secondary"
+                        [disabled]="quitandoHecho()"
+                        (click)="cancelarQuitarHecho()"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ol>
+          }
+        </section>
+
+        <section
+          class="detail-section"
+          aria-labelledby="demandas-caso"
+          [style.order]="ordenDeSeccion('demandas')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('demandas')"
+        >
+          <div class="detail-section-title seccion-cabecera">
+            <button
+              type="button"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('demandas')"
+              aria-label="Mostrar u ocultar Demandas"
+              (click)="alternarSeccion('demandas')"
+            >
+              {{ estaSeccionAbierta('demandas') ? '▾' : '▸' }}
+            </button>
+            <div>
+              <h2 id="demandas-caso">Demandas ({{ filasDemandas().length }})</h2>
+              <p>Todas las demandas registradas en el caso.</p>
+            </div>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('demandas', -1)"
+                aria-label="Subir Demandas"
+                (click)="moverSeccion('demandas', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('demandas', 1)"
+                aria-label="Bajar Demandas"
+                (click)="moverSeccion('demandas', 1)"
+              >
+                ↓
+              </button>
+            </div>
+            <div class="demandas-acciones">
+              @if (puedeModificar()) {
+                <button type="button" class="button-secondary" (click)="altaDemanda()">
+                  <app-icono nombre="bandeja" [tamano]="14" />
+                  Registrar demanda
+                </button>
+              }
+              @if (filasDemandas().length > 0) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  title="Copia las demandas marcadas; sin marcas, copia todas"
+                  (click)="copiarDemandas()"
+                >
+                  <app-icono nombre="copiar" [tamano]="14" />
+                  Copiar
+                </button>
+              }
+              @if (puedeModificar()) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="demandasSeleccionadas().size === 0"
+                  (click)="pedirEliminarDemandas()"
+                >
+                  Eliminar demanda
+                </button>
+              }
+            </div>
+          </div>
+          @if (confirmandoEliminarDemandas()) {
+            <div class="baja-inline baja-confirmacion">
               <p class="form-hint baja-pregunta">
-                ¿Quitar <strong>{{ evento.descripcion }}</strong> de la cronología? La baja es
-                lógica: se conserva el histórico con autor y fecha.
+                ¿Eliminar {{ demandasSeleccionadas().size }} demanda(s)? La baja es lógica: se
+                conserva el histórico con autor y fecha.
               </p>
               <button
                 type="button"
                 class="button-primary"
-                [disabled]="quitandoHecho()"
-                (click)="confirmarQuitarHecho(evento.id)"
+                [disabled]="eliminandoDemandas()"
+                (click)="confirmarEliminarDemandas()"
               >
-                {{ quitandoHecho() ? 'Quitando…' : 'Confirmar' }}
+                {{ eliminandoDemandas() ? 'Eliminando…' : 'Confirmar' }}
               </button>
               <button
                 type="button"
                 class="button-secondary"
-                [disabled]="quitandoHecho()"
-                (click)="cancelarQuitarHecho()"
+                [disabled]="eliminandoDemandas()"
+                (click)="cancelarEliminarDemandas()"
               >
                 Cancelar
               </button>
             </div>
-            }
-          </li>
           }
-        </ol>
-        }
-      </section>
+          @if (avisoDemanda(); as aviso) {
+            <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+          }
+          @if (errorDemanda(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+          @if (filasDemandas().length === 0) {
+            <p class="empty-inline">Sin demandas registradas en el caso.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="demanda-check-col">
+                      <input
+                        type="checkbox"
+                        class="demanda-check"
+                        aria-label="Seleccionar todas las demandas"
+                        [checked]="todasDemandasSeleccionadas()"
+                        (change)="alternarTodasDemandas()"
+                      />
+                    </th>
+                    <th scope="col" [appThOrden]="'demanda'" [orden]="ordenDemandas">Demanda</th>
+                    <th scope="col" [appThOrden]="'origen'" [orden]="ordenDemandas">Origen</th>
+                    <th scope="col">Compromisos asociados</th>
+                    <th scope="col" [appThOrden]="'estado'" [orden]="ordenDemandas">
+                      Estado de atención
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (demanda of filasDemandas(); track demanda.id) {
+                    <tr>
+                      <td class="demanda-check-col">
+                        <input
+                          type="checkbox"
+                          class="demanda-check"
+                          [attr.aria-label]="
+                            'Seleccionar la demanda: ' + referenciaDemanda(demanda)
+                          "
+                          [checked]="demandasSeleccionadas().has(demanda.id)"
+                          (change)="alternarDemanda(demanda.id)"
+                        />
+                      </td>
+                      <td class="celda-larga">
+                        <div
+                          class="demanda-texto"
+                          [attr.title]="demanda.descripcion || demanda.problema || null"
+                        >
+                          {{ demanda.descripcion || demanda.problema || '—' }}
+                        </div>
+                        @if (puedeModificar() && modoEdicion()) {
+                          <button
+                            type="button"
+                            class="button-secondary timeline-edit"
+                            [attr.aria-label]="'Editar la demanda: ' + referenciaDemanda(demanda)"
+                            (click)="editarDemanda(demanda)"
+                          >
+                            Editar
+                          </button>
+                        }
+                      </td>
+                      <td class="celda-larga">
+                        @if (demanda.documentoOrigenCodigo; as codigoOrigen) {
+                          <a
+                            [routerLink]="['/documentos']"
+                            [queryParams]="{ q: codigoOrigen }"
+                            [attr.title]="demanda.documentoOrigenTitulo || null"
+                            [attr.aria-label]="etiquetaDocumentoOrigen(demanda)"
+                          >
+                            {{ codigoOrigen }}
+                          </a>
+                          @if (demanda.documentoOrigenTitulo) {
+                            <span class="detail-hint">{{ demanda.documentoOrigenTitulo }}</span>
+                          }
+                        } @else {
+                          <span aria-hidden="true">—</span>
+                        }
+                      </td>
+                      <td class="celda-larga">
+                        @for (compromiso of compromisosDeDemanda(demanda.id); track compromiso.id) {
+                          <a
+                            class="table-link"
+                            [routerLink]="['/compromisos']"
+                            [queryParams]="{ q: compromiso.codigo }"
+                            [attr.title]="
+                              'Abrir ' + compromiso.codigo + ' en la lista de compromisos'
+                            "
+                          >
+                            {{ compromiso.codigo }}
+                          </a>
+                          @if (!$last) {
+                            <span aria-hidden="true">, </span>
+                          }
+                        } @empty {
+                          <span aria-hidden="true">—</span>
+                        }
+                      </td>
+                      <td>{{ demanda.estado || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
 
-      <section class="detail-section" aria-labelledby="demandas-caso">
-        <div class="detail-section-title">
-          <div>
-            <h2 id="demandas-caso">Demandas ({{ filasDemandas().length }})</h2>
-            <p>Todas las demandas registradas en el caso.</p>
-          </div>
-          <div class="demandas-acciones">
-            @if (puedeModificar()) {
-            <button type="button" class="button-secondary" (click)="altaDemanda()">
-              <app-icono nombre="bandeja" [tamano]="14" />
-              Registrar demanda
-            </button>
-            } @if (filasDemandas().length > 0) {
+        <section
+          class="detail-section"
+          aria-labelledby="compromisos-caso"
+          [style.order]="ordenDeSeccion('compromisos')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('compromisos')"
+        >
+          <div class="detail-section-title seccion-cabecera">
             <button
               type="button"
-              class="button-secondary"
-              title="Copia las demandas marcadas; sin marcas, copia todas"
-              (click)="copiarDemandas()"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('compromisos')"
+              aria-label="Mostrar u ocultar Acuerdos y compromisos"
+              (click)="alternarSeccion('compromisos')"
             >
-              <app-icono nombre="copiar" [tamano]="14" />
-              Copiar
+              {{ estaSeccionAbierta('compromisos') ? '▾' : '▸' }}
             </button>
-            } @if (puedeModificar()) {
+            <h2 id="compromisos-caso">Acuerdos y compromisos ({{ d.compromisos.length }})</h2>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('compromisos', -1)"
+                aria-label="Subir Acuerdos y compromisos"
+                (click)="moverSeccion('compromisos', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('compromisos', 1)"
+                aria-label="Bajar Acuerdos y compromisos"
+                (click)="moverSeccion('compromisos', 1)"
+              >
+                ↓
+              </button>
+            </div>
+          </div>
+          @if (d.compromisos.length === 0) {
+            <p class="empty-inline">Sin acuerdos y compromisos registrados.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [appThOrden]="'codigo'" [orden]="ordenCompromisos">Código</th>
+                    <th scope="col" [appThOrden]="'compromiso'" [orden]="ordenCompromisos">
+                      Compromiso
+                    </th>
+                    <th scope="col" [appThOrden]="'clasificacion'" [orden]="ordenCompromisos">
+                      Clasificación
+                    </th>
+                    <th scope="col" [appThOrden]="'estado'" [orden]="ordenCompromisos">Estado</th>
+                    <th scope="col" [appThOrden]="'unidad'" [orden]="ordenCompromisos">Unidad</th>
+                    <th scope="col" [appThOrden]="'vencimiento'" [orden]="ordenCompromisos">
+                      Vencimiento
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (compromiso of filasCompromisos(); track compromiso.id) {
+                    <tr>
+                      <td>
+                        <strong>{{ compromiso.codigo }}</strong>
+                      </td>
+                      <td class="celda-larga">{{ compromiso.accion }}</td>
+                      <td>
+                        <span class="status-badge">{{
+                          clasificacionAlcanceTexto(compromiso.clasificacionAlcance)
+                        }}</span>
+                        <span class="status-badge">
+                          Carácter: {{ formalVerbalTexto(compromiso.formalVerbal) }}
+                        </span>
+                        @if (compromiso.asumidoMinistro) {
+                          <span class="status-badge">Asumido por el Señor Ministro</span>
+                        }
+                      </td>
+                      <td>{{ compromiso.estado || '—' }}</td>
+                      <td>{{ compromiso.unidad || '—' }}</td>
+                      <td>
+                        {{ fechaTexto(compromiso.vencimiento) }}
+                        @if (compromiso.origenVencimiento === 'hito') {
+                          <small class="detail-hint">Derivado del próximo hito</small>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <section class="detail-section" aria-labelledby="alertas-caso">
+          <h2 id="alertas-caso">Alertas vinculadas ({{ d.alertas.length }})</h2>
+          @if (d.alertas.length === 0) {
+            <p class="empty-inline">Sin alertas registradas.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [appThOrden]="'codigo'" [orden]="ordenAlertas">Alerta</th>
+                    <th scope="col" [appThOrden]="'fecha'" [orden]="ordenAlertas">Fecha</th>
+                    <th scope="col">Enlace</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (alerta of filasAlertas(); track alerta.id) {
+                    <tr class="alerta-fila" (click)="abrirAlerta(alerta)">
+                      <td>
+                        <div class="alerta-celda">
+                          <div class="alerta-celda-linea">
+                            <strong>{{ alerta.codigo || 'Sin código' }}</strong>
+                            @if (alerta.anulada) {
+                              <span class="status-badge state-dismissed">Anulada</span>
+                            }
+                          </div>
+                          @if (alerta.titulo) {
+                            <span class="alerta-celda-titulo" [title]="alerta.titulo">{{
+                              alerta.titulo
+                            }}</span>
+                          }
+                        </div>
+                      </td>
+                      <td>{{ fechaTexto(alerta.fechaReporte) }}</td>
+                      <td>
+                        <button
+                          type="button"
+                          class="link-button"
+                          [attr.aria-label]="'Abrir la alerta ' + alerta.codigo"
+                          (click)="$event.stopPropagation(); abrirAlerta(alerta)"
+                        >
+                          Ver alerta
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <section
+          class="detail-section"
+          aria-labelledby="documentos-caso"
+          [style.order]="ordenDeSeccion('documentos')"
+          [class.seccion-colapsada]="!estaSeccionAbierta('documentos')"
+        >
+          <div class="detail-section-title seccion-cabecera">
             <button
               type="button"
-              class="button-secondary"
-              [disabled]="demandasSeleccionadas().size === 0"
-              (click)="pedirEliminarDemandas()"
+              class="seccion-toggle"
+              [attr.aria-expanded]="estaSeccionAbierta('documentos')"
+              aria-label="Mostrar u ocultar Documentos"
+              (click)="alternarSeccion('documentos')"
             >
-              Eliminar demanda
+              {{ estaSeccionAbierta('documentos') ? '▾' : '▸' }}
             </button>
-            }
+            <h2 id="documentos-caso">Documentos ({{ d.documentos.length }})</h2>
+            <div class="seccion-orden">
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('documentos', -1)"
+                aria-label="Subir Documentos"
+                (click)="moverSeccion('documentos', -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="seccion-orden-btn"
+                [disabled]="!puedeMoverSeccion('documentos', 1)"
+                aria-label="Bajar Documentos"
+                (click)="moverSeccion('documentos', 1)"
+              >
+                ↓
+              </button>
+            </div>
           </div>
-        </div>
-        @if (confirmandoEliminarDemandas()) {
-        <div class="baja-inline baja-confirmacion">
-          <p class="form-hint baja-pregunta">
-            ¿Eliminar {{ demandasSeleccionadas().size }} demanda(s)? La baja es lógica: se conserva
-            el histórico con autor y fecha.
-          </p>
-          <button
-            type="button"
-            class="button-primary"
-            [disabled]="eliminandoDemandas()"
-            (click)="confirmarEliminarDemandas()"
-          >
-            {{ eliminandoDemandas() ? 'Eliminando…' : 'Confirmar' }}
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="eliminandoDemandas()"
-            (click)="cancelarEliminarDemandas()"
-          >
-            Cancelar
-          </button>
-        </div>
-        } @if (avisoDemanda(); as aviso) {
-        <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-        } @if (errorDemanda(); as error) {
-        <p class="form-error" role="alert">{{ error }}</p>
-        } @if (filasDemandas().length === 0) {
-        <p class="empty-inline">Sin demandas registradas en el caso.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" class="demanda-check-col">
-                  <input
-                    type="checkbox"
-                    class="demanda-check"
-                    aria-label="Seleccionar todas las demandas"
-                    [checked]="todasDemandasSeleccionadas()"
-                    (change)="alternarTodasDemandas()"
-                  />
-                </th>
-                <th scope="col" [appThOrden]="'demanda'" [orden]="ordenDemandas">Demanda</th>
-                <th scope="col" [appThOrden]="'origen'" [orden]="ordenDemandas">Origen</th>
-                <th scope="col">Compromisos asociados</th>
-                <th scope="col" [appThOrden]="'estado'" [orden]="ordenDemandas">
-                  Estado de atención
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (demanda of filasDemandas(); track demanda.id) {
-              <tr>
-                <td class="demanda-check-col">
-                  <input
-                    type="checkbox"
-                    class="demanda-check"
-                    [attr.aria-label]="'Seleccionar la demanda: ' + referenciaDemanda(demanda)"
-                    [checked]="demandasSeleccionadas().has(demanda.id)"
-                    (change)="alternarDemanda(demanda.id)"
-                  />
-                </td>
-                <td class="celda-larga">
-                  <div
-                    class="demanda-texto"
-                    [attr.title]="demanda.descripcion || demanda.problema || null"
-                  >
-                    {{ demanda.descripcion || demanda.problema || '—' }}
-                  </div>
-                  @if (puedeModificar() && modoEdicion()) {
-                  <button
-                    type="button"
-                    class="button-secondary timeline-edit"
-                    [attr.aria-label]="'Editar la demanda: ' + referenciaDemanda(demanda)"
-                    (click)="editarDemanda(demanda)"
-                  >
-                    Editar
-                  </button>
+          @if (d.documentos.length === 0) {
+            <p class="empty-inline">Sin documentos registrados.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [appThOrden]="'codigo'" [orden]="ordenDocumentos">Código</th>
+                    <th scope="col" [appThOrden]="'titulo'" [orden]="ordenDocumentos">Título</th>
+                    <th scope="col" [appThOrden]="'tipo'" [orden]="ordenDocumentos">Tipo</th>
+                    <th scope="col" [appThOrden]="'fecha'" [orden]="ordenDocumentos">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (documento of filasDocumentos(); track documento.id) {
+                    <tr>
+                      <td>
+                        <strong>{{ documento.codigo || 'Sin código' }}</strong>
+                      </td>
+                      <td class="celda-larga">{{ documento.titulo }}</td>
+                      <td>{{ documento.tipoNombre || documento.tipo || '—' }}</td>
+                      <td>{{ fechaTexto(documento.fecha) }}</td>
+                    </tr>
                   }
-                </td>
-                <td class="celda-larga">
-                  @if (demanda.documentoOrigenCodigo; as codigoOrigen) {
-                  <a
-                    [routerLink]="['/documentos']"
-                    [queryParams]="{ q: codigoOrigen }"
-                    [attr.title]="demanda.documentoOrigenTitulo || null"
-                    [attr.aria-label]="etiquetaDocumentoOrigen(demanda)"
-                  >
-                    {{ codigoOrigen }}
-                  </a>
-                  @if (demanda.documentoOrigenTitulo) {
-                  <span class="detail-hint">{{ demanda.documentoOrigenTitulo }}</span>
-                  } } @else {
-                  <span aria-hidden="true">—</span>
-                  }
-                </td>
-                <td class="celda-larga">
-                  @for (compromiso of compromisosDeDemanda(demanda.id); track compromiso.id) {
-                  <a
-                    class="table-link"
-                    [routerLink]="['/compromisos']"
-                    [queryParams]="{ q: compromiso.codigo }"
-                    [attr.title]="'Abrir ' + compromiso.codigo + ' en la lista de compromisos'"
-                  >
-                    {{ compromiso.codigo }}
-                  </a>
-                  @if (!$last) {<span aria-hidden="true">, </span>} } @empty {
-                  <span aria-hidden="true">—</span>
-                  }
-                </td>
-                <td>{{ demanda.estado || '—' }}</td>
-              </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        }
-      </section>
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
 
-      <section class="detail-section" aria-labelledby="compromisos-caso">
-        <h2 id="compromisos-caso">Acuerdos y compromisos ({{ d.compromisos.length }})</h2>
-        @if (d.compromisos.length === 0) {
-        <p class="empty-inline">Sin acuerdos y compromisos registrados.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" [appThOrden]="'codigo'" [orden]="ordenCompromisos">Código</th>
-                <th scope="col" [appThOrden]="'compromiso'" [orden]="ordenCompromisos">
-                  Compromiso
-                </th>
-                <th scope="col" [appThOrden]="'clasificacion'" [orden]="ordenCompromisos">
-                  Clasificación
-                </th>
-                <th scope="col" [appThOrden]="'estado'" [orden]="ordenCompromisos">Estado</th>
-                <th scope="col" [appThOrden]="'unidad'" [orden]="ordenCompromisos">Unidad</th>
-                <th scope="col" [appThOrden]="'vencimiento'" [orden]="ordenCompromisos">
-                  Vencimiento
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (compromiso of filasCompromisos(); track compromiso.id) {
-              <tr>
-                <td>
-                  <strong>{{ compromiso.codigo }}</strong>
-                </td>
-                <td class="celda-larga">{{ compromiso.accion }}</td>
-                <td>
-                  <span class="status-badge"
-                    >{{ clasificacionAlcanceTexto(compromiso.clasificacionAlcance) }}</span
-                  >
-                  <span class="status-badge">
-                    Carácter: {{ formalVerbalTexto(compromiso.formalVerbal) }}
-                  </span>
-                  @if (compromiso.asumidoMinistro) {
-                  <span class="status-badge">Asumido por el Señor Ministro</span>
+        <section class="detail-section" aria-labelledby="historial-caso">
+          <h2 id="historial-caso">Historial / Auditoría ({{ d.historial.length }})</h2>
+          @if (d.historial.length === 0) {
+            <p class="empty-inline">Sin historial de estados registrado.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [appThOrden]="'estado'" [orden]="ordenHistorial">Estado</th>
+                    <th scope="col" [appThOrden]="'desde'" [orden]="ordenHistorial">Desde</th>
+                    <th scope="col" [appThOrden]="'hasta'" [orden]="ordenHistorial">Hasta</th>
+                    <th scope="col" [appThOrden]="'motivo'" [orden]="ordenHistorial">Motivo</th>
+                    <th scope="col" [appThOrden]="'usuario'" [orden]="ordenHistorial">Usuario</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (tramo of filasHistorial(); track tramo.id) {
+                    <tr>
+                      <td>{{ tramo.estado || '—' }}</td>
+                      <td>{{ fechaTexto(tramo.desde) }}</td>
+                      <td>{{ fechaTexto(tramo.hasta) }}</td>
+                      <td class="celda-larga">{{ tramo.motivo || '—' }}</td>
+                      <td>{{ tramo.usuario || '—' }}</td>
+                    </tr>
                   }
-                </td>
-                <td>{{ compromiso.estado || '—' }}</td>
-                <td>{{ compromiso.unidad || '—' }}</td>
-                <td>
-                  {{ fechaTexto(compromiso.vencimiento) }} @if (compromiso.origenVencimiento ===
-                  'hito') {
-                  <small class="detail-hint">Derivado del próximo hito</small>
-                  }
-                </td>
-              </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        }
-      </section>
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      </div>
 
-      <section class="detail-section" aria-labelledby="alertas-caso">
-        <h2 id="alertas-caso">Alertas vinculadas ({{ d.alertas.length }})</h2>
-        @if (d.alertas.length === 0) {
-        <p class="empty-inline">Sin alertas registradas.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" [appThOrden]="'codigo'" [orden]="ordenAlertas">Alerta</th>
-                <th scope="col" [appThOrden]="'fecha'" [orden]="ordenAlertas">Fecha</th>
-                <th scope="col">Enlace</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (alerta of filasAlertas(); track alerta.id) {
-              <tr class="alerta-fila" (click)="abrirAlerta(alerta)">
-                <td>
-                  <div class="alerta-celda">
-                    <div class="alerta-celda-linea">
-                      <strong>{{ alerta.codigo || 'Sin código' }}</strong>
-                      @if (alerta.anulada) {
-                      <span class="status-badge state-dismissed">Anulada</span>
-                      }
-                    </div>
-                    @if (alerta.titulo) {
-                    <span class="alerta-celda-titulo" [title]="alerta.titulo"
-                      >{{ alerta.titulo }}</span
-                    >
-                    }
-                  </div>
-                </td>
-                <td>{{ fechaTexto(alerta.fechaReporte) }}</td>
-                <td>
-                  <button
-                    type="button"
-                    class="link-button"
-                    [attr.aria-label]="'Abrir la alerta ' + alerta.codigo"
-                    (click)="$event.stopPropagation(); abrirAlerta(alerta)"
-                  >
-                    Ver alerta
-                  </button>
-                </td>
-              </tr>
+      <aside class="ficha-lateral" aria-label="Expediente del caso">
+        <app-riel-relaciones [enlaces]="enlacesRiel()" />
+        <section class="canva-riel" aria-labelledby="analisis-caso">
+          <h2 id="analisis-caso" class="canva-titulo">📊 Análisis de caso (Canva)</h2>
+          @if (editandoCanva()) {
+            <form class="canva-editor" (submit)="guardarCanva($event)">
+              <input
+                type="text"
+                [value]="borradorCanva()"
+                placeholder="www.canva.com/design/…"
+                aria-label="URL del tablero de Canva"
+                (input)="alEscribirCanva($event)"
+              />
+              <button
+                type="submit"
+                class="button-primary"
+                [disabled]="!borradorCanva().trim() || guardandoCanva()"
+              >
+                Guardar
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoCanva()"
+                (click)="cancelarCanva()"
+              >
+                Cancelar
+              </button>
+            </form>
+          } @else if (d.caso.enlaceAnalisis; as enlace) {
+            <div class="canva-fila">
+              <a class="canva-enlace" [href]="enlace" target="_blank" rel="noopener noreferrer">
+                <app-icono nombre="ojo" [tamano]="14" />
+                Abrir tablero
+              </a>
+              @if (puedeModificar() && modoEdicion()) {
+                <button
+                  type="button"
+                  class="canva-editar"
+                  aria-label="Editar el enlace del tablero de Canva"
+                  (click)="abrirCanva()"
+                >
+                  <app-icono nombre="lapiz" [tamano]="13" />
+                  Editar
+                </button>
               }
-            </tbody>
-          </table>
-        </div>
-        }
-      </section>
-
-      <section class="detail-section" aria-labelledby="documentos-caso">
-        <h2 id="documentos-caso">Documentos ({{ d.documentos.length }})</h2>
-        @if (d.documentos.length === 0) {
-        <p class="empty-inline">Sin documentos registrados.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" [appThOrden]="'codigo'" [orden]="ordenDocumentos">Código</th>
-                <th scope="col" [appThOrden]="'titulo'" [orden]="ordenDocumentos">Título</th>
-                <th scope="col" [appThOrden]="'tipo'" [orden]="ordenDocumentos">Tipo</th>
-                <th scope="col" [appThOrden]="'fecha'" [orden]="ordenDocumentos">Fecha</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (documento of filasDocumentos(); track documento.id) {
-              <tr>
-                <td>
-                  <strong>{{ documento.codigo || 'Sin código' }}</strong>
-                </td>
-                <td class="celda-larga">{{ documento.titulo }}</td>
-                <td>{{ documento.tipoNombre || documento.tipo || '—' }}</td>
-                <td>{{ fechaTexto(documento.fecha) }}</td>
-              </tr>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="canva-vacio"
+              [disabled]="!puedeModificar() || !modoEdicion()"
+              (click)="abrirCanva()"
+            >
+              <span class="canva-vacio-texto">Vacío</span>
+              @if (puedeModificar() && modoEdicion()) {
+                <span class="canva-mas" aria-hidden="true">＋</span>
               }
-            </tbody>
-          </table>
-        </div>
-        }
-      </section>
-
-      <section class="detail-section" aria-labelledby="historial-caso">
-        <h2 id="historial-caso">Historial / Auditoría ({{ d.historial.length }})</h2>
-        @if (d.historial.length === 0) {
-        <p class="empty-inline">Sin historial de estados registrado.</p>
-        } @else {
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col" [appThOrden]="'estado'" [orden]="ordenHistorial">Estado</th>
-                <th scope="col" [appThOrden]="'desde'" [orden]="ordenHistorial">Desde</th>
-                <th scope="col" [appThOrden]="'hasta'" [orden]="ordenHistorial">Hasta</th>
-                <th scope="col" [appThOrden]="'motivo'" [orden]="ordenHistorial">Motivo</th>
-                <th scope="col" [appThOrden]="'usuario'" [orden]="ordenHistorial">Usuario</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (tramo of filasHistorial(); track tramo.id) {
-              <tr>
-                <td>{{ tramo.estado || '—' }}</td>
-                <td>{{ fechaTexto(tramo.desde) }}</td>
-                <td>{{ fechaTexto(tramo.hasta) }}</td>
-                <td class="celda-larga">{{ tramo.motivo || '—' }}</td>
-                <td>{{ tramo.usuario || '—' }}</td>
-              </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        }
-      </section>
+            </button>
+          }
+          @if (errorCanva(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+        </section>
+      </aside>
     </div>
 
-    <aside class="ficha-lateral" aria-label="Expediente del caso">
-      <app-riel-relaciones [enlaces]="enlacesRiel()" />
-      <section class="canva-riel" aria-labelledby="analisis-caso">
-        <h2 id="analisis-caso" class="canva-titulo">📊 Análisis de caso (Canva)</h2>
-        @if (editandoCanva()) {
-        <form class="canva-editor" (submit)="guardarCanva($event)">
-          <input
-            type="text"
-            [value]="borradorCanva()"
-            placeholder="www.canva.com/design/…"
-            aria-label="URL del tablero de Canva"
-            (input)="alEscribirCanva($event)"
-          />
-          <button
-            type="submit"
-            class="button-primary"
-            [disabled]="!borradorCanva().trim() || guardandoCanva()"
-          >
-            Guardar
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="guardandoCanva()"
-            (click)="cancelarCanva()"
-          >
-            Cancelar
-          </button>
-        </form>
-        } @else if (d.caso.enlaceAnalisis; as enlace) {
-        <div class="canva-fila">
-          <a class="canva-enlace" [href]="enlace" target="_blank" rel="noopener noreferrer">
-            <app-icono nombre="ojo" [tamano]="14" />
-            Abrir tablero
-          </a>
-          @if (puedeModificar() && modoEdicion()) {
-          <button
-            type="button"
-            class="canva-editar"
-            aria-label="Editar el enlace del tablero de Canva"
-            (click)="abrirCanva()"
-          >
-            <app-icono nombre="lapiz" [tamano]="13" />
-            Editar
-          </button>
-          }
-        </div>
-        } @else {
-        <button
-          type="button"
-          class="canva-vacio"
-          [disabled]="!puedeModificar() || !modoEdicion()"
-          (click)="abrirCanva()"
-        >
-          <span class="canva-vacio-texto">Vacío</span>
-          @if (puedeModificar() && modoEdicion()) {
-          <span class="canva-mas" aria-hidden="true">＋</span>
-          }
-        </button>
-        } @if (errorCanva(); as error) {
-        <p class="form-error" role="alert">{{ error }}</p>
-        }
-      </section>
-    </aside>
-  </div>
-
-  @if (panelHechoAbierto()) {
-  <app-evento-panel
-    [evento]="eventoEditado()"
-    [tipos]="tiposHecho()"
-    [cargandoTipos]="cargandoTipos()"
-    [codigoCaso]="d.caso.codigo"
-    [puedeModificar]="puedeModificar()"
-    [guardando]="guardandoEvento()"
-    [errorGuardado]="errorEvento()"
-    (cerrar)="cerrarPanelHecho()"
-    (guardar)="guardarHecho($event)"
-  />
-  } @if (panelDemandaAbierto()) {
-  <app-demanda-panel
-    [demanda]="demandaEditada()"
-    [codigoCaso]="d.caso.codigo"
-    [organizaciones]="organizacionesDelCaso()"
-    [tematicas]="tematicasDemanda()"
-    [cargandoTematicas]="cargandoTematicasDemanda()"
-    [puedeModificar]="puedeModificar()"
-    [guardando]="guardandoDemanda()"
-    [errorGuardado]="errorDemanda()"
-    (cerrar)="cerrarPanelDemanda()"
-    (guardar)="guardarDemanda($event)"
-  />
-  } @if (panelVincularAbierto()) {
-  <app-vincular-actor
-    [codigoCaso]="d.caso.codigo"
-    [vinculo]="actoresVinculo()?.vinculo ?? null"
-    [vinculados]="idsActoresVinculados()"
-    [guardando]="guardandoVinculo()"
-    [errorEnvio]="errorVinculo()"
-    (cerrar)="cerrarVincularActor()"
-    (guardar)="guardarVincularActor($event)"
-  />
-  } @if (panelAnulacion(); as modoAnulacion) {
-  <app-anular-panel
-    [modo]="modoAnulacion"
-    entidad="caso"
-    [codigo]="d.caso.codigo"
-    [cascada]="true"
-    detalleCascada="sus alertas, su cronología, sus demandas, sus compromisos (con sus hitos) y sus documentos"
-    [enviando]="enviandoAnulacion()"
-    [errorEnvio]="errorAnulacion()"
-    [puedeConfirmar]="puedeAnular()"
-    (cerrar)="cerrarPanelAnulacion()"
-    (hecho)="confirmarAnulacion($event)"
-  />
-  } @if (panelAlertaAbierto()) {
-  <app-alerta-panel
-    [alerta]="alertaPanel()"
-    [cargando]="cargandoAlerta()"
-    [errorCarga]="errorAlerta()"
-    [soloLectura]="true"
-    (cerrar)="cerrarPanelAlerta()"
-    (reintentar)="recargarAlerta()"
-  />
-  } }
+    @if (panelHechoAbierto()) {
+      <app-evento-panel
+        [evento]="eventoEditado()"
+        [tipos]="tiposHecho()"
+        [cargandoTipos]="cargandoTipos()"
+        [codigoCaso]="d.caso.codigo"
+        [puedeModificar]="puedeModificar()"
+        [guardando]="guardandoEvento()"
+        [errorGuardado]="errorEvento()"
+        (cerrar)="cerrarPanelHecho()"
+        (guardar)="guardarHecho($event)"
+      />
+    }
+    @if (panelDemandaAbierto()) {
+      <app-demanda-panel
+        [demanda]="demandaEditada()"
+        [codigoCaso]="d.caso.codigo"
+        [organizaciones]="organizacionesDelCaso()"
+        [tematicas]="tematicasDemanda()"
+        [cargandoTematicas]="cargandoTematicasDemanda()"
+        [puedeModificar]="puedeModificar()"
+        [guardando]="guardandoDemanda()"
+        [errorGuardado]="errorDemanda()"
+        (cerrar)="cerrarPanelDemanda()"
+        (guardar)="guardarDemanda($event)"
+      />
+    }
+    @if (panelVincularAbierto()) {
+      <app-vincular-actor
+        [codigoCaso]="d.caso.codigo"
+        [regionCaso]="d.caso.region || ''"
+        [vinculo]="actoresVinculo()?.vinculo ?? null"
+        [vinculados]="idsActoresVinculados()"
+        [guardando]="guardandoVinculo()"
+        [errorEnvio]="errorVinculo()"
+        (cerrar)="cerrarVincularActor()"
+        (guardar)="guardarVincularActor($event)"
+      />
+    }
+    @if (panelAnulacion(); as modoAnulacion) {
+      <app-anular-panel
+        [modo]="modoAnulacion"
+        entidad="caso"
+        [codigo]="d.caso.codigo"
+        [cascada]="true"
+        detalleCascada="sus alertas, su cronología, sus demandas, sus compromisos (con sus hitos) y sus documentos"
+        [enviando]="enviandoAnulacion()"
+        [errorEnvio]="errorAnulacion()"
+        [puedeConfirmar]="puedeAnular()"
+        (cerrar)="cerrarPanelAnulacion()"
+        (hecho)="confirmarAnulacion($event)"
+      />
+    }
+    @if (panelAlertaAbierto()) {
+      <app-alerta-panel
+        [alerta]="alertaPanel()"
+        [cargando]="cargandoAlerta()"
+        [errorCarga]="errorAlerta()"
+        [soloLectura]="true"
+        (cerrar)="cerrarPanelAlerta()"
+        (reintentar)="recargarAlerta()"
+      />
+    }
+    @if (panelExtraccionAbierto()) {
+      <app-extraccion-ia
+        [documentos]="d.documentos"
+        [codigoCaso]="d.caso.codigo"
+        (cerrar)="cerrarExtraccion()"
+      />
+    }
+  }
 </section>

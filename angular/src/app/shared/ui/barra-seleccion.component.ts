@@ -12,7 +12,7 @@ import { AnulacionLoteService, type EntidadAnulableLote } from '../../core/http/
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { AnularPanelComponent, type ResultadoAnulacion } from './anular-panel.component';
-import { ExportarMenuComponent } from './exportar-menu.component';
+import { ExportarMenuComponent, type DescargaExtra } from './exportar-menu.component';
 import { IconoComponent } from './icono.component';
 
 /** Nombre legible de cada entidad, para el título del panel. */
@@ -57,6 +57,8 @@ const NOMBRES: Record<EntidadAnulableLote, string> = {
       <app-exportar-menu
         [entidad]="entidad()"
         [consulta]="consulta()"
+        [extras]="extras()"
+        [permiteDatosContacto]="entidad() === 'actores' || entidad() === 'organizaciones'"
         [ids]="idsSeleccionados()"
         [etiqueta]="etiquetaExportar()"
         (fallo)="fallo.emit($event)"
@@ -111,6 +113,7 @@ export class BarraSeleccionComponent {
   /** Entidad anulable; `null` deja la barra sin acción de borrado. */
   readonly anulable = input<EntidadAnulableLote | null>(null);
   readonly consulta = input<Record<string, string> | null>(null);
+  readonly extras = input<readonly DescargaExtra[]>([]);
   readonly cantidad = input(0);
   readonly idsSeleccionados = input<readonly string[]>([]);
   /** Un caso arrastra sus dependencias al anularse. */

@@ -145,6 +145,21 @@ export class CapacidadesService {
   readonly puedeEliminar = computed(() => this.roles().some((rol) => ANULAN.has(rol)));
 
   /**
+   * Sólo el sectorista OAIPCS escribe el estado de los hitos. El administrador
+   * administra catálogos maestros y no edita estados de hitos.
+   */
+  readonly puedeEscribirHitos = computed(() => this.roles().includes(ROL.sectorista));
+
+  /**
+   * El área técnica (punto focal) puede adjuntar archivos al compromiso sin
+   * editar el estado de sus hitos. En la matriz de roles actual ese perfil
+   * corresponde a `consulta_lectura`; los roles con escritura también adjuntan.
+   */
+  readonly puedeAdjuntarCompromiso = computed(
+    () => this.puedeEditar() || this.roles().includes(ROL.consultaLectura),
+  );
+
+  /**
    * Anulación de alertas: la matriz de roles se la niega a `direccion_oaipcs`
    * (`puede_eliminar = false`), pero la baja de una alerta es una acción de su
    * flujo y la base la admite desde la migración 78 (`core.exigir_anulacion` con

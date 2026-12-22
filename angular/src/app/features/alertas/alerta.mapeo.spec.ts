@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   PASO_APROBACION_DEFINITIVA,
   aAlerta,
+  aCuotaWhatsapp,
   accionesDeFlujo,
   actorSinTelefono,
   aristaPermitida,
@@ -11,6 +12,7 @@ import {
   hechosComoLineas,
   partirHecho,
   plantillaWhatsapp,
+  puedeDifundirAlerta,
   type Alerta,
 } from './alerta.mapeo';
 
@@ -171,6 +173,7 @@ describe('plantillaWhatsapp', () => {
       prioridad: null,
       plazoHoras: null,
       grave: false,
+      priorizado: false,
       nivel: 'Inmediato',
       nivelCodigo: '1',
       pasoActual: 1,
@@ -469,6 +472,47 @@ describe('hechosComoLineas', () => {
   it('pasa la fecha de reporte a cada línea', () => {
     const lineas = hechosComoLineas('09.02 - Operativo\n10.02 - Reunión', '2026-02-10');
     expect(lineas.map((linea) => linea.fecha)).toEqual(['2026-02-09', '2026-02-10']);
+  });
+});
+
+describe('prioridad y difusión de la alerta', () => {
+  it('marca como priorizada una alerta con riesgo Alto', () => {
+    const alerta = aAlerta({ riesgo: 'Alto', prioridad: 'Crítica inmediata' });
+    expect(alerta.prioridad).toBe('Crítica inmediata');
+    expect(alerta.priorizado).toBe(true);
+  });
+
+  it('no marca priorizada una alerta de riesgo Bajo sin prioridad crítica', () => {
+    const alerta = aAlerta({ riesgo: 'Bajo', prioridad: 'Seguimiento' });
+    expect(alerta.prioridad).toBe('Seguimiento');
+    expect(alerta.priorizado).toBe(false);
+  });
+
+  it('sólo permite difundir con aprobación de la Dirección o alerta atendida', () => {
+    const base = aAlerta({ riesgo: 'Bajo' });
+    expect(puedeDifundirAlerta(base)).toBe(false);
+    expect(puedeDifundirAlerta({ ...base, aprobadaPor: 'Dirección OAIPCS' })).toBe(true);
+    expect(puedeDifundirAlerta({ ...base, estado: 'Atendida' })).toBe(true);
+  });
+
+  it('lee la cuota de mensajería instantánea', () => {
+    expect(
+      aCuotaWhatsapp({
+        habilitado: false,
+        tope: 10,
+        usado: 10,
+        restante: 0,
+        periodo: '2026-12',
+        motivo: 'Tope alcanzado',
+      }),
+    ).toEqual({
+      habilitado: false,
+      tope: 10,
+      usado: 10,
+      restante: 0,
+      periodo: '2026-12',
+      motivo: 'Tope alcanzado',
+    });
   });
 });
 

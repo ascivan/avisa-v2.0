@@ -342,7 +342,7 @@
             entidadTipo="compromiso"
             [entidadId]="cabecera().id"
             titulo="Adjuntos del compromiso"
-            [editable]="puedeModificar()"
+            [editable]="puedeAdjuntarCompromiso()"
           />
         </section>
       }
@@ -779,7 +779,7 @@
                     <span class="hito-campo-etiqueta">Estado</span>
                     <select
                       class="form-select hito-select"
-                      [disabled]="!puedeModificar() || hitoCambiando() === hito.id"
+                      [disabled]="!puedeEscribirHitos() || hitoCambiando() === hito.id"
                       (change)="cambiarEstadoHito(hito, $event)"
                     >
                       @for (estado of estadosHitoCuatro; track estado) {
@@ -822,7 +822,7 @@
             </ul>
           }
 
-          @if (puedeModificar()) {
+          @if (puedeEscribirHitos()) {
             <div class="panel-hito-form">
               <h4>Nuevo hito</h4>
               <div class="form-field">

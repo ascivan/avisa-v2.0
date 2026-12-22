@@ -19,6 +19,7 @@
         entidad="compromisos"
         anulable="compromisos"
         [consulta]="filtrosExportacion()"
+        [extras]="extrasExportacion()"
         [cantidad]="seleccion.cantidad()"
         [idsSeleccionados]="seleccion.lista()"
         (anulado)="alAnularLote($event)"
@@ -27,6 +28,33 @@
       }
     </div>
   </header>
+
+  @if (!verPapelera() && !vistaMatriz() && !vistaEstadisticas()) {
+  <div class="reality-strip" role="group" aria-label="Resumen de compromisos">
+    <div class="resumen-metrica">
+      <span class="resumen-etiqueta">
+        Establecidos
+        <app-glosario termino="establecidos" />
+      </span>
+      <b>{{ resumen()?.establecidos ?? 0 }}</b>
+      <small>Total de compromisos establecidos</small>
+    </div>
+    <div class="resumen-metrica">
+      <span class="resumen-etiqueta">
+        Vigentes
+        <app-glosario termino="vigentes" />
+      </span>
+      <b>{{ resumenVigentes().total }}</b>
+      <span class="resumen-barra" aria-hidden="true">
+        <i class="pendientes" [style.width.%]="resumenVigentes().porcentajePendientes"></i>
+        <i class="vencidos" [style.width.%]="resumenVigentes().porcentajeVencidos"></i>
+      </span>
+      <small>
+        Pendientes {{ resumenVigentes().pendientes }} · Vencidos {{ resumenVigentes().vencidos }}
+      </small>
+    </div>
+  </div>
+  }
 
   @if (exportarError(); as mensaje) {
   <p class="form-error" role="alert">{{ mensaje }}</p>
@@ -155,7 +183,7 @@
     } @if (!verPapelera()) {
     <div class="segmented" role="group" aria-label="Vista de compromisos">
       <button type="button" [attr.aria-pressed]="modo() === 'tabla'" (click)="cambiarModo('tabla')">
-        Tabla
+        Lista
       </button>
       <button
         type="button"
@@ -184,7 +212,7 @@
         [attr.aria-pressed]="modo() === 'estadisticas'"
         (click)="cambiarModo('estadisticas')"
       >
-        Estadísticas
+        Indicadores
       </button>
     </div>
     }

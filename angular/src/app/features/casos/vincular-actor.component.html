@@ -53,6 +53,12 @@
             />
           </label>
 
+          @if (region().trim() && region().trim().toLowerCase() !== 'nacional') {
+            <p class="form-hint">
+              Sugerencias acotadas al ámbito territorial del caso: {{ region() }}.
+            </p>
+          }
+
           @if (buscando()) {
             <p class="form-hint" role="status">Buscando…</p>
           } @else if (buscandoAlgo() && resultados().length === 0) {
@@ -95,6 +101,62 @@
             <span class="form-hint">
               Dialogante, Legitimante o Conflictivo. No se asume un valor.
             </span>
+          </label>
+
+          <label class="form-campo">
+            <span>Rol del actor en el caso</span>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="Dirigente, autoridad regional…"
+              [value]="rolEnCaso()"
+              (input)="alCambiarRol($event)"
+            />
+          </label>
+
+          <label class="form-campo">
+            <span>Institución u organización</span>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="Organización vigente del actor"
+              [value]="institucion()"
+              (input)="alCambiarInstitucion($event)"
+            />
+            <span class="form-hint">Se conserva en el caso tal como quede al guardar.</span>
+          </label>
+
+          <label class="form-campo">
+            <span>Cargo</span>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="Cargo vigente del actor"
+              [value]="cargo()"
+              (input)="alCambiarCargo($event)"
+            />
+          </label>
+
+          <label class="form-campo">
+            <span>Región</span>
+            <input
+              class="form-input"
+              type="text"
+              [value]="region()"
+              (input)="alCambiarRegion($event)"
+            />
+            <span class="form-hint">Heredada del caso; puede editarla antes de guardar.</span>
+          </label>
+
+          <label class="form-campo">
+            <span>Agenda de la organización</span>
+            <textarea
+              class="form-textarea"
+              rows="3"
+              placeholder="Agenda vigente al momento del registro"
+              [value]="agenda()"
+              (input)="alCambiarAgenda($event)"
+            ></textarea>
           </label>
 
           @if (vinculo()?.vigencia) {

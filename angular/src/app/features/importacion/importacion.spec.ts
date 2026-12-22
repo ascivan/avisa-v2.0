@@ -173,6 +173,51 @@ describe('validación de importaciones', () => {
     });
   });
 
+  it('valida la carga de compromisos con sus columnas del Bloque 3', () => {
+    const compromisos = tipoImportacion('compromisos');
+    const validacion = validarImportacion(
+      compromisos,
+      leerTabla(
+        'Caso;Redacción;Área responsable;Tipo de compromiso;Demanda que atiende;Brecha de género\n' +
+          'CS-2026-0001;Instalar mesa técnica;DGA;Actividad;DEM-1;Sí',
+      ),
+    );
+
+    expect(validacion.rechazos).toHaveLength(0);
+    expect(validacion.validas[0].payload).toMatchObject({
+      casoCode: 'CS-2026-0001',
+      accion: 'Instalar mesa técnica',
+      unidad: 'DGA',
+      tipo: 'Actividad',
+      demandaId: 'DEM-1',
+      atiendeGenero: true,
+    });
+  });
+
+  it('valida los hitos y rechaza estados fuera de los cuatro permitidos', () => {
+    const hitos = tipoImportacion('hitos');
+    const valido = validarImportacion(
+      hitos,
+      leerTabla(
+        'Compromiso;Texto del hito;Área encargada;Estado del hito\n' +
+          'CS-2026-0001_COMP001;Presentar informe;DGA;Cumplido',
+      ),
+    );
+    expect(valido.rechazos).toHaveLength(0);
+    expect(valido.validas[0].payload).toMatchObject({
+      compromisoCodigo: 'CS-2026-0001_COMP001',
+      descripcion: 'Presentar informe',
+      responsableTexto: 'DGA',
+      estado: 'Cumplido',
+    });
+
+    const invalido = validarImportacion(
+      hitos,
+      leerTabla('Compromiso;Texto del hito;Estado del hito\nCS-1;Informe;En ejecución'),
+    );
+    expect(invalido.rechazos[0].codigo).toBe('ESTADO_HITO_INVALIDO');
+  });
+
   it('corta el archivo en el tope de filas por tanda', () => {
     const filas = Array.from({ length: 405 }, (_, indice) => `Caso ${indice};Piura`);
     const validacion = validarImportacion(casos, leerTabla(`titulo;region\n${filas.join('\n')}`));

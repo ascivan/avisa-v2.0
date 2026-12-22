@@ -105,6 +105,20 @@
           <span class="form-hint">Opcional: enlace o referencia de la evidencia.</span>
         </div>
 
+        <div class="form-field">
+          <label class="form-label" for="evento-campo-critico">Crítico</label>
+          <label class="campo-casilla">
+            <input
+              id="evento-campo-critico"
+              type="checkbox"
+              [checked]="borrador().critico"
+              (change)="alCambiarCritico($event)"
+            />
+            <span>{{ borrador().critico ? 'Sí' : 'No' }}</span>
+          </label>
+          <span class="form-hint">Marca el hecho como crítico en la línea de tiempo.</span>
+        </div>
+
         <p class="form-hint">
           El actor del hecho no se edita desde este panel: la API de cronología no contempla
           cambiarlo.

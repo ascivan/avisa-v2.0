@@ -98,6 +98,29 @@
     </label>
 
     <label class="select-filter">
+      Región
+      <select aria-label="Filtrar por región" (change)="cambiarRegion($event)">
+        <option value="" [selected]="filtros().region === ''">Todas</option>
+        <option value="Nacional" [selected]="filtros().region === 'Nacional'">Nacional</option>
+        @for (region of regiones; track region) {
+        <option [value]="region" [selected]="filtros().region === region">{{ region }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="select-filter">
+      <span>Distrito</span>
+      <app-territorio-buscador
+        etiqueta="Distrito"
+        marcador="Distrito: Islay, Piura…"
+        [soloDistritos]="true"
+        [compacto]="true"
+        [inicial]="distritoInicial()"
+        (elegido)="elegirDistrito($event)"
+      />
+    </div>
+
+    <label class="select-filter">
       Orden
       <select aria-label="Ordenar las alertas" (change)="cambiarOrden($event)">
         @for (orden of ordenes; track orden.valor) {
@@ -142,10 +165,17 @@
         </label>
 
         <label class="select-filter">
-          Archivo
-          <select aria-label="Ver alertas archivadas" (change)="cambiarArchivados($event)">
-            <option value="" [selected]="filtros().archivados === ''">Activas</option>
-            <option value="true" [selected]="filtros().archivados === 'true'">Archivadas</option>
+          Archivo (Activas)
+          <select aria-label="Ver alertas activas, archivadas o anuladas" (change)="cambiarArchivo($event)">
+            <option value="activas" [selected]="archivoSeleccionado() === 'activas'">Activas</option>
+            <option value="archivadas" [selected]="archivoSeleccionado() === 'archivadas'">
+              Archivadas
+            </option>
+            @if (puedeVerAnulados()) {
+            <option value="anuladas" [selected]="archivoSeleccionado() === 'anuladas'">
+              Anuladas
+            </option>
+            }
           </select>
         </label>
 
@@ -288,6 +318,9 @@
     <ng-template appCeldaTabla="titulo" let-fila>
       <div class="alerta-titulo">
         <strong>{{ tituloAlerta(fila) }}</strong>
+        @if (fila.priorizado) {
+        <span class="alerta-priorizada">Priorizado</span>
+        }
         <span class="alerta-meta">
           <span class="alerta-geografia">{{ geografia(fila) }}</span>
           <span class="sep" aria-hidden="true">·</span>
@@ -402,6 +435,7 @@
     [riesgo]="wa.riesgo"
     [mensaje]="mensajeWhatsapp(wa)"
     (cerrar)="cerrarWhatsapp()"
+    (uso)="registrarUsoWhatsapp(wa)"
   />
   } @if (alertaAnulacion(); as alertaAnular) {
   <app-anular-panel

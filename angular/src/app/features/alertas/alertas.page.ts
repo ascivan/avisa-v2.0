@@ -40,6 +40,10 @@ import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
+import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
@@ -69,7 +73,9 @@ import {
   PASO_ELABORACION,
   PASO_REMISION,
   PASO_REVISION,
+  REGIONES_PERU,
   aAlerta,
+  aCuotaWhatsapp,
   aDetalleAlerta,
   aristaPermitida,
   claseEstado,
@@ -78,6 +84,7 @@ import {
   etiquetaEstado,
   geografiaAlerta,
   plantillaWhatsapp,
+  puedeDifundirAlerta,
   tituloLimpio,
   type Alerta,
   type AltaAlerta,
@@ -105,6 +112,12 @@ type FiltrosAlertas = {
   sinCaso: string;
   /** `true` muestra las archivadas; vacío, la cola de trabajo. */
   archivados: string;
+  /** `true` muestra la papelera de anuladas. */
+  anulados: string;
+  /** Nombre de región o `Nacional`. */
+  region: string;
+  /** `core.distritos.id` del buscador territorial. */
+  distrito: string;
 };
 
 const FILTROS_INICIALES: FiltrosAlertas = {
@@ -117,6 +130,9 @@ const FILTROS_INICIALES: FiltrosAlertas = {
   caso: '',
   sinCaso: '',
   archivados: '',
+  anulados: '',
+  region: '',
+  distrito: '',
 };
 
 /**
@@ -131,6 +147,7 @@ const CLAVES_METADATOS = new Set([
   'casoCode',
   'distritoId',
   'plantillaWhatsapp',
+  'prioridad',
 ]);
 
 /** `total` del sobre paginado sin construir las filas (consultas de indicadores). */
@@ -151,6 +168,7 @@ function totalDe(bruto: unknown): number {
     IconoComponent,
     BotonAccionComponent,
     PaginacionComponent,
+    TerritorioBuscadorComponent,
     AccionesFilaComponent,
     AlertaPanelComponent,
     AlertaArchivoComponent,
@@ -260,6 +278,20 @@ function totalDe(bruto: unknown): number {
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.35;
+    }
+
+    .alerta-priorizada {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fde8e8;
+      color: #ad4d46;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      vertical-align: middle;
     }
 
     .alerta-meta {
@@ -474,6 +506,7 @@ export class AlertasPage {
   readonly filtrosEstado = FILTROS_ESTADO_ALERTA;
   readonly ordenes = ORDENES_ALERTA;
   readonly riesgos = RIESGOS;
+  readonly regiones = REGIONES_PERU;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -487,6 +520,9 @@ export class AlertasPage {
         caso: params.get('caso') ?? '',
         sinCaso: params.get('sinCaso') ?? '',
         archivados: params.get('archivados') ?? '',
+        anulados: params.get('anulados') ?? '',
+        region: params.get('region') ?? '',
+        distrito: params.get('distrito') ?? '',
       })),
     ),
     { initialValue: FILTROS_INICIALES },
@@ -504,9 +540,12 @@ export class AlertasPage {
       sort: filtros.orden,
       caso: filtros.caso,
       sinCaso: filtros.sinCaso,
-      // La exportación reenvía los filtros al listado; `archivados` importa para
-      // que exportar desde el Archivo no devuelva las alertas de trabajo.
+      region: filtros.region,
+      distritoId: filtros.distrito,
+      // La exportación reenvía los filtros al listado; `archivados` y `anulados`
+      // importan para que exportar desde el Archivo no devuelva las alertas de trabajo.
       archivados: filtros.archivados,
+      anulados: filtros.anulados,
     });
   });
 
@@ -522,6 +561,9 @@ export class AlertasPage {
         caso: filtros.caso,
         sinCaso: filtros.sinCaso,
         archivados: filtros.archivados,
+        anulados: filtros.anulados,
+        region: filtros.region,
+        distritoId: filtros.distrito,
       });
     },
     esquema: (bruto) => {
@@ -549,6 +591,9 @@ export class AlertasPage {
           caso: filtros.caso,
           sinCaso: filtros.sinCaso,
           archivados: filtros.archivados,
+          anulados: filtros.anulados,
+          region: filtros.region,
+          distritoId: filtros.distrito,
           ...extra,
         });
       },
@@ -623,7 +668,12 @@ export class AlertasPage {
     esquema: (bruto) =>
       normalizarColeccion<unknown>(bruto)
         .elementos.map(aCaso)
-        .map((caso) => ({ codigo: caso.codigo, titulo: caso.titulo, subsector: caso.subsector }))
+        .map((caso) => ({
+          codigo: caso.codigo,
+          titulo: caso.titulo,
+          subsector: caso.subsector,
+          region: caso.region,
+        }))
         .filter((caso) => caso.codigo.length > 0),
   });
 
@@ -739,6 +789,31 @@ export class AlertasPage {
    * del menú de fila se llama igual; el resto del flujo ve «Flujo».
    */
   readonly esDirectora = this.capacidades.esDirectora;
+
+  /** Distrito elegido en el filtro territorial de esta sesión. */
+  readonly distritoElegido = signal<{ id: number; nombre: string; ruta: string } | null>(null);
+
+  /** Distrito ya elegido, para restaurar la etiqueta del buscador. */
+  readonly distritoInicial = computed(() => {
+    const id = Number(this.filtros().distrito);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    const elegido = this.distritoElegido();
+    if (elegido?.id === id) return elegido;
+    const fila = this.alertas().find((alerta) => alerta.distritoId === id && alerta.distrito);
+    if (!fila || !fila.distrito) return null;
+    return { id, nombre: fila.distrito, ruta: fila.distritoRuta ?? fila.distrito };
+  });
+
+  /** Valor del selector «Archivo (Activas)»: activas, archivadas o anuladas. */
+  readonly archivoSeleccionado = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.anulados === 'true') return 'anuladas';
+    if (filtros.archivados === 'true') return 'archivadas';
+    return 'activas';
+  });
+
+  /** La papelera sólo se ofrece a quien puede anular y restaurar alertas. */
+  readonly puedeVerAnulados = computed(() => this.capacidades.puedeAnularAlertas());
 
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
@@ -953,6 +1028,10 @@ export class AlertasPage {
     const puedeAprobar = aristaPermitida(roles, alerta.pasoActual, PASO_APROBACION_DEFINITIVA);
     const puedeDevolver = aristaPermitida(roles, alerta.pasoActual, PASO_REVISION);
 
+    if (this.puedeRestaurar(alerta)) {
+      acciones.push({ id: 'restaurar', etiqueta: 'Restaurar', seccion: 'Otras acciones' });
+    }
+
     if (this.esDirectora()) {
       if (puedeAprobar) {
         acciones.push({ id: 'aprobar', etiqueta: 'Aprobar alerta', seccion: 'Dirección OAIPCS' });
@@ -1072,6 +1151,9 @@ export class AlertasPage {
       case 'marcar-duplicada':
         this.abrirTriaje(alerta, 'duplicada');
         break;
+      case 'restaurar':
+        this.restaurarFila(alerta);
+        break;
     }
   }
 
@@ -1105,8 +1187,18 @@ export class AlertasPage {
     this.altaAbierta.set(true);
   }
 
+  /** Restaurar una alerta anulada exige el privilegio de anulación y su clasificación. */
+  puedeRestaurar(alerta: Alerta): boolean {
+    return (
+      Boolean(alerta.anuladoEn) &&
+      this.capacidades.puedeAnularAlertas() &&
+      this.capacidades.puedeModificar(alerta.clasificacion)
+    );
+  }
+
   /** Las alertas se anulan con el privilegio de anulación y sobre su clasificación. */
   puedeAnular(alerta: Alerta): boolean {
+    if (alerta.anuladoEn) return false;
     // La acción queda reservada a la Dirección (o al administrador), aunque la
     // base se la permitiera a otro perfil. `puedeAnularAlertas` incluye a
     // `direccion_oaipcs`, a quien la matriz de roles le niega `puede_eliminar`.
@@ -1373,11 +1465,48 @@ export class AlertasPage {
 
   abrirWhatsapp(alerta: Alerta): void {
     if (!alerta.id) return;
-    this.alertaWhatsapp.set(alerta);
+    if (!puedeDifundirAlerta(alerta)) {
+      this.avisoFila.set({
+        id: alerta.id,
+        texto: 'La alerta no puede difundirse sin la aprobación de la Dirección.',
+        tipo: 'error',
+      });
+      return;
+    }
+    this.http.get<unknown>(urlApi('/v1/alerts/whatsapp/cuota')).subscribe({
+      next: (bruto) => {
+        const cuota = aCuotaWhatsapp(bruto);
+        if (!cuota.habilitado) {
+          this.avisoFila.set({
+            id: alerta.id,
+            texto: cuota.motivo ?? 'Se alcanzó el tope mensual de mensajes configurado.',
+            tipo: 'error',
+          });
+          return;
+        }
+        this.alertaWhatsapp.set(alerta);
+      },
+      error: (fallo: unknown) => {
+        this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+      },
+    });
   }
 
   cerrarWhatsapp(): void {
     this.alertaWhatsapp.set(null);
+  }
+
+  /** Registra el uso de mensajería en la API y actualiza la cuota. */
+  registrarUsoWhatsapp(alerta: Alerta): void {
+    if (!alerta.id) return;
+    this.http
+      .post<unknown>(urlApi(`/v1/alerts/${encodeURIComponent(alerta.id)}/whatsapp`), {})
+      .subscribe({
+        next: () => {},
+        error: (fallo: unknown) => {
+          this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+        },
+      });
   }
 
   /**
@@ -1664,6 +1793,31 @@ export class AlertasPage {
     this.listado.recargar();
   }
 
+  /** Restaura una alerta anulada (POST al endpoint de restauración). */
+  restaurarFila(alerta: Alerta): void {
+    if (!alerta.id || !this.puedeRestaurar(alerta) || this.enviandoFila()) return;
+    this.enviandoFila.set(alerta.id);
+    this.avisoFila.set(null);
+    this.http
+      .post<unknown>(urlApi(`/v1/alerts/${encodeURIComponent(alerta.id)}/restaurar`), {})
+      .subscribe({
+        next: () => {
+          this.enviandoFila.set(null);
+          this.avisoFila.set({
+            id: alerta.id,
+            texto: `${alerta.codigo || 'La alerta'} restaurada.`,
+            tipo: 'ok',
+          });
+          this.recargarIndicadores();
+          this.listado.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.enviandoFila.set(null);
+          this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+        },
+      });
+  }
+
   alAnularLote(cantidad: number): void {
     this.seleccion.limpiar();
     this.aprobacionFila.set(null);
@@ -1770,7 +1924,13 @@ export class AlertasPage {
   /** «Búsqueda avanzada · activos»: los filtros del panel que no están vacíos. */
   readonly filtrosAvanzadosActivos = computed(() => {
     const filtros = this.filtros();
-    return filtros.sinCaso !== '' || filtros.archivados !== '';
+    return (
+      filtros.sinCaso !== '' ||
+      filtros.archivados !== '' ||
+      filtros.anulados !== '' ||
+      filtros.region !== '' ||
+      filtros.distrito !== ''
+    );
   });
 
   alternarAvanzada(): void {
@@ -1800,9 +1960,31 @@ export class AlertasPage {
     void this.actualizar({ sinCaso: valor, pagina: 1 });
   }
 
-  cambiarArchivados(evento: Event): void {
+  cambiarArchivo(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
-    void this.actualizar({ archivados: valor, pagina: 1 });
+    if (valor === 'anuladas') {
+      void this.actualizar({ anulados: 'true', archivados: '', pagina: 1 });
+    } else if (valor === 'archivadas') {
+      void this.actualizar({ anulados: '', archivados: 'true', pagina: 1 });
+    } else {
+      void this.actualizar({ anulados: '', archivados: '', pagina: 1 });
+    }
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.distritoElegido.set(null);
+    void this.actualizar({ region: valor, distrito: '', pagina: 1 });
+  }
+
+  elegirDistrito(opcion: OpcionTerritorio | null): void {
+    if (!opcion || opcion.tipo !== 'distrito') {
+      this.distritoElegido.set(null);
+      void this.actualizar({ distrito: '', pagina: 1 });
+      return;
+    }
+    this.distritoElegido.set({ id: opcion.id, nombre: opcion.nombre, ruta: opcion.ruta });
+    void this.actualizar({ distrito: String(opcion.id), pagina: 1 });
   }
 
   cambiarOrden(evento: Event): void {
@@ -1900,6 +2082,9 @@ export class AlertasPage {
         caso: siguiente.caso || null,
         sinCaso: siguiente.sinCaso || null,
         archivados: siguiente.archivados || null,
+        anulados: siguiente.anulados || null,
+        region: siguiente.region || null,
+        distrito: siguiente.distrito || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

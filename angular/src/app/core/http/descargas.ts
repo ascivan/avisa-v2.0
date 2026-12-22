@@ -18,6 +18,8 @@ export type OpcionesExportacion = {
    * la exportación coincida con lo que la pantalla está mostrando.
    */
   consulta?: Record<string, string> | null;
+  /** Incluye DNI, teléfono y correo en la exportación de actores/organizaciones. */
+  conContacto?: boolean;
 };
 
 const EXTENSIONES: Record<FormatoExportacion, string> = {
@@ -66,6 +68,29 @@ function nombreDesdeCabecera(valor: string | null): string | null {
  * descarga con un `Blob` temporal. Los errores de la API se traducen a
  * `ErrorApi`, igual que el resto de las llamadas de la SPA.
  */
+function dispararDescarga(archivo: Blob, nombre: string): void {
+  const enlace = document.createElement('a');
+  const objeto = URL.createObjectURL(archivo);
+  enlace.href = objeto;
+  enlace.download = nombre;
+  enlace.rel = 'noopener';
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+
+  // Se libera en el siguiente turno para no cortar la descarga en Safari.
+  setTimeout(() => URL.revokeObjectURL(objeto), 0);
+}
+
+/**
+ * Descarga la Matriz del caso en Excel (`GET /v1/cases/{codigo}/matriz/xlsx`).
+ * Mismo patrón autenticado que el resto de exportaciones.
+ */
+export async function descargarMatrizCaso(codigo: string): Promise<void> {
+  const url = urlApi(`/v1/cases/${encodeURIComponent(codigo)}/matriz/xlsx`);
+  await descargarRuta(url, `avisa_matriz_${codigo}_${fechaDeHoy()}.xlsx`);
+}
+
 export async function descargarExportacion(opciones: OpcionesExportacion): Promise<void> {
   const parametros = new URLSearchParams({
     formato: opciones.formato,
@@ -73,6 +98,7 @@ export async function descargarExportacion(opciones: OpcionesExportacion): Promi
   });
   if (opciones.id) parametros.set('id', opciones.id);
   if (opciones.ids?.length) parametros.set('ids', opciones.ids.join(','));
+  if (opciones.conContacto) parametros.set('conContacto', 'true');
   for (const [clave, valor] of Object.entries(opciones.consulta ?? {})) {
     if (!valor) continue;
     parametros.set(clave, valor);
@@ -117,15 +143,40 @@ export async function descargarExportacion(opciones: OpcionesExportacion): Promi
     nombreDesdeCabecera(respuesta.headers.get('content-disposition')) ??
     `avisa_${opciones.entidad}_${fechaDeHoy()}.${EXTENSIONES[opciones.formato]}`;
 
-  const enlace = document.createElement('a');
-  const objeto = URL.createObjectURL(archivo);
-  enlace.href = objeto;
-  enlace.download = nombre;
-  enlace.rel = 'noopener';
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
+  dispararDescarga(archivo, nombre);
+}
 
-  // Se libera en el siguiente turno para no cortar la descarga en Safari.
-  setTimeout(() => URL.revokeObjectURL(objeto), 0);
+/**
+ * Descarga autenticada de una ruta de la API que no pasa por `/v1/export`
+ * (por ejemplo los anexos o el reporte mensual). Usa la misma cookie de sesión
+ * y el mismo mecanismo de `Blob` que `descargarExportacion`.
+ */
+export async function descargarRuta(url: string, nombrePorDefecto: string): Promise<void> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(url, { credentials: 'include' });
+  } catch {
+    throw new ErrorApi('No hay conexión con el servidor.', 0, 'CLIENT_ERROR');
+  }
+
+  if (!respuesta.ok) {
+    let detalle = 'No se pudo generar la descarga.';
+    let codigo = 'HTTP_ERROR';
+
+    try {
+      const cuerpo = (await respuesta.json()) as { detail?: unknown; code?: unknown };
+      if (typeof cuerpo.detail === 'string' && cuerpo.detail) detalle = cuerpo.detail;
+      if (typeof cuerpo.code === 'string' && cuerpo.code) codigo = cuerpo.code;
+    } catch {
+      // El cuerpo del error no era JSON (o venía vacío).
+    }
+
+    throw new ErrorApi(detalle, respuesta.status, codigo);
+  }
+
+  const archivo = await respuesta.blob();
+  const nombre =
+    nombreDesdeCabecera(respuesta.headers.get('content-disposition')) ?? nombrePorDefecto;
+
+  dispararDescarga(archivo, nombre);
 }

@@ -1,0 +1,72 @@
+id,siglas,nombre,codigo_legado,nivel,estado
+1,PRODUCE,MINISTERIO DE LA PRODUCCIÓN,E-014,Nacional,Activo
+2,PCM,PRESIDENCIA DE CONSEJO DE MINISTROS,E-001,Nacional,Activo
+3,MINAM,MINISTERIO DE AMBIENTE,E-002,Nacional,Activo
+4,MINCUL,MINISTERIO DE CULTURA,E-003,Nacional,Activo
+5,MINCETUR,MINISTERIO DE COMERCIO EXTERIOR Y TURISMO,E-004,Nacional,Activo
+6,MINDEF,MINISTERIO DE DEFENSA,E-005,Nacional,Activo
+7,MIDAGRI,MINISTERIO DE DESARROLLO AGRARIO Y RIEGO,E-006,Nacional,Activo
+8,MIDIS,MINISTERIO DE DESARROLLO E INCLUSIÓN SOCIAL,E-007,Nacional,Activo
+9,MEF,MINISTERIO DE ECONOMÍA,E-008,Nacional,Activo
+10,MINEDU,MINISTERIO DE EDUCACIÓN,E-009,Nacional,Activo
+11,MINEM,MINISTERIO DE ENERGÍA Y MINAS,E-010,Nacional,Activo
+12,MININTER,MINISTERIO DEL INTERIOR,E-011,Nacional,Activo
+13,MINJUSDH,MINISTERIO DE JUSTICIA Y DERECHOS HUMANOS,E-012,Nacional,Activo
+14,MIMP,MINISTERIO DE LA MUJER Y POBLACIONES VULNERABLES,E-013,Nacional,Activo
+15,RREE,MINISTERIO DE RELACIONES EXTERIORES,E-015,Nacional,Activo
+16,MINSA,MINISTERIO DE SALUD,E-016,Nacional,Activo
+17,MTPE,MINISTERIO DE TRABAJO Y PROMOCIÓN DE EMPLEO,E-017,Nacional,Activo
+18,MTC,MINISTERIO DE TRANSPORTES Y COMUNICACIONES,E-018,Nacional,Activo
+19,MVCS,"MINISTERIO DE VIVIENDA, CONSTRUCCIÓN Y SANEAMIENTO",E-019,Nacional,Activo
+20,IMARPE,INSTITUTO DEL MAR DEL PERÚ,E-020,Nacional,Activo
+21,FONDEPES,FONDO NACIONAL DE DESARROLLO PESQUERO,E-021,Nacional,Activo
+22,SANIPES,AUTORIDAD NACIONAL DE SANIDAD E INOCUIDAD EN PESCA Y ACUICULTURA,E-022,Nacional,Activo
+23,ITP,INSTITUTO TECNOLÓGICO DE LA PRODUCCIÓN,E-023,Nacional,Activo
+24,DGAAMI,DGAAMI,E-024,Nacional,Inactivo
+25,DGPARP,DGPARP,E-025,Nacional,Inactivo
+26,DICAPI,DICAPI,E-026,Nacional,Activo
+27,DIREPRO,DIREPRO,E-027,Regional,Activo
+28,DGA,DIREPRO - GORE Ancash,E-028,Regional,Activo
+29,DIREPRO JUNIN,DIREPRO JUNIN,E-029,Regional,Activo
+30,DIREPRO PIURA,DIREPRO PIURA,E-030,Regional,Activo
+31,DIREPRO TUMBES,DIREPRO TUMBES,E-031,Regional,Activo
+32,DRC,DIREPRO de todas las regiones costeras,E-032,Regional,Activo
+33,DVMYPE-I,Despacho Viceministerial de MYPE e Industria (DVMYPE-I),E-033,Nacional,Inactivo
+34,DGAAMPA,Dirección General de Asuntos Ambientales Pesqueros y Acuícolas (DGAAMPA),E-034,Nacional,Inactivo
+35,DGSFS-PA,"Dirección General de Supervisión, Fiscalización y Sanción (DGSFS-PA)",E-035,Nacional,Inactivo
+36,GORE AREQUIPA,GORE Arequipa,E-036,Regional,Activo
+37,GORE CALLAO,GORE Callao,E-037,Regional,Activo
+38,GORE ICA,GORE ICA,E-038,Regional,Activo
+39,GORE JUNIN,GORE Junín,E-039,Regional,Activo
+40,GORE LA LIBERTAD,GORE La Libertad,E-040,Regional,Activo
+41,GORE LAMBAYEQUE,GORE Lambayeque,E-041,Regional,Activo
+42,GORE LIMA,GORE Lima,E-042,Regional,Activo
+43,GORE LORETO,GORE Loreto,E-043,Regional,Activo
+44,GORE MOQUEGUA,GORE Moquegua,E-044,Regional,Activo
+45,GORE PIURA,GORE Piura,E-045,Regional,Activo
+46,GCPLLÁLIAMT,"GORE costeros (Piura, Lambayeque, La Libertad, Áncash, Lima, Ica, Arequipa, Moquegua, Tacna)",E-046,Regional,Activo
+47,GORE ANCASH,GORE Áncash,E-047,Regional,Activo
+48,GYGSF9,Gilmer Yauri Gestor Social de FONDEPES 966019954,E-048,Nacional,Inactivo
+49,MDM,MUNICIPALIDAD DISTRITAL DE MARCONA,E-049,Local,Activo
+50,MDA,Municipalidad Distrital de Atico,E-050,Local,Activo
+51,MDÓ,Municipalidad Distrital de Los Órganos,E-051,Local,Activo
+52,MDS,Municipalidad Distrital de Supe,E-052,Local,Activo
+53,MPL,Municipalidad Provincial de Loreto-Nauta,E-053,Local,Activo
+54,MA,Municipalidad de Atico,E-054,Local,Inactivo
+55,ML,Municipalidad de Lima,E-055,Local,Activo
+56,MSJ,Municipalidad de San José,E-056,Local,Activo
+57,MS,Municipalidad de Sechura,E-057,Local,Activo
+58,MV,Municipalidad de Ventanilla,E-058,Local,Activo
+59,MD,Municipalidad distrital,E-059,Local,Activo
+60,OEFA,Organismo de Evaluación y Fiscalización Ambiental (OEFA),E-060,Nacional,Activo
+61,PCCPPOJO,"PNP Comisaría Chorrillos, Procuraduría, PRODUCE, OSPA José Olaya",E-061,Nacional,Activo
+62,PMCPOJOARC,"PNP, Municipalidad de Chorrillos, PRODUCE, OSPA José Olaya, Alcalde Richard Córtez",E-062,Local,Activo
+63,PPMCACPOJO,"PNP, PRODUCE, Municipalidad Chorrillos (Alcalde Córtez), Procuraduría, OSPA José Olaya",E-063,Local,Activo
+64,PDDOFIS,"PRODUCE (DGPA, DGAAMPA, OAIPCS, FONDEPES, IMARPE, SANIPES)",E-064,Nacional,Inactivo
+65,DGSF-PA,PRODUCE (DGSF-PA),E-065,Nacional,Inactivo
+66,PCBÓÑLD,"Pescadores de Cabo Blanco, Órganos, Ñuro, lóbitos,Talara, DIREPRO",E-066,Regional,Activo
+67,PROCURADURÍA PRODUCE,Procuraduría PRODUCE,E-067,Nacional,Inactivo
+68,RRGSF9,Rafael Rodriguez Gestor Social de FONDEPES 979326720,E-068,Nacional,Inactivo
+69,SENACE,SENACE,E-069,Nacional,Activo
+70,WVGSF9,Willy Vidal Gestor Social de FONDEPES 945686509,E-070,Nacional,Inactivo
+71,WVGSF9PDFM,Willy Vidal Gestor Social de FONDEPES 945686509 Pescadores del DPA Faro Matarani,E-071,Nacional,Inactivo

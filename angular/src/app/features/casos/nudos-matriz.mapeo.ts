@@ -335,6 +335,8 @@ export type CasoActorVinculoFlags = {
   rolEnCaso: boolean;
   vigencia: boolean;
   bajaLogica: boolean;
+  region: boolean;
+  agenda: boolean;
   posicionObligatoria: boolean;
   influenciaObligatoria: boolean;
 };
@@ -351,6 +353,8 @@ export type CasoActorFila = {
   posicion: string | null;
   nivelInfluencia: number | null;
   rolEnCaso: string | null;
+  region: string | null;
+  agenda: string | null;
   vigenteDesde: string | null;
   vigenteHasta: string | null;
   vigente: boolean;
@@ -391,6 +395,8 @@ export function aCasoActores(valor: unknown): CasoActoresCaso {
         posicion: texto(fila['posicion']),
         nivelInfluencia: numero(leer(fila, 'nivelInfluencia', 'nivel_influencia')),
         rolEnCaso: texto(leer(fila, 'rolEnCaso', 'rol_en_caso')),
+        region: texto(fila['region']),
+        agenda: texto(fila['agenda']),
         vigenteDesde: texto(leer(fila, 'vigenteDesde', 'vigente_desde')),
         vigenteHasta: texto(leer(fila, 'vigenteHasta', 'vigente_hasta')),
         vigente: booleano(fila['vigente']),
@@ -404,11 +410,83 @@ export function aCasoActores(valor: unknown): CasoActoresCaso {
       rolEnCaso: booleano(leer(vinculo, 'rolEnCaso', 'rol_en_caso')),
       vigencia: booleano(vinculo['vigencia']),
       bajaLogica: booleano(leer(vinculo, 'bajaLogica', 'baja_logica')),
+      region: booleano(vinculo['region']),
+      agenda: booleano(vinculo['agenda']),
       posicionObligatoria: booleano(leer(vinculo, 'posicionObligatoria', 'posicion_obligatoria')),
       influenciaObligatoria: booleano(
         leer(vinculo, 'influenciaObligatoria', 'influencia_obligatoria'),
       ),
     },
+    generadoEn: texto(leer(fuente, 'generadoEn', 'generado_en')),
+  };
+}
+
+/* ------------------------------------------------------------------------- *
+ * Historial de posiciones defendidas
+ * ------------------------------------------------------------------------- */
+
+export type PosicionHistorialEntrada = {
+  id: string;
+  fecha: string | null;
+  usuario: string | null;
+  accion: string;
+  posicion: string | null;
+  rolEnCaso: string | null;
+  agenda: string | null;
+  region: string | null;
+};
+
+export type PosicionHistorialGrupo = {
+  actorId: string;
+  nombre: string;
+  naturaleza: string | null;
+  posicion: string | null;
+  rolEnCaso: string | null;
+  agenda: string | null;
+  region: string | null;
+  entradas: readonly PosicionHistorialEntrada[];
+};
+
+export type HistorialPosicionesCaso = {
+  caso: { id: string; codigo: string; titulo: string };
+  grupos: readonly PosicionHistorialGrupo[];
+  generadoEn: string | null;
+};
+
+export function aHistorialPosiciones(valor: unknown): HistorialPosicionesCaso {
+  const fuente = registro(valor);
+  const caso = registro(leer(fuente, 'caso', 'caso'));
+  return {
+    caso: {
+      id: String(caso['id'] ?? ''),
+      codigo: String(caso['codigo'] ?? ''),
+      titulo: String(caso['titulo'] ?? ''),
+    },
+    grupos: lista(leer(fuente, 'grupos', 'grupos')).map((item) => {
+      const fila = registro(item);
+      return {
+        actorId: String(leer(fila, 'actorId', 'actor_id') ?? ''),
+        nombre: String(fila['nombre'] ?? 'Sin nombre'),
+        naturaleza: texto(fila['naturaleza']),
+        posicion: texto(fila['posicion']),
+        rolEnCaso: texto(leer(fila, 'rolEnCaso', 'rol_en_caso')),
+        agenda: texto(fila['agenda']),
+        region: texto(fila['region']),
+        entradas: lista(leer(fila, 'entradas', 'entradas')).map((entrada) => {
+          const e = registro(entrada);
+          return {
+            id: String(e['id'] ?? ''),
+            fecha: texto(e['fecha']),
+            usuario: texto(e['usuario']),
+            accion: String(e['accion'] ?? ''),
+            posicion: texto(e['posicion']),
+            rolEnCaso: texto(leer(e, 'rolEnCaso', 'rol_en_caso')),
+            agenda: texto(e['agenda']),
+            region: texto(e['region']),
+          };
+        }),
+      };
+    }),
     generadoEn: texto(leer(fuente, 'generadoEn', 'generado_en')),
   };
 }
@@ -422,7 +500,12 @@ export type CuerpoVincularActor = {
   posicion?: string;
   nivelInfluencia?: number;
   rolEnCaso?: string;
+  region?: string;
+  agenda?: string;
   vigenteDesde?: string;
+  /** Institución y cargo conservados para esta sesión (A-S8). */
+  institucion?: string;
+  cargo?: string;
 };
 
 /** Etiqueta visible de la posición guardada en la base. */

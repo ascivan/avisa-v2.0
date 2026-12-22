@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { registrarDescarga } from "@/lib/db/auditoria-descargas";
 import { ApiError, jsonError } from "@/lib/db/errors";
-import { queryParams, requireSession } from "@/lib/db/http";
+import { queryParams, leerBooleano, requireSession } from "@/lib/db/http";
 import { withSession } from "@/lib/db/tenant";
 import { listActors } from "@/lib/db/repos/actors";
 import { listAlerts } from "@/lib/db/repos/alerts";
@@ -16,6 +16,7 @@ import {
   type NotificationListQuery,
 } from "@/lib/db/repos/notifications";
 import { listOrganizaciones } from "@/lib/db/repos/organizaciones";
+import { getActorPii } from "@/lib/db/repos/pii";
 import { listReportes } from "@/lib/db/repos/reportes";
 import { resolveDataScope } from "@/lib/db/scope";
 import {
@@ -114,6 +115,7 @@ const PARAMETROS_CONTROL = new Set([
   "formato",
   "id",
   "ids",
+  "conContacto",
   "pagina",
   "page",
   "tamano",
@@ -448,6 +450,43 @@ function filasObjeto(filas: readonly unknown[]): Record<string, unknown>[] {
   return filas.filter(esFila);
 }
 
+/**
+ * Añade DNI, correo y teléfono a las filas de actores/organizaciones cuando la
+ * exportación pide «Con datos de contacto». El descifrado pasa por
+ * `getActorPii`, que valida el rol y audita cada consulta (Ley 29733).
+ */
+async function enriquecerContacto(
+  client: PoolClient,
+  sesion: { uid: string; rol: string; roles: string[] },
+  filas: readonly unknown[],
+): Promise<unknown[]> {
+  const resultado: unknown[] = [];
+  for (const fila of filas) {
+    if (!esFila(fila)) {
+      resultado.push(fila);
+      continue;
+    }
+    const id = typeof fila.id === "string" ? fila.id : "";
+    if (!id) {
+      resultado.push(fila);
+      continue;
+    }
+    const pii = await getActorPii(
+      client,
+      id,
+      "Exportación con datos de contacto",
+      sesion.roles,
+    );
+    resultado.push({
+      ...fila,
+      dni: pii?.dni ?? fila.dni ?? null,
+      email: pii?.email ?? fila.email ?? null,
+      telefono: pii?.telefono ?? fila.telefono ?? null,
+    });
+  }
+  return resultado;
+}
+
 function claveReporte(valor: unknown): string {
   return String(valor ?? "")
     .normalize("NFD")
@@ -724,6 +763,7 @@ export async function GET(request: Request) {
 
     const esBase = entidadBruta.toLowerCase() === "base";
     const claveEntidad = esBase ? "base" : claveDeEntidad(entidadBruta);
+    const conContacto = leerBooleano(params.get("conContacto"));
     const id = params.get("id")?.trim() || null;
     const ids = new Set(
       (params.get("ids") ?? "")
@@ -763,7 +803,11 @@ export async function GET(request: Request) {
               await leerTodas(client, definicion.listar),
               id,
             );
-            todas.push({ clave, titulo: definicion.titulo, filas });
+            const conPii =
+              conContacto && (clave === "actores" || clave === "organizaciones")
+                ? await enriquecerContacto(client, sesion, filas)
+                : filas;
+            todas.push({ clave, titulo: definicion.titulo, filas: conPii });
           }
           return { tablas: todas, titulo: "Respaldo de la base" };
         }
@@ -794,9 +838,18 @@ export async function GET(request: Request) {
           ids,
           CLAVES_SELECCION[claveEntidad] ?? ["id"],
         );
+        const filasConContacto =
+          conContacto &&
+          (claveEntidad === "actores" || claveEntidad === "organizaciones")
+            ? await enriquecerContacto(client, sesion, filas)
+            : filas;
         return {
           tablas: [
-            { clave: claveEntidad, titulo: definicion.titulo, filas },
+            {
+              clave: claveEntidad,
+              titulo: definicion.titulo,
+              filas: filasConContacto,
+            },
           ] satisfies TablaExportada[],
           titulo: definicion.titulo,
         };

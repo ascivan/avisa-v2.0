@@ -958,10 +958,10 @@ async function resolveEstadoCompromiso(
   // Cumplido, Desestimado). Se aceptan los nombres anteriores de la interfaz.
   const clave = claveEnum(codigo);
   const alias: Record<string, string[]> = {
-    poriniciar: ["Vigente_Pendiente", "Por_iniciar"],
-    enproceso: ["Vigente_Pendiente", "En_proceso"],
-    vigentependiente: ["Vigente_Pendiente"],
-    vigentevencido: ["Vigente_Vencido"],
+    poriniciar: ["Vigente_Pendiente", "Por iniciar", "Por_iniciar"],
+    enproceso: ["Vigente_Pendiente", "En proceso", "En_proceso"],
+    vigentependiente: ["Vigente_Pendiente", "Por iniciar", "Por_iniciar"],
+    vigentevencido: ["Vigente_Vencido", "En proceso", "En_proceso"],
     cumplido: ["Cumplido"],
     desestimado: ["Desestimado"],
     redefinido: ["Desestimado", "Redefinido"],
@@ -1004,6 +1004,125 @@ async function resolveEstadoHito(
     if (id !== undefined) return id;
   }
   invalid();
+}
+
+type EstadoHitoCuatro = "Pendiente" | "Vencido" | "Cumplido" | "Desestimado";
+type EstadoCompromisoCuatro =
+  | "Vigente_Pendiente"
+  | "Vigente_Vencido"
+  | "Cumplido"
+  | "Desestimado";
+
+type HitoEstadoRow = { id: string; estado_codigo: string | null };
+
+function claveEstadoHito(codigo: string | null): EstadoHitoCuatro {
+  const clave = claveEnum(codigo ?? "");
+  if (clave === "cumplido") return "Cumplido";
+  if (clave === "desestimado") return "Desestimado";
+  if (clave === "vencido" || clave === "nocumplido" || clave === "paralizado") {
+    return "Vencido";
+  }
+  return "Pendiente";
+}
+
+function claveEstadoCompromiso(codigo: string): EstadoCompromisoCuatro {
+  const clave = claveEnum(codigo);
+  if (clave === "cumplido") return "Cumplido";
+  if (clave === "desestimado" || clave === "redefinido") return "Desestimado";
+  if (clave === "vigentevencido") return "Vigente_Vencido";
+  return "Vigente_Pendiente";
+}
+
+async function fetchHitosEstado(
+  client: PoolClient,
+  compromisoId: string,
+): Promise<HitoEstadoRow[]> {
+  const result = await client.query<HitoEstadoRow>(
+    `select h.id, eh.codigo as estado_codigo
+       from core.hitos_compromiso h
+       left join core.cat_estados_hito eh on eh.id = h.estado_id
+      where h.compromiso_id = $1 and h.anulado_en is null
+      order by h.codigo_hito`,
+    [compromisoId],
+  );
+  return result.rows;
+}
+
+function calcularEstadoCompromiso(
+  hitos: readonly HitoEstadoRow[],
+): EstadoCompromisoCuatro {
+  if (hitos.length === 0) return "Vigente_Pendiente";
+  const estados = hitos.map((hito) => claveEstadoHito(hito.estado_codigo));
+  if (estados.every((estado) => estado === "Desestimado")) return "Desestimado";
+  if (
+    estados.every(
+      (estado) => estado === "Cumplido" || estado === "Desestimado",
+    ) &&
+    estados.some((estado) => estado === "Cumplido")
+  ) {
+    return "Cumplido";
+  }
+  if (estados.some((estado) => estado === "Vencido")) {
+    return "Vigente_Vencido";
+  }
+  return "Vigente_Pendiente";
+}
+
+/** Recalcula el estado del compromiso a partir de sus hitos vigentes. */
+async function recalcularEstadoCompromiso(
+  client: PoolClient,
+  compromisoId: string,
+): Promise<void> {
+  const hitos = await fetchHitosEstado(client, compromisoId);
+  const estado = calcularEstadoCompromiso(hitos);
+  const estadoId = await resolveEstadoCompromiso(client, estado);
+  await client.query(
+    `update core.compromisos set estado_id = $1 where id = $2`,
+    [estadoId, compromisoId],
+  );
+}
+
+/**
+ * Actualización inversa: aplica el estado del compromiso a sus hitos.
+ *
+ * · Vigente_Vencido / Vigente_Pendiente: sólo hitos abiertos (Pendiente o
+ *   Vencido); los Cumplido y Desestimado se preservan.
+ * · Cumplido: todos los no desestimados pasan a Cumplido.
+ * · Desestimado: todos pasan a Desestimado.
+ */
+async function aplicarEstadoAHitos(
+  client: PoolClient,
+  ctx: CommitmentWriteContext,
+  compromisoId: string,
+  estadoCodigo: string,
+): Promise<void> {
+  const hitos = await fetchHitosEstado(client, compromisoId);
+  if (hitos.length === 0) return;
+
+  const objetivo = claveEstadoCompromiso(estadoCodigo);
+  for (const hito of hitos) {
+    const actual = claveEstadoHito(hito.estado_codigo);
+    let nuevo: EstadoHitoCuatro | null = null;
+
+    if (objetivo === "Vigente_Vencido" || objetivo === "Vigente_Pendiente") {
+      if (actual === "Cumplido" || actual === "Desestimado") continue;
+      nuevo = objetivo === "Vigente_Vencido" ? "Vencido" : "Pendiente";
+    } else if (objetivo === "Cumplido") {
+      if (actual === "Desestimado") continue;
+      nuevo = "Cumplido";
+    } else {
+      nuevo = "Desestimado";
+    }
+
+    if (nuevo === actual) continue;
+    const estadoId = await resolveEstadoHito(client, nuevo);
+    await client.query(
+      `update core.hitos_compromiso
+          set estado_id = $1, actualizado_en = now(), actualizado_por = $2::uuid
+        where id = $3`,
+      [estadoId, ctx.usuarioId || null, hito.id],
+    );
+  }
 }
 
 async function resolveAlcance(
@@ -1299,7 +1418,21 @@ export async function updateCommitment(
   const estadoCodigo = optionalText(input, "estado");
   if (estadoCodigo === null) invalid();
   if (estadoCodigo !== undefined) {
-    add("estado_id", await resolveEstadoCompromiso(client, estadoCodigo));
+    const hitos = await fetchHitosEstado(client, String(current.id));
+    const aplicarHitos = optionalBoolean(input, "aplicarHitos") ?? false;
+    // Con hitos, el cambio manual sólo se aplica si el usuario confirma la
+    // propagación; si no, el compromiso conserva el estado calculado.
+    if (hitos.length === 0 || aplicarHitos) {
+      add("estado_id", await resolveEstadoCompromiso(client, estadoCodigo));
+      if (hitos.length > 0) {
+        await aplicarEstadoAHitos(
+          client,
+          ctx,
+          String(current.id),
+          estadoCodigo,
+        );
+      }
+    }
   }
 
   const unidadSiglas = optionalText(input, "unidad");
@@ -1572,6 +1705,14 @@ export async function createHito(
   commitmentRef: string,
   body: unknown,
 ): Promise<CommitmentHitoDetail> {
+  if (ctx.rolCodigo !== "sectorista") {
+    throw new ApiError(
+      403,
+      "Sólo el sectorista OAIPCS puede registrar hitos.",
+      "SIN_PERMISO",
+    );
+  }
+
   // El código del hito se deriva del compromiso (Anexo 12/14):
   // <codigo_compromiso>_H001.
   const compromiso = await resolveCommitmentTarget(client, commitmentRef);
@@ -1619,6 +1760,8 @@ export async function createHito(
     despues: inserted,
   });
 
+  await recalcularEstadoCompromiso(client, compromisoId);
+
   const hito = await fetchHitoFormatted(client, inserted.id as string);
   if (!hito) throw new Error("No se pudo leer el hito recién creado.");
   return hito;
@@ -1660,6 +1803,13 @@ export async function updateHito(
   const estadoCodigo = optionalText(input, "estado");
   if (estadoCodigo === null) invalid();
   if (estadoCodigo !== undefined) {
+    if (ctx.rolCodigo !== "sectorista") {
+      throw new ApiError(
+        403,
+        "Sólo el sectorista OAIPCS puede cambiar el estado de un hito.",
+        "SIN_PERMISO",
+      );
+    }
     add("estado_id", await resolveEstadoHito(client, estadoCodigo));
   }
 
@@ -1702,6 +1852,8 @@ export async function updateHito(
     despues: updated,
   });
 
+  await recalcularEstadoCompromiso(client, compromisoId);
+
   const hito = await fetchHitoFormatted(client, current.id as string);
   if (!hito) throw new Error("No se pudo leer el hito actualizado.");
   return hito;
@@ -1743,6 +1895,8 @@ export async function deleteHito(
     antes: current,
     despues: { anuladoEn: anulacion.anuladoEn, motivo: anulacion.motivo },
   });
+
+  await recalcularEstadoCompromiso(client, compromisoId);
 }
 
 /**

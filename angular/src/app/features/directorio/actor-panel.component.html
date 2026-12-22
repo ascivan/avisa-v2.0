@@ -68,6 +68,15 @@
               [titulo]="'Editar a ' + a.nombre"
               (accion)="iniciarEdicion()"
             />
+            @if (puedeFusionar() && a.activo) {
+              <app-boton-accion
+                icono="actores"
+                etiqueta="Fusionar"
+                [ariaLabel]="'Fusionar a ' + a.nombre + ' con otro actor'"
+                [titulo]="'Fusionar duplicados'"
+                (accion)="solicitarFusion.emit()"
+              />
+            }
             @if (a.activo) {
               <app-boton-accion
                 icono="papelera"
@@ -126,8 +135,36 @@
                   required
                   maxlength="255"
                   [value]="borrador().nombre"
-                  (input)="actualizarTexto('nombre', $event)"
+                  (input)="alEscribirNombre($event)"
                 />
+                @if (buscandoSugerencias()) {
+                  <span class="actor-pista">Buscando coincidencias…</span>
+                } @else if (sugerenciasNombre().length > 0) {
+                  <ul class="actor-sugerencias" role="listbox" aria-label="Coincidencias en el directorio">
+                    @for (sugerencia of sugerenciasNombre(); track sugerencia.id) {
+                      <li>
+                        <button type="button" (click)="elegirSugerencia(sugerencia)">
+                          {{ sugerencia.nombre }}
+                          @if (sugerencia.abreviatura) {
+                            <small>{{ sugerencia.abreviatura }}</small>
+                          }
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </label>
+              <label>
+                Nivel de identificación
+                <select
+                  [value]="borrador().nivelIdentificacion"
+                  (change)="actualizarTexto('nivelIdentificacion', $event)"
+                >
+                  <option value="">Sin especificar</option>
+                  @for (nivel of nivelesIdentificacion; track nivel.valor) {
+                    <option [value]="nivel.valor">{{ nivel.etiqueta }}</option>
+                  }
+                </select>
               </label>
               <label>
                 DNI
@@ -385,6 +422,27 @@
                   >
                 }
               </label>
+              <div class="ancho">
+                <app-territorio-buscador
+                  etiqueta="Distrito"
+                  marcador="Distrito: Castilla, Islay…"
+                  [soloDistritos]="true"
+                  [inicial]="
+                    borrador().distritoId
+                      ? {
+                          id: borrador().distritoId ?? 0,
+                          nombre: borrador().distritoNombre,
+                          ruta: borrador().distritoNombre
+                        }
+                      : null
+                  "
+                  (elegido)="alElegirDistrito($event)"
+                />
+              </div>
+              <label>
+                Provincia
+                <input [value]="borrador().provincia" readonly />
+              </label>
               <label>
                 Tipo de actor
                 <select [value]="borrador().tipo" (change)="actualizarTexto('tipo', $event)">
@@ -428,6 +486,22 @@
                     <option [value]="opcion">{{ opcion }}</option>
                   }
                 </select>
+              </label>
+              <label class="actor-estado">
+                <input
+                  type="checkbox"
+                  [checked]="borrador().priorizado"
+                  (change)="actualizarBooleano('priorizado', $event)"
+                />
+                Priorizado
+              </label>
+              <label class="actor-estado">
+                <input
+                  type="checkbox"
+                  [checked]="borrador().porCompletar"
+                  (change)="actualizarBooleano('porCompletar', $event)"
+                />
+                Por completar
               </label>
             </section>
 
@@ -721,6 +795,30 @@
                 } @else {
                   <span class="panel-vacio">{{ sinDato }}</span>
                 }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Provincia</span>
+                @if (a.provincia) {
+                  <span class="panel-valor">{{ a.provincia }}</span>
+                } @else {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Nivel de identificación</span>
+                @if (nivelIdentificacionTexto(); as nivel) {
+                  <span class="panel-valor">{{ nivel }}</span>
+                } @else {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Priorizado</span>
+                <span class="panel-valor">{{ a.priorizado ? 'Sí' : 'No' }}</span>
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Estado de la ficha</span>
+                <span class="panel-valor">{{ a.porCompletar ? 'Por completar' : 'Completa' }}</span>
               </div>
               <div class="panel-campo">
                 <span class="panel-etiqueta">Categoría</span>

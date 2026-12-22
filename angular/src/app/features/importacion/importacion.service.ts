@@ -315,6 +315,17 @@ export class ImportacionService {
       return null;
     }
 
+    if (tipo.id === 'compromisos') {
+      await firstValueFrom(
+        this.http.post<unknown>(urlApi('/v1/commitments'), fila.payload),
+      );
+      return null;
+    }
+
+    if (tipo.id === 'hitos') {
+      return this.crearHitoImportado(fila);
+    }
+
     const creado = await firstValueFrom(
       this.http.post<unknown>(urlApi('/v1/actors'), fila.payload),
     );
@@ -336,6 +347,71 @@ export class ImportacionService {
         mensaje: `El actor se creó, pero la foto no se registró: ${api.message}`,
       };
     }
+  }
+
+  /**
+   * Carga de hitos con sus compromisos: si el compromiso indicado existe, el
+   * hito se asocia por su código; si no existe (o no se indicó), se crea con
+   * los datos de la fila y luego se registra el hito.
+   */
+  private async crearHitoImportado(fila: FilaValida): Promise<ErrorFila | null> {
+    const payload = fila.payload;
+    const cuerpoHito: Record<string, unknown> = {
+      descripcion: payload['descripcion'],
+      estado: payload['estado'],
+    };
+    if (payload['responsableTexto']) {
+      cuerpoHito['responsableTexto'] = payload['responsableTexto'];
+    }
+
+    const codigo = String(payload['compromisoCodigo'] ?? '').trim();
+    if (codigo) {
+      try {
+        await firstValueFrom(
+          this.http.post<unknown>(
+            urlApi(`/v1/commitments/${encodeURIComponent(codigo)}/hitos`),
+            cuerpoHito,
+          ),
+        );
+        return null;
+      } catch (fallo) {
+        const api = aErrorApi(fallo, 'La API rechazó el hito.');
+        if (api.estado !== 404) throw fallo;
+      }
+    }
+
+    const casoCode = String(payload['casoCode'] ?? '').trim();
+    const accion = String(payload['accion'] ?? '').trim();
+    if (!casoCode || !accion) {
+      throw new Error(
+        `El compromiso «${codigo}» no existe y la fila no trae Caso y Redacción para crearlo.`,
+      );
+    }
+
+    const cuerpoCompromiso: Record<string, unknown> = {
+      casoCode,
+      accion,
+      tipo: payload['tipo'],
+      atiendeGenero: payload['atiendeGenero'],
+    };
+    if (payload['unidad']) cuerpoCompromiso['unidad'] = payload['unidad'];
+    if (payload['demandaId']) cuerpoCompromiso['demandaId'] = payload['demandaId'];
+
+    const creado = await firstValueFrom(
+      this.http.post<unknown>(urlApi('/v1/commitments'), cuerpoCompromiso),
+    );
+    const codigoNuevo = codigoDeCompromiso(creado);
+    if (!codigoNuevo) {
+      throw new Error('El compromiso se creó, pero la API no devolvió su código.');
+    }
+
+    await firstValueFrom(
+      this.http.post<unknown>(
+        urlApi(`/v1/commitments/${encodeURIComponent(codigoNuevo)}/hitos`),
+        cuerpoHito,
+      ),
+    );
+    return null;
   }
 
   /** Registra la foto declarada como medio principal del actor recién creado. */
@@ -378,6 +454,22 @@ function idDeActor(bruto: unknown): string | null {
       : objeto;
 
   for (const clave of ['id', 'uid', 'actorUid', 'actor_uid']) {
+    const valor = detalle[clave];
+    if (typeof valor === 'string' && valor.trim() !== '') return valor.trim();
+  }
+  return null;
+}
+
+/** El alta de compromiso responde `{ commitment: { codigo } }`; se aceptan alias. */
+function codigoDeCompromiso(bruto: unknown): string | null {
+  if (!bruto || typeof bruto !== 'object') return null;
+  const objeto = bruto as Record<string, unknown>;
+  const detalle =
+    objeto['commitment'] && typeof objeto['commitment'] === 'object'
+      ? (objeto['commitment'] as Record<string, unknown>)
+      : objeto;
+
+  for (const clave of ['codigo', 'codigoCompromiso', 'codigo_compromiso']) {
     const valor = detalle[clave];
     if (typeof valor === 'string' && valor.trim() !== '') return valor.trim();
   }

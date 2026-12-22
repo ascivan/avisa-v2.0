@@ -62,6 +62,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Panorama territorial',
     ruta: '/mapa',
     icono: 'mapa',
+    oculto: true,
   },
   {
     grupo: 'PANORAMA TERRITORIAL',
@@ -96,6 +97,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Clima social',
     ruta: '/clima-social',
     icono: 'analisis',
+    oculto: true,
   },
 
   {
@@ -128,19 +130,21 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Locales',
     ruta: '/directorio/locales',
     icono: 'mapa',
+    oculto: true,
   },
   {
     grupo: 'INTERVENCIÓN',
     etiqueta: 'Reuniones',
     ruta: '/reuniones',
     icono: 'reloj',
-    oculto: false,
+    oculto: true,
   },
   {
     grupo: 'INTERVENCIÓN',
     etiqueta: 'Productos del diálogo',
     ruta: '/resultados',
     icono: 'check',
+    oculto: true,
   },
   {
     grupo: 'SEGUIMIENTO',
@@ -154,6 +158,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Documentos',
     ruta: '/documentos',
     icono: 'documentos',
+    oculto: true,
   },
   {
     grupo: 'GESTIÓN DE IYC',

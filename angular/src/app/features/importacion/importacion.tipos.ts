@@ -13,7 +13,7 @@
  * concretos.
  */
 
-export type GrupoImportacion = 'Casos' | 'Directorio' | 'Asistencia' | 'Matriz';
+export type GrupoImportacion = 'Casos' | 'Directorio' | 'Asistencia' | 'Compromisos' | 'Matriz';
 
 export type TipoImportacionId =
   | 'casos'
@@ -22,6 +22,8 @@ export type TipoImportacionId =
   | 'actores-organizaciones'
   | 'actores-instituciones'
   | 'asistencia'
+  | 'compromisos'
+  | 'hitos'
   | 'matriz';
 
 export type EstrategiaImportacion = 'api' | 'padron' | 'delegar';
@@ -186,6 +188,108 @@ const COLUMNAS_ORGANIZACION: readonly ColumnaImportacion[] = [
   },
 ];
 
+const COLUMNAS_COMPROMISO: readonly ColumnaImportacion[] = [
+  {
+    clave: 'caso',
+    rotulo: 'Caso',
+    alias: ['caso', 'codigo caso', 'codigo de caso', 'caso codigo'],
+    obligatoria: true,
+    ayuda: 'Código del caso o espacio de diálogo (CS-… / MD-…).',
+  },
+  {
+    clave: 'redaccion',
+    rotulo: 'Redacción',
+    alias: ['redaccion', 'accion', 'compromiso', 'accion comprometida'],
+    obligatoria: true,
+    ayuda: 'Qué, quién y cuándo.',
+  },
+  {
+    clave: 'area',
+    rotulo: 'Área responsable',
+    alias: ['area responsable', 'unidad', 'unidad responsable', 'area'],
+    ayuda: 'Siglas de la unidad orgánica responsable.',
+  },
+  {
+    clave: 'tipo',
+    rotulo: 'Tipo de compromiso',
+    alias: ['tipo de compromiso', 'tipo compromiso', 'tipo'],
+    ayuda: 'Actividad o PIP.',
+  },
+  {
+    clave: 'demanda',
+    rotulo: 'Demanda que atiende',
+    alias: ['demanda que atiende', 'demanda', 'codigo demanda'],
+    ayuda: 'Código o identificador de una demanda del caso.',
+  },
+  {
+    clave: 'brecha',
+    rotulo: 'Brecha de género',
+    alias: ['brecha de genero', 'brecha genero', 'atiende brecha de genero'],
+    ayuda: 'Sí o No.',
+  },
+];
+
+const COLUMNAS_HITO: readonly ColumnaImportacion[] = [
+  {
+    clave: 'compromiso',
+    rotulo: 'Compromiso',
+    alias: ['compromiso', 'codigo compromiso', 'codigo de compromiso'],
+    ayuda: 'Código del compromiso existente. Si se omite, se crea con los datos de la fila.',
+  },
+  {
+    clave: 'caso',
+    rotulo: 'Caso',
+    alias: ['caso', 'codigo caso', 'codigo de caso'],
+    ayuda: 'Necesario si el compromiso aún no existe.',
+  },
+  {
+    clave: 'redaccion',
+    rotulo: 'Redacción',
+    alias: ['redaccion', 'accion', 'compromiso redaccion'],
+    ayuda: 'Necesario si el compromiso aún no existe.',
+  },
+  {
+    clave: 'area',
+    rotulo: 'Área responsable',
+    alias: ['area responsable', 'unidad', 'unidad responsable'],
+  },
+  {
+    clave: 'tipo',
+    rotulo: 'Tipo de compromiso',
+    alias: ['tipo de compromiso', 'tipo compromiso', 'tipo'],
+    ayuda: 'Actividad o PIP.',
+  },
+  {
+    clave: 'demanda',
+    rotulo: 'Demanda que atiende',
+    alias: ['demanda que atiende', 'demanda'],
+  },
+  {
+    clave: 'brecha',
+    rotulo: 'Brecha de género',
+    alias: ['brecha de genero', 'brecha genero'],
+    ayuda: 'Sí o No.',
+  },
+  {
+    clave: 'texto',
+    rotulo: 'Texto del hito',
+    alias: ['texto', 'texto del hito', 'descripcion', 'hito', 'descripcion del hito'],
+    obligatoria: true,
+  },
+  {
+    clave: 'areaHito',
+    rotulo: 'Área encargada',
+    alias: ['area encargada', 'area hito', 'responsable del hito'],
+    ayuda: 'Si falta, se usa el área responsable del compromiso.',
+  },
+  {
+    clave: 'estado',
+    rotulo: 'Estado del hito',
+    alias: ['estado', 'estado del hito'],
+    ayuda: 'Pendiente, Vencido, Cumplido o Desestimado.',
+  },
+];
+
 export const TIPOS_IMPORTACION: readonly TipoImportacion[] = [
   {
     id: 'casos',
@@ -288,6 +392,30 @@ export const TIPOS_IMPORTACION: readonly TipoImportacion[] = [
     nota:
       'No crea actores: la lista se descarga como documento. Para dar de alta a los ' +
       'participantes, importe además «Actores: personas».',
+  },
+  {
+    id: 'compromisos',
+    etiqueta: 'Compromisos',
+    grupo: 'Compromisos',
+    destino: '/compromisos',
+    estrategia: 'api',
+    descripcion:
+      'Crea compromisos en estado Vigente_Pendiente para el caso o espacio de diálogo indicado.',
+    columnas: COLUMNAS_COMPROMISO,
+    nota:
+      'La demanda se valida contra las demandas del caso. El código correlativo lo emite la base.',
+  },
+  {
+    id: 'hitos',
+    etiqueta: 'Hitos con sus compromisos',
+    grupo: 'Compromisos',
+    destino: '/compromisos',
+    estrategia: 'api',
+    descripcion:
+      'Cada fila es un hito. Si el compromiso indicado no existe, se crea con los datos de la fila.',
+    columnas: COLUMNAS_HITO,
+    nota:
+      'El estado del hito sólo admite Pendiente, Vencido, Cumplido o Desestimado. Si la fila no indica área encargada, se usa el área responsable del compromiso.',
   },
   {
     id: 'matriz',

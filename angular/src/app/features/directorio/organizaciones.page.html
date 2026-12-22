@@ -40,6 +40,28 @@
     </label>
 
     <label class="select-filter">
+      Priorizado
+      <select aria-label="Filtrar por priorizado" (change)="cambiarPriorizado($event)">
+        <option value="" [selected]="filtros().priorizado === ''">Todos</option>
+        <option value="true" [selected]="filtros().priorizado === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().priorizado === 'false'">No</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Región
+      <select aria-label="Filtrar por región" (change)="cambiarRegion($event)">
+        <option value="" [selected]="filtros().region === ''">Todas</option>
+        <option value="Nacional" [selected]="filtros().region === 'Nacional'">Nacional</option>
+        @for (region of regionesCatalogo(); track region.valor) {
+        <option [value]="region.valor" [selected]="filtros().region === region.valor">
+          {{ region.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
       Activo
       <select aria-label="Filtrar por estado activo" (change)="cambiarActivo($event)">
         <option value="" [selected]="filtros().activo === ''">Todos</option>
@@ -110,6 +132,14 @@
         <small>{{ fila.abreviatura }}</small>
         }
       </button>
+    </ng-template>
+
+    <ng-template appCeldaTabla="priorizado" let-fila>
+      @if (fila.priorizado) {
+      <span class="status-badge">Priorizado</span>
+      } @else {
+      <span class="sin-dato">No</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="foto" let-fila>

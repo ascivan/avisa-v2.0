@@ -61,6 +61,22 @@ describe('puedeEliminar', () => {
   });
 });
 
+describe('permisos de Compromisos', () => {
+  it('sólo el sectorista escribe el estado de los hitos', () => {
+    expect(servicioCon(ROL.sectorista).puedeEscribirHitos()).toBe(true);
+    expect(servicioCon(ROL.administrador).puedeEscribirHitos()).toBe(false);
+    expect(servicioCon(ROL.direccionOaipcs).puedeEscribirHitos()).toBe(false);
+    expect(servicioCon(ROL.altaDireccion).puedeEscribirHitos()).toBe(false);
+  });
+
+  it('el área técnica (consulta) puede adjuntar al compromiso sin editar hitos', () => {
+    const consulta = servicioCon(ROL.consultaLectura);
+    expect(consulta.puedeAdjuntarCompromiso()).toBe(true);
+    expect(consulta.puedeEscribirHitos()).toBe(false);
+    expect(servicioCon(ROL.altaDireccion).puedeAdjuntarCompromiso()).toBe(false);
+  });
+});
+
 describe('puedeModificar por clasificación', () => {
   it('deja al administrador modificar cualquier clasificación', () => {
     const servicio = servicioCon(ROL.administrador);

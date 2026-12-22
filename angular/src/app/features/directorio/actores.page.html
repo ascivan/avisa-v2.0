@@ -62,11 +62,21 @@
       Región
       <select aria-label="Filtrar por región" (change)="cambiarRegion($event)">
         <option value="" [selected]="filtros().region === ''">Todas</option>
+        <option value="Nacional" [selected]="filtros().region === 'Nacional'">Nacional</option>
         @for (region of regiones(); track region.valor) {
         <option [value]="region.valor" [selected]="filtros().region === region.valor">
           {{ region.etiqueta }}
         </option>
         }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Por completar
+      <select aria-label="Filtrar por actores por completar" (change)="cambiarPorCompletar($event)">
+        <option value="" [selected]="filtros().porCompletar === ''">Todos</option>
+        <option value="true" [selected]="filtros().porCompletar === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().porCompletar === 'false'">No</option>
       </select>
     </label>
 
@@ -161,7 +171,11 @@
               (click)="abrir(actor); $event.stopPropagation()"
             >
               <strong>{{ actor.nombre }}</strong>
-              @if (!actor.activo) {
+              @if (actor.priorizado) {
+              <small class="actor-priorizado">Priorizado</small>
+              } @if (actor.porCompletar) {
+              <small class="actor-por-completar">Por completar</small>
+              } @if (!actor.activo) {
               <small class="actor-inactivo">Inactivo</small>
               }
             </button>
@@ -179,15 +193,17 @@
             </span>
             } @if (actor.email; as correo) {
             <span class="contacto-linea contacto-correo">
-              <span>{{ correo }}</span>
+              <span>{{ capacidades.puedeVerPii() ? correo : mascaraCorreo }}</span>
+              @if (capacidades.puedeVerPii()) {
               <app-boton-accion
                 [icono]="copiado() === correo ? 'check' : 'copiar'"
                 [ariaLabel]="'Copiar el correo de ' + actor.nombre"
                 [titulo]="copiado() === correo ? 'Copiado' : 'Copiar correo'"
                 (accion)="copiar(correo, $event)"
               />
+              }
             </span>
-            } @if (!actor.telefono && !actor.email) {
+            } @else {
             <span class="sin-dato">{{ sinDato }}</span>
             }
           </td>
@@ -234,6 +250,7 @@
     (alternarLista)="alternarLista(actorAbierto)"
     (solicitarBaja)="abrirBaja(actorAbierto, 'anular')"
     (solicitarRestaurar)="abrirBaja(actorAbierto, 'restaurar')"
+    (solicitarFusion)="abrirFusion()"
   />
   } @if (altaNaturaleza(); as naturaleza) {
   <app-actor-panel-alta

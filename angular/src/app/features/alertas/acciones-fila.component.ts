@@ -25,7 +25,8 @@ export type IdAccionAlerta =
   | 'archivar'
   | 'archivar-flujo'
   | 'descartar'
-  | 'marcar-duplicada';
+  | 'marcar-duplicada'
+  | 'restaurar';
 
 /** Acción ya rotulada; `seccion` agrupa el menú con su encabezado. */
 export type AccionMenu = {

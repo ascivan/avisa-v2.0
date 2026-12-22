@@ -4,44 +4,46 @@
       <h1 id="titulo-casos">Casos</h1>
     </div>
     @if (!verPapelera()) {
-    <div class="view-actions">
-      <div class="segmented" role="group" aria-label="Formato de la lista de casos">
-        <button
-          type="button"
-          [attr.aria-pressed]="modo() === 'tarjetas'"
-          (click)="cambiarModo('tarjetas')"
-        >
-          Tarjetas
-        </button>
-        <button
-          type="button"
-          [attr.aria-pressed]="modo() === 'tabla'"
-          (click)="cambiarModo('tabla')"
-        >
-          Tabla
-        </button>
+      <div class="view-actions">
+        <div class="segmented" role="group" aria-label="Formato de la lista de casos">
+          <button
+            type="button"
+            [attr.aria-pressed]="modo() === 'tarjetas'"
+            (click)="cambiarModo('tarjetas')"
+          >
+            Tarjetas
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="modo() === 'tabla'"
+            (click)="cambiarModo('tabla')"
+          >
+            Tabla
+          </button>
+        </div>
       </div>
-    </div>
     }
   </header>
 
   @if (!verPapelera()) {
-  <div class="view-toolbar">
-    <app-barra-seleccion
-      entidad="casos"
-      anulable="casos"
-      [consulta]="filtrosExportacion()"
-      [cantidad]="seleccion.cantidad()"
-      [idsSeleccionados]="seleccion.lista()"
-      [cascada]="true"
-      (anulado)="alAnularLote($event)"
-      (fallo)="alFallarExportacion($event)"
-    />
-  </div>
-  } @if (exportarError(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  } @if (aviso(); as mensaje) {
-  <p class="aviso-ok" role="status">{{ mensaje }}</p>
+    <div class="view-toolbar">
+      <app-barra-seleccion
+        entidad="casos"
+        anulable="casos"
+        [consulta]="filtrosExportacion()"
+        [cantidad]="seleccion.cantidad()"
+        [idsSeleccionados]="seleccion.lista()"
+        [cascada]="true"
+        (anulado)="alAnularLote($event)"
+        (fallo)="alFallarExportacion($event)"
+      />
+    </div>
+  }
+  @if (exportarError(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="aviso-ok" role="status">{{ mensaje }}</p>
   }
 
   <div class="filter-bar filter-bar-wrap barra-filtros-casos">
@@ -71,15 +73,15 @@
         Todos
       </button>
       @for (opcion of riesgos(); track opcion.valor) {
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="filtros().riesgo === opcion.valor"
-        [attr.aria-pressed]="filtros().riesgo === opcion.valor"
-        (click)="seleccionarRiesgo(opcion.valor)"
-      >
-        {{ opcion.etiqueta }}
-      </button>
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="filtros().riesgo === opcion.valor"
+          [attr.aria-pressed]="filtros().riesgo === opcion.valor"
+          (click)="seleccionarRiesgo(opcion.valor)"
+        >
+          {{ opcion.etiqueta }}
+        </button>
       }
     </div>
 
@@ -115,62 +117,69 @@
       aria-controls="filtros-avanzados"
       (click)="alternarAvanzado()"
     >
-      Búsqueda avanzada @if (filtrosAvanzadosActivos()) {<strong>· activos</strong>}
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos()) {
+        <strong>· activos</strong>
+      }
     </button>
   </div>
 
   @if (avanzado() || filtrosAvanzadosActivos()) {
-  <div class="filter-bar filter-bar-wrap" id="filtros-avanzados">
-    <label class="select-filter">
-      Nivel de conflictividad
-      <select
-        aria-label="Filtrar casos por nivel de conflictividad"
-        [value]="filtros().nivel"
-        (change)="cambiarNivel($event)"
-      >
-        <option value="">Todos</option>
-        @for (opcion of conflictividades(); track opcion.valor) {
-        <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-        }
-      </select>
-    </label>
+    <div class="filter-bar filter-bar-wrap" id="filtros-avanzados">
+      <label class="select-filter">
+        Nivel de conflictividad
+        <select
+          aria-label="Filtrar casos por nivel de conflictividad"
+          [value]="filtros().nivel"
+          (change)="cambiarNivel($event)"
+        >
+          <option value="">Todos</option>
+          @for (opcion of conflictividades(); track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+          }
+        </select>
+      </label>
 
-    <div class="tab-bar chips-en-linea" role="group" aria-label="Filtrar casos resueltos">
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="resueltosActivo()"
-        [attr.aria-pressed]="resueltosActivo()"
-        (click)="alternarResueltos()"
-      >
-        Resueltos ({{ conteos().resueltos }})
-      </button>
+      <div class="tab-bar chips-en-linea" role="group" aria-label="Filtrar casos resueltos">
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="resueltosActivo()"
+          [attr.aria-pressed]="resueltosActivo()"
+          (click)="alternarResueltos()"
+        >
+          Resueltos ({{ conteos().resueltos }})
+        </button>
+      </div>
+
+      <label class="select-filter">
+        Alcance
+        <select aria-label="Filtrar casos por alcance geográfico" (change)="cambiarAlcance($event)">
+          <option value="" [selected]="filtros().alcance === ''">Todos</option>
+          @for (opcion of alcances(); track opcion.valor) {
+            <option [value]="opcion.valor" [selected]="filtros().alcance === opcion.valor">
+              {{ opcion.etiqueta }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Ordenar por
+        <select
+          aria-label="Ordenar casos"
+          [value]="filtros().orden"
+          (change)="cambiarOrden($event)"
+        >
+          @for (orden of ordenes; track orden.valor) {
+            <option [value]="orden.valor">{{ orden.etiqueta }}</option>
+          }
+        </select>
+      </label>
+
+      <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
     </div>
-
-    <label class="select-filter">
-      Alcance
-      <select aria-label="Filtrar casos por alcance geográfico" (change)="cambiarAlcance($event)">
-        <option value="" [selected]="filtros().alcance === ''">Todos</option>
-        @for (opcion of alcances(); track opcion.valor) {
-        <option [value]="opcion.valor" [selected]="filtros().alcance === opcion.valor">
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Ordenar por
-      <select aria-label="Ordenar casos" [value]="filtros().orden" (change)="cambiarOrden($event)">
-        @for (orden of ordenes; track orden.valor) {
-        <option [value]="orden.valor">{{ orden.etiqueta }}</option>
-        }
-      </select>
-    </label>
-
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
-  </div>
-  <!--} @if (!verPapelera()) {
+    <!--} @if (!verPapelera()) {
   <section class="nudos-semana" aria-labelledby="nudos-semana-titulo">
     <div class="nudos-semana-head">
       <h2 id="nudos-semana-titulo">Nudos de la semana</h2>
@@ -236,227 +245,240 @@
     </ul>
     } }
   </section>-->
-  } @if (estado() === 'cargando') {
-  <div class="empty-state" role="status">Cargando casos…</div>
-  } @else if (estado() === 'error') {
-  <div class="empty-state" role="alert">
-    <p>{{ error()?.message }}</p>
-    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
-  </div>
-  } @else if (casos().length === 0) { @if (verPapelera()) {
-  <div class="empty-state">
-    <strong>No hay casos anulados</strong>
-    <p>No hay casos anulados para los filtros seleccionados.</p>
-  </div>
-  } @else {
-  <div class="empty-state">
-    <strong>Sin casos</strong>
-    <p>No hay casos para los filtros seleccionados.</p>
-  </div>
-  } } @else if (verPapelera()) {
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Caso</th>
-          <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
-          <th scope="col" [appThOrden]="'anulado'" [orden]="orden">Fecha de anulación</th>
-          <th scope="col">Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (caso of filasVisibles(); track caso.codigo) {
-        <tr>
-          <td class="celda-caso">
-            <a
-              class="caso-codigo"
-              [routerLink]="['/casos', caso.codigo]"
-              [attr.title]="'Abrir el expediente completo de ' + caso.codigo"
-              >{{ caso.codigo }}</a
-            >
-            <span class="caso-titulo" [attr.title]="caso.titulo">{{ caso.titulo }}</span>
-          </td>
-          <td>{{ caso.region || '—' }}</td>
-          <td>{{ fechaHoraTexto(caso.anuladoEn) }}</td>
-          <td>
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="restaurando() === caso.codigo"
-              [attr.aria-label]="'Restaurar el caso ' + caso.codigo"
-              (click)="restaurar(caso, $event)"
-            >
-              {{ restaurando() === caso.codigo ? 'Restaurando…' : 'Restaurar' }}
-            </button>
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  } @else if (modo() === 'tarjetas') {
-  <div class="case-grid">
-    @for (caso of filasVisibles(); track caso.codigo) {
-    <button
-      type="button"
-      class="case-card"
-      [attr.aria-label]="'Abrir la vista previa del caso ' + caso.codigo + ': ' + caso.titulo"
-      (click)="abrirVistaPrevia(caso, $event)"
-    >
-      <div class="case-card-top">
-        <span class="case-code">{{ caso.codigo }}</span>
-        <span class="case-location">
-          <app-icono nombre="mapa" [tamano]="13" />
-          {{ caso.region || 'Sin región' }}
-        </span>
-      </div>
-      <h3>{{ caso.titulo }}</h3>
-      <p class="case-summary">{{ caso.resumen || 'Sin resumen registrado.' }}</p>
-
-      <div class="case-card-bottom">
-        <span [class]="claseRiesgo(caso)">
-          <span class="status-dot"></span>
-          Riesgo: {{ riesgoMostrado(caso) }}
-        </span>
-        <span
-          title="Fecha de última actualización del registro; en los casos del legado es la fecha en que se cargaron."
-        >
-          Act. {{ fechaCorta(caso.actualizado) }}
-        </span>
-      </div>
-    </button>
-    }
-  </div>
-  } @else { @if (ayudaAmbito(); as ayuda) {
-  <p class="ayuda-ambito">{{ ayuda }}</p>
   }
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col" class="col-seleccion">
-            <input
-              type="checkbox"
-              aria-label="Seleccionar todos los registros de esta página"
-              [checked]="seleccion.todas(idsVisibles())"
-              [indeterminate]="seleccion.algunas(idsVisibles())"
-              (change)="seleccion.alternarPagina(idsVisibles(), $event)"
-            />
-          </th>
-          <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Caso</th>
-          <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
-          <th scope="col" [appThOrden]="'sectorista'" [orden]="orden">Sectorista</th>
-          <th scope="col" [appThOrden]="'riesgo'" [orden]="orden">Riesgo</th>
-          <th
-            scope="col"
-            [appThOrden]="'estado'"
-            [orden]="orden"
-            title="Abierto mientras el caso sigue activo; Cerrado cuando se resolvió o archivó"
-          >
-            Estado
-          </th>
-          <th scope="col">Relaciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (caso of filasVisibles(); track caso.codigo) {
-        <!--
+  @if (estado() === 'cargando') {
+    <div class="empty-state" role="status">Cargando casos…</div>
+  } @else if (estado() === 'error') {
+    <div class="empty-state" role="alert">
+      <p>{{ error()?.message }}</p>
+      <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+    </div>
+  } @else if (casos().length === 0) {
+    @if (verPapelera()) {
+      <div class="empty-state">
+        <strong>No hay casos anulados</strong>
+        <p>No hay casos anulados para los filtros seleccionados.</p>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>Sin casos</strong>
+        <p>No hay casos para los filtros seleccionados.</p>
+      </div>
+    }
+  } @else if (verPapelera()) {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Caso</th>
+            <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
+            <th scope="col" [appThOrden]="'anulado'" [orden]="orden">Fecha de anulación</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (caso of filasVisibles(); track caso.codigo) {
+            <tr>
+              <td class="celda-caso">
+                <a
+                  class="caso-codigo"
+                  [routerLink]="['/casos', caso.codigo]"
+                  [attr.title]="'Abrir el expediente completo de ' + caso.codigo"
+                  >{{ caso.codigo }}</a
+                >
+                <span class="caso-titulo" [attr.title]="caso.titulo">{{ caso.titulo }}</span>
+              </td>
+              <td>{{ caso.region || '—' }}</td>
+              <td>{{ fechaHoraTexto(caso.anuladoEn) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="restaurando() === caso.codigo"
+                  [attr.aria-label]="'Restaurar el caso ' + caso.codigo"
+                  (click)="restaurar(caso, $event)"
+                >
+                  {{ restaurando() === caso.codigo ? 'Restaurando…' : 'Restaurar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (modo() === 'tarjetas') {
+    <div class="case-grid">
+      @for (caso of filasVisibles(); track caso.codigo) {
+        <button
+          type="button"
+          class="case-card"
+          [attr.aria-label]="'Abrir la vista previa del caso ' + caso.codigo + ': ' + caso.titulo"
+          (click)="abrirVistaPrevia(caso, $event)"
+        >
+          <div class="case-card-top">
+            <span class="case-code">{{ caso.codigo }}</span>
+            <span class="case-location">
+              <app-icono nombre="mapa" [tamano]="13" />
+              {{ caso.region || 'Sin región' }}
+            </span>
+          </div>
+          <h3>{{ caso.titulo }}</h3>
+          <p class="case-summary">{{ caso.resumen || 'Sin resumen registrado.' }}</p>
+
+          <div class="case-card-bottom">
+            <span [class]="claseRiesgo(caso)">
+              <span class="status-dot"></span>
+              Riesgo: {{ riesgoMostrado(caso) }}
+            </span>
+            @if (caso.priorizado) {
+              <span class="status-badge">Priorizado</span>
+            }
+            <span
+              title="Fecha de última actualización del registro; en los casos del legado es la fecha en que se cargaron."
+            >
+              Act. {{ fechaCorta(caso.actualizado) }}
+            </span>
+          </div>
+        </button>
+      }
+    </div>
+  } @else {
+    @if (ayudaAmbito(); as ayuda) {
+      <p class="ayuda-ambito">{{ ayuda }}</p>
+    }
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-seleccion">
+              <input
+                type="checkbox"
+                aria-label="Seleccionar todos los registros de esta página"
+                [checked]="seleccion.todas(idsVisibles())"
+                [indeterminate]="seleccion.algunas(idsVisibles())"
+                (change)="seleccion.alternarPagina(idsVisibles(), $event)"
+              />
+            </th>
+            <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Caso</th>
+            <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
+            <th scope="col" [appThOrden]="'sectorista'" [orden]="orden">Sectorista</th>
+            <th scope="col" [appThOrden]="'riesgo'" [orden]="orden">Riesgo</th>
+            <th
+              scope="col"
+              [appThOrden]="'estado'"
+              [orden]="orden"
+              title="Abierto mientras el caso sigue activo; Cerrado cuando se resolvió o archivó"
+            >
+              Estado
+            </th>
+            <th scope="col">Relaciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (caso of filasVisibles(); track caso.codigo) {
+            <!--
           La fila abre la vista previa y no navega: los enlaces internos (código
           y relaciones) cortan la propagación para no abrir el panel de paso.
         -->
-        <tr class="case-row-clickable" (click)="abrirVistaPrevia(caso, $event)">
-          <td class="col-seleccion" (click)="$event.stopPropagation()">
-            <input
-              type="checkbox"
-              [checked]="seleccion.esta(caso.codigo)"
-              [attr.aria-label]="'Seleccionar el caso ' + caso.codigo"
-              (click)="$event.stopPropagation()"
-              (change)="seleccion.alternar(caso.codigo)"
-            />
-          </td>
-          <td class="celda-caso">
-            <a
-              class="caso-codigo"
-              [routerLink]="['/casos', caso.codigo]"
-              [attr.title]="'Abrir el expediente completo de ' + caso.codigo"
-              (click)="$event.stopPropagation()"
-              >{{ caso.codigo }}</a
-            >
-            <span class="caso-titulo" [attr.title]="caso.titulo">{{ caso.titulo }}</span>
-          </td>
-          <td>{{ caso.region || '—' }}</td>
-          <td>{{ caso.sectorista || 'sin dato' }}</td>
-          <td>{{ riesgoMostrado(caso) }}</td>
-          <td [attr.title]="caso.estado === 'Abierto' ? null : caso.estado">
-            {{ estadoMostrado(caso) }}
-          </td>
-          <td class="celda-relaciones">
-            <div class="relaciones-acciones">
-              <app-boton-accion
-                icono="actividad"
-                etiqueta="Cronología"
-                [ariaLabel]="'Cronología del caso ' + caso.codigo"
-                [ruta]="['/casos', caso.codigo]"
-                fragmento="eventos-caso"
-                (accion)="$event.stopPropagation()"
-              />
-              <app-boton-accion
-                icono="compromisos"
-                etiqueta="Compromisos"
-                [ariaLabel]="'Compromisos del caso ' + caso.codigo"
-                [ruta]="['/casos', caso.codigo]"
-                fragmento="compromisos-caso"
-                (accion)="$event.stopPropagation()"
-              />
-              <app-boton-accion
-                icono="bandeja"
-                etiqueta="Demandas"
-                [ariaLabel]="'Demandas del caso ' + caso.codigo"
-                [ruta]="['/casos', caso.codigo]"
-                fragmento="demandas-caso"
-                (accion)="$event.stopPropagation()"
-              />
-              <app-boton-accion
-                icono="actores"
-                etiqueta="Actores"
-                [ariaLabel]="'Actores del caso ' + caso.codigo"
-                [ruta]="['/casos', caso.codigo]"
-                fragmento="actores-caso"
-                (accion)="$event.stopPropagation()"
-              />
-            </div>
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  } @if (total() > 0) {
-  <app-paginacion
-    [pagina]="filtros().pagina"
-    [tamano]="filtros().tamano"
-    [total]="total()"
-    (paginaCambia)="cambiarPagina($event)"
-    (tamanoCambia)="cambiarTamano($event)"
-  />
-  } @if (casoPrevio(); as caso) {
-  <app-caso-vista-previa
-    [caso]="caso"
-    [puedeEditar]="capacidades.puedeEditar()"
-    (guardarEnlace)="guardarEnlaceAnalisis(caso, $event)"
-    (cerrar)="cerrarVistaPrevia()"
-  />
-  } @if (panelAbierto()) {
-  <app-caso-panel
-    [guardando]="guardando()"
-    [errorGuardado]="errorAlta()"
-    [duplicados]="duplicadosAlta()"
-    [verificando]="verificandoDuplicados()"
-    [descartes]="descartesDuplicados()"
-    [errorDuplicados]="errorDuplicadosAlta()"
-    (cerrar)="cerrarAlta()"
-    (guardar)="registrarCaso($event)"
-    (descartar)="marcarNoDuplicado($event)"
-  />
+            <tr class="case-row-clickable" (click)="abrirVistaPrevia(caso, $event)">
+              <td class="col-seleccion" (click)="$event.stopPropagation()">
+                <input
+                  type="checkbox"
+                  [checked]="seleccion.esta(caso.codigo)"
+                  [attr.aria-label]="'Seleccionar el caso ' + caso.codigo"
+                  (click)="$event.stopPropagation()"
+                  (change)="seleccion.alternar(caso.codigo)"
+                />
+              </td>
+              <td class="celda-caso">
+                <a
+                  class="caso-codigo"
+                  [routerLink]="['/casos', caso.codigo]"
+                  [attr.title]="'Abrir el expediente completo de ' + caso.codigo"
+                  (click)="$event.stopPropagation()"
+                  >{{ caso.codigo }}</a
+                >
+                <span class="caso-titulo" [attr.title]="caso.titulo">{{ caso.titulo }}</span>
+                @if (caso.priorizado) {
+                  <span class="status-badge">Priorizado</span>
+                }
+              </td>
+              <td>{{ caso.region || '—' }}</td>
+              <td>{{ caso.sectorista || 'sin dato' }}</td>
+              <td>{{ riesgoMostrado(caso) }}</td>
+              <td [attr.title]="caso.estado === 'Abierto' ? null : caso.estado">
+                {{ estadoMostrado(caso) }}
+              </td>
+              <td class="celda-relaciones">
+                <div class="relaciones-acciones">
+                  <app-boton-accion
+                    icono="actividad"
+                    etiqueta="Cronología"
+                    [ariaLabel]="'Cronología del caso ' + caso.codigo"
+                    [ruta]="['/casos', caso.codigo]"
+                    fragmento="eventos-caso"
+                    (accion)="$event.stopPropagation()"
+                  />
+                  <app-boton-accion
+                    icono="compromisos"
+                    etiqueta="Compromisos"
+                    [ariaLabel]="'Compromisos del caso ' + caso.codigo"
+                    [ruta]="['/casos', caso.codigo]"
+                    fragmento="compromisos-caso"
+                    (accion)="$event.stopPropagation()"
+                  />
+                  <app-boton-accion
+                    icono="bandeja"
+                    etiqueta="Demandas"
+                    [ariaLabel]="'Demandas del caso ' + caso.codigo"
+                    [ruta]="['/casos', caso.codigo]"
+                    fragmento="demandas-caso"
+                    (accion)="$event.stopPropagation()"
+                  />
+                  <app-boton-accion
+                    icono="actores"
+                    etiqueta="Actores"
+                    [ariaLabel]="'Actores del caso ' + caso.codigo"
+                    [ruta]="['/casos', caso.codigo]"
+                    fragmento="actores-caso"
+                    (accion)="$event.stopPropagation()"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (total() > 0) {
+    <app-paginacion
+      [pagina]="filtros().pagina"
+      [tamano]="filtros().tamano"
+      [total]="total()"
+      (paginaCambia)="cambiarPagina($event)"
+      (tamanoCambia)="cambiarTamano($event)"
+    />
+  }
+  @if (casoPrevio(); as caso) {
+    <app-caso-vista-previa
+      [caso]="caso"
+      [puedeEditar]="capacidades.puedeEditar()"
+      (guardarEnlace)="guardarEnlaceAnalisis(caso, $event)"
+      (cerrar)="cerrarVistaPrevia()"
+    />
+  }
+  @if (panelAbierto()) {
+    <app-caso-panel
+      [guardando]="guardando()"
+      [errorGuardado]="errorAlta()"
+      [duplicados]="duplicadosAlta()"
+      [verificando]="verificandoDuplicados()"
+      [descartes]="descartesDuplicados()"
+      [errorDuplicados]="errorDuplicadosAlta()"
+      (cerrar)="cerrarAlta()"
+      (guardar)="registrarCaso($event)"
+      (descartar)="marcarNoDuplicado($event)"
+    />
   }
 </section>

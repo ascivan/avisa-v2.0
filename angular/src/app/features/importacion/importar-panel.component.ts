@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { AyudaColumnaComponent } from '../../shared/ui/ayuda-columna.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { ImportacionService } from './importacion.service';
 import { TIPOS_IMPORTACION, tiposPorGrupo } from './importacion.tipos';
@@ -29,7 +30,7 @@ const LIMITE_VISIBLE = 40;
  */
 @Component({
   selector: 'app-importar-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, AyudaColumnaComponent],
   templateUrl: './importar-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `

@@ -526,6 +526,13 @@ export type EstadoCompromisoCuatro =
   | 'Cumplido'
   | 'Desestimado';
 
+export const ESTADOS_COMPROMISO_CUATRO = [
+  'Vigente_Pendiente',
+  'Vigente_Vencido',
+  'Cumplido',
+  'Desestimado',
+] as const satisfies readonly EstadoCompromisoCuatro[];
+
 /** Los cuatro estados de un hito en el modelo de seguimiento. */
 export type EstadoHitoCuatro = 'Pendiente' | 'Vencido' | 'Cumplido' | 'Desestimado';
 

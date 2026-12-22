@@ -44,12 +44,18 @@
           <p class="importar-columnas">
             @for (columna of ayudaColumnas(); track columna.rotulo) {
               <span>
-                {{ columna.rotulo }}
-                @if (columna.obligatoria) {
-                  *
-                }
-                @if (columna.ayuda) {
-                  — {{ columna.ayuda }}
+                <app-ayuda-columna
+                  [rotulo]="columna.rotulo"
+                  [obligatoria]="columna.obligatoria"
+                  [ayuda]="columna.ayuda"
+                >
+                  {{ columna.rotulo }}
+                  @if (columna.obligatoria) {
+                    *
+                  }
+                </app-ayuda-columna>
+                @if (!$last) {
+                  ·
                 }
               </span>
             }

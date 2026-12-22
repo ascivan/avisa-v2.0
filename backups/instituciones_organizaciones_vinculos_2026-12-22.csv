@@ -1,0 +1,3 @@
+entidad_id,entidad_siglas,entidad_nombre,entidad_nivel,entidad_estado,actor_uid,organizacion_nombre,organizacion_abreviatura,razon_social
+6,MINDEF,MINISTERIO DE DEFENSA,Nacional,Activo,29f481d8-b152-4612-b9e0-1b76c688b413,MINDEF,MINDEF,MINDEF
+12,MININTER,MINISTERIO DEL INTERIOR,Nacional,Activo,33acbc7c-01c9-4695-990c-4f66ff90861e,MININTER,MININTER,MININTER

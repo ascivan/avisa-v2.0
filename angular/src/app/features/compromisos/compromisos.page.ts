@@ -32,6 +32,7 @@ import {
 } from '../../shared/ui/anular-panel.component';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 
+import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -72,6 +73,10 @@ import {
 import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
+import {
+  aEstadisticasCompromisos,
+  type EstadisticasCompromisos,
+} from './estadisticas-compromisos';
 import { MatrizEquipoComponent } from './matriz-equipo.component';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
@@ -212,6 +217,7 @@ function isoAyer(): string {
 @Component({
   selector: 'app-compromisos',
   imports: [
+    GlosarioComponent,
     IconoComponent,
     PaginacionComponent,
     CompromisoPanelComponent,
@@ -300,6 +306,54 @@ function isoAyer(): string {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .resumen-metrica {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+      padding: 10px 12px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .resumen-etiqueta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .resumen-metrica b {
+      color: var(--ink);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .resumen-metrica small {
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: normal;
+    }
+    .resumen-barra {
+      display: flex;
+      width: 100%;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .resumen-barra i {
+      display: block;
+      height: 100%;
+    }
+    .resumen-barra i.pendientes {
+      background: var(--blue);
+    }
+    .resumen-barra i.vencidos {
+      background: var(--red);
     }
     .aviso-ok {
       margin: 0;
@@ -757,10 +811,10 @@ export class CompromisosPage {
 
   /** Pestañas del listado: Vigentes · Cumplidos · Desestimados · Todos. */
   readonly tabs = [
-    { valor: '', etiqueta: 'Todos' },
     { valor: 'vigentes', etiqueta: 'Vigentes' },
     { valor: 'cumplidos', etiqueta: 'Cumplidos' },
     { valor: 'desestimados', etiqueta: 'Desestimados' },
+    { valor: '', etiqueta: 'Todos' },
   ] as const;
 
   /** Catálogos para los filtros de área y temática y para el modal de compartir. */
@@ -1019,6 +1073,58 @@ export class CompromisosPage {
     }
 
     return parametrosConValor(parametros);
+  });
+
+  /**
+   * Franja de resumen: Establecidos y desglose de Vigentes (pendientes y
+   * vencidos). Usa el mismo sobre agregado que la vista de Indicadores y
+   * respeta los filtros activos.
+   */
+  private readonly resumenRecurso = consulta<EstadisticasCompromisos>({
+    fuente: () => {
+      if (this.verPapelera() || this.vistaMatriz() || this.vistaEstadisticas()) return null;
+      return urlConParametros(urlApi('/v1/commitments/estadisticas'), this.filtrosExportacion());
+    },
+    esquema: aEstadisticasCompromisos,
+  });
+
+  readonly resumen = computed(() => this.resumenRecurso.valor());
+
+  readonly resumenVigentes = computed(() => {
+    const datos = this.resumen();
+    const pendientes = datos?.vigentesPendientes ?? 0;
+    const vencidos = datos?.vigentesVencidos ?? 0;
+    const total = pendientes + vencidos || datos?.vigentes || 0;
+    return {
+      total,
+      pendientes,
+      vencidos,
+      porcentajePendientes: total ? Math.round((pendientes / total) * 100) : 0,
+      porcentajeVencidos: total ? Math.round((vencidos / total) * 100) : 0,
+    };
+  });
+
+  /** Descargas específicas de Compromisos que se ofrecen dentro del menú Exportar. */
+  readonly extrasExportacion = computed(() => {
+    const parametros = new URLSearchParams({ formato: 'xlsx' });
+    for (const [clave, valor] of Object.entries(this.filtrosExportacion())) {
+      if (valor) parametros.set(clave, valor);
+    }
+    const consulta = parametros.toString();
+    return [
+      {
+        etiqueta: 'Matriz Anexo 14',
+        descripcion: 'Excel (.xlsx)',
+        url: `${urlApi('/v1/export/anexo-14')}?${consulta}`,
+        nombre: 'avisa_anexo_14.xlsx',
+      },
+      {
+        etiqueta: 'Reporte Mensual',
+        descripcion: 'Excel (.xlsx)',
+        url: `${urlApi('/v1/export/reporte-mensual')}?${consulta}`,
+        nombre: 'avisa_reporte_mensual.xlsx',
+      },
+    ];
   });
 
   /** `?ver=anulados`: la tabla muestra la papelera y el calendario no aplica. */

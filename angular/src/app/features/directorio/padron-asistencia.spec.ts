@@ -169,8 +169,8 @@ describe('padrón de asistencia en Excel', () => {
     expect(hoja.getCell('A3').value).toBe('Fecha: 23 nov 2026');
 
     const datos = filaComoArray(hoja, 5);
-    expect(datos[3]).toBe('');
-    expect(datos[4]).toBe('');
+    expect(datos[3]).toBe('sin dato');
+    expect(datos[4]).toBe('sin dato');
     // La provincia no depende de la PII: se deriva del distrito en el listado.
     expect(datos[5]).toBe('Piura');
     // Sin membresía se cae al ancla del listado.
@@ -229,7 +229,7 @@ describe('filas del padrón a partir de personas expandidas', () => {
     const { filas, sinPii } = filasPadronDePersonas([uno, dos], pii);
 
     expect(filas[0]).toMatchObject({ dni: '01234567', celular: '999 888 777' });
-    expect(filas[1]).toMatchObject({ dni: '', celular: '' });
+    expect(filas[1]).toMatchObject({ dni: 'sin dato', celular: 'sin dato' });
     expect(sinPii).toBe(1);
   });
 

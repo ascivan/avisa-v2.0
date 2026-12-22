@@ -28,6 +28,10 @@ import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
+import {
   aActorDirectorio,
   aCasosDeActor,
   aDatosPersonales,
@@ -40,6 +44,8 @@ import {
   FUNCIONES_ACTOR,
   MASCARA_CORREO,
   MASCARA_DNI,
+  NIVELES_IDENTIFICACION,
+  nivelIdentificacionDe,
   POSICIONAMIENTOS_ACTOR,
   regionesDerivadasDeCasos,
   SIN_DATO,
@@ -109,6 +115,7 @@ type CampoActorEdicion =
   | 'posicionamiento'
   | 'cargo'
   | 'nivelGobierno'
+  | 'nivelIdentificacion'
   | 'region'
   | 'organizacion'
   | 'perfilDescripcion'
@@ -120,7 +127,14 @@ type CampoActorEdicion =
   | 'estadoOspa'
   | 'vigenciaDesde'
   | 'vigenciaHasta';
-type ActorEdicion = Record<CampoActorEdicion, string> & { activo: boolean };
+type ActorEdicion = Record<CampoActorEdicion, string> & {
+  activo: boolean;
+  priorizado: boolean;
+  porCompletar: boolean;
+  distritoId: number | null;
+  distritoNombre: string;
+  provincia: string;
+};
 
 /**
  * Ficha lateral de un actor del directorio.
@@ -136,7 +150,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & { activo: boolean };
  */
 @Component({
   selector: 'app-actor-panel',
-  imports: [IconoComponent, BotonAccionComponent, RouterLink],
+  imports: [IconoComponent, BotonAccionComponent, RouterLink, TerritorioBuscadorComponent],
   templateUrl: './actor-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -509,6 +523,45 @@ type ActorEdicion = Record<CampoActorEdicion, string> & { activo: boolean };
       font-weight: 400;
     }
 
+    .actor-sugerencias {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid #dce3e8;
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .actor-sugerencias li + li {
+      border-top: 1px solid #eef2f6;
+    }
+
+    .actor-sugerencias button {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border: 0;
+      background: transparent;
+      color: #33475b;
+      font: inherit;
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .actor-sugerencias button:hover {
+      background: #eef3fa;
+    }
+
+    .actor-sugerencias small {
+      color: #8b97a1;
+      font-size: 11px;
+    }
+
     .actor-pista-acciones {
       display: flex;
       gap: 8px;
@@ -803,6 +856,8 @@ export class ActorPanelComponent {
   readonly solicitarBaja = output<void>();
   /** El contenedor restaura el actor (activo = true). */
   readonly solicitarRestaurar = output<void>();
+  /** El contenedor abre el panel de fusión de duplicados. */
+  readonly solicitarFusion = output<void>();
 
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
@@ -814,10 +869,13 @@ export class ActorPanelComponent {
   readonly puedeEditar = computed(() =>
     this.capacidades.puedeModificar(this.actor()?.clasificacion),
   );
+  /** La fusión exige el privilegio de anulación (sectorista/administrador). */
+  readonly puedeFusionar = computed(() => this.capacidades.puedeEliminar());
   readonly tiposActor = TIPOS_ACTOR;
   readonly funcionesActor = FUNCIONES_ACTOR;
   readonly posicionamientos = POSICIONAMIENTOS_ACTOR;
   readonly nivelesGobierno = NIVELES_GOBIERNO;
+  readonly nivelesIdentificacion = NIVELES_IDENTIFICACION;
 
   readonly editando = signal(false);
   readonly guardandoEdicion = signal(false);
@@ -831,6 +889,7 @@ export class ActorPanelComponent {
     posicionamiento: '',
     cargo: '',
     nivelGobierno: '',
+    nivelIdentificacion: '',
     region: '',
     organizacion: '',
     perfilDescripcion: '',
@@ -843,7 +902,17 @@ export class ActorPanelComponent {
     vigenciaDesde: '',
     vigenciaHasta: '',
     activo: true,
+    priorizado: false,
+    porCompletar: false,
+    distritoId: null,
+    distritoNombre: '',
+    provincia: '',
   });
+
+  /** Sugerencias de coincidencia al escribir el nombre en edición (A-S7). */
+  readonly sugerenciasNombre = signal<ActorDirectorio[]>([]);
+  readonly buscandoSugerencias = signal(false);
+  private temporizadorSugerencias?: ReturnType<typeof setTimeout>;
 
   readonly estadoPii = signal<EstadoPii>('inactivo');
   readonly errorPii = signal<string | null>(null);
@@ -1067,6 +1136,9 @@ export class ActorPanelComponent {
 
   readonly vigenciaDesdeTexto = computed(() => formatearFechaActor(this.actor()?.vigenciaDesde));
   readonly vigenciaHastaTexto = computed(() => formatearFechaActor(this.actor()?.vigenciaHasta));
+  readonly nivelIdentificacionTexto = computed(() =>
+    nivelIdentificacionDe(this.actor()?.nivelIdentificacion),
+  );
 
   /** Correo de una organización: contacto institucional público del listado. */
   readonly correoOrganizacion = computed(() =>
@@ -1243,6 +1315,7 @@ export class ActorPanelComponent {
       clearTimeout(this.temporizadorCopiado);
       clearTimeout(this.temporizadorPlantilla);
       clearTimeout(this.temporizadorOrg);
+      clearTimeout(this.temporizadorSugerencias);
       this.focoPrevio?.focus?.();
       this.reiniciarPii();
     });
@@ -1260,6 +1333,7 @@ export class ActorPanelComponent {
       posicionamiento: actor.posicionamiento ?? '',
       cargo: actor.cargo ?? '',
       nivelGobierno: actor.nivelGobierno ?? '',
+      nivelIdentificacion: actor.nivelIdentificacion ?? '',
       region: actor.region ?? '',
       organizacion: actor.organizacionAncla ?? '',
       perfilDescripcion: actor.perfil ?? '',
@@ -1276,7 +1350,14 @@ export class ActorPanelComponent {
       vigenciaDesde: actor.vigenciaDesde ?? '',
       vigenciaHasta: actor.vigenciaHasta ?? '',
       activo: actor.activo,
+      priorizado: actor.priorizado === true,
+      porCompletar: actor.porCompletar === true,
+      distritoId: actor.distritoId ?? null,
+      distritoNombre: actor.distrito ?? '',
+      provincia: actor.provincia ?? '',
     });
+    this.sugerenciasNombre.set([]);
+    this.buscandoSugerencias.set(false);
     this.errorEdicion.set(null);
     this.avisoFoto.set(null);
     this.editando.set(true);
@@ -1356,6 +1437,78 @@ export class ActorPanelComponent {
     this.borrador.update((actual) => ({
       ...actual,
       activo: (evento.target as HTMLInputElement).checked,
+    }));
+  }
+
+  actualizarBooleano(campo: 'priorizado' | 'porCompletar', evento: Event): void {
+    this.borrador.update((actual) => ({
+      ...actual,
+      [campo]: (evento.target as HTMLInputElement).checked,
+    }));
+  }
+
+  /** Sugerencias de coincidencia al escribir el nombre (A-S7). */
+  alEscribirNombre(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.borrador.update((actual) => ({ ...actual, nombre: valor }));
+    clearTimeout(this.temporizadorSugerencias);
+    const q = valor.trim();
+    if (q.length < 3) {
+      this.sugerenciasNombre.set([]);
+      this.buscandoSugerencias.set(false);
+      return;
+    }
+    this.buscandoSugerencias.set(true);
+    this.temporizadorSugerencias = setTimeout(() => {
+      const url = urlConParametros(urlApi('/v1/actors'), {
+        q,
+        naturaleza: this.borrador().naturaleza === 'organizacion' ? 'organizacion' : 'persona',
+        tamano: '5',
+        pagina: '1',
+      });
+      this.http
+        .get<unknown>(url)
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            const actualId = this.actor()?.id;
+            this.sugerenciasNombre.set(
+              normalizarColeccion<unknown>(bruto)
+                .elementos.map(aActorDirectorio)
+                .filter((actor) => actor.id !== actualId),
+            );
+            this.buscandoSugerencias.set(false);
+          },
+          error: () => {
+            this.sugerenciasNombre.set([]);
+            this.buscandoSugerencias.set(false);
+          },
+        });
+    }, 300);
+  }
+
+  elegirSugerencia(actor: ActorDirectorio): void {
+    this.borrador.update((actual) => ({ ...actual, nombre: actor.nombre }));
+    this.sugerenciasNombre.set([]);
+  }
+
+  /** Distrito elegido en el buscador territorial (A-S5). */
+  alElegirDistrito(opcion: OpcionTerritorio | null): void {
+    if (!opcion || opcion.tipo !== 'distrito') {
+      this.borrador.update((actual) => ({
+        ...actual,
+        distritoId: null,
+        distritoNombre: '',
+        provincia: '',
+      }));
+      return;
+    }
+    this.borrador.update((actual) => ({
+      ...actual,
+      distritoId: opcion.id,
+      distritoNombre: opcion.nombre,
+      provincia: opcion.provincia ?? actual.provincia,
+      region: opcion.region || actual.region,
     }));
   }
 
@@ -1442,7 +1595,14 @@ export class ActorPanelComponent {
       tipo: draft.tipo || undefined,
       funcion: draft.funcion || undefined,
       posicionamiento: draft.posicionamiento || null,
+      nivelIdentificacion: draft.nivelIdentificacion || undefined,
+      priorizado: draft.priorizado,
+      porCompletar: draft.porCompletar,
     };
+
+    if (draft.distritoId !== (actor.distritoId ?? null)) {
+      payload['distritoId'] = draft.distritoId;
+    }
 
     // La región sólo viaja si de verdad cambió. Si el catálogo territorial no
     // cargó, el select queda vacío; enviarlo entonces borraría el valor guardado.
