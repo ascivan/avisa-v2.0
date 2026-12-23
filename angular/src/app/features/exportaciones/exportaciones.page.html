@@ -147,46 +147,6 @@
     </div>
   }
 
-  <section class="detail-section" aria-labelledby="trazabilidad-anexos">
-    <h2 id="trazabilidad-anexos">Trazabilidad con los 17 anexos de la Guía institucional</h2>
-    <p class="nota-filtros">
-      Matriz de verificación explícita frente a los formatos oficiales de la Guía de Prevención y
-      Gestión de Conflictos Sociales en el Sector Producción. «Parcial» y «Pendiente» requieren
-      validación o módulos posteriores.
-    </p>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th scope="col" [appThOrden]="'anexo'" [orden]="orden">Anexo</th>
-            <th scope="col" [appThOrden]="'formato'" [orden]="orden">Formato</th>
-            <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
-            <th scope="col" [appThOrden]="'cobertura'" [orden]="orden">Cobertura</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (anexo of anexosOrdenados(); track anexo.numero) {
-            <tr>
-              <td>
-                <strong>N° {{ anexo.numero }}</strong>
-              </td>
-              <td>{{ anexo.titulo }}</td>
-              <td>
-                <span
-                  class="pill"
-                  [class.pill-ok]="anexo.estado === 'Cubierto'"
-                  [class.pill-off]="anexo.estado !== 'Cubierto'"
-                >
-                  {{ anexo.estado }}
-                </span>
-              </td>
-              <td>{{ anexo.detalle }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
 
   @if (previsualizacion(); as vista) {
     <section class="vista-previa" aria-label="Vista previa del anexo">

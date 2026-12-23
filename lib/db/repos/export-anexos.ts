@@ -740,7 +740,7 @@ export type DisponibilidadAnexo = {
   faltantes: readonly string[];
 };
 
-const FORMATOS_DOCUMENTO = ["html", "pdf", "json"] as const;
+const FORMATOS_DOCUMENTO = ["html", "pdf", "xlsx", "json"] as const;
 
 function disponibilidadDocumento(
   documento: ConteoDocumentos | undefined,
@@ -934,7 +934,7 @@ export async function listarAnexosDisponibles(
       disponible: total > 0,
       registros: total,
       total,
-      formatos: ["html", "pdf", "json"],
+      formatos: ["html", "pdf", "xlsx", "json"],
       faltantes: errorVista
         ? ["No se pudo leer analytics.vw_anexo_15_matriz_conflictividad."]
         : total === 0

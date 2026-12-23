@@ -12,7 +12,6 @@ import {
 
 import {
   descargarExportacion,
-  descargarMatrizCaso,
   descargarRuta,
   type FormatoExportacion,
 } from '../../core/http/descargas';
@@ -148,8 +147,7 @@ export type DescargaExtra = {
 export class ExportarMenuComponent {
   readonly entidad = input.required<string>();
   readonly id = input<string | null>(null);
-  /** Código del caso para ofrecer la Matriz del caso en Excel. */
-  readonly matrizCaso = input<string | null>(null);
+
   /** Exporta sólo estos registros; tiene prioridad sobre la vista completa. */
   readonly ids = input<readonly string[] | null>(null);
   readonly etiqueta = input('Exportar');
@@ -174,7 +172,7 @@ export class ExportarMenuComponent {
   readonly abierto = signal(false);
   readonly descargando = signal<FormatoExportacion | null>(null);
   readonly conContacto = signal(false);
-  readonly descargandoMatriz = signal(false);
+
   readonly descargandoExtra = signal<string | null>(null);
 
   private readonly capacidades = inject(CapacidadesService);
@@ -229,21 +227,6 @@ export class ExportarMenuComponent {
     }
   }
 
-  async descargarMatriz(): Promise<void> {
-    const codigo = this.matrizCaso();
-    if (!codigo || this.descargandoMatriz()) return;
-    this.cerrar();
-    this.descargandoMatriz.set(true);
-    try {
-      await descargarMatrizCaso(codigo);
-    } catch (error) {
-      this.fallo.emit(
-        error instanceof Error ? error.message : 'No se pudo generar la matriz del caso.',
-      );
-    } finally {
-      this.descargandoMatriz.set(false);
-    }
-  }
 
   async descargar(formato: FormatoExportacion, entidad: string = this.entidad()): Promise<void> {
     if (this.descargando()) return;

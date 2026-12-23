@@ -23,7 +23,6 @@ import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import {
-  RIESGOS,
   booleano,
   esRegistro,
   formatearFechaCorta,
@@ -43,8 +42,8 @@ import { aOpciones } from '../casos/vincular-actor.component';
 import type { ActorOpcion } from '../casos/vincular-actor.component';
 import {
   ALCANCES_ALERTA,
-  PRIORIDADES_ALERTA_CATALOGO,
   REGIONES_PERU,
+  RIESGOS_ESCALAMIENTO,
   aJsonLineas,
   claveRiesgo,
   etiquetaEstado,
@@ -904,8 +903,7 @@ export class AlertaPanelComponent {
   /** «Enviar por WhatsApp»: el contenedor abre la ventana de mensajería. */
   readonly whatsapp = output<Alerta>();
 
-  readonly riesgos = RIESGOS;
-  readonly prioridades = PRIORIDADES_ALERTA_CATALOGO;
+  readonly riesgos = RIESGOS_ESCALAMIENTO;
   readonly alcances = ALCANCES_ALERTA;
   readonly regiones = REGIONES_PERU;
 
@@ -928,12 +926,6 @@ export class AlertaPanelComponent {
   /** `true` si el usuario editó la región a mano. */
   private readonly regionManual = signal(false);
 
-  /** Prioridad seleccionada en el borrador, con su plazo y destinatario. */
-  readonly prioridadSeleccionada = computed(
-    () =>
-      this.prioridades.find((prioridad) => prioridad.valor === this.borradorAlta().prioridad) ??
-      null,
-  );
 
   /** `true` si la alerta abierta puede difundirse (aprobación de Dirección). */
   readonly puedeDifundirActual = computed(() => {
@@ -1282,15 +1274,15 @@ export class AlertaPanelComponent {
     return etiquetaEstado(alerta.estado);
   }
 
-  /** «Alto» → «alto»; se usa en el encabezado («Riesgo alto»). */
+  /** «Alto», «Moderado» o «Bajo»; se usa en el encabezado. */
   etiquetaRiesgo(riesgo: Riesgo): string {
     switch (riesgo) {
       case 'Alto':
-        return 'alto';
+        return 'Alto';
       case 'Medio':
-        return 'moderado';
+        return 'Moderado';
       default:
-        return 'bajo';
+        return 'Bajo';
     }
   }
 
@@ -1321,18 +1313,7 @@ export class AlertaPanelComponent {
 
   cambiarRiesgoAlta(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value as Riesgo;
-    this.borradorAlta.update((actual) => ({
-      ...actual,
-      riesgo: valor,
-      // Regla de priorización automática: riesgo Alto fija Crítica.
-      prioridad: valor === 'Alto' ? 'Crítica inmediata' : actual.prioridad,
-    }));
-    this.mensajeLocal.set(null);
-  }
-
-  cambiarPrioridadAlta(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value as PrioridadAlerta | '';
-    this.borradorAlta.update((actual) => ({ ...actual, prioridad: valor }));
+    this.borradorAlta.update((actual) => ({ ...actual, riesgo: valor }));
     this.mensajeLocal.set(null);
   }
 
@@ -1881,7 +1862,6 @@ export class AlertaPanelComponent {
         alcance: borrador.alcance,
       };
 
-      if (borrador.prioridad) cuerpo.prioridad = borrador.prioridad;
 
       const distrito = this.distritoAlta();
       if (distrito?.tipo === 'distrito') cuerpo.distritoId = distrito.id;
@@ -1961,9 +1941,6 @@ export class AlertaPanelComponent {
     if (tituloCambio !== undefined) patch.titulo = tituloCambio;
 
     if (borrador.riesgo && borrador.riesgo !== alerta.riesgo) patch.riesgo = borrador.riesgo;
-    if (borrador.prioridad && borrador.prioridad !== alerta.prioridad) {
-      patch.prioridad = borrador.prioridad;
-    }
     if (borrador.alcance && borrador.alcance !== alerta.alcance) {
       patch.alcance = borrador.alcance;
     }

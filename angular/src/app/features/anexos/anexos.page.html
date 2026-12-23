@@ -1,0 +1,68 @@
+<section class="view-body" aria-labelledby="titulo-anexos">
+  <header class="view-head">
+    <div>
+      <p class="eyebrow">Guía institucional</p>
+      <h1 id="titulo-anexos">Anexos</h1>
+      <p class="view-subtitle">
+        Los 17 anexos de la Guía de Prevención y Gestión de Conflictos Sociales, agrupados por
+        secciones. Descargue cada instrumento en Excel cuando esté disponible.
+      </p>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="button-secondary" [disabled]="cargando()" (click)="recargar()">
+        <app-icono nombre="actividad" [tamano]="15" />
+        Actualizar catálogo
+      </button>
+    </div>
+  </header>
+
+  @if (errorCarga(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (errorAccion(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-carga" role="status">Cargando los anexos…</p>
+  } @else {
+    <div class="anexos-grid">
+      @for (grupo of secciones(); track grupo.seccion) {
+        <section class="anexos-seccion" [attr.aria-label]="grupo.seccion">
+          <h2>{{ grupo.seccion }}</h2>
+          <div class="anexos-lista">
+            @for (anexo of grupo.anexos; track anexo.numero) {
+              <div class="anexo-fila">
+                <span class="anexo-numero">N° {{ anexo.numero }}</span>
+                <div class="anexo-copia">
+                  <strong>{{ anexo.titulo }}</strong>
+                  <small>{{ anexo.detalle }}</small>
+                </div>
+                <div class="anexo-acciones">
+                  <span
+                    class="anexo-estado"
+                    [class.cubierto]="anexo.estado === 'Cubierto'"
+                    [class.parcial]="anexo.estado === 'Parcial'"
+                  >
+                    {{ anexo.estado }}
+                  </span>
+                  @if (puedeDescargar(anexo)) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="ocupado() === anexo.numero"
+                      [attr.aria-label]="'Descargar el Anexo ' + anexo.numero + ' en Excel'"
+                      (click)="descargar(anexo)"
+                    >
+                      {{ ocupado() === anexo.numero ? 'Generando…' : 'Excel' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</section>

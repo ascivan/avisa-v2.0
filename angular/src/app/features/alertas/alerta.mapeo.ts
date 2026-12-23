@@ -32,6 +32,16 @@ import { formatearFechaCompacta } from '../../shared/formato-fecha';
  * Vocabulario congelado
  * ------------------------------------------------------------------------- */
 
+/**
+ * Riesgo de escalamiento de la alerta. El valor `Medio` de la base se muestra
+ * como «Moderado»; el resto conserva su nombre.
+ */
+export const RIESGOS_ESCALAMIENTO = [
+  { valor: 'Alto', etiqueta: 'Alto' },
+  { valor: 'Medio', etiqueta: 'Moderado' },
+  { valor: 'Bajo', etiqueta: 'Bajo' },
+] as const satisfies readonly { valor: Riesgo; etiqueta: string }[];
+
 /** Catálogo de prioridad de la alerta (4 filas). */
 export const PRIORIDADES_ALERTA = [
   'Crítica inmediata',

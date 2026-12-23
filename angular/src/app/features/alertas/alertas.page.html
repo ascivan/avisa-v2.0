@@ -76,11 +76,13 @@
     </label>
 
     <label class="select-filter">
-      Riesgo
-      <select aria-label="Filtrar por nivel de riesgo" (change)="cambiarRiesgo($event)">
+      Riesgo de escalamiento
+      <select aria-label="Filtrar por riesgo de escalamiento" (change)="cambiarRiesgo($event)">
         <option value="" [selected]="filtros().riesgo === ''">Todos</option>
-        @for (riesgo of riesgos; track riesgo) {
-        <option [value]="riesgo" [selected]="filtros().riesgo === riesgo">{{ riesgo }}</option>
+        @for (opcion of riesgos; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="filtros().riesgo === opcion.valor">
+          {{ opcion.etiqueta }}
+        </option>
         }
       </select>
     </label>
@@ -224,8 +226,8 @@
   } @if (revisionFila(); as revision) {
   <div class="form-hint view-actions" role="group" aria-label="Confirmación de envío a revisión">
     <span>
-      ¿Desea enviar la alerta <strong>{{ tituloAlerta(revision.alerta) }}</strong> con nivel de
-      riesgo <strong>{{ etiquetaRiesgo(revision.alerta.riesgo) }}</strong> a la Dirección para su
+      ¿Desea enviar la alerta <strong>{{ tituloAlerta(revision.alerta) }}</strong> con riesgo de
+      escalamiento <strong>{{ etiquetaRiesgo(revision.alerta.riesgo) }}</strong> a la Dirección para su
       revisión?
     </span>
     <button
@@ -324,7 +326,7 @@
         <span class="alerta-meta">
           <span class="alerta-geografia">{{ geografia(fila) }}</span>
           <span class="sep" aria-hidden="true">·</span>
-          <span [class]="claseRiesgo(fila)">Riesgo {{ etiquetaRiesgo(fila.riesgo) }}</span>
+          <span [class]="claseRiesgo(fila)">Riesgo de escalamiento {{ etiquetaRiesgo(fila.riesgo) }}</span>
         </span>
       </div>
     </ng-template>

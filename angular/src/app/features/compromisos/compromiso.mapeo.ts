@@ -584,9 +584,6 @@ export function estadoHitoCuatroDe(
   if (hito.estado === 'Cumplido') return 'Cumplido';
   if (hito.estado === 'Desestimado') return 'Desestimado';
   if (hito.estado === 'Vencido') return 'Vencido';
-  if (hito.fecha && !hito.terminal && hito.fecha.slice(0, 10) < hoyIso()) {
-    return 'Vencido';
-  }
   return 'Pendiente';
 }
 
@@ -605,13 +602,6 @@ export function hitosVencidosDe(
   return hitos.filter((hito) => estadoHitoCuatroDe(hito) === 'Vencido').length;
 }
 
-function hoyIso(): string {
-  const hoy = new Date();
-  const anio = hoy.getFullYear();
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
-}
 
 /**
  * Regla de derivación del estado de cumplimiento (sólo con datos que la API ya

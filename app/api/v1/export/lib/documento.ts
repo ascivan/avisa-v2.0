@@ -794,6 +794,65 @@ export function documentoXlsx(hojas: readonly HojaXlsx[]): Uint8Array {
   return escribirXlsx(hojas);
 }
 
+/** Nombre de hoja válido para Excel (máx. 31 caracteres, sin caracteres prohibidos). */
+function nombreHoja(valor: string, indice: number): string {
+  const limpio = valor.replace(/[\\/?*\[\]:]/g, " ").trim().slice(0, 28);
+  return limpio || `Hoja ${indice}`;
+}
+
+/**
+ * Convierte un documento de anexo en hojas XLSX: metadatos, tablas,
+ * definiciones y párrafos. Es el respaldo Excel de los anexos que no tienen
+ * una matriz propia (el 14 y el 15 ya la tienen).
+ */
+export function documentoAnexoXlsx(doc: DocumentoAnexo): HojaXlsx[] {
+  const hojas: HojaXlsx[] = [];
+  const meta = doc.meta.map((item) => ({
+    Campo: item.etiqueta,
+    Valor: item.valor ?? "",
+  }));
+  if (meta.length > 0) {
+    hojas.push({ nombre: "Metadatos", columnas: ["Campo", "Valor"], filas: meta });
+  }
+
+  let indice = 1;
+  for (const bloque of doc.bloques) {
+    if (bloque.tipo === "tabla") {
+      hojas.push(
+        tablaAExcel(
+          bloque.tabla,
+          nombreHoja(bloque.titulo ?? `Tabla ${indice}`, indice),
+        ),
+      );
+    } else if (bloque.tipo === "definiciones") {
+      hojas.push({
+        nombre: nombreHoja(bloque.titulo ?? `Definiciones ${indice}`, indice),
+        columnas: ["Campo", "Valor"],
+        filas: bloque.items.map((item) => ({
+          Campo: item.etiqueta,
+          Valor: item.valor ?? "",
+        })),
+      });
+    } else if (bloque.tipo === "parrafos") {
+      hojas.push({
+        nombre: nombreHoja(bloque.titulo ?? `Texto ${indice}`, indice),
+        columnas: ["Texto"],
+        filas: [{ Texto: bloque.texto ?? "" }],
+      });
+    }
+    indice += 1;
+  }
+
+  if (hojas.length === 0) {
+    hojas.push({
+      nombre: "Anexo",
+      columnas: ["Texto"],
+      filas: [{ Texto: doc.titulo }],
+    });
+  }
+  return hojas;
+}
+
 /* ------------------------------------------------------------------------- *
  * Respuestas HTTP
  * ------------------------------------------------------------------------- */

@@ -31,7 +31,7 @@
               <span class="alerta-geografia">{{ geografia(a) }}</span>
               <span aria-hidden="true">·</span>
               <span [class]="claseRiesgoTexto(a.riesgo)"
-                >Riesgo {{ etiquetaRiesgo(a.riesgo) }}</span
+                >Riesgo de escalamiento {{ etiquetaRiesgo(a.riesgo) }}</span
               >
               <span aria-hidden="true">·</span>
               <span class="alerta-fecha">Fecha de reporte: {{ fecha(a.fechaReporte) }}</span>
@@ -181,15 +181,15 @@
 
           <div class="rejilla-dos">
             <div class="form-field">
-              <label class="form-label" for="alta-riesgo">⚠️ Nivel de riesgo *</label>
+              <label class="form-label" for="alta-riesgo">⚠️ Riesgo de escalamiento *</label>
               <select
                 id="alta-riesgo"
                 [value]="borradorAlta().riesgo"
                 (change)="cambiarRiesgoAlta($event)"
               >
                 <option value="">Seleccione</option>
-                @for (riesgo of riesgos; track riesgo) {
-                  <option [value]="riesgo">{{ riesgo }}</option>
+                @for (opcion of riesgos; track opcion.valor) {
+                  <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
                 }
               </select>
             </div>
@@ -209,27 +209,6 @@
             </div>
           </div>
 
-          <div class="form-field">
-            <label class="form-label" for="alta-prioridad">Prioridad</label>
-            <select
-              id="alta-prioridad"
-              [value]="borradorAlta().prioridad"
-              (change)="cambiarPrioridadAlta($event)"
-            >
-              <option value="">Seleccione</option>
-              @for (prioridad of prioridades; track prioridad.valor) {
-                <option [value]="prioridad.valor">
-                  {{ prioridad.etiqueta }} ({{ prioridad.plazo }})
-                </option>
-              }
-            </select>
-            @if (prioridadSeleccionada(); as prioridad) {
-              <p class="form-hint">
-                Destinatario: {{ prioridad.destinatario }} ·
-                {{ prioridad.grave ? 'Grave' : 'Seguimiento' }}
-              </p>
-            }
-          </div>
 
           @if (borradorAlta().alcance === 'Región') {
             <div class="form-field">

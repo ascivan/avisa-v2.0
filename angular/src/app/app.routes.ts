@@ -153,6 +153,12 @@ export const routes: Routes = [
           import('./features/exportaciones/exportaciones.page').then((m) => m.ExportacionesPage),
       },
       {
+        path: 'anexos',
+        data: { titulo: 'Anexos' },
+        loadComponent: () =>
+          import('./features/anexos/anexos.page').then((m) => m.AnexosPage),
+      },
+      {
         path: 'administracion/etl',
         data: { titulo: 'Consola ETL' },
         loadComponent: () => import('./features/etl/etl.page').then((m) => m.EtlPage),

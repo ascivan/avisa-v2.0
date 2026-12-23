@@ -18,10 +18,13 @@ import {
   fechaArchivo,
   fechaDdMmAaaa,
   fechaHoraLima,
+  documentoAnexoXlsx,
   documentoHtml,
   documentoPdf,
+  documentoXlsx,
   respuestaHtml,
   respuestaPdf,
+  respuestaXlsx,
 } from "../lib/documento";
 import {
   contextoDesdeSesion,
@@ -36,6 +39,7 @@ export const dynamic = "force-dynamic";
 const FORMATOS = [
   "html",
   "pdf",
+  "xlsx",
   "json",
 ] as const satisfies readonly FormatoDocumento[];
 
@@ -164,6 +168,15 @@ export async function GET(request: Request) {
         faltantes: documento.faltantes ?? [],
         filas: resultado.items,
       });
+    }
+
+    if (formato === "xlsx") {
+      await auditar();
+      return respuestaXlsx(
+        documentoXlsx(documentoAnexoXlsx(documento)),
+        `${base}.xlsx`,
+        params.has("descarga") ? descarga : true,
+      );
     }
 
     if (formato === "pdf") {

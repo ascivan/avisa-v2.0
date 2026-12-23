@@ -19,7 +19,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
-import { hoyIso } from '../../core/fecha/zona-horaria';
+
 import {
   normalizarColeccion,
   paramsDePagina,
@@ -119,8 +119,6 @@ type CampoTexto = Exclude<keyof FormularioCompromiso, 'atiendeGenero' | 'asumido
 
 type FormularioHito = {
   descripcion: string;
-  fecha: string;
-  fechaReal: string;
   estado: EstadoHitoCuatro;
   responsableTexto: string;
 };
@@ -653,6 +651,7 @@ export class CompromisoPanelComponent {
   readonly actualizado = output<void>();
   readonly creado = output<void>();
   readonly anular = output<void>();
+  readonly compartir = output<void>();
 
   readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO_CUATRO;
   readonly estadosHitoCuatro: readonly EstadoHitoCuatro[] = [
@@ -693,8 +692,6 @@ export class CompromisoPanelComponent {
 
   readonly hitoNuevo = signal<FormularioHito>({
     descripcion: '',
-    fecha: '',
-    fechaReal: '',
     estado: 'Pendiente',
     responsableTexto: '',
   });
@@ -712,9 +709,7 @@ export class CompromisoPanelComponent {
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
   readonly eventoError = signal<string | null>(null);
-  readonly actualizacionTexto = signal('');
-  readonly actualizacionGuardando = signal(false);
-  readonly actualizacionError = signal<string | null>(null);
+
 
   private readonly recurso = consulta<DetalleCompromiso>({
     fuente: () => {
@@ -1001,12 +996,9 @@ export class CompromisoPanelComponent {
       this.adjuntosHito.set(new Set());
       this.eventoTexto.set('');
       this.eventoError.set(null);
-      this.actualizacionTexto.set('');
-      this.actualizacionError.set(null);
+
       this.hitoNuevo.set({
         descripcion: '',
-        fecha: '',
-        fechaReal: '',
         estado: 'Pendiente',
         responsableTexto: this.compromiso()?.unidad ?? '',
       });
@@ -1166,47 +1158,6 @@ export class CompromisoPanelComponent {
     this.eventoTexto.set((evento.target as HTMLTextAreaElement).value);
   }
 
-  actualizarActualizacionTexto(evento: Event): void {
-    this.actualizacionTexto.set((evento.target as HTMLTextAreaElement).value);
-  }
-
-  /** «Nueva actualización»: misma nota de historial que el formulario de eventos. */
-  async registrarActualizacion(): Promise<void> {
-    if (!this.puedeModificar()) {
-      this.actualizacionError.set('No tiene permisos para registrar actualizaciones.');
-      return;
-    }
-
-    const texto = this.actualizacionTexto().trim();
-    if (!texto) {
-      this.actualizacionError.set('Escriba el detalle de la actualización.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      this.actualizacionError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.actualizacionGuardando.set(true);
-    this.actualizacionError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.post<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}/historial`), {
-          tipo: 'nota',
-          detalle: { texto },
-        }),
-      );
-      this.actualizacionTexto.set('');
-      this.historialRecurso.recargar();
-    } catch (fallo) {
-      this.actualizacionError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.actualizacionGuardando.set(false);
-    }
-  }
 
   /**
    * `POST /v1/commitments/{id}/historial` con `{ tipo: 'nota', detalle }`.
@@ -1306,38 +1257,19 @@ export class CompromisoPanelComponent {
     );
   }
 
-  actualizarHito(
-    campo: 'descripcion' | 'fecha' | 'fechaReal' | 'responsableTexto',
-    evento: Event,
-  ): void {
+  actualizarHito(campo: 'descripcion' | 'responsableTexto', evento: Event): void {
     const valor = leerValor(evento);
     if (campo === 'descripcion') {
       this.hitoNuevo.update((actual) => ({ ...actual, descripcion: valor }));
       return;
     }
-    if (campo === 'fecha') {
-      this.hitoNuevo.update((actual) => ({ ...actual, fecha: valor }));
-      return;
-    }
-    if (campo === 'fechaReal') {
-      this.hitoNuevo.update((actual) => ({ ...actual, fechaReal: valor }));
-      return;
-    }
     this.hitoNuevo.update((actual) => ({ ...actual, responsableTexto: valor }));
   }
 
-  /**
-   * `Cumplido` exige fecha real: se precarga la de hoy al elegir el estado y el
-   * usuario puede corregirla antes de guardar.
-   */
   actualizarEstadoHitoNuevo(evento: Event): void {
     const valor = leerValor(evento);
     if (!this.esEstadoHitoCuatro(valor)) return;
-    this.hitoNuevo.update((actual) => ({
-      ...actual,
-      estado: valor,
-      fechaReal: valor === 'Cumplido' && !actual.fechaReal ? hoyIso() : actual.fechaReal,
-    }));
+    this.hitoNuevo.update((actual) => ({ ...actual, estado: valor }));
   }
 
   async guardar(): Promise<void> {
@@ -1557,8 +1489,6 @@ export class CompromisoPanelComponent {
       descripcion: form.descripcion.trim(),
       estado: form.estado,
     };
-    if (form.fecha.trim()) cuerpo['fecha'] = form.fecha.trim();
-    if (form.fechaReal.trim()) cuerpo['fechaReal'] = form.fechaReal.trim();
     if (form.responsableTexto.trim()) {
       cuerpo['responsableTexto'] = form.responsableTexto.trim();
     }
@@ -1568,8 +1498,6 @@ export class CompromisoPanelComponent {
   private limpiarHitoNuevo(): void {
     this.hitoNuevo.set({
       descripcion: '',
-      fecha: '',
-      fechaReal: '',
       estado: 'Pendiente',
       responsableTexto: this.cabecera().unidad ?? '',
     });
@@ -1755,49 +1683,6 @@ export class CompromisoPanelComponent {
     }
   }
 
-  async cambiarFechaHito(
-    hito: Hito,
-    campo: 'fecha' | 'fechaReal',
-    evento: Event,
-  ): Promise<void> {
-    const input = evento.target as HTMLInputElement;
-    const nuevo = input.value.trim();
-    const actual = (campo === 'fecha' ? hito.fecha : hito.fechaReal) ?? '';
-
-    if (nuevo === actual) return;
-    if (!this.puedeModificar()) {
-      input.value = actual;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      input.value = actual;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { [campo]: nuevo || null },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      input.value = actual;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
-  }
 
   fechaTexto(valor: string | null | undefined): string {
     return formatearFecha(valor);

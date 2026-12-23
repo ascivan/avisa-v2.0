@@ -29,7 +29,7 @@
     </div>
   </header>
 
-  @if (!verPapelera() && !vistaMatriz() && !vistaEstadisticas()) {
+  @if (!verPapelera() && !vistaEstadisticas()) {
   <div class="reality-strip" role="group" aria-label="Resumen de compromisos">
     <div class="resumen-metrica">
       <span class="resumen-etiqueta">
@@ -46,15 +46,15 @@
       </small>
     </div>
     <div class="resumen-metrica">
-      <span class="resumen-etiqueta">No vigentes</span>
-      <b>{{ resumenNoVigentes().total }}</b>
+      <span class="resumen-etiqueta">Cerrado</span>
+      <b>{{ resumenCerrados().total }}</b>
       <span class="resumen-barra" aria-hidden="true">
-        <i class="cumplidos" [style.width.%]="resumenNoVigentes().porcentajeCumplidos"></i>
-        <i class="desestimados" [style.width.%]="resumenNoVigentes().porcentajeDesestimados"></i>
+        <i class="cumplidos" [style.width.%]="resumenCerrados().porcentajeCumplidos"></i>
+        <i class="desestimados" [style.width.%]="resumenCerrados().porcentajeDesestimados"></i>
       </span>
       <small>
-        Cumplidos {{ resumenNoVigentes().cumplidos }} · Desestimados
-        {{ resumenNoVigentes().desestimados }}
+        Cumplidos {{ resumenCerrados().cumplidos }} · Desestimados
+        {{ resumenCerrados().desestimados }}
       </small>
     </div>
     <div class="resumen-metrica">
@@ -64,8 +64,8 @@
       </span>
       <b>{{ resumenEstablecidos().total }}</b>
       <small>
-        Vigentes {{ resumenEstablecidos().vigentes }} · No vigentes
-        {{ resumenEstablecidos().noVigentes }}
+        Vigentes {{ resumenEstablecidos().vigentes }} · Cerrado
+        {{ resumenEstablecidos().cerrados }}
       </small>
     </div>
   </div>
@@ -82,7 +82,7 @@
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (avisoCreacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-  } @if (!vistaMatriz() && !vistaEstadisticas()) {
+  } @if (!vistaEstadisticas()) {
   <div class="filter-bar filter-bar-wrap">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
@@ -186,7 +186,7 @@
   </div>
   }
   <div class="view-toolbar">
-    @if (!verPapelera() && !vistaMatriz()) {
+    @if (!verPapelera()) {
     <div class="segmented" role="group" aria-label="Alternar entre casos y espacios de diálogo">
       <button type="button" [attr.aria-pressed]="filtros().espacio === 'casos'" (click)="cambiarEspacio('casos')">
         Casos
@@ -208,20 +208,7 @@
         Calendario
       </button>
 
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'matriz'"
-        (click)="cambiarModo('matriz')"
-      >
-        Matriz del equipo
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'anexo14'"
-        (click)="cambiarModo('anexo14')"
-      >
-        Matriz Anexo 14
-      </button>
+
       <button
         type="button"
         [attr.aria-pressed]="modo() === 'estadisticas'"
@@ -246,76 +233,7 @@
     }
   </div>
 
-  @if (vistaMatriz()) {
-  <app-matriz-equipo />
-  } @else if (vistaAnexo14()) { @if (estado() === 'error') {
-  <div class="empty-state" role="alert">
-    <p>{{ error()?.message }}</p>
-    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
-  </div>
-  } @else {
-  <app-tabla
-    [columnas]="columnasAnexo14"
-    [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
-    [ordenServidor]="true"
-    [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
-    [clicable]="true"
-    vacio="No hay compromisos para los filtros seleccionados."
-    (ordenCambio)="alCambiarOrden($event)"
-    (filaClic)="alClicFila($event)"
-  >
-    <ng-template appCeldaTabla="compromiso" let-fila>
-      <div class="celda-compromiso">
-        <button
-          type="button"
-          class="table-link compromiso-codigo"
-          [attr.aria-label]="'Abrir el compromiso ' + fila.codigo + ': ' + fila.accion"
-          (click)="abrir(fila); $event.stopPropagation()"
-        >
-          {{ fila.codigo }}
-        </button>
-        <span class="compromiso-accion">{{ fila.accion }}</span>
-      </div>
-    </ng-template>
-
-    <ng-template appCeldaTabla="estado" let-fila>
-      <span
-        class="commit-status"
-        [class.commit-cumplido]="estadoCumplimiento(fila) === 'Cumplido'"
-        [class.commit-en-curso]="estadoCumplimiento(fila) === 'En proceso'"
-        [class.commit-paralizado]="estadoCumplimiento(fila) === 'No cumplido'"
-      >
-        {{ estadoCumplimiento(fila) }}
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="plazo" let-fila>
-      <span class="celda-vencimiento">
-        {{ fechaTexto(filaPlazo(fila)) }} @if (filaPlazoOrigen(fila); as origen) {
-        <small>{{ origenTexto(origen) }}</small>
-        }
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="observaciones" let-fila>
-      <div class="anexo-observaciones">{{ observacionesTexto(fila) }}</div>
-    </ng-template>
-  </app-tabla>
-  <p class="desglose-nota">
-    Compromiso (columnas 1 y 10), Responsable (11), Fecha de inicio (8), Plazo y Estado de
-    cumplimiento (14) del Anexo 14. «Avance» cuenta los hitos cumplidos y «Observaciones» resume lo
-    declarado; ninguna de las dos es una columna de la matriz.
-  </p>
-  @if (total() > 0) {
-  <app-paginacion
-    [pagina]="filtros().pagina"
-    [tamano]="filtros().tamano"
-    [total]="total()"
-    (paginaCambia)="cambiarPagina($event)"
-    (tamanoCambia)="cambiarTamano($event)"
-  />
-  } } } @else if (vistaEstadisticas()) {
+  @if (vistaEstadisticas()) {
   <app-estadisticas-compromisos />
   } @else if (!vistaCalendario()) { @if (estado() === 'error') {
   <div class="empty-state" role="alert">
@@ -608,6 +526,7 @@
   (cerrado)="cerrarPanel()"
   (actualizado)="alActualizar()"
   (anular)="abrirAnulacion(compromisoSel)"
+  (compartir)="abrirCompartir(compromisoSel)"
 />
 } @if (compartirAbierto()) {
 <app-compartir-formulario

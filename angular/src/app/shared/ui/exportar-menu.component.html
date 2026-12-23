@@ -51,20 +51,6 @@
         </button>
       }
 
-      @if (matrizCaso()) {
-        <div class="menu-separador" role="separator"></div>
-        <p class="menu-titulo" role="presentation">Matriz del caso</p>
-        <button
-          type="button"
-          role="menuitem"
-          aria-label="Exportar la matriz del caso en Excel"
-          [disabled]="descargandoMatriz()"
-          (click)="descargarMatriz()"
-        >
-          Excel
-          <small>Matriz del caso (.xlsx)</small>
-        </button>
-      }
 
       <div class="menu-separador" role="separator"></div>
 

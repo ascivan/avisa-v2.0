@@ -192,11 +192,13 @@ Muestra en la parte superior tarjetas de indicadores en tiempo real con el conte
 
 Incorpora en la cabecera los botones Nuevo (abre el formulario de registro) y Exportar.
 
+**Riesgo de escalamiento:** la interfaz de alertas muestra únicamente el **riesgo de escalamiento** con los valores **Alto, Moderado y Bajo** (el valor `Medio` de la base se rotula «Moderado»). El catálogo interno de prioridad de la alerta no se muestra en la interfaz.
+
 #### **✅ Registro de alerta temprana**
 
 Al pulsar Nuevo, se despliega el panel lateral con las siguientes secciones:
 
-✅ **Datos de la alerta:** Título (texto libre), Nivel de riesgo (obligatorio) y Alcance geográfico (obligatorio).
+✅ **Datos de la alerta:** Título (texto libre), **Riesgo de escalamiento** (obligatorio: Alto, Moderado, Bajo) y Alcance geográfico (obligatorio).
 
 ✅ **Regla dinámica de alcance geográfico:** Si se selecciona Nacional, no solicita ubicación adicional; si se selecciona Región, despliega el selector de Región; si se selecciona Distrito, habilita el buscador de distrito y autocompleta/guarda automáticamente la Provincia correspondiente, usando el catálogo territorial oficial INEI.
 
@@ -363,7 +365,7 @@ El desplegable Exportar muestra el contador de filas seleccionadas y ofrece dos 
 
 - **Esta selección:** JSON (Datos .json), Excel (Hoja de cálculo .xlsx) y PDF (Tabla imprimible .pdf).  
 - **Base completa:** JSON (Todas las entidades .json), Excel (Una hoja por entidad .xlsx) y PDF (Respaldo imprimible .pdf).  
-- ~~➕ **Matriz del caso:** genera un archivo Excel con la información de las secciones del caso en formato de matriz, coherente con la plantilla institucional de la Matriz de Conflictos.~~
+- ~~➕ **Matriz del caso:** genera un archivo Excel con la información de las secciones del caso en formato de matriz, coherente con la plantilla institucional de la Matriz de Conflictos.~~ **Retirado de esta vista:** la descarga de matrices se centraliza en la vista propia de los 17 anexos (`/anexos`).
 
 ~~**➕ Trazabilidad con los 17 anexos de la Guía institucional:** El diseño del expediente y sus exportaciones incorpora una matriz de verificación explícita frente a los 17 formatos oficiales de la Guía de Prevención y Gestión de Conflictos Sociales en el Sector Producción, precisando qué anexos quedan cubiertos directamente en el modelo de datos de AACC y cuáles requieren validación o módulos posteriores (ver sección 4, 'Puntos pendientes de validación').~~
 
@@ -384,7 +386,7 @@ Se prevén las siguientes capacidades para fases posteriores sobre el módulo de
 
 #### **🔧 Listado de compromisos**
 
-⚠️ *Nota de resolución:* el listado deja de mostrar las columnas Fuente, Fecha y Plazo que utilizaba la ficha de compromiso de la versión 1.1, ya que esos atributos quedan reemplazados por el modelo de hitos y estados descrito más abajo en esta sección; este cambio de columnas debe confirmarse junto con OAIPCS antes de implementarse (ver sección 4).
+⚠️ *Nota de resolución (confirmada):* el listado deja de mostrar las columnas **Fuente, Fecha y Plazo** que utilizaba la ficha de compromiso de la versión 1.1; esos atributos quedan reemplazados por el modelo de hitos y estados descrito más abajo. La decisión fue confirmada con OAIPCS.
 
 ~~Vista de lista lineal que muestra el conjunto de compromisos, con las columnas: **Código, Región, Compromiso (redacción), Tipo de compromiso, Estado y Área responsable** (dirección y viceministerio). La columna Estado muestra la barra de avance de hitos y el contador de hitos vencidos. El orden por defecto muestra primero los compromisos vencidos (atrasados) y después los vigentes pendientes. Los hitos no se listan en esta tabla; al hacer clic en una fila se abre la ficha del compromiso, donde se consultan sus hitos.~~
 
@@ -398,7 +400,7 @@ El formulario de alta de compromisos se organiza en **tres bloques secuenciales*
 
 **Bloque 2 – Actores participantes:** repite la estructura de vinculación del expediente del caso: Actor enlazado al directorio, Institución y cargo, Rol en el espacio, Contacto y Tipologías. Incluye los botones "Vincular actor del directorio" y "Nuevo actor".
 
-**Bloque 3 – Compromisos asumidos:** sigue el patrón incremental "+ 1 compromiso a la vez" mediante el botón "Agregar compromiso", partiendo con una fila activa por defecto y permitiendo añadir filas sucesivas una a una. Por cada compromiso se registran: Redacción (qué, quién y cuándo), Área responsable, Tipo de compromiso/acuerdo, Demanda que atiende y la marca de Brecha de género, además de mostrar en consulta/edición el campo de auditoría "Última actualización" y el campo de ingreso "Nueva actualización" para registrar avances o novedades de seguimiento sin sobrescribir el historial previo. ➕ El selector "Demanda que atiende" muestra por defecto solo las demandas del caso de conflicto elegido en el Bloque 1 (la Temática se hereda automáticamente de la demanda seleccionada).
+**Bloque 3 – Compromisos asumidos:** sigue el patrón incremental "+ 1 compromiso a la vez" mediante el botón "Agregar compromiso", partiendo con una fila activa por defecto y permitiendo añadir filas sucesivas una a una. Por cada compromiso se registran: Redacción (qué, quién y cuándo), Área responsable, Tipo de compromiso/acuerdo, Demanda que atiende y la marca de Brecha de género. En consulta/edición se muestra el campo de auditoría "Última actualización"; **no existe el campo "Nueva actualización"**: esa mecánica se reemplazó por la **compartición de enlaces** (botón Compartir). ➕ El selector "Demanda que atiende" muestra por defecto solo las demandas del caso de conflicto elegido en el Bloque 1 (la Temática se hereda automáticamente de la demanda seleccionada).
 
 **Comportamiento al guardar:** se crea o actualiza el espacio de diálogo. Los compromisos se crean en estado Vigente\_Pendiente, con su código correlativo (`<código del espacio>_COMP00#`). El sistema notifica automáticamente al área responsable.
 
@@ -406,7 +408,7 @@ El formulario de alta de compromisos se organiza en **tres bloques secuenciales*
 
 #### **🔧 Exportar**
 
-~~🔧 **Formato de reporte PDF:** muestra el código legible del caso o del espacio (`CS-...` / `MD-...`), con el ancho de columnas ajustado para que el Código se vea completo, sin desbordarse. ➕ La exportación en Excel de la **Matriz Anexo 14** y del **Reporte Mensual para la Alta Dirección** se encuentra disponible dentro del menú Exportar del listado.~~
+~~🔧 **Formato de reporte PDF:** muestra el código legible del caso o del espacio (`CS-...` / `MD-...`), con el ancho de columnas ajustado para que el Código se vea completo, sin desbordarse. ➕ La exportación en Excel de la **Matriz Anexo 14** y del **Reporte Mensual para la Alta Dirección** se encuentra disponible dentro del menú Exportar del listado.~~ **Ajuste:** el botón de la Matriz Anexo 14 se retira del menú Exportar de Compromisos; la matriz se descarga desde la vista propia de los 17 anexos (`/anexos`). El Reporte Mensual se conserva.
 
 #### **➕ Modelo del compromiso: ciclo de vida, hitos y estados**
 
@@ -419,7 +421,7 @@ El **compromiso** es la unidad principal de análisis y seguimiento. Cada compro
 - **Cumplido:** todos los hitos del compromiso están cumplidos o desestimados, y al menos uno está cumplido.  
 - **Desestimado:** todos los hitos del compromiso están desestimados. El compromiso sale de los "vigentes" y se conserva en el histórico.
 
-**Métricas agregadas:** "Establecidos" suma Desestimados, Cumplidos y Vigentes; "Vigentes" suma Pendientes y Vencidos. Estas son métricas de las bandejas e indicadores, no estados propios del compromiso. Las pestañas de filtro del listado son: **Vigentes · Cumplidos · Desestimados · Todos**.
+**Métricas agregadas:** "Establecidos" suma Desestimados, Cumplidos y Vigentes; "Vigentes" suma Pendientes y Vencidos; **"Cerrado" suma Cumplidos y Desestimados**. Estas son métricas de las bandejas e indicadores, no estados propios del compromiso. La franja de resumen del listado se ordena **Vigentes · Cerrado · Establecidos**, y la métrica "Establecidos" muestra el desglose "Vigentes X · Cerrado Y". Las pestañas de filtro del listado son: **Vigentes · Cumplidos · Desestimados · Todos**.
 
 **Regla ordenada de cálculo del estado del compromiso** (se evalúa en este orden, deteniéndose en la primera condición que se cumple):
 
@@ -435,7 +437,7 @@ Los estados Cumplido, Desestimado y Pendiente gobiernan el cálculo del porcenta
 
 #### **➕ Gestión de hitos**
 
-Cada hito se codifica como `<código del compromiso>_H00#` y se registra en una sola línea con cinco datos: **Texto, Área encargada, Estado, Fecha de actualización y Usuario que actualizó** (los dos últimos se registran automáticamente). La fecha de actualización opera tanto como marca automática de "Última actualización" como mediante el ingreso de una "Nueva actualización" de seguimiento por parte del sectorista OAIPCS (tras consultar a los Asistentes Técnicos / puntos focales de las áreas responsables), conservando el historial de actualizaciones previas. El Estado puede ser **Pendiente, Vencido (atrasado), Cumplido o Desestimado**. No se piden ni se muestran otros datos del hito (como plazo o evidencia), ni en la vista del caso ni en la del compromiso; esos datos, cuando aplican, se gestionan a nivel de compromiso. Al agregar un hito, el Área encargada se llena por defecto con el área responsable del compromiso, y puede editarse en cada hito de forma individual.
+Cada hito se codifica como `<código del compromiso>_H00#` y se registra en una sola línea con cinco datos: **Texto, Área encargada, Estado, Fecha de actualización y Usuario que actualizó** (los dos últimos se registran automáticamente). **Los hitos no llevan fecha ni plazo**: no se piden ni se muestran fecha planificada, fecha real, plazo ni evidencia, ni en la vista del caso ni en la del compromiso. El Estado puede ser **Pendiente, Vencido (atrasado), Cumplido o Desestimado**. Al agregar un hito, el Área encargada se llena por defecto con el área responsable del compromiso, y puede editarse en cada hito de forma individual.
 
 El sectorista OAIPCS registra manualmente el estado de cada hito, después de consultar a las áreas responsables. Todo hito nuevo se crea por defecto con estado Pendiente, salvo cuando la carga masiva importe explícitamente otro estado válido, o cuando el estado se propague desde el compromiso (ver "Actualización en ambos sentidos" más abajo). El sistema no calcula vencimientos por plazo ni exige evidencia para marcar un hito como Cumplido.
 
@@ -458,7 +460,7 @@ Si el compromiso aún no tiene hitos, su avance es 0 %.
 
 **Cabecera:** muestra etiquetas con el Estado, el Área responsable y el Tipo de espacio con su código (enlace directo al expediente del espacio); debajo va el título (la Redacción del compromiso) y luego su Código.
 
-**Metadatos y contexto:** se visualizan la Región (heredada del espacio de diálogo o caso), el Tipo de compromiso, la fecha de "Última actualización" y el campo/acción de registro de "Nueva actualización" para documentar el último reporte recibido de los puntos focales/ATs; otra fila muestra la Demanda que atiende (con enlace). Una sección plegable "Datos del espacio de diálogo", cerrada por defecto, contiene el Nivel de gobierno, el Lugar (distrito, provincia y región) y la lista de Actores involucrados con su rol, con el botón "Ver en Actores".
+**Metadatos y contexto:** se visualizan la Región (heredada del espacio de diálogo o caso), el Tipo de compromiso y la fecha de "Última actualización"; otra fila muestra la Demanda que atiende (con enlace). **No se muestran Fuente, Fecha ni Plazo**, y **no existe el campo "Nueva actualización"**: el seguimiento se comparte mediante **enlaces** (botón Compartir). La "Última actualización" es la marca automática del último cambio en los detalles del compromiso o en cualquier operación CRUD (alta, edición o anulación; no lectura) de sus hitos. Una sección plegable "Datos del espacio de diálogo", cerrada por defecto, contiene el Nivel de gobierno, el Lugar (distrito, provincia y región) y la lista de Actores involucrados con su rol, con el botón "Ver en Actores".
 
 **Adjuntos y gestión de hitos:** el bloque Adjuntos lista el documento de respaldo y tiene el botón "Adjuntar archivo". ➕ **Política documental única:** Todo documento de respaldo o archivo adjunto a un compromiso se registra como un documento tipado dentro del modelo documental institucional (y no como un campo de archivo aislado), heredando el nivel de clasificación del expediente vinculado y su trazabilidad de auditoría. El bloque Hitos se ve al hacer clic en el compromiso y muestra cada hito en una sola línea con Texto, Área encargada, Estado, Fecha de actualización y Usuario que actualizó, e incluye el botón "Agregar hito". El selector de estado ofrece Pendiente, Vencido, Cumplido y Desestimado. Los campos Punto focal y Brecha de género se editan solo desde el modal Editar. Las fechas se muestran con formato "9 dic 2026".
 
@@ -560,6 +562,10 @@ Al añadir un actor, una organización o institución, un compromiso u otra enti
 #### **➕ Importación y exportación automática de la Matriz de Conflictos**
 
 Se habilita la carga masiva de la Matriz de Conflictos directamente desde la interfaz web, mediante un endpoint dedicado que permite ejecutarla sin pasos manuales adicionales. Se estandarizan las 25 columnas de la plantilla Excel institucional, y se incluye la columna de código de caso en la exportación de la matriz, de modo que el archivo exportado pueda volver a importarse directamente.
+
+#### **➕ Vista propia de los 17 anexos**
+
+La matriz de verificación de los 17 anexos de la Guía institucional se presenta en una **vista propia** (`/anexos`), dividida por secciones (Casos y demandas, Alertas tempranas, Compromisos, Conflictividad y territorio, Espacios de diálogo y reuniones, Reportes). Cada instrumento disponible se puede **descargar en Excel**; los anexos sin generador se muestran con su estado (`Parcial` o `Pendiente`) y sin botón de descarga. Se **retiran los botones de las matrices** de las vistas existentes (Matriz del equipo y Matriz Anexo 14 en Compromisos; Matriz del caso en Casos), que pasan a centralizarse en esta vista.
 
 #### **~~➕ Módulos fuera de alcance~~ y estándar documental**
 
@@ -819,16 +825,16 @@ Estandarizar los reportes PDF. Implementar las vistas de Lista lineal, Indicador
 
 *(Sección íntegramente nueva.)* Antes de pasar a desarrollo, deben verificarse o confirmarse los siguientes puntos:
 
-- **Módulo de Compromisos:** verificar que las estructuras de datos y las vistas se ajusten a los cuatro estados del compromiso calculados desde sus hitos, considerando que los hitos no tienen plazo.  
-- **Eliminación de las columnas Fuente, Fecha y Plazo del listado de compromisos:** confirmar con OAIPCS el reemplazo de estas columnas (vigentes en la versión 1.1) por el nuevo modelo de hitos y estados antes de implementar el listado definitivo.  
+- ~~**Módulo de Compromisos:** verificar que las estructuras de datos y las vistas se ajusten a los cuatro estados del compromiso calculados desde sus hitos, considerando que los hitos no tienen plazo.~~ **Confirmado:** los hitos no llevan fecha ni plazo; el estado del compromiso se calcula desde el estado de sus hitos.  
+- ~~**Eliminación de las columnas Fuente, Fecha y Plazo del listado de compromisos:** confirmar con OAIPCS el reemplazo de estas columnas (vigentes en la versión 1.1) por el nuevo modelo de hitos y estados antes de implementar el listado definitivo.~~ **Confirmado:** se retiran Fuente, Fecha y Plazo de la interfaz de compromisos.  
 - **Campo "Naturaleza" en el registro de compromisos (Bloque 3):** la OAIPCS debe confirmar este campo antes de incorporarlo al formulario y al esquema de la base de datos.  
 - **Tratamiento de compromisos históricos sin espacio de diálogo:** confirmar si la relación con el espacio de diálogo (`MD-<año>-<NNNN>`) puede ser nula únicamente en los registros migrados desde matrices históricas.  
 - **Validación de control de calidad de la propagación inversa en compromisos:** validar en pruebas de control de calidad que el cambio manual del compromiso hacia Vigente\_Vencido o Vigente\_Pendiente preserve estrictamente los hitos en estado Cumplido y Desestimado, afectando únicamente a los hitos abiertos.  
-- **Catálogo de Prioridad de Alerta (4 filas) y matriz de destinatarios:** confirmar formalmente con OAIPCS las cuatro filas del catálogo de Prioridad de alerta —(1) Crítica (≤ 24 h, Ministro), (2) Alta (24–48 h, Ministro con Viceministros y Secretaría General en copia), (3) Media (≤ 72 h, Viceministros, Secretaría General y jefaturas de gabinete) y (4) Seguimiento (sin plazo, sin grado de gravedad)— junto con la regla de aprobación obligatoria de la Dirección OAIPCS en todos los niveles con plazo.  
-- **Trazabilidad con los 17 anexos de la Guía institucional:** verificar explícitamente con OAIPCS la matriz de mapeo de los 17 formatos oficiales de la Guía de Prevención y Gestión de Conflictos Sociales en el Sector Producción frente al modelo de datos de AACC, precisando qué anexos quedan cubiertos directamente en esta entrega y cuáles corresponden a módulos posteriores.  
+- ~~**Catálogo de Prioridad de Alerta (4 filas) y matriz de destinatarios:** confirmar formalmente con OAIPCS las cuatro filas del catálogo de Prioridad de alerta —(1) Crítica (≤ 24 h, Ministro), (2) Alta (24–48 h, Ministro con Viceministros y Secretaría General en copia), (3) Media (≤ 72 h, Viceministros, Secretaría General y jefaturas de gabinete) y (4) Seguimiento (sin plazo, sin grado de gravedad)— junto con la regla de aprobación obligatoria de la Dirección OAIPCS en todos los niveles con plazo.~~ **Decidido:** la interfaz de alertas muestra únicamente el **riesgo de escalamiento** (Alto, Moderado, Bajo); el catálogo de prioridad queda como dato interno.  
+- ~~**Trazabilidad con los 17 anexos de la Guía institucional:** verificar explícitamente con OAIPCS la matriz de mapeo de los 17 formatos oficiales de la Guía de Prevención y Gestión de Conflictos Sociales en el Sector Producción frente al modelo de datos de AACC, precisando qué anexos quedan cubiertos directamente en esta entrega y cuáles corresponden a módulos posteriores.~~ **Decidido:** la matriz de los 17 anexos vive en una vista propia (`/anexos`) dividida por secciones, con descarga en Excel de los instrumentos disponibles; se retiran los botones de las matrices de las vistas existentes.  
 - **Constancia de decisión sobre la taxonomía de estados de Compromisos y descarte de interoperabilidad con SESIGUE:** dejar documentado como acuerdo funcional cerrado que AVISA-PRODUCE adopta la máquina simplificada de cuatro estados calculados por hitos (Vigente\_Pendiente, Vigente\_Vencido, Cumplido sin exigencia documental en hitos, y Desestimado) por resultar más operativa y adecuada para la gestión sectorial que la taxonomía externa de cinco estados del protocolo PCM/SGSD/SSGC (Por iniciar, En proceso, Cumplido con evidencia obligatoria, Redefinido y Desestimado), descartándose asimismo la interoperabilidad con SESIGUE por considerarse innecesaria para los fines del sistema.  
-- **Validación con Asistentes Técnicos (ATs) y Puntos Focales sobre campos operativos de seguimiento:** Confirmar con los ATs y puntos focales de OAIPCS la operativa del campo 'Nueva actualización' frente a 'Última actualización' en compromisos e hitos, así como la visualización directa de la columna Región en el listado de compromisos.  
-- **Confirmación del estado 'Cerrado' en reportes ejecutivos frente a los 4 estados operativos de Compromisos:** Validar con OAIPCS si el término 'Cerrado' utilizado en balances de gestión equivale a la suma agregada de compromisos 'Cumplidos \+ Desestimados' en las vistas ejecutivas, manteniendo intacta la máquina interna de 4 estados operativos (Vigente\_Pendiente, Vigente\_Vencido, Cumplido y Desestimado).
+- ~~**Validación con Asistentes Técnicos (ATs) y Puntos Focales sobre campos operativos de seguimiento:** Confirmar con los ATs y puntos focales de OAIPCS la operativa del campo 'Nueva actualización' frente a 'Última actualización' en compromisos e hitos, así como la visualización directa de la columna Región en el listado de compromisos.~~ **Decidido:** se elimina "Nueva actualización"; esa mecánica se reemplaza por la **compartición de enlaces**. "Última actualización" es la marca automática de los cambios en los detalles del compromiso o de cualquier operación CRUD (no lectura) de sus hitos. La Región se mantiene visible en el listado de compromisos.  
+- ~~**Confirmación del estado 'Cerrado' en reportes ejecutivos frente a los 4 estados operativos de Compromisos:** Validar con OAIPCS si el término 'Cerrado' utilizado en balances de gestión equivale a la suma agregada de compromisos 'Cumplidos \+ Desestimados' en las vistas ejecutivas, manteniendo intacta la máquina interna de 4 estados operativos (Vigente\_Pendiente, Vigente\_Vencido, Cumplido y Desestimado).~~ **Confirmado:** "Cerrado" = Cumplidos + Desestimados; la franja de resumen de Compromisos muestra la métrica "Cerrado" y "Establecidos" desglosa "Vigentes X · Cerrado Y".
 
 ---
 

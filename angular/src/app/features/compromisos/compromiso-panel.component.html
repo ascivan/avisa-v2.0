@@ -56,6 +56,13 @@
               (accion)="abrirEdicion()"
             />
           }
+          <app-boton-accion
+            icono="compartir"
+            etiqueta="Compartir"
+            [ariaLabel]="'Compartir el compromiso ' + cabecera().codigo"
+            [titulo]="'Compartir el compromiso ' + cabecera().codigo"
+            (accion)="compartir.emit()"
+          />
         }
         <button
           type="button"
@@ -131,37 +138,7 @@
             }
           </div>
 
-          <div class="panel-evento-form">
-            <h4>Nueva actualización</h4>
-            <div class="form-field">
-              <label class="form-label" for="actualizacion-detalle">
-                Detalle de la actualización
-              </label>
-              <textarea
-                id="actualizacion-detalle"
-                class="form-textarea"
-                rows="2"
-                [value]="actualizacionTexto()"
-                (input)="actualizarActualizacionTexto($event)"
-              ></textarea>
-            </div>
-            @if (!puedeModificar()) {
-              <p class="form-hint">
-                Sólo lectura: su rol no puede registrar actualizaciones.
-              </p>
-            }
-            @if (actualizacionError(); as errorActualizacion) {
-              <p class="form-error" role="alert">{{ errorActualizacion }}</p>
-            }
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="actualizacionGuardando() || !puedeModificar()"
-              (click)="registrarActualizacion()"
-            >
-              {{ actualizacionGuardando() ? 'Registrando…' : 'Registrar actualización' }}
-            </button>
-          </div>
+
         </section>
 
         <section class="detail-section" aria-labelledby="datos-compromiso">
@@ -453,41 +430,6 @@
               ></textarea>
             </div>
 
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-inicio">Fecha de inicio</label>
-              <input
-                id="comp-inicio"
-                class="form-input"
-                type="date"
-                [value]="formulario().fechaInicio"
-                (input)="actualizarTexto('fechaInicio', $event)"
-              />
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-vencimiento"> Fecha de vencimiento </label>
-              <input
-                id="comp-vencimiento"
-                class="form-input"
-                type="date"
-                [value]="formulario().fechaVencimiento"
-                (input)="actualizarTexto('fechaVencimiento', $event)"
-              />
-              @if (!modoAlta()) {
-                @if (avisoFecha(); as avisoVencimiento) {
-                  <p class="panel-aviso" role="alert">{{ avisoVencimiento }}</p>
-                } @else if (proximoHito(); as siguienteHito) {
-                  <p class="form-hint">
-                    Vacío: se usará la fecha del próximo hito ({{ fechaLarga(siguienteHito.fecha) }}
-                    ).
-                  </p>
-                } @else {
-                  <p class="form-hint">Sin fecha manual no hay próximo hito del que derivarla.</p>
-                }
-              } @else {
-                <p class="form-hint">Opcional; no se deriva de ningún hito.</p>
-              }
-            </div>
 
             <div class="form-field form-campo">
               <label class="form-label" for="comp-tipo">Tipo de compromiso</label>
@@ -723,14 +665,7 @@
                     <span class="hito-campo-etiqueta">Texto</span>
                     <strong>{{ hito.descripcion }}</strong>
                   </div>
-                  <div class="hito-campo hito-fecha">
-                    <span class="hito-campo-etiqueta">Fecha planificada</span>
-                    <span>{{ fechaLarga(hito.fecha) }}</span>
-                  </div>
-                  <div class="hito-campo hito-fecha">
-                    <span class="hito-campo-etiqueta">Fecha real</span>
-                    <span>{{ fechaLarga(hito.fechaReal) }}</span>
-                  </div>
+
                   <div class="hito-campo hito-area">
                     <span class="hito-campo-etiqueta">Área encargada</span>
                     <span>{{ hito.responsableTexto || '—' }}</span>
@@ -762,22 +697,6 @@
       }
 
       @if (!modoAlta()) {
-        <section class="detail-section" aria-labelledby="proximo-hito">
-          <h3 id="proximo-hito">Próximo hito</h3>
-          @if (proximoHito(); as siguienteHito) {
-            @let etiquetaSiguiente = etiquetaHito(siguienteHito.codigo, siguienteHito.descripcion);
-            <p class="panel-fecha">
-              <strong class="hito-etiqueta" [attr.title]="etiquetaSiguiente">{{
-                etiquetaSiguiente
-              }}</strong>
-              <span class="commit-status">{{ siguienteHito.estado }}</span>
-            </p>
-            <p class="form-hint">Planificado para {{ fechaLarga(siguienteHito.fecha) }}.</p>
-          } @else {
-            <p class="form-hint">Sin próximo hito con fecha.</p>
-          }
-        </section>
-
         <section class="detail-section" aria-labelledby="hitos-compromiso">
           <div class="detail-section-title">
             <div>
@@ -843,36 +762,7 @@
                       }
                     </select>
                   </div>
-                  <div class="hito-campo hito-fecha">
-                    <span class="hito-campo-etiqueta">Fecha planificada</span>
-                    @if (puedeModificar()) {
-                      <input
-                        class="form-input hito-fecha-input"
-                        type="date"
-                        [attr.aria-label]="'Fecha planificada del hito ' + etiquetaActual"
-                        [value]="hito.fecha || ''"
-                        [disabled]="hitoCambiando() === hito.id"
-                        (change)="cambiarFechaHito(hito, 'fecha', $event)"
-                      />
-                    } @else {
-                      <span>{{ fechaLarga(hito.fecha) }}</span>
-                    }
-                  </div>
-                  <div class="hito-campo hito-fecha">
-                    <span class="hito-campo-etiqueta">Fecha real</span>
-                    @if (puedeModificar()) {
-                      <input
-                        class="form-input hito-fecha-input"
-                        type="date"
-                        [attr.aria-label]="'Fecha real del hito ' + etiquetaActual"
-                        [value]="hito.fechaReal || ''"
-                        [disabled]="hitoCambiando() === hito.id"
-                        (change)="cambiarFechaHito(hito, 'fechaReal', $event)"
-                      />
-                    } @else {
-                      <span>{{ fechaLarga(hito.fechaReal) }}</span>
-                    }
-                  </div>
+
                   <div class="hito-campo hito-fecha">
                     <span class="hito-campo-etiqueta">Actualizado</span>
                     <time>{{ fechaLarga(hito.actualizadoEn) }}</time>
@@ -1156,26 +1046,6 @@
           ></textarea>
         </div>
         <div class="form-grid">
-          <div class="form-field">
-            <label class="form-label" for="hito-fecha"> Fecha planificada </label>
-            <input
-              id="hito-fecha"
-              class="form-input"
-              type="date"
-              [value]="hitoNuevo().fecha"
-              (input)="actualizarHito('fecha', $event)"
-            />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="hito-fecha-real">Fecha real</label>
-            <input
-              id="hito-fecha-real"
-              class="form-input"
-              type="date"
-              [value]="hitoNuevo().fechaReal"
-              (input)="actualizarHito('fechaReal', $event)"
-            />
-          </div>
           <div class="form-field">
             <label class="form-label" for="hito-responsable">Área encargada</label>
             <input

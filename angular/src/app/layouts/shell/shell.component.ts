@@ -171,6 +171,12 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     icono: 'documentos',
   },
   {
+    grupo: 'GESTIÓN DE IYC',
+    etiqueta: 'Anexos',
+    ruta: '/anexos',
+    icono: 'documentos',
+  },
+  {
     grupo: 'MI ESPACIO',
     etiqueta: 'Resumen operativo',
     ruta: '/resumen',

@@ -29,11 +29,14 @@ import {
   type DefinicionAnexo,
 } from "../../lib/anexos";
 import {
+  documentoAnexoXlsx,
   documentoHtml,
   documentoPdf,
+  documentoXlsx,
   fechaArchivo,
   respuestaHtml,
   respuestaPdf,
+  respuestaXlsx,
   type DocumentoAnexo,
 } from "../../lib/documento";
 import {
@@ -48,6 +51,7 @@ export const dynamic = "force-dynamic";
 const FORMATOS = [
   "html",
   "pdf",
+  "xlsx",
   "json",
 ] as const satisfies readonly FormatoDocumento[];
 
@@ -223,6 +227,15 @@ export async function GET(
       orientacion === documento.orientacion
         ? documento
         : { ...documento, orientacion };
+
+    if (formato === "xlsx") {
+      await auditar();
+      return respuestaXlsx(
+        documentoXlsx(documentoAnexoXlsx(documentoFinal)),
+        `${base}.xlsx`,
+        params.has("descarga") ? descarga : true,
+      );
+    }
 
     if (formato === "pdf") {
       await auditar();

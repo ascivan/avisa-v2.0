@@ -13,8 +13,6 @@ import { hoyIso } from '../../core/fecha/zona-horaria';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
-import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 import {
   aRespuestaAnexos,
@@ -36,120 +34,6 @@ type VistaPrevia = {
 
 const FORMATOS: readonly FormatoAnexo[] = ['html', 'pdf', 'xlsx', 'json'];
 
-export type EstadoAnexoGuia = 'Cubierto' | 'Parcial' | 'Pendiente';
-
-export type AnexoGuia = {
-  numero: string;
-  titulo: string;
-  estado: EstadoAnexoGuia;
-  detalle: string;
-};
-
-/** Matriz de verificación frente a los 17 anexos de la Guía institucional. */
-export const ANEXOS_GUIA: readonly AnexoGuia[] = [
-  {
-    numero: '01',
-    titulo: 'Matriz de Sistematización de Demandas',
-    estado: 'Parcial',
-    detalle: 'Demandas del caso en el expediente; falta exportación dedicada.',
-  },
-  {
-    numero: '02',
-    titulo: 'Reporte Regional de Conflictividad y Demandas',
-    estado: 'Parcial',
-    detalle: 'Panorama regional y matriz de conflictividad (Anexo 15).',
-  },
-  {
-    numero: '03',
-    titulo: 'Formato de Alerta Temprana',
-    estado: 'Cubierto',
-    detalle: 'Generador de anexos (Anexo 03).',
-  },
-  {
-    numero: '04',
-    titulo: 'Formato de Clima Social General',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 2 y generador de anexos.',
-  },
-  {
-    numero: '05',
-    titulo: 'Formato de Clima Social Focalizado',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 3 y generador de anexos.',
-  },
-  {
-    numero: '06',
-    titulo: 'Formato de Plan de Acción Rápida',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 4 y generador de anexos.',
-  },
-  {
-    numero: '07',
-    titulo: 'Formato de Plan de Acción Estratégico',
-    estado: 'Pendiente',
-    detalle: 'Requiere validación de OAIPCS.',
-  },
-  {
-    numero: '08',
-    titulo: 'Formato de Análisis de Caso',
-    estado: 'Parcial',
-    detalle: 'Exportación de análisis del caso; falta formato oficial.',
-  },
-  {
-    numero: '09',
-    titulo: 'Formato de Argumentario Institucional',
-    estado: 'Pendiente',
-    detalle: 'Requiere validación de OAIPCS.',
-  },
-  {
-    numero: '10',
-    titulo: 'Formato de Acta de Acuerdo',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 8 y generador de anexos.',
-  },
-  {
-    numero: '11',
-    titulo: 'Formato de Reporte de Actividad',
-    estado: 'Pendiente',
-    detalle: 'Requiere validación de OAIPCS.',
-  },
-  {
-    numero: '12',
-    titulo: 'Formato de Ayuda Memoria',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 10 y generador de anexos.',
-  },
-  {
-    numero: '13',
-    titulo: 'Formato de Relatoría',
-    estado: 'Cubierto',
-    detalle: 'Documento tipo 11 y generador de anexos.',
-  },
-  {
-    numero: '14',
-    titulo: 'Matriz de Seguimiento de Compromisos',
-    estado: 'Cubierto',
-    detalle: 'Endpoint /v1/export/anexo-14.',
-  },
-  {
-    numero: '15',
-    titulo: 'Matriz de Conflictividad',
-    estado: 'Cubierto',
-    detalle: 'Endpoint /v1/export/anexo-15.',
-  },
-  {
-    numero: '16',
-    titulo: 'Registro de Reuniones y Espacios de Diálogo',
-    estado: 'Cubierto',
-    detalle: 'Generador de anexos (Anexo 16).',
-  },
-  {
-    numero: '17',
-    titulo: 'Registro de Reportes',
-    estado: 'Cubierto',
-    detalle: 'Generador de anexos (Anexo 17).',
-  },
-];
 
 /**
  * Galería de exportaciones: vistas previas imprimibles y descargas de anexos.
@@ -166,7 +50,7 @@ export const ANEXOS_GUIA: readonly AnexoGuia[] = [
  */
 @Component({
   selector: 'app-exportaciones-page',
-  imports: [IconoComponent, ThOrdenDirective],
+  imports: [IconoComponent],
   templateUrl: './exportaciones.page.html',
   styleUrl: './exportaciones.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -184,19 +68,6 @@ export class ExportacionesPage {
   });
 
   readonly formatos = FORMATOS;
-  readonly anexosGuia = ANEXOS_GUIA;
-
-  /** Orden local de la matriz de anexos (es estática y llega completa). */
-  readonly orden = new OrdenTabla<AnexoGuia>();
-  private readonly accesoresAnexo: Record<string, (anexo: AnexoGuia) => unknown> = {
-    anexo: (anexo) => anexo.numero,
-    formato: (anexo) => anexo.titulo,
-    estado: (anexo) => anexo.estado,
-    cobertura: (anexo) => anexo.detalle,
-  };
-  readonly anexosOrdenados = computed(() =>
-    this.orden.ordenar(this.anexosGuia, this.accesoresAnexo),
-  );
 
   readonly anexos = computed(() => this.catalogo.valor()?.anexos ?? []);
   readonly cargando = computed(
@@ -362,7 +233,7 @@ export class ExportacionesPage {
       parametros.set('codigo', codigo);
     }
 
-    return `${urlApi(anexo.ruta)}?${parametros.toString()}`;
+    return `${urlApi(anexo.ruta.replace(/^\/api/, ''))}?${parametros.toString()}`;
   }
 
   private nombreSugerido(anexo: AnexoDisponible, formato: FormatoAnexo): string {

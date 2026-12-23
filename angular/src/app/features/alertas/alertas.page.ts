@@ -26,7 +26,7 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { RIESGOS, aCaso, formatearFechaCorta } from '../../dominio/mapeo';
+import { aCaso, formatearFechaCorta } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
 import {
   AnularPanelComponent,
@@ -74,6 +74,7 @@ import {
   PASO_REMISION,
   PASO_REVISION,
   REGIONES_PERU,
+  RIESGOS_ESCALAMIENTO,
   aAlerta,
   aCuotaWhatsapp,
   aDetalleAlerta,
@@ -505,7 +506,7 @@ export class AlertasPage {
 
   readonly filtrosEstado = FILTROS_ESTADO_ALERTA;
   readonly ordenes = ORDENES_ALERTA;
-  readonly riesgos = RIESGOS;
+  readonly riesgos = RIESGOS_ESCALAMIENTO;
   readonly regiones = REGIONES_PERU;
 
   private readonly parametros = toSignal(
@@ -980,7 +981,7 @@ export class AlertasPage {
   }
 
   etiquetaRiesgo(riesgo: Riesgo): string {
-    return riesgo === 'Alto' ? 'alto' : riesgo === 'Medio' ? 'moderado' : 'bajo';
+    return riesgo === 'Alto' ? 'Alto' : riesgo === 'Medio' ? 'Moderado' : 'Bajo';
   }
 
   /** Código del caso copiado hace un instante; la marca caduca sola. */

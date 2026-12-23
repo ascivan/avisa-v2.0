@@ -77,7 +77,7 @@ import {
   aEstadisticasCompromisos,
   type EstadisticasCompromisos,
 } from './estadisticas-compromisos';
-import { MatrizEquipoComponent } from './matriz-equipo.component';
+
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 
@@ -111,12 +111,7 @@ type FiltrosCompromisos = {
 };
 
 
-type ModoVista =
-  | 'tabla'
-  | 'calendario'
-  | 'matriz'
-  | 'anexo14'
-  | 'estadisticas';
+type ModoVista = 'tabla' | 'calendario' | 'estadisticas';
 
 /** La papelera lista sólo lo anulado; «activos» es la vista de siempre. */
 type VerRegistros = 'activos' | 'anulados';
@@ -227,7 +222,7 @@ function isoAyer(): string {
     AnularPanelComponent,
     BarraSeleccionComponent,
     EstadisticasCompromisosComponent,
-    MatrizEquipoComponent,
+
     TablaComponent,
     CeldaTablaDirectiva,
   ],
@@ -889,33 +884,6 @@ export class CompromisosPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Columnas de la matriz del Anexo 14, en el orden del mockup. */
-  readonly columnasAnexo14: readonly ColumnaTabla[] = [
-    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
-    { clave: 'unidad', titulo: 'Responsable', ancho: '150px', ordenable: true },
-    {
-      clave: 'fechaInicio',
-      titulo: 'Fecha de inicio',
-      ancho: '110px',
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ancho: '150px',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    { clave: 'estado', titulo: 'Estado de cumplimiento', ancho: '150px', ordenable: true },
-    {
-      clave: 'avance',
-      titulo: 'Avance',
-      ancho: '110px',
-      acceso: (fila) => this.avanceTexto(fila as Compromiso),
-    },
-    { clave: 'observaciones', titulo: 'Observaciones', ancho: '260px' },
-  ];
 
   /** Columnas de la papelera: mismo orden que el listado de anulados. */
   readonly columnasPapelera: readonly ColumnaTabla[] = [
@@ -1084,14 +1052,14 @@ export class CompromisosPage {
   });
 
   /**
-   * Franja de resumen: Vigentes (pendientes y vencidos), No vigentes
-   * (cumplidos y desestimados) y Establecidos (vigentes + no vigentes). Usa el
+   * Franja de resumen: Vigentes (pendientes y vencidos), Cerrado
+   * (cumplidos y desestimados) y Establecidos (vigentes + cerrados). Usa el
    * mismo sobre agregado que la vista de Indicadores y respeta los filtros
    * activos.
    */
   private readonly resumenRecurso = consulta<EstadisticasCompromisos>({
     fuente: () => {
-      if (this.verPapelera() || this.vistaMatriz() || this.vistaEstadisticas()) return null;
+      if (this.verPapelera() || this.vistaEstadisticas()) return null;
       return urlConParametros(urlApi('/v1/commitments/estadisticas'), this.filtrosExportacion());
     },
     esquema: aEstadisticasCompromisos,
@@ -1113,8 +1081,8 @@ export class CompromisosPage {
     };
   });
 
-  /** No vigentes = cerrados: Cumplidos + Desestimados. */
-  readonly resumenNoVigentes = computed(() => {
+  /** Cerrado = Cumplidos + Desestimados. */
+  readonly resumenCerrados = computed(() => {
     const datos = this.resumen();
     const cumplidos = datos?.cumplidos ?? 0;
     const desestimados = datos?.desestimados ?? 0;
@@ -1128,15 +1096,15 @@ export class CompromisosPage {
     };
   });
 
-  /** Establecidos = vigentes + no vigentes. */
+  /** Establecidos = vigentes + cerrados. */
   readonly resumenEstablecidos = computed(() => {
     const datos = this.resumen();
     const vigentes = this.resumenVigentes().total;
-    const noVigentes = this.resumenNoVigentes().total;
+    const cerrados = this.resumenCerrados().total;
     return {
-      total: datos?.establecidos ?? vigentes + noVigentes,
+      total: datos?.establecidos ?? vigentes + cerrados,
       vigentes,
-      noVigentes,
+      cerrados,
     };
   });
 
@@ -1148,12 +1116,6 @@ export class CompromisosPage {
     }
     const consulta = parametros.toString();
     return [
-      {
-        etiqueta: 'Matriz Anexo 14',
-        descripcion: 'Excel (.xlsx)',
-        url: `${urlApi('/v1/export/anexo-14')}?${consulta}`,
-        nombre: 'avisa_anexo_14.xlsx',
-      },
       {
         etiqueta: 'Reporte Mensual',
         descripcion: 'Excel (.xlsx)',
@@ -1170,11 +1132,6 @@ export class CompromisosPage {
   readonly vistaCalendario = computed(() => !this.verPapelera() && this.modo() === 'calendario');
 
 
-  /** La matriz del equipo (Anexo 15 × Anexo 14, formato A..W) tampoco lista la papelera. */
-  readonly vistaMatriz = computed(() => !this.verPapelera() && this.modo() === 'matriz');
-
-  /** La matriz del Anexo 14 lista los compromisos con sus columnas de seguimiento. */
-  readonly vistaAnexo14 = computed(() => !this.verPapelera() && this.modo() === 'anexo14');
 
   /** La pestaña de estadísticas agrega el conjunto; tampoco lista la papelera. */
   readonly vistaEstadisticas = computed(
@@ -1494,7 +1451,7 @@ export class CompromisosPage {
     const cambios: Partial<FiltrosCompromisos> = {};
     // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario,
     // resumen o matriz no aplica.
-    if (modo !== 'tabla' && modo !== 'anexo14' && this.parametros().vencidos) {
+    if (modo !== 'tabla' && this.parametros().vencidos) {
       cambios.vencidos = false;
     }
     if (Object.keys(cambios).length > 0) void this.actualizar(cambios);
@@ -1837,15 +1794,6 @@ export class CompromisosPage {
     return estadoCumplimientoDe(compromiso);
   }
 
-  /** Plazo efectivo de una fila del Anexo 14 (fecha manual o del próximo hito). */
-  filaPlazo(fila: Compromiso): string | null {
-    return resolverVencimiento(fila).fecha;
-  }
-
-  /** Procedencia del plazo efectivo, para la nota de la celda. */
-  filaPlazoOrigen(fila: Compromiso): OrigenVencimiento {
-    return resolverVencimiento(fila).origen;
-  }
 
   /**
    * Avance del Anexo 14: hitos cumplidos sobre hitos registrados del
@@ -1858,16 +1806,6 @@ export class CompromisosPage {
     return `${cumplidos}/${total} hitos cumplidos`;
   }
 
-  /**
-   * La matriz del Anexo 14 no tiene columna de observaciones y AVISA no guarda
-   * texto libre por compromiso: se muestra sólo lo declarado, sin inventar.
-   */
-  observacionesTexto(compromiso: Compromiso): string {
-    const partes = [`Vencimiento: ${situacionDe(compromiso).etiqueta}`];
-    if (compromiso.tematica) partes.push(`Temática: ${compromiso.tematica}`);
-    if (compromiso.alcance) partes.push(`Alcance: ${compromiso.alcance}`);
-    return partes.join(' · ');
-  }
 
   origenTexto(origen: OrigenVencimiento): string {
     if (origen === 'manual') return 'Fecha manual';
