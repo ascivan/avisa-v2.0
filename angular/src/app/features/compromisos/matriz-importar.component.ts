@@ -10,7 +10,6 @@ import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   BOM,
@@ -192,15 +191,6 @@ export class MatrizImportarComponent {
     { clave: 'resultado', titulo: 'Resultado', ordenable: true },
   ];
 
-  readonly ordenPlanTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenPlan.columna();
-    return clave ? { clave, direccion: this.ordenPlan.direccion() } : null;
-  });
-
-  alCambiarOrdenPlan(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.ordenPlan.columna();
-    if (clave) this.ordenPlan.alternar(clave);
-  }
 
   private readonly accesoresPlan: Record<string, (fila: FilaPlan) => unknown> = {
     fila: (fila) => fila.fila,
@@ -230,15 +220,6 @@ export class MatrizImportarComponent {
     { clave: 'detalle', titulo: 'Detalle', ordenable: true },
   ];
 
-  readonly ordenRechazosTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenRechazos.columna();
-    return clave ? { clave, direccion: this.ordenRechazos.direccion() } : null;
-  });
-
-  alCambiarOrdenRechazos(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.ordenRechazos.columna();
-    if (clave) this.ordenRechazos.alternar(clave);
-  }
 
   private readonly accesoresRechazos: Record<string, (fila: RechazoPlan) => unknown> = {
     fila: (fila) => fila.fila,

@@ -30,7 +30,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -303,20 +303,11 @@ export class DemandasSinCasoPage {
   readonly seleccion = new SeleccionTabla();
 
   /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+    legado: { recent: { clave: 'fecha', direccion: 'desc' } },
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
-    },
-  );
 
   readonly filasVisibles = computed(() => this.demandas());
 

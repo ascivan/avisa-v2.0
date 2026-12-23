@@ -17,8 +17,9 @@
 
     <div class="drawer-body">
       <p class="extraccion-aviso" role="note">
-        Modelo visual de referencia: el flujo de extracción asistida con IA no está conectado a un
-        motor real en esta entrega. Las propuestas son de ejemplo y no se crean registros.
+        Extracción determinista local: el motor lee el texto del documento (resumen ejecutivo, OCR,
+        contenido JSON y archivo) y aplica reglas y heurísticas. Revise cada propuesta antes de
+        aplicarla; no se crean registros hasta pulsar «Aplicar seleccionados».
       </p>
 
       @if (aviso(); as mensaje) {
@@ -79,16 +80,22 @@
           <button
             type="button"
             class="button-primary"
-            [disabled]="!puedeContinuar()"
+            [disabled]="!puedeContinuar() || cargando()"
             (click)="continuar()"
           >
-            Continuar a la bandeja de revisión
+            {{ cargando() ? 'Extrayendo propuestas…' : 'Extraer propuestas' }}
           </button>
           <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
         </div>
+        @if (cargando()) {
+          <p class="form-hint" role="status">Analizando el texto de los documentos seleccionados…</p>
+        }
       } @else {
         <section class="extraccion-bloque" aria-labelledby="extraccion-revision">
           <h3 id="extraccion-revision">Paso 2 · Bandeja de revisión</h3>
+          @if (notaExtraccion(); as nota) {
+            <p class="form-hint" role="status">{{ nota }}</p>
+          }
           <div class="extraccion-acciones">
             <button type="button" class="button-secondary" (click)="aceptarTodos()">
               Aceptar todos
@@ -99,10 +106,10 @@
             <button
               type="button"
               class="button-primary"
-              [disabled]="aceptadas() === 0"
+              [disabled]="aceptadas() === 0 || aplicando()"
               (click)="aplicar()"
             >
-              Aplicar seleccionados ({{ aceptadas() }})
+              {{ aplicando() ? 'Aplicando…' : 'Aplicar seleccionados (' + aceptadas() + ')' }}
             </button>
           </div>
         </section>
@@ -134,6 +141,9 @@
                             (input)="editarTitulo(propuesta.id, $event)"
                           />
                           <small class="form-hint">{{ propuesta.fragmento }}</small>
+                          @if (propuesta.fuente) {
+                            <small class="form-hint">Fuente: {{ propuesta.fuente }}</small>
+                          }
                         </td>
                         <td>
                           <span [class]="'extraccion-confianza ' + propuesta.confianza">
@@ -155,7 +165,7 @@
                             <button
                               type="button"
                               class="button-secondary"
-                              [disabled]="propuesta.estado === 'aceptado'"
+                              [disabled]="propuesta.estado === 'aceptado' || propuesta.estado === 'aplicado'"
                               (click)="cambiarEstado(propuesta.id, 'aceptado')"
                             >
                               Aceptar
@@ -163,7 +173,7 @@
                             <button
                               type="button"
                               class="button-secondary"
-                              [disabled]="propuesta.estado === 'descartado'"
+                              [disabled]="propuesta.estado === 'descartado' || propuesta.estado === 'aplicado'"
                               (click)="cambiarEstado(propuesta.id, 'descartado')"
                             >
                               Descartar
@@ -171,6 +181,9 @@
                           </div>
                           @if (propuesta.estado !== 'pendiente') {
                             <small class="form-hint">{{ propuesta.estado }}</small>
+                          }
+                          @if (propuesta.resultado) {
+                            <small class="form-hint">{{ propuesta.resultado }}</small>
                           }
                         </td>
                       </tr>

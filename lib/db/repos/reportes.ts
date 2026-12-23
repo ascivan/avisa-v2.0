@@ -127,6 +127,7 @@ export async function listReportes(
     query.sort,
     SORTS_REPORTES,
     "r.fecha desc nulls last, r.codigo_reporte",
+    { desempate: "r.codigo_reporte asc" },
   );
 
   const sql = `

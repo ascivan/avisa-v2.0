@@ -272,7 +272,9 @@ export async function listarUsuarios(
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
   const offset = (page - 1) * pageSize;
-  const order = parsearOrden(query.sort, SORTS_USUARIOS, "u.activo desc, u.nombre");
+  const order = parsearOrden(query.sort, SORTS_USUARIOS, "u.activo desc, u.nombre", {
+    desempate: "u.id asc",
+  });
 
   const [filas, total, rolesDisponibles] = await Promise.all([
     client.query(

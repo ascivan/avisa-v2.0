@@ -18,7 +18,7 @@ import { aErrorApi } from '../../core/http/errores';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 import {
@@ -497,20 +497,16 @@ export class MatrizConflictividadPage {
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.actualizarFiltros({ sort: `${columna}:${direccion}` });
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort || this.filtros().orden,
+    escribir: (sort) => this.actualizarFiltros({ sort }),
+    legado: {
+      inicio: { clave: 'fechaInicio', direccion: 'desc' },
+      codigo: { clave: 'codigoCaso', direccion: 'asc' },
+      riesgo: { clave: 'nivelRiesgo', direccion: 'asc' },
+      prioridad: { clave: 'prioridadAtencion', direccion: 'asc' },
     },
-  );
+  });
   readonly modo = signal<'lista' | 'imprimible'>('lista');
   readonly codigoDetalle = signal<string | null>(null);
   readonly descargando = signal(false);

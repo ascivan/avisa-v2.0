@@ -96,10 +96,9 @@
       <app-tabla
         [columnas]="columnasPlan"
         [filas]="filasPlanVisibles()"
-        [orden]="ordenPlanTabla()"
+        [control]="ordenPlan"
         [ordenServidor]="true"
         resumen="Plan de filas reconocidas por el servidor"
-        (ordenCambio)="alCambiarOrdenPlan($event)"
       >
         <ng-template appCeldaTabla="caso" let-fila>
           {{ fila.codigoCaso }}
@@ -138,10 +137,9 @@
       <app-tabla
         [columnas]="columnasRechazos"
         [filas]="rechazosVisibles()"
-        [orden]="ordenRechazosTabla()"
+        [control]="ordenRechazos"
         [ordenServidor]="true"
         resumen="Filas rechazadas y el motivo de cada una"
-        (ordenCambio)="alCambiarOrdenRechazos($event)"
       >
         <ng-template appCeldaTabla="codigo" let-fila>
           <span class="status-badge">{{ fila.codigo }}</span>

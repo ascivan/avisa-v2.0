@@ -216,7 +216,9 @@ const SORTS_DOCUMENTOS: Record<string, string> = {
 };
 
 function ordenDocumentos(sort: string | undefined): string {
-  return parsearOrdenLegado(sort, SORTS_DOCUMENTOS, SORTS, SORTS.recent);
+  return parsearOrdenLegado(sort, SORTS_DOCUMENTOS, SORTS, SORTS.recent, {
+    desempate: "d.id asc",
+  });
 }
 
 function mapDocument(row: Record<string, unknown>): DocumentListItem {

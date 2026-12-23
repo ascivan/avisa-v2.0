@@ -54,10 +54,9 @@
   <app-tabla
     [columnas]="columnas"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="ordenServidor"
     [ordenServidor]="true"
     [clicable]="true"
-    (ordenCambio)="alCambiarOrden($event)"
     (filaClic)="alClicFila($event)"
   >
     <ng-template appCeldaTabla="registro" let-fila>

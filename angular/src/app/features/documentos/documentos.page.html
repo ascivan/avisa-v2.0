@@ -164,9 +164,8 @@
   <app-tabla
     [columnas]="columnasPapelera"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
-    (ordenCambio)="alCambiarOrden($event)"
   >
     <ng-template appCeldaTabla="titulo" let-fila>
       <div class="celda-titulo">{{ fila.titulo || 'Sin título' }}</div>
@@ -286,12 +285,11 @@
   <app-tabla
     [columnas]="columnasListado"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [seleccionable]="true"
     [seleccion]="idsSeleccionados()"
     [clicable]="true"
-    (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >

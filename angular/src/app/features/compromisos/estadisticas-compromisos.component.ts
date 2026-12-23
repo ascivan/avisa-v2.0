@@ -1,28 +1,36 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
+import { hoyIso } from '../../core/fecha/zona-horaria';
+import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { formatearFecha } from '../../shared/formato-fecha';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { RangoFechasComponent, type RangoFechas } from '../../shared/ui/rango-fechas.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   aEstadisticasCompromisos,
   generarCsvEstadisticas,
   nombreArchivoEstadisticas,
+  rangoVentana,
   type EstadisticaArea,
   type EstadisticasCompromisos,
+  type VentanaTipo,
 } from './estadisticas-compromisos';
 
 /**
  * Pestaña «Estadísticas» de compromisos (Guía §8.3.2 / C1).
  *
- * Lee `GET /api/v1/commitments/estadisticas` con la misma fachada `consulta`
- * del resto de la pantalla, pinta los indicadores, el ranking por área y la
- * situación de plazo, y exporta el mismo sobre a CSV desde el cliente: lo que
- * se descarga es exactamente lo que se está viendo, sin una segunda petición.
+ * Lee `GET /api/v1/commitments/indicadores` con la misma fachada `consulta`
+ * del resto de la pantalla, pinta los indicadores, el ranking por área, la
+ * jerarquía de cumplimiento y la situación de plazo, y exporta el mismo sobre
+ * a CSV desde el cliente: lo que se descarga es exactamente lo que se está
+ * viendo, sin una segunda petición. La ventana temporal (Mes, Trimestre, Año o
+ * Rango personalizado) viaja como `desde`/`hasta` y recalcula todo el sobre.
  */
 @Component({
   selector: 'app-estadisticas-compromisos',
-  imports: [ThOrdenDirective],
+  imports: [ThOrdenDirective, RangoFechasComponent],
   templateUrl: './estadisticas-compromisos.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -44,6 +52,67 @@ import {
       margin: 0 0 3px;
       font: 700 16px/1.2 var(--font-display);
       color: #23384d;
+    }
+
+    .est-ventana {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .est-ventana-etiqueta {
+      color: #6c7b87;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .est-rango {
+      margin-left: auto;
+      color: #526577;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .est-jerarquia .est-grupo th,
+    .est-jerarquia .est-grupo td {
+      background: #f7f9fb;
+      font-weight: 700;
+    }
+
+    .est-siglas {
+      display: inline-block;
+      min-width: 58px;
+      color: #23384d;
+      font-weight: 700;
+    }
+
+    .est-nombre-area {
+      display: inline-block;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: bottom;
+      color: #526577;
+      font-weight: 500;
+    }
+
+    .est-subtotal {
+      margin-left: 6px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e8eef5;
+      color: #4a6076;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .est-nota {
@@ -214,14 +283,38 @@ import {
   `,
 })
 export class EstadisticasCompromisosComponent {
+  /** Ventana temporal activa; por defecto el año en curso (incluye el histórico). */
+  readonly ventana = signal<VentanaTipo>('anio');
+  readonly rangoPersonalizado = signal<RangoFechas>({ desde: null, hasta: null });
+  private readonly hoy = hoyIso();
+  readonly rango = computed(() =>
+    rangoVentana(this.ventana(), this.hoy, this.rangoPersonalizado()),
+  );
+
   private readonly recurso = consulta<EstadisticasCompromisos>({
-    fuente: () => urlApi('/v1/commitments/estadisticas'),
+    fuente: () => {
+      const rango = this.rango();
+      return urlConParametros(urlApi('/v1/commitments/indicadores'), {
+        desde: rango.desde,
+        hasta: rango.hasta,
+      });
+    },
     esquema: aEstadisticasCompromisos,
   });
 
   readonly datos = this.recurso.valor;
   readonly estado = this.recurso.estado;
   readonly error = this.recurso.error;
+
+  readonly jerarquia = computed(() => this.datos()?.jerarquia ?? []);
+
+  readonly rangoTexto = computed(() => {
+    const rango = this.rango();
+    if (!rango.desde && !rango.hasta) return 'Todo el periodo';
+    const desde = rango.desde ? formatearFecha(rango.desde) : '—';
+    const hasta = rango.hasta ? formatearFecha(rango.hasta) : '—';
+    return `${desde} – ${hasta}`;
+  });
 
   /** Orden local del ranking por área (llega completo). */
   readonly orden = new OrdenTabla<EstadisticaArea>();
@@ -252,6 +345,22 @@ export class EstadisticasCompromisosComponent {
 
   recargar(): void {
     this.recurso.recargar();
+  }
+
+  cambiarVentana(tipo: VentanaTipo): void {
+    if (
+      tipo === 'personalizado' &&
+      !this.rangoPersonalizado().desde &&
+      !this.rangoPersonalizado().hasta
+    ) {
+      const actual = this.rango();
+      this.rangoPersonalizado.set({ desde: actual.desde, hasta: actual.hasta });
+    }
+    this.ventana.set(tipo);
+  }
+
+  cambiarRangoPersonalizado(rango: RangoFechas): void {
+    this.rangoPersonalizado.set(rango);
   }
 
   porcentajePlazo(cantidad: number): number {

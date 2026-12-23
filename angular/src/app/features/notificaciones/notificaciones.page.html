@@ -100,13 +100,12 @@
   <app-tabla
     [columnas]="columnas"
     [filas]="filasConGrupo()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [seleccionable]="true"
     [seleccion]="idsSeleccionados()"
     [resumen]="resumenTabla()"
     [cargando]="estadoListado() === 'cargando'"
-    (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
   >
     <ng-template appCeldaTabla="notificacion" let-fila>

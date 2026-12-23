@@ -1,6 +1,7 @@
 /**
  * Compromisos · estadísticas: contrato de
- * `GET /api/v1/commitments/estadisticas` y transformaciones puras.
+ * `GET /api/v1/commitments/indicadores` (superset de
+ * `GET /api/v1/commitments/estadisticas`) y transformaciones puras.
  *
  * La API devuelve un sobre ya agregado (no filas). Aquí se hace el mapeo
  * tolerante (camelCase o snake_case, sobre envuelto o directo), el orden del
@@ -10,7 +11,7 @@
  */
 
 import { diaIso } from '../../core/fecha/zona-horaria';
-import { esRegistro, leer, lista, numero, texto } from '../../dominio/mapeo';
+import { booleano, esRegistro, leer, lista, numero, texto } from '../../dominio/mapeo';
 
 export type EstadisticaEstado = {
   estado: string;
@@ -31,6 +32,37 @@ export type EstadisticaArea = {
 export type EstadisticaEstadoHito = {
   estado: string;
   total: number;
+};
+
+/** Nodo de la tabla jerárquica de cumplimiento por área. */
+export type IndicadorNodo = {
+  id: number;
+  siglas: string;
+  nombre: string;
+  /** 0 para el grupo (viceministerio/organismo raíz), 1+ para descendientes. */
+  nivel: number;
+  esGrupo: boolean;
+  total: number;
+  pendientes: number;
+  vencidos: number;
+  cumplidos: number;
+  porcentajeCumplimiento: number;
+};
+
+export type IndicadorGrupo = IndicadorNodo & {
+  hijos: IndicadorNodo[];
+};
+
+export type VentanaIndicadores = {
+  desde: string | null;
+  hasta: string | null;
+};
+
+export type VentanaTipo = 'mes' | 'trimestre' | 'anio' | 'personalizado';
+
+export type RangoVentana = {
+  desde: string | null;
+  hasta: string | null;
 };
 
 export type EstadisticasCompromisos = {
@@ -54,6 +86,10 @@ export type EstadisticasCompromisos = {
     sinPlazo: number;
   };
   porEstadoHito: EstadisticaEstadoHito[];
+  /** Jerarquía por viceministerio/organismo raíz con subtotales. */
+  jerarquia: IndicadorGrupo[];
+  /** Ventana aplicada por la API (`fecha_inicio`), o `null` si es abierta. */
+  ventana: VentanaIndicadores;
   generatedAt: string;
 };
 
@@ -111,6 +147,106 @@ function raiz(bruto: unknown): Record<string, unknown> {
   return esRegistro(envuelto) ? envuelto : bruto;
 }
 
+function dosDigitos(valor: number): string {
+  return String(valor).padStart(2, '0');
+}
+
+function ultimoDiaMes(anio: number, mes: number): number {
+  return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+}
+
+/**
+ * Rango `desde`/`hasta` (días ISO inclusivos) de la ventana temporal.
+ *
+ * «Mes», «Trimestre» y «Año» se calculan sobre el día de hoy en Lima que
+ * recibe la función; «Rango personalizado» devuelve los extremos elegidos por
+ * la persona (pueden quedar abiertos).
+ */
+export function rangoVentana(
+  tipo: VentanaTipo,
+  hoy: string,
+  personalizado?: RangoVentana,
+): RangoVentana {
+  if (tipo === 'personalizado') {
+    return {
+      desde: personalizado?.desde ?? null,
+      hasta: personalizado?.hasta ?? null,
+    };
+  }
+
+  const coincidencia = /^(\d{4})-(\d{2})/.exec(hoy);
+  if (!coincidencia) return { desde: null, hasta: null };
+  const anio = Number(coincidencia[1]);
+  const mes = Number(coincidencia[2]);
+  if (!anio || !mes) return { desde: null, hasta: null };
+
+  if (tipo === 'mes') {
+    return {
+      desde: `${anio}-${dosDigitos(mes)}-01`,
+      hasta: `${anio}-${dosDigitos(mes)}-${dosDigitos(ultimoDiaMes(anio, mes))}`,
+    };
+  }
+
+  if (tipo === 'trimestre') {
+    const inicio = Math.floor((mes - 1) / 3) * 3 + 1;
+    const fin = inicio + 2;
+    return {
+      desde: `${anio}-${dosDigitos(inicio)}-01`,
+      hasta: `${anio}-${dosDigitos(fin)}-${dosDigitos(ultimoDiaMes(anio, fin))}`,
+    };
+  }
+
+  return { desde: `${anio}-01-01`, hasta: `${anio}-12-31` };
+}
+
+function compararNodosIndicador(a: IndicadorNodo, b: IndicadorNodo): number {
+  return (
+    b.porcentajeCumplimiento - a.porcentajeCumplimiento ||
+    b.total - a.total ||
+    a.siglas.localeCompare(b.siglas, 'es')
+  );
+}
+
+function mapearNodoIndicador(bruto: unknown, nivelRespaldo: number): IndicadorNodo {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const total = entero(numero(registro, ['total']));
+  const cumplidos = entero(numero(registro, ['cumplidos']));
+  const declarado = numero(registro, ['porcentajeCumplimiento', 'porcentaje_cumplimiento']);
+  const nivel = numero(registro, ['nivel']);
+
+  return {
+    id: entero(numero(registro, ['id'])),
+    siglas: texto(registro, ['siglas', 'area']) ?? '—',
+    nombre: texto(registro, ['nombre']) ?? '',
+    nivel: nivel === null ? nivelRespaldo : entero(nivel),
+    esGrupo: booleano(registro, ['esGrupo', 'es_grupo']),
+    total,
+    pendientes: entero(numero(registro, ['pendientes'])),
+    vencidos: entero(numero(registro, ['vencidos'])),
+    cumplidos,
+    porcentajeCumplimiento:
+      declarado === null ? porcentajeCumplimiento(cumplidos, total) : redondear(declarado),
+  };
+}
+
+/**
+ * Mapea la jerarquía de áreas y la ordena de mayor a menor % de cumplimiento.
+ * Tolera `null` y respuestas sin `jerarquia`; nunca inventa filas.
+ */
+export function aJerarquiaCompromisos(bruto: unknown): IndicadorGrupo[] {
+  const datos = raiz(bruto);
+  return lista(datos, ['jerarquia'])
+    .map((fila) => {
+      const grupo = mapearNodoIndicador(fila, 0);
+      const registro = esRegistro(fila) ? fila : {};
+      const hijos = lista(registro, ['hijos'])
+        .map((hijo) => mapearNodoIndicador(hijo, 1))
+        .sort(compararNodosIndicador);
+      return { ...grupo, esGrupo: true, nivel: 0, hijos };
+    })
+    .sort(compararNodosIndicador);
+}
+
 /**
  * Mapea el sobre de la API al contrato de la pantalla. Tolera `null`, arreglos
  * sueltos y números enviados como texto; nunca inventa filas.
@@ -161,6 +297,8 @@ export function aEstadisticasCompromisos(bruto: unknown): EstadisticasCompromiso
 
   const plazoCrudo = leer(datos, ['porPlazo', 'por_plazo']);
   const plazo = esRegistro(plazoCrudo) ? plazoCrudo : {};
+  const ventanaCruda = leer(datos, ['ventana']);
+  const ventana = esRegistro(ventanaCruda) ? ventanaCruda : {};
 
   return {
     total: entero(numero(datos, ['total'])),
@@ -195,6 +333,11 @@ export function aEstadisticasCompromisos(bruto: unknown): EstadisticasCompromiso
       sinPlazo: entero(numero(plazo, ['sinPlazo', 'sin_plazo'])),
     },
     porEstadoHito,
+    jerarquia: aJerarquiaCompromisos(datos),
+    ventana: {
+      desde: texto(ventana, ['desde']) ?? null,
+      hasta: texto(ventana, ['hasta']) ?? null,
+    },
     generatedAt: texto(datos, ['generatedAt', 'generated_at']) ?? '',
   };
 }

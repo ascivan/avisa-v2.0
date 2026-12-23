@@ -11,7 +11,7 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   aDocumento,
@@ -521,7 +521,7 @@ export class ResultadosPage {
   readonly activa = signal<Pestana>('acta');
   readonly pagina = signal(1);
   private readonly porPagina = signal(this.tamano);
-  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
   readonly ordenUrl = signal('');
 
   private readonly listado = consulta<Coleccion<Documento>>({
@@ -543,21 +543,13 @@ export class ResultadosPage {
   readonly estado = this.listado.estado;
   readonly error = this.listado.error;
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.ordenUrl().split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.ordenUrl().split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.ordenUrl.set(`${columna}:${direccion}`);
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.ordenUrl(),
+    escribir: (sort) => {
+      this.ordenUrl.set(sort);
       this.pagina.set(1);
     },
-  );
+  });
 
   readonly filasVisibles = computed(() => this.documentos());
 

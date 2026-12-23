@@ -99,13 +99,12 @@
   <app-tabla
     [columnas]="columnas"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [seleccionable]="true"
     [seleccion]="idsSeleccionados()"
     [cargando]="estadoListado() === 'cargando'"
     claveFila="codigoReporte"
-    (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
   >
     <ng-template appCeldaTabla="caso" let-fila>

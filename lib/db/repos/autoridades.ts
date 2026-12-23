@@ -461,6 +461,7 @@ export async function listAutoridades(
     query.sort,
     SORTS_AUTORIDADES,
     "case c.tipo when 'autoridad' then 0 else 1 end, c.nombre asc, c.id asc",
+    { desempate: "c.id asc" },
   );
 
   const sql = `${BASE_CTE}

@@ -135,7 +135,9 @@ const SORTS_DEMANDAS: Record<string, string> = {
 };
 
 function ordenDemandas(sort: string | undefined): string {
-  return parsearOrdenLegado(sort, SORTS_DEMANDAS, SORTS, SORTS.recent);
+  return parsearOrdenLegado(sort, SORTS_DEMANDAS, SORTS, SORTS.recent, {
+    desempate: "d.id asc",
+  });
 }
 
 function mapDemanda(row: Record<string, unknown>): DemandaListItem {

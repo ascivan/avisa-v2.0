@@ -36,7 +36,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -48,7 +48,6 @@ import {
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { AccionesFilaComponent, type AccionMenu } from './acciones-fila.component';
 import { AlertaArchivoComponent } from './alerta-archivo.component';
@@ -823,26 +822,15 @@ export class AlertasPage {
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
   /** Orden en el servidor: `orden=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const valor = this.filtros().orden;
-    if (valor.includes(':')) return valor.split(':')[0] || null;
-    if (valor === 'recent') return 'fecha';
-    if (valor === 'riesgo') return 'riesgo';
-    if (valor === 'prioridad') return 'prioridad';
-    return null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const valor = this.filtros().orden;
-    if (valor.includes(':')) return valor.split(':')[1] === 'desc' ? 'desc' : 'asc';
-    if (valor === 'prioridad') return 'asc';
-    return 'desc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ orden: `${columna}:${direccion}`, pagina: 1 });
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().orden,
+    escribir: (sort) => void this.actualizar({ orden: sort, pagina: 1 }),
+    legado: {
+      recent: { clave: 'fecha', direccion: 'desc' },
+      riesgo: { clave: 'riesgo', direccion: 'desc' },
+      prioridad: { clave: 'prioridad', direccion: 'asc' },
     },
-  );
+  });
 
   /** Columnas del listado, con el código estrecho y el título como eje. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -863,18 +851,7 @@ export class AlertasPage {
     { clave: 'acciones', titulo: 'Acciones', ancho: '72px', alineacion: 'centro' },
   ];
 
-  /** Orden que pinta `app-tabla` (desde la URL). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const columna = this.ordenColumna();
-    return columna ? { clave: columna, direccion: this.ordenDireccion() } : null;
-  });
-
   readonly filasVisibles = computed(() => this.alertas());
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    void this.actualizar({ orden: `${cambio.clave}:${cambio.direccion}`, pagina: 1 });
-  }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {

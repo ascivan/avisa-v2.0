@@ -22,14 +22,13 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { aReporte, formatearFecha, type Reporte } from './reportes.mapeo';
 
@@ -217,21 +216,11 @@ export class ReportesPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
-    },
-  );
 
   /** Columnas del listado, en el orden del registro (Anexo N° 17). */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -255,18 +244,7 @@ export class ReportesPage {
     { clave: 'titulo', titulo: 'Título', ordenable: true },
   ];
 
-  /** Orden que pinta `app-tabla` (desde la URL). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenColumna();
-    return clave ? { clave, direccion: this.ordenDireccion() } : null;
-  });
-
   readonly filasVisibles = computed(() => this.reportes());
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    this.orden.alternar(cambio.clave);
-  }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {

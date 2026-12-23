@@ -14,7 +14,7 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
@@ -250,20 +250,10 @@ export class InstitucionesPage {
   readonly cargandoContactos = signal(false);
   readonly errorContactos = signal<string | null>(null);
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
-    },
-  );
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;

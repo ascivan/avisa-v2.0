@@ -91,6 +91,11 @@ export const routes: Routes = [
           import('./features/compromisos/compromisos.page').then((m) => m.CompromisosPage),
       },
       {
+        path: 'compromisos/validacion',
+        loadComponent: () =>
+          import('./features/compromisos/validacion.page').then((m) => m.ValidacionPage),
+      },
+      {
         path: 'mesas',
         loadComponent: () => import('./features/mesas/mesas.page').then((m) => m.MesasPage),
       },

@@ -4,7 +4,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
-import { ordenTexto } from "../orden";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Sugerencias y recomendaciones de intervención (matriz de sugerencias).
@@ -416,10 +416,9 @@ function ordenDe(sort: string | undefined): string {
   if (!limpio) return "s.created_at desc, s.codigo";
 
   if (limpio.includes(":")) {
-    const [campo, direccion] = limpio.split(":");
-    const expresion = ORDENES[campo];
-    if (!expresion) return "s.created_at desc, s.codigo";
-    return `${expresion} ${direccion === "desc" ? "desc" : "asc"} nulls last, s.codigo`;
+    return parsearOrden(limpio, ORDENES, "s.created_at desc, s.codigo", {
+      desempate: "s.codigo",
+    });
   }
 
   const descendente = limpio.startsWith("-");

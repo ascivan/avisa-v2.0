@@ -12,13 +12,12 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, ErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { COLUMNAS_MATRIZ, aMatrizFila, normalizarCodigo, type MatrizFila } from './matriz-csv';
 import { MatrizImportarComponent } from './matriz-importar.component';
@@ -267,24 +266,11 @@ export class MatrizEquipoComponent {
   readonly error = this.recurso.error;
 
   /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) =>
+      this.filtros.update((filtros) => ({ ...filtros, sort, pagina: 1 })),
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.filtros.update((filtros) => ({
-        ...filtros,
-        sort: `${columna}:${direccion}`,
-        pagina: 1,
-      }));
-    },
-  );
 
   readonly filasVisibles = computed(() => this.filas());
 
@@ -298,16 +284,6 @@ export class MatrizEquipoComponent {
     })),
   );
 
-  /** Orden que pinta `app-tabla` (desde el estado de la página). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenColumna();
-    return clave ? { clave, direccion: this.ordenDireccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    this.orden.alternar(cambio.clave);
-  }
 
   readonly esquemaPendiente = computed(() => this.error()?.codigo === 'ESQUEMA_PENDIENTE');
 

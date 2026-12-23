@@ -28,7 +28,7 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
@@ -816,21 +816,11 @@ export class GobiernoSugerenciasPage {
 
   readonly avisoDetalle = signal<string | null>(null);
 
-  /* ── Orden en el servidor: `sort=columna:asc|desc` ─────────────── */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  /* ── Orden en el servidor: `sort=clave:dir,clave:dir` ─────────────── */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
-    },
-  );
 
   readonly filasVisibles = computed(() => this.sugerencias());
 

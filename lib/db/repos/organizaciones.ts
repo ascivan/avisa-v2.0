@@ -124,7 +124,9 @@ function ordenOrganizaciones(sort: string | undefined): string {
   const valor = (sort ?? "").trim();
   if (!valor) return "a.nombre_actual asc, o.actor_uid asc";
   if (valor === "reciente") return "o.ultima_sync desc nulls last, a.nombre_actual asc, o.actor_uid asc";
-  return parsearOrden(valor, SORTS_ORGANIZACIONES, "a.nombre_actual asc, o.actor_uid asc");
+  return parsearOrden(valor, SORTS_ORGANIZACIONES, "a.nombre_actual asc, o.actor_uid asc", {
+    desempate: "o.actor_uid asc",
+  });
 }
 
 function marcaDeTiempo(valor: unknown): string | null {

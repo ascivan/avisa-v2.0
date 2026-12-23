@@ -42,9 +42,18 @@
               <button
                 type="button"
                 class="th-boton"
-                (click)="alternarOrden(col.clave)"
+                [attr.title]="'Ordenar por ' + col.titulo + ' (Shift+clic para añadir otra columna)'"
+                [attr.aria-label]="
+                  'Ordenar por ' +
+                  col.titulo +
+                  '. Mantenga Shift al hacer clic para ordenar por varias columnas.'
+                "
+                (click)="alternarOrden(col.clave, $event)"
               >
                 <span>{{ col.titulo }}</span>
+                @if (ordenes().length > 1 && prioridad(col.clave) !== null) {
+                  <span class="th-prioridad" aria-hidden="true">{{ prioridad(col.clave) }}</span>
+                }
                 <span class="th-flecha" aria-hidden="true"></span>
               </button>
             } @else {

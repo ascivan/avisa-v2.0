@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
-import type { DocumentoCaso } from '../../dominio/mapeo';
+import { urlApi } from '../../core/config/entorno';
+import { aErrorApi } from '../../core/http/errores';
+import { esRegistro, leer, lista, texto, type DocumentoCaso } from '../../dominio/mapeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 
 export type TipoPropuesta = 'actores' | 'organizaciones' | 'compromisos' | 'hitos' | 'hechos';
 export type ConfianzaPropuesta = 'alto' | 'medio' | 'bajo';
+export type EstadoPropuesta = 'pendiente' | 'aceptado' | 'descartado' | 'aplicado' | 'error';
 
 export type PropuestaExtraccion = {
   id: string;
@@ -15,7 +20,10 @@ export type PropuestaExtraccion = {
   documentoId: string;
   documentoCodigo: string;
   documentoEnlace: string;
-  estado: 'pendiente' | 'aceptado' | 'descartado';
+  fuente: string | null;
+  datos: Record<string, unknown>;
+  estado: EstadoPropuesta;
+  resultado: string | null;
 };
 
 const TIPOS: readonly { clave: TipoPropuesta; etiqueta: string }[] = [
@@ -28,12 +36,62 @@ const TIPOS: readonly { clave: TipoPropuesta; etiqueta: string }[] = [
 
 const CONFIANZAS: readonly ConfianzaPropuesta[] = ['alto', 'medio', 'bajo'];
 
+function aTipoPropuesta(valor: unknown): TipoPropuesta | null {
+  return typeof valor === 'string' && TIPOS.some((item) => item.clave === valor)
+    ? (valor as TipoPropuesta)
+    : null;
+}
+
+function aConfianza(valor: unknown): ConfianzaPropuesta {
+  return typeof valor === 'string' && (CONFIANZAS as readonly string[]).includes(valor)
+    ? (valor as ConfianzaPropuesta)
+    : 'bajo';
+}
+
+function aPropuesta(
+  bruto: unknown,
+  documento: DocumentoCaso,
+  indice: number,
+): PropuestaExtraccion | null {
+  if (!esRegistro(bruto)) return null;
+  const tipo = aTipoPropuesta(leer(bruto, ['tipo']));
+  if (!tipo) return null;
+  const titulo = texto(bruto, ['titulo']) ?? '';
+  if (!titulo) return null;
+
+  const documentoId = texto(bruto, ['documentoId', 'documento_id']) ?? documento.id;
+  const documentoCodigo =
+    texto(bruto, ['documentoCodigo', 'documento_codigo']) ??
+    documento.codigo ??
+    documento.titulo;
+  const documentoEnlace =
+    texto(bruto, ['documentoEnlace', 'documento_enlace']) ??
+    `/documentos?q=${encodeURIComponent(documento.codigo ?? documento.titulo)}`;
+  const datosCrudos = leer(bruto, ['datos']);
+
+  return {
+    id: texto(bruto, ['id']) ?? `${documentoId}-${tipo}-${indice}`,
+    tipo,
+    titulo,
+    confianza: aConfianza(leer(bruto, ['confianza'])),
+    fragmento: texto(bruto, ['fragmento']) ?? '',
+    documentoId,
+    documentoCodigo,
+    documentoEnlace,
+    fuente: texto(bruto, ['fuente']),
+    datos: esRegistro(datosCrudos) ? datosCrudos : {},
+    estado: 'pendiente',
+    resultado: null,
+  };
+}
+
 /**
- * Extracción asistida con IA (RF-03).
+ * Extracción asistida (RF-03).
  *
- * En esta entrega es un modelo visual de referencia: reproduce el flujo de
- * selección y la bandeja de revisión, pero no hay motor de IA conectado ni se
- * crean registros. El aviso permanente lo declara en pantalla.
+ * Llama al motor determinista del backend
+ * (`POST /api/v1/documents/:id/extraccion-propuestas`) y muestra las
+ * propuestas reales para revisión. Al aplicar, crea los registros con los
+ * endpoints existentes de actores, compromisos, hitos y cronología.
  */
 @Component({
   selector: 'app-extraccion-ia',
@@ -184,6 +242,8 @@ const CONFIANZAS: readonly ConfianzaPropuesta[] = ['alto', 'medio', 'bajo'];
   `,
 })
 export class ExtraccionIaComponent {
+  private readonly http = inject(HttpClient);
+
   readonly documentos = input.required<readonly DocumentoCaso[]>();
   readonly codigoCaso = input.required<string>();
   readonly cerrar = output<void>();
@@ -194,6 +254,9 @@ export class ExtraccionIaComponent {
   readonly tiposSeleccionados = signal<ReadonlySet<TipoPropuesta>>(new Set());
   readonly propuestas = signal<readonly PropuestaExtraccion[]>([]);
   readonly aviso = signal<string | null>(null);
+  readonly cargando = signal(false);
+  readonly aplicando = signal(false);
+  readonly notaExtraccion = signal<string | null>(null);
 
   readonly puedeContinuar = computed(
     () => this.seleccionados().size > 0 && this.tiposSeleccionados().size > 0,
@@ -255,39 +318,56 @@ export class ExtraccionIaComponent {
     });
   }
 
-  continuar(): void {
-    if (!this.puedeContinuar()) return;
+  async continuar(): Promise<void> {
+    if (!this.puedeContinuar() || this.cargando()) return;
+
     const documentos = this.documentos().filter((doc) => this.seleccionados().has(doc.id));
     const tipos = [...this.tiposSeleccionados()];
-    const propuestas: PropuestaExtraccion[] = [];
-    let indice = 0;
 
-    for (const documento of documentos) {
-      for (const tipo of tipos) {
-        const confianza = CONFIANZAS[indice % CONFIANZAS.length];
-        propuestas.push({
-          id: `${documento.id}-${tipo}`,
-          tipo,
-          titulo: `${this.etiquetaTipo(tipo)} propuesto desde «${documento.titulo}»`,
-          confianza,
-          fragmento: `Fragmento de «${documento.titulo}»: información candidata a ${this.etiquetaTipo(tipo).toLowerCase()}.`,
-          documentoId: documento.id,
-          documentoCodigo: documento.codigo ?? documento.titulo,
-          documentoEnlace: `/documentos?q=${encodeURIComponent(documento.codigo ?? documento.titulo)}`,
-          estado: 'pendiente',
-        });
-        indice += 1;
-      }
-    }
-
-    this.propuestas.set(propuestas);
+    this.cargando.set(true);
     this.aviso.set(null);
-    this.paso.set(2);
+    this.notaExtraccion.set(null);
+
+    try {
+      const respuestas = await Promise.all(
+        documentos.map(async (documento) => {
+          const url = urlApi(
+            `/v1/documents/${encodeURIComponent(documento.id)}/extraccion-propuestas`,
+          );
+          const bruto = await firstValueFrom(this.http.post<unknown>(url, { tipos }));
+          return { documento, bruto };
+        }),
+      );
+
+      const propuestas: PropuestaExtraccion[] = [];
+      const notas: string[] = [];
+      let indice = 0;
+
+      for (const { documento, bruto } of respuestas) {
+        const registro = esRegistro(bruto) ? bruto : {};
+        for (const item of lista(registro, ['items'])) {
+          const propuesta = aPropuesta(item, documento, indice);
+          indice += 1;
+          if (propuesta) propuestas.push(propuesta);
+        }
+        const nota = texto(registro, ['nota']);
+        if (nota) notas.push(`${documento.titulo}: ${nota}`);
+      }
+
+      this.propuestas.set(propuestas);
+      this.notaExtraccion.set(notas.length > 0 ? notas.join(' ') : null);
+      this.paso.set(2);
+    } catch (fallo) {
+      this.aviso.set(aErrorApi(fallo, 'No se pudo ejecutar la extracción.').message);
+    } finally {
+      this.cargando.set(false);
+    }
   }
 
   volver(): void {
     this.paso.set(1);
     this.aviso.set(null);
+    this.notaExtraccion.set(null);
   }
 
   editarTitulo(id: string, evento: Event): void {
@@ -301,29 +381,188 @@ export class ExtraccionIaComponent {
 
   cambiarEstado(id: string, estado: 'aceptado' | 'descartado'): void {
     this.propuestas.update((actual) =>
-      actual.map((propuesta) => (propuesta.id === id ? { ...propuesta, estado } : propuesta)),
+      actual.map((propuesta) =>
+        propuesta.id === id && propuesta.estado !== 'aplicado'
+          ? { ...propuesta, estado, resultado: null }
+          : propuesta,
+      ),
     );
   }
 
   aceptarTodos(): void {
     this.propuestas.update((actual) =>
-      actual.map((propuesta) => ({ ...propuesta, estado: 'aceptado' as const })),
+      actual.map((propuesta) =>
+        propuesta.estado === 'aplicado'
+          ? propuesta
+          : { ...propuesta, estado: 'aceptado' as const, resultado: null },
+      ),
     );
   }
 
   descartarTodos(): void {
     this.propuestas.update((actual) =>
-      actual.map((propuesta) => ({ ...propuesta, estado: 'descartado' as const })),
+      actual.map((propuesta) =>
+        propuesta.estado === 'aplicado'
+          ? propuesta
+          : { ...propuesta, estado: 'descartado' as const, resultado: null },
+      ),
     );
   }
 
-  aplicar(): void {
-    if (this.aceptadas() === 0) {
+  async aplicar(): Promise<void> {
+    const aceptadas = this.propuestas().filter((propuesta) => propuesta.estado === 'aceptado');
+    if (aceptadas.length === 0) {
       this.aviso.set('Seleccione al menos una propuesta aceptada para aplicar.');
       return;
     }
-    this.aviso.set(
-      'Modelo visual de referencia: la extracción con IA no está conectada a un motor real; no se crean registros en esta entrega.',
+    if (this.aplicando()) return;
+
+    this.aplicando.set(true);
+    this.aviso.set(null);
+
+    let creadas = 0;
+    let fallidas = 0;
+    let limitacion: string | null = null;
+    const compromisosCreados: string[] = [];
+
+    for (const propuesta of aceptadas) {
+      try {
+        const resultado = await this.aplicarPropuesta(propuesta, compromisosCreados);
+        if (resultado.ok) {
+          creadas += 1;
+          this.marcarEstado(propuesta.id, 'aplicado', resultado.mensaje ?? 'Aplicada');
+        } else {
+          fallidas += 1;
+          this.marcarEstado(propuesta.id, 'error', resultado.mensaje ?? 'No aplicable');
+          if (resultado.limitacion && !limitacion) {
+            limitacion = resultado.mensaje ?? null;
+          }
+        }
+      } catch (fallo) {
+        fallidas += 1;
+        const mensaje = aErrorApi(fallo, 'No se pudo aplicar la propuesta.').message;
+        this.marcarEstado(propuesta.id, 'error', mensaje);
+      }
+    }
+
+    this.aplicando.set(false);
+    const partes: string[] = [`${creadas} propuesta(s) aplicada(s).`];
+    if (fallidas > 0) partes.push(`${fallidas} no se pudieron aplicar.`);
+    if (limitacion) partes.push(limitacion);
+    this.aviso.set(partes.join(' '));
+  }
+
+  private marcarEstado(id: string, estado: EstadoPropuesta, resultado: string | null): void {
+    this.propuestas.update((actual) =>
+      actual.map((propuesta) =>
+        propuesta.id === id ? { ...propuesta, estado, resultado } : propuesta,
+      ),
     );
+  }
+
+  private async aplicarPropuesta(
+    propuesta: PropuestaExtraccion,
+    compromisosCreados: string[],
+  ): Promise<{ ok: boolean; mensaje?: string; limitacion?: boolean }> {
+    const datos = propuesta.datos;
+
+    switch (propuesta.tipo) {
+      case 'actores': {
+        const nombre = texto(datos, ['nombre']) ?? propuesta.titulo;
+        const cuerpo: Record<string, unknown> = { naturaleza: 'persona', nombre };
+        const cargo = texto(datos, ['cargo']);
+        if (cargo) cuerpo['cargo'] = cargo;
+        await firstValueFrom(this.http.post<unknown>(urlApi('/v1/actors'), cuerpo));
+        return { ok: true, mensaje: 'Actor creado.' };
+      }
+
+      case 'organizaciones': {
+        const nombre = texto(datos, ['nombre']) ?? propuesta.titulo;
+        const cuerpo: Record<string, unknown> = { naturaleza: 'organizacion', nombre };
+        const tipo = texto(datos, ['tipo']);
+        if (tipo && ['Actor público', 'Actor social', 'Actor privado'].includes(tipo)) {
+          cuerpo['tipo'] = tipo;
+        }
+        await firstValueFrom(this.http.post<unknown>(urlApi('/v1/actors'), cuerpo));
+        return { ok: true, mensaje: 'Organización creada.' };
+      }
+
+      case 'compromisos': {
+        const accion = texto(datos, ['accion']) ?? propuesta.titulo;
+        const cuerpo: Record<string, unknown> = {
+          casoCode: this.codigoCaso(),
+          accion,
+          tipo: texto(datos, ['tipo']) ?? 'Actividad',
+        };
+        const fecha = texto(datos, ['fechaVencimiento']);
+        if (fecha) cuerpo['fechaVencimiento'] = fecha;
+        const documentoOrigenId = texto(datos, ['documentoOrigenId']);
+        if (documentoOrigenId) cuerpo['documentoOrigenId'] = documentoOrigenId;
+
+        const respuesta = await firstValueFrom(
+          this.http.post<unknown>(urlApi('/v1/commitments'), cuerpo),
+        );
+        const registro = esRegistro(respuesta) ? respuesta : {};
+        const crudo = leer(registro, ['commitment', 'compromiso']);
+        const compromiso = esRegistro(crudo) ? crudo : {};
+        const codigo = texto(compromiso, ['codigo', 'codigoCompromiso', 'codigo_compromiso']);
+        if (codigo) compromisosCreados.push(codigo);
+        return {
+          ok: true,
+          mensaje: codigo ? `Compromiso ${codigo} creado.` : 'Compromiso creado.',
+        };
+      }
+
+      case 'hitos': {
+        const descripcion = texto(datos, ['descripcion']) ?? propuesta.titulo;
+        const codigo =
+          texto(datos, ['compromisoCodigo', 'compromiso_codigo']) ??
+          (compromisosCreados.length === 1 ? compromisosCreados[0] : null);
+        if (!codigo) {
+          return {
+            ok: false,
+            limitacion: true,
+            mensaje:
+              'Los hitos requieren un compromiso. El documento no identifica uno; aplíquelo desde la ficha del compromiso.',
+          };
+        }
+        const cuerpo: Record<string, unknown> = { descripcion };
+        const responsable = texto(datos, ['responsable']);
+        if (responsable) cuerpo['responsableTexto'] = responsable;
+        await firstValueFrom(
+          this.http.post<unknown>(
+            urlApi(`/v1/commitments/${encodeURIComponent(codigo)}/hitos`),
+            cuerpo,
+          ),
+        );
+        return { ok: true, mensaje: `Hito creado en ${codigo}.` };
+      }
+
+      case 'hechos': {
+        const descripcion = texto(datos, ['descripcion']) ?? propuesta.titulo;
+        const cuerpo: Record<string, unknown> = { descripcion };
+        const fecha = texto(datos, ['fecha']);
+        if (fecha) cuerpo['fecha'] = fecha;
+        const tipoHecho = texto(datos, ['tipoHecho']);
+        if (tipoHecho) cuerpo['tipoHecho'] = tipoHecho;
+        const evidencia = texto(datos, ['evidencia']);
+        if (evidencia) cuerpo['evidencia'] = evidencia;
+
+        const url = urlApi(`/v1/cases/${encodeURIComponent(this.codigoCaso())}/events`);
+        try {
+          await firstValueFrom(this.http.post<unknown>(url, cuerpo));
+        } catch (fallo) {
+          const error = aErrorApi(fallo);
+          if (tipoHecho && error.estado === 422) {
+            const sinTipo = { ...cuerpo };
+            delete sinTipo['tipoHecho'];
+            await firstValueFrom(this.http.post<unknown>(url, sinTipo));
+          } else {
+            throw fallo;
+          }
+        }
+        return { ok: true, mensaje: 'Hecho registrado en la cronología.' };
+      }
+    }
   }
 }

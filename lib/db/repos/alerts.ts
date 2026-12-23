@@ -413,7 +413,9 @@ function ordenAlertas(sort: string | undefined): string {
   if (valor === "recent") return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
   if (valor === "prioridad") return "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc";
   if (valor === "riesgo") return `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`;
-  return parsearOrden(valor, SORTS_ALERTAS, "a.fecha_reporte desc nulls last, a.codigo_alerta asc");
+  return parsearOrden(valor, SORTS_ALERTAS, "a.fecha_reporte desc nulls last, a.codigo_alerta asc", {
+    desempate: "a.codigo_alerta asc",
+  });
 }
 
 // Estos cinco estados derivados se pueden filtrar por su valor canónico;

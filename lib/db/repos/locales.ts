@@ -206,7 +206,9 @@ export async function listLocales(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = parsearOrden(query.sort, SORTS_LOCALES, "l.nombre asc, l.id asc");
+  const order = parsearOrden(query.sort, SORTS_LOCALES, "l.nombre asc, l.id asc", {
+    desempate: "l.id asc",
+  });
 
   const sql = `
     select ${LOCAL_SELECT},

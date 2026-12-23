@@ -254,11 +254,10 @@
     <app-tabla
       [columnas]="columnasPapelera"
       [filas]="filasVisibles()"
-      [orden]="ordenTabla()"
+      [control]="orden"
       [ordenServidor]="true"
       [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
       vacio="No hay compromisos anulados para los filtros seleccionados."
-      (ordenCambio)="alCambiarOrden($event)"
     >
       <ng-template appCeldaTabla="compromiso" let-fila>
         <div class="celda-compromiso">{{ fila.accion }}</div>
@@ -284,14 +283,13 @@
   <app-tabla
     [columnas]="columnasListado"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [seleccionable]="true"
     [seleccion]="idsSeleccionados()"
     [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
     [clicable]="true"
     vacio="No hay compromisos para los filtros seleccionados."
-    (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >

@@ -10,7 +10,7 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -18,7 +18,6 @@ import {
   TablaComponent,
   type ColumnaTabla,
   type FilaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   ESTADOS_NOTIFICACION,
@@ -290,21 +289,13 @@ export class NotificacionesPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => {
+      this.actualizar({ sort, pagina: 1 });
     },
-  );
+  });
 
   /** Columnas del listado, en el orden de la bandeja. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -329,12 +320,6 @@ export class NotificacionesPage {
     { clave: 'acciones', titulo: 'Acciones', alineacion: 'centro' },
   ];
 
-  /** Orden que pinta `app-tabla` (desde la URL). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenColumna();
-    return clave ? { clave, direccion: this.ordenDireccion() } : null;
-  });
-
   readonly filasVisibles = computed(() => this.notificaciones());
 
   /** Filas visibles agrupadas por día de registro, conservando el orden. */
@@ -355,11 +340,6 @@ export class NotificacionesPage {
       })),
     ),
   );
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    this.orden.alternar(cambio.clave);
-  }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {

@@ -155,6 +155,14 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Compromisos',
     ruta: '/compromisos',
     icono: 'compromisos',
+    exacto: true,
+  },
+  {
+    grupo: 'SEGUIMIENTO',
+    etiqueta: 'Validación de compromisos',
+    ruta: '/compromisos/validacion',
+    icono: 'check',
+    exacto: true,
   },
 
   {

@@ -75,11 +75,10 @@
   <app-tabla
     [columnas]="columnasTabla()"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
     vacio="No hay compromisos × hito para los filtros seleccionados."
-    (ordenCambio)="alCambiarOrden($event)"
   >
     @for (columna of columnas; track columna.letra) {
       <ng-template [appCeldaTabla]="columna.clave" let-fila>

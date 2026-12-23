@@ -251,7 +251,9 @@ function ordenCasos(sort: string | undefined): string {
   if (valor === "risk") return "nr.orden desc nulls last, c.codigo_caso asc";
   if (valor === "priority") return "pa.orden asc nulls last, c.codigo_caso asc";
   if (valor === "code") return "c.codigo_caso asc";
-  return parsearOrden(valor, SORTS_CASOS, "c.fecha_inicio desc nulls last, c.codigo_caso asc");
+  return parsearOrden(valor, SORTS_CASOS, "c.fecha_inicio desc nulls last, c.codigo_caso asc", {
+    desempate: "c.codigo_caso asc",
+  });
 }
 
 /**

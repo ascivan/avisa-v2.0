@@ -296,13 +296,12 @@
   <app-tabla
     [columnas]="columnas"
     [filas]="filasVisibles()"
-    [orden]="ordenTabla()"
+    [control]="orden"
     [ordenServidor]="true"
     [seleccionable]="true"
     [seleccion]="idsSeleccionados()"
     [cargando]="estadoListado() === 'cargando' || estadoListado() === 'inactivo'"
     vacio="No hay alertas con estos filtros. Pruebe a quitar algún filtro o a revisar el texto de búsqueda."
-    (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >

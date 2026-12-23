@@ -514,6 +514,7 @@ function ordenCompromisos(sort: string | undefined): string {
     sort,
     SORTS_COMPROMISOS,
     "cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso",
+    { desempate: "cmp.codigo_compromiso asc" },
   );
 }
 

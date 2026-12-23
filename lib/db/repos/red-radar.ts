@@ -322,6 +322,7 @@ export async function listarCola(
     filtros.sort,
     SORTS_COLA,
     "a.fecha_reporte desc nulls last, a.codigo_alerta asc",
+    { desempate: "a.codigo_alerta asc" },
   );
 
   const sql = `

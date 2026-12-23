@@ -11,7 +11,19 @@ import {
   output,
 } from '@angular/core';
 
-import { comparar, type DireccionOrden } from './orden-tabla';
+import {
+  ariaSortDe,
+  indicadorDe,
+  normalizarOrden,
+  ordenarFilas,
+  prioridadDe,
+  siguienteOrden,
+  type ControlOrden,
+  type DireccionOrden,
+  type OrdenColumna,
+} from './orden-tabla';
+
+export type { OrdenColumna } from './orden-tabla';
 
 /**
  * Tabla única de las listas de AVISA.
@@ -68,11 +80,6 @@ export type ColumnaTabla = {
   acceso?: (fila: FilaTabla) => unknown;
 };
 
-export type OrdenColumna = {
-  clave: string;
-  direccion: DireccionOrden;
-};
-
 export type ClicFila = {
   fila: FilaTabla;
   indice: number;
@@ -87,10 +94,6 @@ export type DensidadTabla = 'comoda' | 'compacta';
 export class CeldaTablaDirectiva {
   readonly clave = input.required<string>({ alias: 'appCeldaTabla' });
   readonly template = inject<TemplateRef<unknown>>(TemplateRef);
-}
-
-function esVacio(valor: unknown): boolean {
-  return valor === null || valor === undefined || valor === '';
 }
 
 @Component({
@@ -109,7 +112,9 @@ export class TablaComponent {
   readonly cargando = input(false);
   /** Mensaje del estado vacío. Nunca se rellena con datos: se declara. */
   readonly vacio = input('Sin resultados para los filtros aplicados.');
-  readonly orden = input<OrdenColumna | null>(null);
+  /** Control externo de ordenación (acumulada o de servidor). */
+  readonly control = input<ControlOrden | null>(null);
+  readonly orden = input<OrdenColumna | readonly OrdenColumna[] | null>(null);
   /**
    * Cuando la pantalla ordena en el servidor, la tabla no reordena la página
    * recibida: sólo pinta el indicador y emite el cambio.
@@ -132,6 +137,7 @@ export class TablaComponent {
   readonly clicable = input(false);
 
   readonly ordenCambio = output<OrdenColumna | null>();
+  readonly ordenesCambio = output<readonly OrdenColumna[]>();
   readonly filaClic = output<ClicFila>();
   readonly seleccionCambio = output<string[]>();
 
@@ -147,27 +153,32 @@ export class TablaComponent {
     () => this.columnas().length + (this.seleccionable() ? 1 : 0),
   );
 
+  /** Ordenación efectiva: la del control externo o la del input `orden`. */
+  readonly ordenes = computed<readonly OrdenColumna[]>(() => {
+    const control = this.control();
+    if (control) return control.ordenes();
+    return normalizarOrden(this.orden());
+  });
+
   /** Filas a pintar: la página recibida, ordenada en memoria salvo `ordenServidor`. */
   readonly filasVisibles = computed<readonly FilaTabla[]>(() => {
     const filas = this.filas();
-    const orden = this.orden();
-    if (!orden || this.ordenServidor()) return [...filas];
+    if (this.ordenServidor()) return [...filas];
 
-    const columna = this.columnas().find((item) => item.clave === orden.clave);
-    if (!columna) return [...filas];
+    const ordenes = this.ordenes();
+    if (ordenes.length === 0) return [...filas];
 
-    const factor = orden.direccion === 'asc' ? 1 : -1;
-    const acceso =
-      columna.acceso ?? ((fila: FilaTabla) => this.leer(fila, columna.clave));
-
-    return [...filas].sort((a, b) => {
-      const valorA = acceso(a);
-      const valorB = acceso(b);
-      // Un hueco no es «lo más alto» ni «lo más bajo»: no se gira con la
-      // dirección y queda al final en ambos sentidos.
-      if (esVacio(valorA) || esVacio(valorB)) return comparar(valorA, valorB);
-      return factor * comparar(valorA, valorB);
+    const columnas = this.columnas();
+    const criterios = ordenes.flatMap((orden) => {
+      const columna = columnas.find((item) => item.clave === orden.clave);
+      if (!columna) return [];
+      const acceso =
+        columna.acceso ?? ((fila: FilaTabla) => this.leer(fila, columna.clave));
+      return [{ acceso, direccion: orden.direccion }];
     });
+
+    if (criterios.length === 0) return [...filas];
+    return ordenarFilas(filas, criterios);
   });
 
   private readonly seleccionadas = computed(() => new Set(this.seleccion()));
@@ -235,25 +246,32 @@ export class TablaComponent {
 
   // ── Orden ───────────────────────────────────────────────────────────────
 
-  ariaSort(columna: ColumnaTabla): 'ascending' | 'descending' | 'none' | null {
+  ariaSort(
+    columna: ColumnaTabla,
+  ): 'ascending' | 'descending' | 'none' | 'other' | null {
     if (!columna.ordenable) return null;
-    const orden = this.orden();
-    if (!orden || orden.clave !== columna.clave) return 'none';
-    return orden.direccion === 'asc' ? 'ascending' : 'descending';
+    return ariaSortDe(this.ordenes(), columna.clave);
   }
 
   indicador(clave: string): DireccionOrden | '' {
-    const orden = this.orden();
-    return orden && orden.clave === clave ? orden.direccion : '';
+    return indicadorDe(this.ordenes(), clave);
   }
 
-  alternarOrden(clave: string): void {
-    const actual = this.orden();
-    const siguiente: OrdenColumna =
-      !actual || actual.clave !== clave
-        ? { clave, direccion: 'asc' }
-        : { clave, direccion: actual.direccion === 'asc' ? 'desc' : 'asc' };
-    this.ordenCambio.emit(siguiente);
+  prioridad(clave: string): number | null {
+    return prioridadDe(this.ordenes(), clave);
+  }
+
+  alternarOrden(clave: string, evento?: MouseEvent | KeyboardEvent): void {
+    const acumular = evento?.shiftKey ?? false;
+    const control = this.control();
+    if (control) {
+      control.alternar(clave, { acumular });
+      return;
+    }
+
+    const siguiente = siguienteOrden(this.ordenes(), clave, { acumular });
+    this.ordenesCambio.emit(siguiente);
+    this.ordenCambio.emit(siguiente[0] ?? null);
   }
 
   // ── Selección ───────────────────────────────────────────────────────────

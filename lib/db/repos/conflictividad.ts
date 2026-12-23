@@ -420,6 +420,7 @@ function construirOrden(orden: string | undefined, sort: string | undefined): st
       SORTS_CONFLICTIVIDAD,
       {},
       "b.fecha_inicio desc nulls last, b.codigo_caso asc",
+      { desempate: "b.codigo_caso asc" },
     );
   }
   switch ((orden ?? "").trim().toLowerCase()) {

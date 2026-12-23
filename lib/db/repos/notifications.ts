@@ -167,6 +167,7 @@ export async function listNotifications(
     query.sort,
     SORTS_NOTIFICACIONES,
     "n.created_at desc, n.id",
+    { desempate: "n.id asc" },
   );
 
   // `count(*) over()` cuenta sólo las filas que pasan el filtro.

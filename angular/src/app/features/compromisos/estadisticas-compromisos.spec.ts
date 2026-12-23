@@ -4,10 +4,12 @@ import {
   BOM,
   CABECERA_ESTADISTICAS,
   aEstadisticasCompromisos,
+  aJerarquiaCompromisos,
   generarCsvEstadisticas,
   nombreArchivoEstadisticas,
   ordenarPorArea,
   porcentajeCumplimiento,
+  rangoVentana,
   type EstadisticaArea,
   type EstadisticasCompromisos,
 } from './estadisticas-compromisos';
@@ -192,5 +194,110 @@ describe('nombreArchivoEstadisticas', () => {
     expect(nombreArchivoEstadisticas(new Date('2026-11-27T12:00:00Z'))).toBe(
       'avisa_estadisticas_compromisos_2026-11-27.csv',
     );
+  });
+});
+
+describe('rangoVentana', () => {
+  it('calcula el mes completo', () => {
+    expect(rangoVentana('mes', '2026-12-23')).toEqual({
+      desde: '2026-12-01',
+      hasta: '2026-12-31',
+    });
+    expect(rangoVentana('mes', '2026-02-10')).toEqual({
+      desde: '2026-02-01',
+      hasta: '2026-02-28',
+    });
+  });
+
+  it('calcula el trimestre completo', () => {
+    expect(rangoVentana('trimestre', '2026-12-23')).toEqual({
+      desde: '2026-10-01',
+      hasta: '2026-12-31',
+    });
+    expect(rangoVentana('trimestre', '2026-02-10')).toEqual({
+      desde: '2026-01-01',
+      hasta: '2026-03-31',
+    });
+  });
+
+  it('calcula el año completo', () => {
+    expect(rangoVentana('anio', '2026-12-23')).toEqual({
+      desde: '2026-01-01',
+      hasta: '2026-12-31',
+    });
+  });
+
+  it('devuelve el rango personalizado tal cual, incluso abierto', () => {
+    expect(
+      rangoVentana('personalizado', '2026-12-23', {
+        desde: '2026-11-01',
+        hasta: null,
+      }),
+    ).toEqual({ desde: '2026-11-01', hasta: null });
+  });
+});
+
+describe('aJerarquiaCompromisos', () => {
+  it('mapea grupos e hijos y ordena por % de cumplimiento descendente', () => {
+    const jerarquia = aJerarquiaCompromisos({
+      jerarquia: [
+        {
+          id: 1,
+          siglas: 'DVPA',
+          nombre: 'Viceministerio de Pesca',
+          nivel: 0,
+          esGrupo: true,
+          total: 10,
+          pendientes: 5,
+          vencidos: 2,
+          cumplidos: 3,
+          hijos: [
+            {
+              id: 2,
+              siglas: 'DGA',
+              nombre: 'Dirección General de Acuicultura',
+              nivel: 1,
+              total: 4,
+              pendientes: 1,
+              vencidos: 1,
+              cumplidos: 2,
+            },
+            {
+              id: 3,
+              siglas: 'DGPA',
+              nombre: 'Dirección General de Pesca Artesanal',
+              nivel: 1,
+              total: 6,
+              pendientes: 4,
+              vencidos: 1,
+              cumplidos: 1,
+            },
+          ],
+        },
+        {
+          id: 4,
+          siglas: 'DVMYPE-I',
+          nombre: 'Viceministerio de MYPE',
+          nivel: 0,
+          esGrupo: true,
+          total: 5,
+          pendientes: 0,
+          vencidos: 0,
+          cumplidos: 5,
+          hijos: [],
+        },
+      ],
+    });
+
+    expect(jerarquia.map((grupo) => grupo.siglas)).toEqual(['DVMYPE-I', 'DVPA']);
+    expect(jerarquia[1].porcentajeCumplimiento).toBe(30);
+    expect(jerarquia[1].hijos.map((hijo) => hijo.siglas)).toEqual(['DGA', 'DGPA']);
+    expect(jerarquia[1].hijos[0].porcentajeCumplimiento).toBe(50);
+    expect(jerarquia[1].hijos[1].porcentajeCumplimiento).toBe(16.7);
+  });
+
+  it('no inventa filas con una respuesta vacía', () => {
+    expect(aJerarquiaCompromisos(null)).toEqual([]);
+    expect(aJerarquiaCompromisos({})).toEqual([]);
   });
 });

@@ -16,14 +16,13 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aCaso } from '../../dominio/mapeo';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl, parsearOrdenUrl, serializarOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { aAlerta } from '../alertas/alerta.mapeo';
 import { aDemanda } from '../casos/demanda-sin-caso.mapeo';
@@ -367,12 +366,14 @@ export class ArchivoPage {
     fuente: () => {
       if (!this.puedeVer()) return null;
       const pestana = this.pestana();
-      const [columna, direccion] = this.orden().split(':');
-      const clave = columna ? CLAVES_ORDEN[pestana][columna] : '';
+      const criterios = parsearOrdenUrl(this.orden()).flatMap((item) => {
+        const clave = CLAVES_ORDEN[pestana][item.clave];
+        return clave ? [{ clave, direccion: item.direccion }] : [];
+      });
       return urlConParametros(urlApi(CONFIGS[pestana].ruta), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
         anulados: 'true',
-        sort: clave ? `${clave}:${direccion === 'desc' ? 'desc' : 'asc'}` : '',
+        sort: serializarOrden(criterios),
       });
     },
     esquema: (bruto) => {
@@ -390,21 +391,13 @@ export class ArchivoPage {
   readonly estadoListado = this.listado.estado;
   readonly errorListado = this.listado.error;
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.orden().split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.orden().split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly ordenServidor = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.orden.set(`${columna}:${direccion}`);
+  readonly ordenServidor = crearOrdenServidorUrl({
+    leer: () => this.orden(),
+    escribir: (sort) => {
+      this.orden.set(sort);
       this.pagina.set(1);
     },
-  );
+  });
 
   readonly filasVisibles = computed(() => this.filas());
 
@@ -432,16 +425,6 @@ export class ArchivoPage {
     { clave: 'accion', titulo: 'Acción' },
   ];
 
-  /** Orden que pinta `app-tabla` (desde la señal de la página). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.ordenColumna();
-    return clave ? { clave, direccion: this.ordenDireccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    this.ordenServidor.alternar(cambio.clave);
-  }
 
   alClicFila(evento: ClicFila): void {
     this.abrir(evento.fila as FilaArchivo);

@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, serializarOrden, type OrdenColumna } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -54,13 +54,11 @@ export class UsuariosPanelComponent {
   readonly total = signal(0);
   readonly rolesDisponibles = signal<RolDisponible[]>([]);
 
-  readonly ordenColumna = signal<string | null>(null);
-  readonly ordenDireccion = signal<DireccionOrden>('asc');
+  readonly ordenes = signal<readonly OrdenColumna[]>([]);
   readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.ordenColumna.set(columna);
-      this.ordenDireccion.set(direccion);
+    () => this.ordenes(),
+    (ordenes) => {
+      this.ordenes.set(ordenes);
       this.pagina.set(1);
       void this.cargar();
     },
@@ -109,8 +107,7 @@ export class UsuariosPanelComponent {
     this.cargando.set(true);
     this.error.set(null);
     try {
-      const columna = this.ordenColumna();
-      const sort = columna ? `${columna}:${this.ordenDireccion()}` : undefined;
+      const sort = serializarOrden(this.ordenes()) || undefined;
       const pagina = await this.servicio.usuarios(this.q(), this.pagina(), this.tamano(), sort);
       if (turno !== this.turno) return;
       this.usuarios.set(pagina.usuarios.elementos);

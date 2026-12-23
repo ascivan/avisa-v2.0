@@ -229,6 +229,7 @@ export async function listarMigraciones(
     query.sort,
     SORTS_MIGRACIONES,
     "aplicada_en desc nulls last, clave",
+    { desempate: "clave asc" },
   );
 
   const result = await client.query<{

@@ -14,6 +14,55 @@
     </button>
   </div>
 
+  <div class="est-ventana" role="group" aria-label="Ventana temporal de los indicadores">
+    <span class="est-ventana-etiqueta">Ventana temporal</span>
+    <div class="segmented" role="group" aria-label="Elegir ventana temporal">
+      <button
+        type="button"
+        [attr.aria-pressed]="ventana() === 'mes'"
+        (click)="cambiarVentana('mes')"
+      >
+        Mes
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="ventana() === 'trimestre'"
+        (click)="cambiarVentana('trimestre')"
+      >
+        Trimestre
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="ventana() === 'anio'"
+        (click)="cambiarVentana('anio')"
+      >
+        Año
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="ventana() === 'personalizado'"
+        (click)="cambiarVentana('personalizado')"
+      >
+        Rango personalizado
+      </button>
+    </div>
+    @if (ventana() === 'personalizado') {
+    <app-rango-fechas
+      [desde]="rangoPersonalizado().desde"
+      [hasta]="rangoPersonalizado().hasta"
+      [atajos]="false"
+      etiquetaGrupo="Rango personalizado de indicadores"
+      idBase="est-ventana"
+      (cambio)="cambiarRangoPersonalizado($event)"
+    />
+    }
+    <span class="est-rango">{{ rangoTexto() }}</span>
+  </div>
+  <p class="est-nota">
+    La ventana filtra por la fecha de inicio del compromiso (<code>fecha_inicio</code>). Los
+    indicadores y la jerarquía se recalculan con el rango elegido.
+  </p>
+
   @if (cargando()) {
   <div class="empty-state" role="status">Cargando las estadísticas…</div>
   } @else if (estado() === 'error') {
@@ -100,6 +149,76 @@
             </td>
           </tr>
           }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  <section class="est-card" aria-labelledby="est-jerarquia">
+    <h3 id="est-jerarquia">Cumplimiento por área (jerarquía)</h3>
+    <p class="est-nota">
+      Agrupado por viceministerio (u organismo de nivel superior) con subtotal y, debajo, sus
+      direcciones y organismos adscritos. Ordenado de mayor a menor % de cumplimiento; el
+      porcentaje es cumplidos / total del nodo.
+    </p>
+    @if (jerarquia().length === 0) {
+    <p class="est-vacio">No hay compromisos en la ventana seleccionada.</p>
+    } @else {
+    <div class="est-scroll">
+      <table class="est-tabla est-jerarquia">
+        <thead>
+          <tr>
+            <th scope="col">Área</th>
+            <th scope="col" class="num">Pendientes</th>
+            <th scope="col" class="num">Vencidos</th>
+            <th scope="col" class="num">Cumplidos</th>
+            <th scope="col">% cumplimiento</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (grupo of jerarquia(); track grupo.id) {
+          <tr class="est-grupo">
+            <th scope="row" [attr.title]="grupo.nombre">
+              <span class="est-siglas">{{ grupo.siglas }}</span>
+              <span class="est-nombre-area">{{ grupo.nombre }}</span>
+              <span class="est-subtotal">Subtotal</span>
+            </th>
+            <td class="num">{{ grupo.pendientes }}</td>
+            <td class="num">{{ grupo.vencidos }}</td>
+            <td class="num">{{ grupo.cumplidos }}</td>
+            <td>
+              <div class="est-porcentaje">
+                <span class="est-barra" aria-hidden="true">
+                  <i [style.width.%]="grupo.porcentajeCumplimiento"></i>
+                </span>
+                <span class="est-cifra">{{ grupo.porcentajeCumplimiento }}%</span>
+              </div>
+            </td>
+          </tr>
+          @for (hijo of grupo.hijos; track hijo.id) {
+          <tr>
+            <th
+              scope="row"
+              [attr.title]="hijo.nombre"
+              [style.paddingLeft.px]="10 + hijo.nivel * 18"
+            >
+              <span class="est-siglas">{{ hijo.siglas }}</span>
+              <span class="est-nombre-area">{{ hijo.nombre }}</span>
+            </th>
+            <td class="num">{{ hijo.pendientes }}</td>
+            <td class="num">{{ hijo.vencidos }}</td>
+            <td class="num">{{ hijo.cumplidos }}</td>
+            <td>
+              <div class="est-porcentaje">
+                <span class="est-barra" aria-hidden="true">
+                  <i [style.width.%]="hijo.porcentajeCumplimiento"></i>
+                </span>
+                <span class="est-cifra">{{ hijo.porcentajeCumplimiento }}%</span>
+              </div>
+            </td>
+          </tr>
+          } }
         </tbody>
       </table>
     </div>

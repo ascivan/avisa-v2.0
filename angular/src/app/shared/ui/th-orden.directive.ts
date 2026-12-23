@@ -1,14 +1,20 @@
 import { Directive, input } from '@angular/core';
 
-import type { ControlOrden } from './orden-tabla';
+import {
+  ariaSortDe,
+  indicadorDe,
+  prioridadDe,
+  type ControlOrden,
+} from './orden-tabla';
 
 /**
  * Convierte un `<th>` en cabecera ordenable.
  *
  * Uso: `<th scope="col" [appThOrden]="'codigo'" [orden]="orden">Código</th>`
  *
- * Ciclo de tres estados (asc → desc → sin orden) y `aria-sort` para lectores
- * de pantalla. No debe aplicarse a la columna de selección ni a «Acciones».
+ * Clic: asc → desc → sin orden. Shift+clic: añade/quita la columna de una
+ * ordenación acumulada. Expone `aria-sort` y la prioridad para lectores de
+ * pantalla. No debe aplicarse a la columna de selección ni a «Acciones».
  */
 @Directive({
   selector: 'th[appThOrden]',
@@ -16,10 +22,11 @@ import type { ControlOrden } from './orden-tabla';
     class: 'th-orden',
     tabindex: '0',
     '[attr.aria-sort]': 'ariaSort()',
+    '[attr.data-prioridad]': 'prioridad()',
     '[class.th-orden-asc]': 'indicador() === "asc"',
     '[class.th-orden-desc]': 'indicador() === "desc"',
-    '(click)': 'alternar()',
-    '(keydown.enter)': 'alternar()',
+    '(click)': 'alternar($event)',
+    '(keydown.enter)': 'alternar($event)',
     '(keydown.space)': 'alternarTeclado($event)',
   },
 })
@@ -27,20 +34,28 @@ export class ThOrdenDirective {
   readonly appThOrden = input.required<string>();
   readonly orden = input.required<ControlOrden>();
 
-  protected ariaSort(): string {
-    return this.orden().ariaSort(this.appThOrden());
+  protected ariaSort(): 'ascending' | 'descending' | 'none' | 'other' {
+    return ariaSortDe(this.orden().ordenes(), this.appThOrden());
   }
 
-  protected indicador(): string {
-    return this.orden().indicador(this.appThOrden());
+  protected indicador(): 'asc' | 'desc' | '' {
+    return indicadorDe(this.orden().ordenes(), this.appThOrden());
   }
 
-  protected alternar(): void {
-    this.orden().alternar(this.appThOrden());
+  protected prioridad(): number | null {
+    return prioridadDe(this.orden().ordenes(), this.appThOrden());
+  }
+
+  protected alternar(evento: MouseEvent | KeyboardEvent): void;
+  protected alternar(evento: Event): void;
+  protected alternar(evento: Event): void {
+    const shiftKey =
+      'shiftKey' in evento && (evento as { shiftKey?: boolean }).shiftKey === true;
+    this.orden().alternar(this.appThOrden(), { acumular: shiftKey });
   }
 
   protected alternarTeclado(evento: Event): void {
     evento.preventDefault();
-    this.alternar();
+    this.alternar(evento);
   }
 }

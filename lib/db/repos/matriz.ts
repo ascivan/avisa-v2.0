@@ -496,6 +496,10 @@ export async function listarMatriz(
     query.sort,
     SORTS_MATRIZ,
     "v15.codigo_caso, v14.codigo_compromiso, v14.codigo_hito",
+    {
+      desempate:
+        "v15.codigo_caso, v14.codigo_compromiso, v14.codigo_hito",
+    },
   );
 
   const sql = `

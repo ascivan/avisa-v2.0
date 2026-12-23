@@ -186,7 +186,9 @@ function ordenActores(sort: string | undefined): string {
   if (!valor) return "a.nombre_actual asc, a.actor_uid asc";
   if (valor === "name") return "a.nombre_actual asc, a.actor_uid asc";
   if (valor === "recent") return "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc";
-  return parsearOrden(valor, SORTS_ACTORES, "a.nombre_actual asc, a.actor_uid asc");
+  return parsearOrden(valor, SORTS_ACTORES, "a.nombre_actual asc, a.actor_uid asc", {
+    desempate: "a.actor_uid asc",
+  });
 }
 
 /** `Date`, ISO con hora o `YYYY-MM-DD` → `YYYY-MM-DD`; cualquier otro valor → `null`. */

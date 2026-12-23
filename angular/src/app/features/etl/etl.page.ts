@@ -4,7 +4,7 @@ import { urlApi } from '../../core/config/entorno';
 import { TAMANO_PAGINA, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -640,24 +640,16 @@ export class EtlPage {
   readonly migracionSeleccionada = signal<string | null>(null);
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
-  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
   readonly ordenUrl = signal('');
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.ordenUrl().split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.ordenUrl().split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.ordenUrl.set(`${columna}:${direccion}`);
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.ordenUrl(),
+    escribir: (sort) => {
+      this.ordenUrl.set(sort);
       this.pagina.set(1);
     },
-  );
+  });
 
   private readonly resumenConsulta = consulta({
     fuente: () => urlApi('/v1/etl/resumen'),

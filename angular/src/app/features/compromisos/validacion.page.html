@@ -1,0 +1,242 @@
+<section class="view-body" aria-labelledby="titulo-validacion">
+  <header class="view-head">
+    <div>
+      <p class="eyebrow">Compromisos · validación</p>
+      <h1 id="titulo-validacion">Bandeja de validación de compromisos</h1>
+      <p class="view-subtitle">
+        Compromisos pendientes de validación por el área responsable. El plazo es de
+        <b>24 horas desde el registro</b>; si pasa sin respuesta, el estado se muestra como
+        «Por validar · fuera de plazo». El sectorista registra aquí el resultado de la consulta.
+      </p>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="button-secondary" (click)="recargar()">
+        <app-icono nombre="actividad" [tamano]="14" />
+        Recargar
+      </button>
+    </div>
+  </header>
+
+  <p class="val-nota">
+    <b>Recordatorios y reporte mensual.</b> Existen los endpoints de solo lectura
+    <code>/api/v1/commitments/validacion/recordatorios</code> y
+    <code>/api/v1/commitments/validacion/reporte-mensual</code>, pero el proyecto no tiene tarea
+    programada (cron) ni un correo de destinatario por área: no se envían avisos automáticos ni se
+    marcan envíos como realizados.
+  </p>
+
+  @if (aviso(); as mensaje) {
+  <p class="form-hint aviso-ok" role="status">{{ mensaje }}</p>
+  } @if (errorAccion(); as mensaje) {
+  <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+
+  <section class="val-kpis" aria-label="Resumen de la bandeja de validación">
+    <div class="val-kpi">
+      <span>Pendientes</span>
+      <strong>{{ conteos().pendientes }}</strong>
+    </div>
+    <div class="val-kpi vencido">
+      <span>Fuera de plazo</span>
+      <strong>{{ conteos().fueraDePlazo }}</strong>
+    </div>
+    <div class="val-kpi">
+      <span>Validadas</span>
+      <strong>{{ conteos().validadas }}</strong>
+    </div>
+    <div class="val-kpi">
+      <span>Observadas</span>
+      <strong>{{ conteos().observadas }}</strong>
+    </div>
+  </section>
+
+  @if (seleccionado(); as item) {
+  <section class="val-panel" aria-labelledby="val-panel-titulo">
+    <h2 id="val-panel-titulo">Registrar resultado de la consulta · {{ item.codigo }}</h2>
+    <p>
+      {{ item.accion }}
+      @if (item.unidadSiglas) {
+      <span> · Área responsable: <b>{{ item.unidadSiglas }}</b></span>
+      }
+    </p>
+    <form class="val-form" (submit)="registrar($event)">
+      <div class="segmented" role="group" aria-label="Resultado de la validación">
+        <button
+          type="button"
+          [attr.aria-pressed]="estadoResultado() === 'VALIDADO'"
+          (click)="cambiarEstadoResultado('VALIDADO')"
+        >
+          Validado
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="estadoResultado() === 'OBSERVADO'"
+          (click)="cambiarEstadoResultado('OBSERVADO')"
+        >
+          Observado
+        </button>
+      </div>
+
+      <label class="val-campo">
+        Resultado de la consulta
+        <textarea
+          required
+          [value]="resultado()"
+          placeholder="Describe el resultado de la consulta con el área responsable…"
+          (input)="alEscribirResultado($event)"
+        ></textarea>
+      </label>
+
+      <label class="val-campo">
+        Observación (opcional)
+        <textarea
+          [value]="observacion()"
+          placeholder="Notas adicionales para el seguimiento…"
+          (input)="alEscribirObservacion($event)"
+        ></textarea>
+      </label>
+
+      <div class="val-acciones">
+        <button type="submit" class="button-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar resultado' }}
+        </button>
+        <button type="button" class="button-secondary" (click)="cerrarPanel()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </section>
+  }
+
+  <div class="filter-bar filter-bar-wrap">
+    <div class="segmented" role="group" aria-label="Filtrar por estado de validación">
+      @for (opcion of opcionesEstado; track opcion.valor) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filtroEstado() === opcion.valor"
+        (click)="cambiarEstado(opcion.valor)"
+      >
+        {{ opcion.etiqueta }}
+        <span class="count">{{ contar(opcion.valor) }}</span>
+      </button>
+      }
+    </div>
+
+    <label class="select-filter">
+      Área responsable
+      <select aria-label="Filtrar por área responsable" (change)="cambiarUnidad($event)">
+        <option value="" [selected]="filtroUnidad() === ''">Todas</option>
+        @for (unidad of unidades(); track unidad.id) {
+        <option [value]="unidad.siglas" [selected]="unidad.siglas === filtroUnidad()">
+          {{ unidad.siglas }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="search-field search-field--compacta">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Código, acción, caso o área"
+        aria-label="Buscar en la bandeja de validación"
+        [value]="filtroTexto()"
+        (input)="alTeclearBusqueda($event)"
+      />
+    </label>
+
+    <button type="button" class="button-secondary" (click)="limpiarFiltros()">
+      Limpiar filtros
+    </button>
+  </div>
+
+  @if (cargando()) {
+  <div class="empty-state" role="status">Cargando la bandeja de validación…</div>
+  } @else if (estadoCarga() === 'error') {
+  <div class="empty-state" role="alert">
+    <p>{{ error()?.message }}</p>
+    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+  </div>
+  } @else if (elementos().length === 0) {
+  <div class="empty-state" role="note">
+    <p>No hay compromisos para los filtros seleccionados.</p>
+  </div>
+  } @else {
+  <div class="val-tabla-scroll">
+    <table class="val-tabla">
+      <thead>
+        <tr>
+          <th scope="col">Compromiso</th>
+          <th scope="col">Área responsable</th>
+          <th scope="col">Caso</th>
+          <th scope="col">Registrado</th>
+          <th scope="col">Límite 24 h</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Resultado</th>
+          <th scope="col">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of elementos(); track item.id) {
+        <tr>
+          <td>
+            <span class="val-codigo">{{ item.codigo }}</span>
+            <span class="val-accion" [attr.title]="item.accion">{{ item.accion }}</span>
+          </td>
+          <td>
+            <span class="val-area">
+              {{ item.unidadSiglas ?? '—' }}
+              <small [attr.title]="item.unidadNombre ?? ''">{{ item.unidadNombre ?? '' }}</small>
+            </span>
+          </td>
+          <td>
+            <span class="val-codigo">{{ item.casoCodigo ?? '—' }}</span>
+            <span class="val-accion" [attr.title]="item.casoTitulo ?? ''">
+              {{ item.casoTitulo ?? '' }}
+            </span>
+          </td>
+          <td class="val-fecha">{{ fechaHora(item.registradoEn) }}</td>
+          <td class="val-fecha">
+            {{ fechaHora(item.validacionLimite) }}
+            <small>{{ plazo(item) }}</small>
+          </td>
+          <td>
+            <span [class]="claseEstado(item)">{{ etiqueta(item) }}</span>
+          </td>
+          <td>
+            <div class="val-resultado">
+              {{ etiquetaResultado(item) }}
+              @if (item.validacionRespondidaEn) {
+              <small>
+                {{ fechaHora(item.validacionRespondidaEn) }}
+                @if (item.validacionUsuarioNombre) {
+                · {{ item.validacionUsuarioNombre }}
+                }
+              </small>
+              }
+            </div>
+          </td>
+          <td>
+            @if (puedeRegistrar()) {
+            <button type="button" class="button-secondary" (click)="abrirPanel(item)">
+              {{ item.validacionEstado === 'PENDIENTE' ? 'Registrar resultado' : 'Actualizar' }}
+            </button>
+            } @else {
+            <span class="val-vacio">Solo sectorista</span>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion
+    [pagina]="paginaActual()"
+    [tamano]="tamanoPagina()"
+    [total]="total()"
+    (paginaCambia)="cambiarPagina($event)"
+    (tamanoCambia)="cambiarTamano($event)"
+  />
+  }
+</section>

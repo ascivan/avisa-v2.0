@@ -28,7 +28,7 @@ import {
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 /** Término mínimo para buscar a quién añadir a la reunión. */
@@ -266,24 +266,16 @@ export class ReunionesPage {
   readonly q = signal('');
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
-  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
   readonly ordenUrl = signal('');
 
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.ordenUrl().split(':');
-    return columna || null;
-  });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.ordenUrl().split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      this.ordenUrl.set(`${columna}:${direccion}`);
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.ordenUrl(),
+    escribir: (sort) => {
+      this.ordenUrl.set(sort);
       this.pagina.set(1);
     },
-  );
+  });
 
   private readonly listado = consulta<Coleccion<ReunionFila>>({
     fuente: () => this.urlListado(),

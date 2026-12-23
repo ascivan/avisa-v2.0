@@ -49,14 +49,13 @@ import { FotoFichaComponent } from '../../shared/ui/foto-ficha.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior } from '../../shared/ui/modal-salida';
-import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { ActorPanelComponent } from './actor-panel.component';
 import { ActorPanelAltaComponent, type NaturalezaAlta } from './actor-panel-alta.component';
@@ -449,20 +448,10 @@ export class OrganizacionesPage {
   );
 
   /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
-  private readonly ordenColumna = computed(() => {
-    const [columna] = this.filtros().sort.split(':');
-    return columna || null;
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
-  private readonly ordenDireccion = computed<DireccionOrden>(() => {
-    const [, direccion] = this.filtros().sort.split(':');
-    return direccion === 'desc' ? 'desc' : 'asc';
-  });
-  readonly orden = new OrdenServidor(
-    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
-    (columna, direccion) => {
-      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
-    },
-  );
 
   /**
    * Columnas del listado. El nombre va primero porque `app-tabla` reserva
@@ -494,18 +483,7 @@ export class OrganizacionesPage {
     { clave: 'actores', titulo: 'Actores', ancho: '116px' },
   ];
 
-  /** Orden que pinta `app-tabla` (desde la URL). */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const columna = this.ordenColumna();
-    return columna ? { clave: columna, direccion: this.ordenDireccion() } : null;
-  });
-
   readonly filasVisibles = computed(() => this.organizaciones());
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    if (!cambio) return;
-    void this.actualizar({ sort: `${cambio.clave}:${cambio.direccion}`, pagina: 1 });
-  }
 
   /** Refleja en la lista de asistencia lo que marca la tabla de organizaciones. */
   alCambiarSeleccion(ids: readonly string[]): void {
