@@ -127,6 +127,13 @@
               </p>
             }
 
+            @if (avisoRegion(); as aviso) {
+              <p class="panel-nota" role="status">
+                <app-icono nombre="info" [tamano]="12" />
+                <span>{{ aviso }}</span>
+              </p>
+            }
+
             <section class="actor-bloque" aria-labelledby="bloque-datos">
               <h3 id="bloque-datos">Datos personales y filiación</h3>
               <label class="ancho">

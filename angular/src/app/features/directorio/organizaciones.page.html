@@ -409,6 +409,7 @@
   <app-actor-panel
     [actor]="actor"
     [regiones]="regionesCatalogo()"
+    [regionCaso]="filtros().region"
     [editarInicial]="true"
     (cerrar)="cerrarEdicion()"
     (actualizado)="alActualizarActor($event)"
@@ -419,6 +420,7 @@
   <app-actor-panel-alta
     [naturalezaInicial]="naturaleza"
     [tipoInicial]="altaTipo()"
+    [regionCaso]="filtros().region"
     (cerrar)="cerrarAlta()"
     (creado)="alCrearOrganizacion($event)"
   />

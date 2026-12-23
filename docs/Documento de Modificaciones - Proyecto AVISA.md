@@ -384,13 +384,13 @@ Se prevén las siguientes capacidades para fases posteriores sobre el módulo de
 
 🔧 Permite registrar, consultar, validar y dar seguimiento al cumplimiento de los compromisos asumidos en espacios de diálogo, mesas y casos vinculados, mediante un modelo de **hitos** y **cuatro estados calculados automáticamente**.
 
-#### **🔧 Listado de compromisos**
+#### **🔧 Listado de compromisos (vista Lista lineal)**
 
-⚠️ *Nota de resolución (confirmada):* el listado deja de mostrar las columnas **Fuente, Fecha y Plazo** que utilizaba la ficha de compromiso de la versión 1.1; esos atributos quedan reemplazados por el modelo de hitos y estados descrito más abajo. La decisión fue confirmada con OAIPCS.
+⚠️ *Nota de resolución (confirmada):* el listado deja de mostrar las columnas **Fuente, Fecha y Plazo** que utilizaba la ficha de compromiso de la versión 1.1; esos atributos quedan reemplazados por el modelo de hitos y estados descrito más abajo. La decisión fue confirmada con OAIPCS. La ficha del compromiso conserva esos datos en su bloque «Datos del compromiso».
 
-~~Vista de lista lineal que muestra el conjunto de compromisos, con las columnas: **Código, Región, Compromiso (redacción), Tipo de compromiso, Estado y Área responsable** (dirección y viceministerio). La columna Estado muestra la barra de avance de hitos y el contador de hitos vencidos. El orden por defecto muestra primero los compromisos vencidos (atrasados) y después los vigentes pendientes. Los hitos no se listan en esta tabla; al hacer clic en una fila se abre la ficha del compromiso, donde se consultan sus hitos.~~
+🔧 **Vista Lista lineal:** muestra el conjunto de compromisos con las columnas **Código, Región, Compromiso (redacción), Tipo de compromiso, Estado, Área responsable y Compartir**. La columna Estado muestra el estado calculado de cuatro estados, la barra de avance de hitos y el contador de hitos vencidos. El orden se resuelve en servidor por cualquiera de las columnas ordenables. Los hitos no se listan en esta tabla; al hacer clic en una fila se abre la **Ficha del compromiso** en el panel lateral (ver más abajo).
 
-~~🔧➕ **Navegación, franja de resumen y filtros:** pestañas Vigentes · Cumplidos · Desestimados · Todos y selector de vistas **Lista · Indicadores**. El filtro de mesas se ubica dentro de un filtro **Origen**. En la cabecera se muestra una franja de resumen (que respeta los filtros activos) con el total de Establecidos y el desglose de Vigentes (pendientes y vencidos), con barra proporcional y un botón informativo en cada métrica. Incluye búsqueda por palabra clave (sobre código y redacción) y filtros combinables por **Región, Área responsable** (viceministerio › dirección), **Tipo de compromiso, Origen** (con selector de un espacio o mesa específico) **y Temática**, además del botón "Limpiar filtros".~~
+🔧➕ **Navegación, franja de resumen y filtros:** la página de Compromisos alterna las vistas **Lista, Calendario e Indicadores**, y ofrece pestañas **Vigentes · Cumplidos · Desestimados · Todos** y un selector entre **Casos** y **Espacios de Diálogo**. La franja de resumen (que respeta los filtros activos) muestra **Vigentes** (con el desglose Pendientes · Vencidos y barra proporcional), **Cerrado** (Cumplidos · Desestimados) y **Establecidos** (Vigentes X · Cerrado Y). Incluye búsqueda por palabra clave (sobre código y redacción) y filtros combinables por **Estado, Región, Área responsable, Tipo de compromiso, Origen** (Espacios de Diálogo / Mesa), **Espacio de Diálogo** específico **y Temática**, además del botón «Limpiar filtros».
 
 #### **🔧 Registrar y Editar compromisos**
 
@@ -412,7 +412,7 @@ El formulario de alta de compromisos se organiza en **tres bloques secuenciales*
 
 #### **➕ Modelo del compromiso: ciclo de vida, hitos y estados**
 
-El **compromiso** es la unidad principal de análisis y seguimiento. Cada compromiso tiene un número variable de **hitos**: registros simples, sin plazo propio, normalmente asumidos por la misma área responsable (aunque no siempre). El sectorista OAIPCS es el único rol con permiso de escritura sobre el estado de cada hito, el cual registra luego de consultar a las áreas responsables por los canales institucionales. El estado del compromiso se calcula automáticamente a partir del estado de sus hitos, y también puede actualizarse en sentido inverso (del compromiso hacia sus hitos, ver más abajo).
+El **compromiso** es la unidad principal de análisis y seguimiento. Cada compromiso tiene un número variable de **hitos**: registros simples, sin plazo propio, normalmente asumidos por la misma área responsable (aunque no siempre). La escritura sobre el estado de cada hito corresponde a **cualquier rol con permiso para editar compromisos** (`core.roles.puede_editar`): el usuario registra el estado luego de consultar a las áreas responsables por los canales institucionales. La RLS de `core.hitos_compromiso` sigue siendo la última barrera de acceso. El estado del compromiso se calcula automáticamente a partir del estado de sus hitos, y también puede actualizarse en sentido inverso (del compromiso hacia sus hitos, ver más abajo).
 
 **Estados del compromiso (cuatro):**
 
@@ -439,7 +439,7 @@ Los estados Cumplido, Desestimado y Pendiente gobiernan el cálculo del porcenta
 
 Cada hito se codifica como `<código del compromiso>_H00#` y se registra en una sola línea con cinco datos: **Texto, Área encargada, Estado, Fecha de actualización y Usuario que actualizó** (los dos últimos se registran automáticamente). **Los hitos no llevan fecha ni plazo**: no se piden ni se muestran fecha planificada, fecha real, plazo ni evidencia, ni en la vista del caso ni en la del compromiso. El Estado puede ser **Pendiente, Vencido (atrasado), Cumplido o Desestimado**. Al agregar un hito, el Área encargada se llena por defecto con el área responsable del compromiso, y puede editarse en cada hito de forma individual.
 
-El sectorista OAIPCS registra manualmente el estado de cada hito, después de consultar a las áreas responsables. Todo hito nuevo se crea por defecto con estado Pendiente, salvo cuando la carga masiva importe explícitamente otro estado válido, o cuando el estado se propague desde el compromiso (ver "Actualización en ambos sentidos" más abajo). El sistema no calcula vencimientos por plazo ni exige evidencia para marcar un hito como Cumplido.
+Quien tiene permiso para editar compromisos registra manualmente el estado de cada hito, después de consultar a las áreas responsables. Todo hito nuevo se crea por defecto con estado Pendiente, salvo cuando la carga masiva importe explícitamente otro estado válido, o cuando el estado se propague desde el compromiso (ver "Actualización en ambos sentidos" más abajo). El sistema no calcula vencimientos por plazo ni exige evidencia para marcar un hito como Cumplido.
 
 **Fórmula de avance del compromiso:**
 
@@ -451,30 +451,40 @@ Si el compromiso aún no tiene hitos, su avance es 0 %.
 
 **Permisos sobre hitos:**
 
-- **OAIPCS (Sectorista):** único rol con permiso de escritura sobre el estado de los hitos; consulta a las áreas responsables por los canales institucionales y registra manualmente el estado.  
-- **Área Técnica (Punto focal):** consulta e informa; no edita el estado del hito en el sistema, responde la consulta del sectorista.  
-- **Alta Dirección:** solo consulta.  
-- **Administrador:** administra catálogos maestros; no edita estados de hitos.
+- **Roles con permiso de edición de compromisos** (`core.roles.puede_editar`: Sectorista, Dirección OAIPCS, Administrador, servicio de agente, analista cualitativo y curador de política): escriben el estado y los campos editables de cada hito; consultan a las áreas responsables por los canales institucionales y registran manualmente el estado. El Administrador acumula todos los códigos de rol, de modo que también edita hitos.
+- **Área Técnica (Punto focal) / Consulta (`consulta_lectura`):** consulta e informa; no edita el estado del hito en el sistema; puede adjuntar archivos al compromiso.
+- **Alta Dirección:** solo consulta.
+- **Última barrera:** la RLS de `core.hitos_compromiso` prevalece sobre cualquier habilitación de la interfaz; si la base niega la escritura, la operación se rechaza. La interfaz replica la regla de edición con `CapacidadesService.puedeEscribirHitos` (equivalente a `puedeEditar`).
 
 #### **➕ Ficha del Compromiso**
 
-**Cabecera:** muestra etiquetas con el Estado, el Área responsable y el Tipo de espacio con su código (enlace directo al expediente del espacio); debajo va el título (la Redacción del compromiso) y luego su Código.
+La Ficha del Compromiso es el panel lateral (modal) que se abre desde la vista **Lista** (o desde la sección de compromisos de un caso) al hacer clic en un compromiso. Es una vista de lectura con acciones de cabecera y edición inline de hitos.
 
-**Metadatos y contexto:** se visualizan la Región (heredada del espacio de diálogo o caso), el Tipo de compromiso y la fecha de "Última actualización"; otra fila muestra la Demanda que atiende (con enlace). **No se muestran Fuente, Fecha ni Plazo**, y **no existe el campo "Nueva actualización"**: el seguimiento se comparte mediante **enlaces** (botón Compartir). La "Última actualización" es la marca automática del último cambio en los detalles del compromiso o en cualquier operación CRUD (alta, edición o anulación; no lectura) de sus hitos. Una sección plegable "Datos del espacio de diálogo", cerrada por defecto, contiene el Nivel de gobierno, el Lugar (distrito, provincia y región) y la lista de Actores involucrados con su rol, con el botón "Ver en Actores".
+**Cabecera:** etiquetas con el Estado (cuatro estados), el Área responsable y el Tipo de espacio con su código y enlace «Ver expediente»; debajo van el título (la Redacción del compromiso) y el Código. Las acciones disponibles son **Anular**, **Modificar** y **Compartir** según permisos.
 
-**Adjuntos y gestión de hitos:** el bloque Adjuntos lista el documento de respaldo y tiene el botón "Adjuntar archivo". ➕ **Política documental única:** Todo documento de respaldo o archivo adjunto a un compromiso se registra como un documento tipado dentro del modelo documental institucional (y no como un campo de archivo aislado), heredando el nivel de clasificación del expediente vinculado y su trazabilidad de auditoría. El bloque Hitos se ve al hacer clic en el compromiso y muestra cada hito en una sola línea con Texto, Área encargada, Estado, Fecha de actualización y Usuario que actualizó, e incluye el botón "Agregar hito". El selector de estado ofrece Pendiente, Vencido, Cumplido y Desestimado. Los campos Punto focal y Brecha de género se editan solo desde el modal Editar. Las fechas se muestran con formato "9 dic 2026".
+**Metadatos y contexto:** muestra la Región (heredada del espacio de diálogo o caso), el Tipo de compromiso y la fecha de «Última actualización»; otra fila muestra la Demanda que atiende (con enlace). **No existe el campo "Nueva actualización"**; esa mecánica se reemplazó por la **compartición de enlaces** (botón Compartir). La «Última actualización» es la marca automática del último cambio en los detalles del compromiso o en cualquier operación CRUD (alta, edición o anulación; no lectura) de sus hitos.
+
+**Datos del compromiso:** bloque con Caso / Espacio de Diálogo (y su estado), Área responsable e institución, Punto focal, Redacción, **Fuente** y su fecha, **Fecha** de inicio y **Plazo** (derivado del próximo hito o fecha manual, con su estado de vencimiento), Estado de cumplimiento, Estado de hitos / validación, Evidencia, Clasificación y vínculos (Tipo de compromiso, Nivel de gobierno, Alcance registrado y Demanda que atiende) y Criterios SMART. La ficha conserva Fuente, Fecha y Plazo aunque el listado ya no los muestre como columnas. Una sección plegable «Datos del Espacio de Diálogo», cerrada por defecto, contiene el Nivel de gobierno, el Lugar (región) y el acceso «Ver en Actores».
+
+**Adjuntos e historial:** el bloque **Adjuntos del compromiso** permite listar y adjuntar archivos (los archivos se adjuntan según permisos del compromiso). El bloque **Hitos** muestra el progreso y los hitos vencidos y lista cada hito en una fila con **Texto, Área encargada, Estado, Actualizado, Usuario y Adjuntos** (estos últimos desplegables); el bloque de alta/edición de hito sólo se ofrece a quienes pueden escribir hitos, con el selector de estado Pendiente, Vencido, Cumplido y Desestimado. El bloque **Historial** presenta eventos declarados, hitos y adjuntos en orden cronológico. Las fechas se muestran con formato «9 dic 2026».
+
+➕ **Política documental única:** todo documento de respaldo o archivo adjunto a un compromiso se registra como un documento tipado dentro del modelo documental institucional (y no como un campo de archivo aislado), heredando el nivel de clasificación del expediente vinculado y su trazabilidad de auditoría.
 
 #### **➕ Vista de Indicadores**
 
-Incluye un selector de ventana temporal (Mes, Trimestre, Año o Rango personalizado) que recalcula todos los indicadores. Presenta:
+La vista **Indicadores** de la página de Compromisos presenta los conteos sobre compromisos vigentes (no anulados) y se exporta a CSV:
 
-- Una tabla jerárquica de cumplimiento por área: cada viceministerio tiene su fila de subtotal, y debajo se listan sus direcciones u organismos adscritos, de mayor a menor porcentaje de cumplimiento, con columnas Pendientes, Vencidos, Cumplidos y % de cumplimiento.  
-- Gráficos o cuadros con la distribución de los compromisos vigentes por Tipo de compromiso y por Temática.  
-- Una opción para exportar el reporte mensual para la Alta Dirección.
+- Tarjetas resumen: **Compromisos, Vigentes, Cumplidos, No cumplidos, En proceso y Por iniciar**.
+- **Ranking por área responsable**, ordenable por columna, con Área, Nombre, Total, Cumplidos, No cumplidos y % de cumplimiento.
+- **Situación de plazo**: hito vencido sin cumplir, al día y sin plazo registrado (medido con `hitos_compromiso.fecha_vencimiento`; «sin plazo» indica compromisos sin ningún hito con fecha).
+- **Hitos por estado** y **Compromisos por estado**, con el catálogo real de `core.cat_estados_compromiso`.
+- Botón **Exportar CSV**.
+
+En esta versión la vista no incluye selector de ventana temporal ni tabla jerárquica por viceministerio; el desglose se presenta por área responsable y la exportación disponible es CSV.
 
 #### **➕ Bandeja de validación, alertas operativas y reportes**
 
-Cuando se registra un compromiso, el sistema notifica al área responsable, que tiene **24 horas** para responder la consulta del sectorista OAIPCS (informar el estado de sus hitos o su desestimación); el sectorista registra en el sistema el resultado de esa consulta. Si pasa el plazo sin respuesta, se activa la alerta **"Por validar · fuera de plazo"** en la bandeja del sectorista (la bandeja es una vista de seguimiento; la escritura del estado del hito permanece exclusivamente en el sectorista). El listado y la ficha muestran también las alertas visuales **"Sin hitos"** y **"Vencido"**.
+Cuando se registra un compromiso, el sistema notifica al área responsable, que tiene **24 horas** para responder la consulta del sectorista OAIPCS (informar el estado de sus hitos o su desestimación); el sectorista registra en el sistema el resultado de esa consulta. Si pasa el plazo sin respuesta, se activa la alerta **"Por validar · fuera de plazo"** en la bandeja del sectorista (la bandeja es una vista de seguimiento; la escritura del estado del hito corresponde a quien puede editar compromisos, con la RLS como última barrera). El listado y la ficha muestran también las alertas visuales **"Sin hitos"** y **"Vencido"**.
 
 Se envían recordatorios automáticos al área técnica antes del día 20 de cada mes para que informe el avance de sus hitos; el reporte consolidado para la Alta Dirección se emite cada 30 días. El indicador de cumplimiento de la ventana seleccionada se calcula con la fórmula:
 
@@ -484,12 +494,13 @@ Cumplimiento (%) = (Cumplidos en la ventana ÷ (Cumplidos en la ventana + Vigent
 
 (No incluye los compromisos desestimados. Se calcula por dirección, por viceministerio y en total.) Se habilita la descarga en Excel de la Matriz Anexo 14 y del Reporte Mensual para la Alta Dirección, con resumen de estados y ranking por área según la ventana temporal elegida.
 
-#### ~~**➕ Control de acceso por roles en Compromisos**~~
+#### **➕ Control de acceso por roles en Compromisos**
 
-- ~~**OAIPCS (Sectorista):** registra espacios de diálogo y compromisos, valida los compromisos establecidos y es el único rol con escritura sobre el estado de los hitos. Consulta a las áreas responsables por los canales institucionales.  ~~
-- ~~**Área Técnica (Punto focal de dirección u organismo):** informa al sectorista OAIPCS el avance de sus hitos y su conformidad o desestimación; no registra estados de hito en el sistema; puede adjuntar archivos al compromiso.  ~~
-- ~~**Alta Dirección:** consulta indicadores, tableros y reportes mensuales.  ~~
-- ~~**Administrador:** administra los catálogos maestros del módulo; no edita estados de hitos.~~
+- **Roles con permiso de edición de compromisos** (`core.roles.puede_editar`: Sectorista, Dirección OAIPCS, Administrador, servicio de agente, analista cualitativo y curador de política): registran espacios de diálogo y compromisos, validan los compromisos establecidos y escriben el estado y los campos editables de los hitos. La interfaz replica esta regla con `CapacidadesService.puedeEscribirHitos`, que equivale a `puedeEditar`.  
+- **Área Técnica (Punto focal de dirección u organismo) / Consulta (`consulta_lectura`):** informa al sectorista OAIPCS el avance de sus hitos y su conformidad o desestimación; no registra estados de hito en el sistema; puede adjuntar archivos al compromiso.  
+- **Alta Dirección:** consulta indicadores, tableros y reportes mensuales.  
+- **Administrador:** administra los catálogos maestros del módulo y, al acumular todos los códigos de rol, también puede editar compromisos e hitos.  
+- **Última barrera:** la RLS de `core.hitos_compromiso` (y del resto de tablas del módulo) prevalece sobre cualquier habilitación de la interfaz; si la base niega la escritura, la operación se rechaza.
 
 #### **➕ Modelo de datos**
 
@@ -567,9 +578,18 @@ Se habilita la carga masiva de la Matriz de Conflictos directamente desde la int
 
 La matriz de verificación de los 17 anexos de la Guía institucional se presenta en una **vista propia** (`/anexos`), dividida por secciones (Casos y demandas, Alertas tempranas, Compromisos, Conflictividad y territorio, Espacios de diálogo y reuniones, Reportes). Cada instrumento disponible se puede **descargar en Excel**; los anexos sin generador se muestran con su estado (`Parcial` o `Pendiente`) y sin botón de descarga. Se **retiran los botones de las matrices** de las vistas existentes (Matriz del equipo y Matriz Anexo 14 en Compromisos; Matriz del caso en Casos), que pasan a centralizarse en esta vista.
 
-#### **~~➕ Módulos fuera de alcance~~ y estándar documental**
+#### **➕ Módulos fuera de alcance y estándar documental**
 
-~~Quedan fuera del alcance de esta entrega las siguientes opciones del menú lateral: Panorama territorial, Clima social, Reuniones, Resultados, Documentos (como módulo independiente) y Locales/Mapa.~~ Se mantiene la ortografía institucional correcta (incluido el término "WhatsApp") en toda la documentación y la interfaz, se asegura que todos los párrafos descriptivos estén completos y que las fechas consignadas en el material de referencia sean consistentes entre sí.
+Quedan formalmente fuera del alcance de esta entrega v1.2 las siguientes opciones del menú lateral, detalladas en la sección 2.6:
+
+- Panorama territorial.
+- Clima social.
+- Reuniones.
+- Resultados.
+- Documentos (módulo independiente).
+- Locales / Mapa.
+
+Se mantiene la ortografía institucional correcta (incluido el término "WhatsApp") en toda la documentación y la interfaz, se asegura que todos los párrafos descriptivos estén completos y que las fechas consignadas en el material de referencia sean consistentes entre sí.
 
 El Documento de Análisis incorpora, como artefactos técnicos de respaldo, los Diagramas de Casos de Uso (UML), el Diccionario de Datos, la Matriz de Permisos por Rol y la matriz de trazabilidad con los Memorandos N.° 00000169 y N.° 00000171-2026-PRODUCE/OAIPCS.
 
@@ -607,6 +627,7 @@ Para que AVISA funcione como soporte efectivo de la RED-RADAR PRODUCE y no únic
 
 Permanecen fuera del alcance funcional de la entrega v1.2 y se proyectan para etapas siguientes de desarrollo:
 
+- **Panorama territorial:** vista geográfica de entrada con distribución de casos por ámbito y región; no forma parte del alcance operativo de v1.2, que se concentra en Actores, Alertas Tempranas, Casos y Compromisos.  
 - **Clima Social:** Tablero e informes periódicos de Clima Social General y Focalizado para medir la evolución territorial y subsectorial de tensiones latentes.  
 - **Reuniones:** Gestión integral de agenda, convocatorias y actas de sesiones institucionales ordinarias y preparatorias, complementaria a los espacios de diálogo y mesas (MD-\<año\>-\<NNNN\>) cubiertos en RF-03 y RF-05.  
 - **Resultados:** Módulo de evaluación de impacto, eficacia de la intervención preventiva y sostenibilidad de acuerdos post-conflicto.  
@@ -826,7 +847,8 @@ Estandarizar los reportes PDF. Implementar las vistas de Lista lineal, Indicador
 *(Sección íntegramente nueva.)* Antes de pasar a desarrollo, deben verificarse o confirmarse los siguientes puntos:
 
 - ~~**Módulo de Compromisos:** verificar que las estructuras de datos y las vistas se ajusten a los cuatro estados del compromiso calculados desde sus hitos, considerando que los hitos no tienen plazo.~~ **Confirmado:** los hitos no llevan fecha ni plazo; el estado del compromiso se calcula desde el estado de sus hitos.  
-- ~~**Eliminación de las columnas Fuente, Fecha y Plazo del listado de compromisos:** confirmar con OAIPCS el reemplazo de estas columnas (vigentes en la versión 1.1) por el nuevo modelo de hitos y estados antes de implementar el listado definitivo.~~ **Confirmado:** se retiran Fuente, Fecha y Plazo de la interfaz de compromisos.  
+- ~~**Eliminación de las columnas Fuente, Fecha y Plazo del listado de compromisos:** confirmar con OAIPCS el reemplazo de estas columnas (vigentes en la versión 1.1) por el nuevo modelo de hitos y estados antes de implementar el listado definitivo.~~ **Confirmado:** se retiran Fuente, Fecha y Plazo del listado; la ficha del compromiso conserva esos datos en «Datos del compromiso».  
+- ~~**Control de roles de escritura de hitos:** definir si sólo el sectorista OAIPCS podía escribir el estado de los hitos.~~ **Decidido:** escriben los hitos todos los roles con permiso para editar compromisos (`core.roles.puede_editar`); la RLS de `core.hitos_compromiso` sigue siendo la última barrera.  
 - **Campo "Naturaleza" en el registro de compromisos (Bloque 3):** la OAIPCS debe confirmar este campo antes de incorporarlo al formulario y al esquema de la base de datos.  
 - **Tratamiento de compromisos históricos sin espacio de diálogo:** confirmar si la relación con el espacio de diálogo (`MD-<año>-<NNNN>`) puede ser nula únicamente en los registros migrados desde matrices históricas.  
 - **Validación de control de calidad de la propagación inversa en compromisos:** validar en pruebas de control de calidad que el cambio manual del compromiso hacia Vigente\_Vencido o Vigente\_Pendiente preserve estrictamente los hitos en estado Cumplido y Desestimado, afectando únicamente a los hitos abiertos.  

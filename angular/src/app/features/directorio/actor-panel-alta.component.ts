@@ -299,6 +299,11 @@ export class ActorPanelAltaComponent {
 
   /** Nivel de gobierno preseleccionado; sólo tiene sentido con `tipoInicial`. */
   readonly nivelGobiernoInicial = input('');
+  /**
+   * Región del caso en curso, si el contenedor la conoce. Acota las
+   * sugerencias de coincidencia y dispara el aviso de región divergente.
+   */
+  readonly regionCaso = input('');
 
   readonly cerrar = output<void>();
 
@@ -345,6 +350,10 @@ export class ActorPanelAltaComponent {
   readonly duplicados = signal<ActorDirectorio[]>([]);
   readonly buscandoDuplicados = signal(false);
   private temporizadorDuplicados?: ReturnType<typeof setTimeout>;
+
+  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
+  readonly avisoRegion = signal<string | null>(null);
+  private temporizadorRegion?: ReturnType<typeof setTimeout>;
 
   readonly esOrganizacion = computed(() => this.naturaleza() === 'organizacion');
 
@@ -416,6 +425,7 @@ export class ActorPanelAltaComponent {
     this.destruccion.onDestroy(() => {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorDuplicados);
+      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
   }
@@ -427,6 +437,40 @@ export class ActorPanelAltaComponent {
     );
     this.dni.set('');
     this.ruc.set('');
+    if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor);
+    this.comprobarAvisoRegion(valor);
+    if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
+  }
+
+  /**
+   * Avisa durante 4 s cuando la región del actor u organización difiere de la
+   * del caso. La comparación sólo aplica si el contenedor conoce esa región.
+   */
+  private comprobarAvisoRegion(region: string): void {
+    const regionCaso = this.regionCaso().trim();
+    const actual = region.trim();
+    if (regionCaso && actual && actual !== regionCaso) {
+      const sujeto = this.esOrganizacion() ? 'de la organización' : 'del actor';
+      this.mostrarAvisoRegion(
+        `La región ${sujeto} (${actual}) difiere de la del caso (${regionCaso}).`,
+      );
+    } else {
+      this.avisoRegion.set(null);
+    }
+  }
+
+  private mostrarAvisoRegion(texto: string): void {
+    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
+    this.avisoRegion.set(texto);
+    this.temporizadorRegion = setTimeout(() => {
+      this.temporizadorRegion = undefined;
+      this.avisoRegion.set(null);
+    }, 4000);
   }
 
   alElegirDistrito(opcion: OpcionTerritorio | null): void {
@@ -439,7 +483,11 @@ export class ActorPanelAltaComponent {
     this.distritoId.set(opcion.id);
     this.distritoNombre.set(opcion.nombre);
     this.provincia.set(opcion.provincia ?? '');
-    if (opcion.region) this.region.set(opcion.region);
+    if (opcion.region) {
+      this.region.set(opcion.region);
+      this.comprobarAvisoRegion(opcion.region);
+    }
+    if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
   }
 
   alEscribirNombre(evento: Event): void {
@@ -459,9 +507,12 @@ export class ActorPanelAltaComponent {
 
     this.buscandoDuplicados.set(true);
     this.temporizadorDuplicados = setTimeout(() => {
-      const region = this.region().trim();
+      // Se acota al ámbito territorial del caso si está disponible; sin caso,
+      // se usa la región elegida en el formulario.
+      const region = (this.regionCaso().trim() || this.region().trim());
       const url = urlConParametros(urlApi('/v1/actors'), {
         q,
+        naturaleza: this.esOrganizacion() ? 'organizacion' : 'persona',
         region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
         tamano: String(MOTIVO_DUPLICADOS),
         pagina: '1',

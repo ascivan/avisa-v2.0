@@ -147,12 +147,15 @@
           </label>
           <label>
             Región
-            <select [value]="region()" (change)="region.set($any($event.target).value)">
+            <select [value]="region()" (change)="cambiarRegion($event)">
               <option value="">Sin especificar</option>
               @for (opcion of regiones(); track opcion.valor) {
                 <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
               }
             </select>
+            @if (avisoRegion(); as aviso) {
+              <span class="alta-pista" role="status">{{ aviso }}</span>
+            }
           </label>
           <div class="ancho">
             <app-territorio-buscador

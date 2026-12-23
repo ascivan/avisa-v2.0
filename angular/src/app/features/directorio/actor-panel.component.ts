@@ -837,6 +837,11 @@ export class ActorPanelComponent {
   readonly membresias = input<MembresiaActor[]>([]);
   /** Regiones del catálogo territorial para el select de la edición. */
   readonly regiones = input<readonly OpcionCatalogo[]>([]);
+  /**
+   * Región del caso en curso, si el contenedor la conoce. Acota las
+   * sugerencias de coincidencia y dispara el aviso de región divergente.
+   */
+  readonly regionCaso = input('');
   /** `true` mientras el catálogo territorial aún no está listo. */
   readonly regionesCargando = input(false);
   /** Abre la ficha directamente en modo edición (acción «Editar» de la tabla). */
@@ -913,6 +918,10 @@ export class ActorPanelComponent {
   readonly sugerenciasNombre = signal<ActorDirectorio[]>([]);
   readonly buscandoSugerencias = signal(false);
   private temporizadorSugerencias?: ReturnType<typeof setTimeout>;
+
+  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
+  readonly avisoRegion = signal<string | null>(null);
+  private temporizadorRegion?: ReturnType<typeof setTimeout>;
 
   readonly estadoPii = signal<EstadoPii>('inactivo');
   readonly errorPii = signal<string | null>(null);
@@ -1316,6 +1325,7 @@ export class ActorPanelComponent {
       clearTimeout(this.temporizadorPlantilla);
       clearTimeout(this.temporizadorOrg);
       clearTimeout(this.temporizadorSugerencias);
+      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
       this.reiniciarPii();
     });
@@ -1360,6 +1370,8 @@ export class ActorPanelComponent {
     this.buscandoSugerencias.set(false);
     this.errorEdicion.set(null);
     this.avisoFoto.set(null);
+    this.avisoRegion.set(null);
+    this.comprobarAvisoRegion(actor.region ?? '');
     this.editando.set(true);
     // El DNI sólo se edita con la PII descifrada. Al abrir la edición se pide una
     // sola vez: si el rol no autoriza no se hace ninguna llamada y el campo queda
@@ -1370,7 +1382,34 @@ export class ActorPanelComponent {
   cancelarEdicion(): void {
     this.errorEdicion.set(null);
     this.avisoFoto.set(null);
+    this.avisoRegion.set(null);
+    clearTimeout(this.temporizadorRegion);
     this.editando.set(false);
+  }
+
+  /**
+   * Avisa durante 4 s cuando la región del actor difiere de la del caso. La
+   * comparación sólo aplica si el contenedor conoce la región del caso.
+   */
+  private comprobarAvisoRegion(region: string): void {
+    const regionCaso = this.regionCaso().trim();
+    const actual = region.trim();
+    if (regionCaso && actual && actual !== regionCaso) {
+      this.mostrarAvisoRegion(
+        `La región del actor (${actual}) difiere de la del caso (${regionCaso}).`,
+      );
+    } else {
+      this.avisoRegion.set(null);
+    }
+  }
+
+  private mostrarAvisoRegion(texto: string): void {
+    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
+    this.avisoRegion.set(texto);
+    this.temporizadorRegion = setTimeout(() => {
+      this.temporizadorRegion = undefined;
+      this.avisoRegion.set(null);
+    }, 4000);
   }
 
   /**
@@ -1431,6 +1470,7 @@ export class ActorPanelComponent {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
       .value;
     this.borrador.update((actual) => ({ ...actual, [campo]: valor }));
+    if (campo === 'region') this.comprobarAvisoRegion(valor);
   }
 
   actualizarActivo(evento: Event): void {
@@ -1460,9 +1500,13 @@ export class ActorPanelComponent {
     }
     this.buscandoSugerencias.set(true);
     this.temporizadorSugerencias = setTimeout(() => {
+      // Se acota al ámbito territorial del caso si está disponible; sin caso,
+      // se usa la región que se está llenando en la ficha.
+      const region = (this.regionCaso().trim() || this.borrador().region.trim());
       const url = urlConParametros(urlApi('/v1/actors'), {
         q,
         naturaleza: this.borrador().naturaleza === 'organizacion' ? 'organizacion' : 'persona',
+        region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
         tamano: '5',
         pagina: '1',
       });
@@ -1503,6 +1547,7 @@ export class ActorPanelComponent {
       }));
       return;
     }
+    const region = opcion.region || this.borrador().region;
     this.borrador.update((actual) => ({
       ...actual,
       distritoId: opcion.id,
@@ -1510,6 +1555,7 @@ export class ActorPanelComponent {
       provincia: opcion.provincia ?? actual.provincia,
       region: opcion.region || actual.region,
     }));
+    this.comprobarAvisoRegion(region);
   }
 
   guardarEdicion(evento: Event): void {
