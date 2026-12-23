@@ -57,6 +57,7 @@ const ACTOR_SELECT = `
   a.nivel_identificacion_id,
   ni.codigo as nivel_identificacion,
   a.priorizado,
+  a.priorizado_origen,
   a.por_completar,
   a.distrito_id,
   o.expediente_ospa,
@@ -145,6 +146,8 @@ export type ActorListItem = {
   nivelIdentificacion: string | null;
   /** Marca de prioridad del actor (A-S1/A-S6). */
   priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: distingue la marca manual de la derivada del vínculo. */
+  priorizadoOrigen: string | null;
   /** Alta rápida pendiente de completar (A-S9). */
   porCompletar: boolean;
   /** `core.distritos.id` del distrito declarado; `null` si no tiene. */
@@ -213,6 +216,7 @@ function mapActor(row: Record<string, unknown>): ActorListItem {
     perfilDescripcion: row.perfil_descripcion as string | null,
     nivelIdentificacion: (row.nivel_identificacion as string | null) ?? null,
     priorizado: row.priorizado === true,
+    priorizadoOrigen: (row.priorizado_origen as string | null) ?? null,
     porCompletar: row.por_completar === true,
     distritoId:
       row.distrito_id === null || row.distrito_id === undefined
@@ -809,6 +813,7 @@ export async function createActor(
   );
   const regionNombre = leerTexto(input, "region", 120, "La región");
   const priorizado = leerBooleanoOpcional(input, "priorizado") ?? false;
+  const priorizadoOrigen = tiene(input, "priorizado") ? "MANUAL" : "AUTOMATICO";
   const porCompletar = leerBooleanoOpcional(input, "porCompletar") ?? false;
   const nivelIdentificacionSolicitado = leerTexto(
     input,
@@ -839,12 +844,19 @@ export async function createActor(
   const vigenciaDesde = leerFecha(input, "vigenciaDesde", "La vigencia desde");
   const vigenciaHasta = leerFecha(input, "vigenciaHasta", "La vigencia hasta");
 
-  const organizacionRef = leerTexto(
+  const organizacionUid = leerTexto(
     input,
     "organizacionUid",
     64,
     "La organización",
   );
+  const organizacionNombre = leerTexto(
+    input,
+    "organizacion",
+    255,
+    "La organización",
+  );
+  const organizacionRef = organizacionUid ?? organizacionNombre;
   const membresiaCargo = leerTexto(
     input,
     "membresiaCargo",
@@ -915,14 +927,32 @@ export async function createActor(
   const perfilId = posicionamiento
     ? await idDePerfil(client, posicionamiento)
     : null;
-  const regionId = regionNombre
-    ? await idDeRegion(client, regionNombre)
-    : (distrito?.regionId ?? null);
-
-  // Membresía: se resuelve antes del alta para poder fijar el ancla institucional.
+  // Membresía: se resuelve antes del alta para poder fijar el ancla institucional
+  // y heredar la región/distrito de la organización cuando el actor no los trae.
   let organizacionId: string | null = null;
   if (naturaleza === "persona" && organizacionRef) {
     organizacionId = await resolverOrganizacionId(client, organizacionRef);
+  }
+
+  let regionId = regionNombre
+    ? await idDeRegion(client, regionNombre)
+    : (distrito?.regionId ?? null);
+  let distritoId = distrito?.id ?? null;
+  if (regionId === null && organizacionId) {
+    const org = await client.query<{
+      region_id: number | null;
+      distrito_id: number | null;
+    }>(
+      `select region_id, distrito_id
+         from core.actores
+        where actor_uid = $1::uuid`,
+      [organizacionId],
+    );
+    const filaOrg = org.rows[0];
+    if (filaOrg) {
+      regionId = filaOrg.region_id ?? null;
+      if (distritoId === null) distritoId = filaOrg.distrito_id ?? null;
+    }
   }
 
   const nivelIdentificacion = nivelIdentificacionSolicitado
@@ -938,8 +968,8 @@ export async function createActor(
        (nombre_actual, abreviatura, naturaleza, tipo_actor_id, rol_actor_id,
         perfil_id, cargo_actual, nivel_gobierno, categoria, perfil_descripcion,
         region_id, distrito_id, nivel_identificacion_id, organizacion_ancla_uid,
-        email_contacto, origen_dato, priorizado, por_completar)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'MANUAL', $16, $17)
+        email_contacto, origen_dato, priorizado, priorizado_origen, por_completar)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'MANUAL', $16, $17, $18)
      returning actor_uid::text as id`,
     [
       nombre,
@@ -953,11 +983,12 @@ export async function createActor(
       categoria,
       perfilDescripcion,
       regionId,
-      distrito?.id ?? null,
+      distritoId,
       nivelIdentificacion,
       organizacionId,
       naturaleza === "organizacion" ? email : null,
       priorizado,
+      priorizadoOrigen,
       porCompletar,
     ],
   );
@@ -1214,7 +1245,12 @@ export async function updateActor(
   }
   if (tiene(input, "priorizado")) {
     const priorizado = leerBooleanoOpcional(input, "priorizado");
-    if (priorizado !== undefined) set("priorizado", "priorizado", priorizado);
+    if (priorizado !== undefined) {
+      set("priorizado", "priorizado", priorizado);
+      // Toda marca enviada desde la ficha es una decisión manual: deja de ser
+      // automática y no se sobrescribe en vínculos posteriores.
+      set("priorizado_origen", "priorizado_origen", "MANUAL");
+    }
   }
   if (tiene(input, "porCompletar")) {
     const porCompletar = leerBooleanoOpcional(input, "porCompletar");

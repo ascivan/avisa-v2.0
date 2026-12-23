@@ -1,0 +1,42 @@
+# Cierre de modificaciones — RF-01 Actores y Listas de Asistencia (A-S1 a A-S17)
+
+Fecha: 2026-12-22
+Alcance: ítems simples de la sección 2.1 (RF-01) según `docs/clasificacion-modificaciones-avisa.md`.
+No se implementaron los ítems complejos A-C1, A-C2 ni A-C3. No se editó `docs/Documento de Modificaciones - Proyecto AVISA.md`.
+
+## Resultado por ítem
+
+| Código | Descripción | Estado | Archivos tocados |
+| --- | --- | --- | --- |
+| ~~A-S1~~ | ~~Listado: marca "Priorizado" (badge) y filtro por Región (incluida "Nacional").~~ | ya estaba | `angular/src/app/features/directorio/actores.page.html`, `angular/src/app/features/directorio/actores.page.ts`, `lib/db/repos/actors.ts`, `app/api/v1/actors/route.ts` |
+| ~~A-S2~~ | ~~Listado: visibilidad del correo según rol (enmascarado para no autorizados).~~ | ya estaba | `angular/src/app/features/directorio/actores.page.html`, `angular/src/app/features/directorio/actores.page.ts`, `angular/src/app/core/permisos/capacidades.service.ts` |
+| ~~A-S3~~ | ~~Listado: icono de copiado de teléfono y/o correo; "sin dato" si no existe.~~ | ya estaba | `angular/src/app/features/directorio/actores.page.html`, `angular/src/app/features/directorio/actores.page.ts` |
+| ~~A-S4~~ | ~~Registro/Edición: escala de 5 niveles de identificación (IDENTIFICADO_DNI, IDENTIFICADO_OTRO_DOC, IDENTIFICADO_SIN_DOC, SEUDONIMO, COLECTIVO_ANONIMO).~~ | ya estaba | `angular/src/app/features/directorio/directorio.mapeo.ts`, `angular/src/app/features/directorio/actor-panel.component.ts`, `angular/src/app/features/directorio/actor-panel.component.html`, `angular/src/app/features/directorio/actor-panel-alta.component.ts`, `angular/src/app/features/directorio/actor-panel-alta.component.html`, `lib/db/repos/actors.ts` |
+| ~~A-S5~~ | ~~Registro/Edición: ubicación territorial Región › Provincia › Distrito (heredada y editable).~~ | cerrado | `lib/db/repos/actors.ts` (herencia de región/distrito desde la organización al crear el actor), `angular/src/app/features/directorio/actor-panel.component.ts`, `angular/src/app/features/directorio/actor-panel.component.html`, `angular/src/app/features/directorio/actor-panel-alta.component.ts`, `angular/src/app/features/directorio/actor-panel-alta.component.html`, `angular/src/app/features/casos/vincular-actor.component.ts`, `angular/src/app/features/casos/vincular-actor.component.html` |
+| ~~A-S6~~ | ~~Registro/Edición: marca "Priorizado" (manual/automática).~~ | cerrado | `migration/99_actores_priorizado_origen_2026_12_22.sql`, `lib/db/repos/actors.ts`, `lib/db/repos/cases.ts`, `angular/src/app/features/directorio/directorio.mapeo.ts`, `angular/src/app/features/directorio/actor-panel.component.html` |
+| ~~A-S7~~ | ~~Registro/Edición: sugerencias de coincidencia al escribir nombre/organización.~~ | ya estaba | `angular/src/app/features/directorio/actor-panel.component.ts`, `angular/src/app/features/directorio/actor-panel.component.html`, `angular/src/app/features/directorio/actor-panel-alta.component.ts`, `angular/src/app/features/directorio/actor-panel-alta.component.html` |
+| ~~A-S8~~ | ~~Registro/Edición: conservación de institución y cargo por sesión.~~ | ya estaba | `migration/97_actores_priorizado_por_completar_2026_12_22.sql`, `lib/db/repos/cases.ts`, `angular/src/app/features/casos/vincular-actor.component.ts`, `angular/src/app/features/casos/vincular-actor.component.html` |
+| ~~A-S9~~ | ~~Registro/Edición: alta rápida de actor/organización.~~ | cerrado | `angular/src/app/features/casos/vincular-actor.component.ts`, `angular/src/app/features/casos/vincular-actor.component.html`, `angular/src/app/features/resultados/resultados.service.ts`, `angular/src/app/features/directorio/actor-panel-alta.component.ts`, `angular/src/app/features/directorio/actor-panel-alta.component.html`, `angular/src/app/features/directorio/actores.page.ts`, `angular/src/app/features/directorio/actores.page.html`, `lib/db/repos/actors.ts` |
+| ~~A-S10~~ | ~~Consulta: mismo criterio de visibilidad por rol.~~ | ya estaba | `angular/src/app/features/directorio/actor-panel.component.ts`, `angular/src/app/features/directorio/actor-panel.component.html` |
+| ~~A-S11~~ | ~~Exportar: opción "Con datos de contacto".~~ | ya estaba | `angular/src/app/shared/ui/exportar-menu.component.ts`, `angular/src/app/shared/ui/exportar-menu.component.html`, `angular/src/app/shared/ui/barra-seleccion.component.ts`, `app/api/v1/export/route.ts` |
+| ~~A-S12~~ | ~~Lista temporal: botón "Enviar mensaje" en la barra flotante.~~ | ya estaba | `angular/src/app/features/directorio/enviar-mensaje.component.ts`, `angular/src/app/features/directorio/enviar-mensaje.service.ts`, `angular/src/app/features/directorio/actores.page.html` |
+| ~~A-S13~~ | ~~Lista temporal: DNI/Celular con "sin dato" cuando no hay ficha personal.~~ | ya estaba | `angular/src/app/features/directorio/padron-asistencia.ts`, `angular/src/app/features/directorio/lista-asistencia.component.ts` |
+| ~~A-S14~~ | ~~Fusionar actores duplicados (acción de Dirección).~~ | ya estaba | `angular/src/app/features/directorio/actor-panel-fusion.component.ts`, `angular/src/app/features/directorio/actor-panel-fusion.component.html`, `angular/src/app/features/directorio/actores.page.ts`, `angular/src/app/features/directorio/actores.page.html`, `app/api/v1/actors/[uid]/fusion/route.ts` |
+| A-S15 | Historial de asistencia por actor. | no implementado + motivo | Requiere un modelo de datos nuevo (registro de lista de asistencia y relación muchos a muchos con actores), endpoints de persistencia/consulta y UI en la ficha del actor. Hoy la lista se genera como Excel en el cliente y no se persiste; no existe tabla ni API de listas de asistencia. |
+| A-S16 | Carga masiva de actores y organizaciones (plantilla, vista previa, validación). | no implementado + motivo (parcial) | Existe la importación global de actores, organizaciones e instituciones con plantilla, vista previa y validación (`angular/src/app/features/importacion/importacion.tipos.ts`, `importacion.validar.ts`, `importacion.service.ts`), pero falta el flujo desde el caso, las columnas de organización en la misma fila del actor y los valores territoriales por defecto del caso. |
+| A-S17 | Entidades orgánicas y responsables por local. | no implementado + motivo | No existe CRUD de responsables por local ni administración del catálogo de entidades orgánicas en la interfaz; `GET /api/v1/locales` es sólo lectura y `core.local_responsables` no tiene vínculo con una entidad orgánica. Implementarlo exige ampliar el modelo y la API, fuera de un cambio mínimo de interfaz. |
+
+## Notas de implementación
+
+- **A-S5:** al crear un actor persona vinculado a una organización, si no se envía región ni distrito se heredan los de la organización. En el alta rápida desde el vínculo al caso la región se precarga con la del caso y sigue siendo editable. Los campos Región, Distrito y Provincia ya estaban en la ficha y en el alta.
+- **A-S6:** la migración 99 agrega `core.actores.priorizado_origen` (`MANUAL` / `AUTOMATICO`). Al vincular un actor a un caso se activa `priorizado = true` con origen `AUTOMATICO` salvo que la marca sea manual; al desvincular se recalcula sólo si el origen es automático. Toda edición de `priorizado` desde la ficha pasa el origen a `MANUAL`. La ficha muestra «Sí (automático)» cuando corresponde. La priorización automática desde alertas priorizadas no se implementó porque `actores_clave` de la alerta es texto libre sin identificador de actor.
+- **A-S9:** se añadió alta rápida en el panel de vínculo a caso (nombre, naturaleza, región heredada, organización y tipología; se crea con `porCompletar = true` y queda seleccionado para vincular). El alta rápida de la pantalla de resultados también marca `porCompletar = true`. El alta global y el filtro «Por completar» ya existían.
+- **A-S7:** la edición de la ficha muestra sugerencias de coincidencia al escribir el nombre y el selector de organización busca por nombre o abreviatura; el alta muestra el aviso de duplicados en tiempo real.
+- **A-S15/A-S16/A-S17:** no se implementaron por requerir modelo/API o flujos nuevos; se deja constancia del alcance parcial de A-S16.
+
+## Validación
+
+- `cd angular && npm run typecheck`: OK.
+- `cd angular && npm run test:ci`: OK — 34 archivos de test, 713 tests aprobados.
+- `npx tsc --noEmit -p tsconfig.json` (raíz): OK.
+- La migración `migration/99_actores_priorizado_origen_2026_12_22.sql` es aditiva e idempotente; debe aplicarse en la base para que la distinción manual/automática esté disponible.

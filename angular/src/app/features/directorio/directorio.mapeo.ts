@@ -94,6 +94,8 @@ export type ActorDirectorio = {
   perfil: string | null;
   /** Marca de prioridad del actor (A-S1/A-S6). */
   priorizado?: boolean;
+  /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
+  priorizadoOrigen?: string | null;
   /** Alta rápida pendiente de completar (A-S9). */
   porCompletar?: boolean;
   /**
@@ -268,6 +270,7 @@ export function aActorDirectorio(bruto: unknown): ActorDirectorio {
     clasificacion: numero(registro, ['clasificacion']) ?? 1,
     perfil: texto(registro, ['perfilDescripcion', 'perfil_descripcion']),
     priorizado: booleano(registro, ['priorizado']),
+    priorizadoOrigen: texto(registro, ['priorizadoOrigen', 'priorizado_origen']),
     porCompletar: booleano(registro, ['porCompletar', 'por_completar']),
     nivelIdentificacion: texto(registro, ['nivelIdentificacion', 'nivel_identificacion']),
     expedienteOspa: texto(registro, ['expedienteOspa', 'expediente_ospa']),

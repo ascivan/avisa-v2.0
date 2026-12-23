@@ -130,6 +130,12 @@ export function aOpciones(bruto: unknown): readonly ActorOpcion[] {
       border-radius: 8px;
       background: var(--canvas);
     }
+
+    .actor-alta-rapida {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
   `,
 })
 export class VincularActorComponent {
@@ -160,6 +166,15 @@ export class VincularActorComponent {
   readonly agenda = signal('');
   readonly vigenteDesde = signal('');
   readonly errorLocal = signal<string | null>(null);
+
+  /** Alta rápida de actor/organización sin salir del vínculo al caso (A-S9). */
+  readonly altaRapidaAbierta = signal(false);
+  readonly altaNombre = signal('');
+  readonly altaNaturaleza = signal<'persona' | 'organizacion'>('persona');
+  readonly altaOrganizacion = signal('');
+  readonly altaTipo = signal('');
+  readonly altaEnviando = signal(false);
+  readonly altaError = signal<string | null>(null);
 
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private turno = 0;
@@ -276,6 +291,74 @@ export class VincularActorComponent {
 
   alCambiarVigencia(evento: Event): void {
     this.vigenteDesde.set((evento.target as HTMLInputElement).value);
+  }
+
+  abrirAltaRapida(): void {
+    this.altaError.set(null);
+    this.altaRapidaAbierta.set(true);
+  }
+
+  cerrarAltaRapida(): void {
+    if (this.altaEnviando()) return;
+    this.altaRapidaAbierta.set(false);
+  }
+
+  alCambiarAltaNombre(evento: Event): void {
+    this.altaNombre.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarAltaNaturaleza(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.altaNaturaleza.set(valor === 'organizacion' ? 'organizacion' : 'persona');
+  }
+
+  alCambiarAltaOrganizacion(evento: Event): void {
+    this.altaOrganizacion.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarAltaTipo(evento: Event): void {
+    this.altaTipo.set((evento.target as HTMLInputElement).value);
+  }
+
+  guardarAltaRapida(evento: Event): void {
+    evento.preventDefault();
+    const nombre = this.altaNombre().trim();
+    if (!nombre || this.altaEnviando()) return;
+
+    const region = this.region().trim();
+    const cuerpo: Record<string, unknown> = {
+      nombre,
+      naturaleza: this.altaNaturaleza(),
+      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
+      porCompletar: true,
+    };
+    if (this.altaNaturaleza() === 'persona' && this.altaOrganizacion().trim()) {
+      cuerpo['organizacion'] = this.altaOrganizacion().trim();
+    }
+    if (this.altaTipo().trim()) cuerpo['tipo'] = this.altaTipo().trim();
+
+    this.altaEnviando.set(true);
+    this.altaError.set(null);
+    this.http.post<unknown>(urlApi('/v1/actors'), cuerpo).subscribe({
+      next: (bruto) => {
+        const opcion = aOpcion(bruto);
+        this.altaEnviando.set(false);
+        this.altaRapidaAbierta.set(false);
+        this.altaNombre.set('');
+        this.altaOrganizacion.set('');
+        this.altaTipo.set('');
+        if (opcion) {
+          this.seleccionado.set(opcion);
+          this.busqueda.set(opcion.nombre);
+          this.institucion.set(opcion.institucion ?? '');
+          this.cargo.set(opcion.cargo ?? '');
+        }
+      },
+      error: (fallo: unknown) => {
+        this.altaEnviando.set(false);
+        this.altaError.set(aErrorApi(fallo).message);
+      },
+    });
   }
 
   readonly requierePosicion = () => this.vinculo()?.posicionObligatoria ?? true;

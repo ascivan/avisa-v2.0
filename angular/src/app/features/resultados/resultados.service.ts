@@ -83,7 +83,11 @@ export class ResultadosService {
 
   crearActor(nombre: string, naturaleza: NaturalezaActor): Observable<ActorOpcion> {
     return this.http
-      .post<unknown>(urlApi('/v1/actors'), { nombre: nombre.trim(), naturaleza })
+      .post<unknown>(urlApi('/v1/actors'), {
+        nombre: nombre.trim(),
+        naturaleza,
+        porCompletar: true,
+      })
       .pipe(
         map((bruto) => {
           const actor = aActorCreado(bruto);

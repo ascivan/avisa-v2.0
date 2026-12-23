@@ -2423,6 +2423,8 @@ type PresenciaSoportes = {
   actoresAgenda: boolean;
   /** `institucion_sesion` / `cargo_sesion` (migración 97). */
   actoresSesion: boolean;
+  /** `core.actores.priorizado_origen` (migración 99). */
+  actoresPriorizadoOrigen: boolean;
   actoresPosicionObligatoria: boolean;
   actoresInfluenciaObligatoria: boolean;
 };
@@ -2457,6 +2459,7 @@ async function presenciaSoportes(
     actores_region: boolean;
     actores_agenda: boolean;
     actores_sesion: boolean;
+    actores_priorizado_origen: boolean;
     actores_posicion_obligatoria: boolean;
     actores_influencia_obligatoria: boolean;
   }>(`
@@ -2523,6 +2526,11 @@ async function presenciaSoportes(
               where table_schema = 'core' and table_name = 'casos_actores'
                 and column_name = 'institucion_sesion'
            ) as actores_sesion,
+           exists (
+             select 1 from information_schema.columns
+              where table_schema = 'core' and table_name = 'actores'
+                and column_name = 'priorizado_origen'
+           ) as actores_priorizado_origen,
            coalesce((
              select is_nullable = 'NO' from information_schema.columns
               where table_schema = 'core' and table_name = 'casos_actores'
@@ -2552,6 +2560,7 @@ async function presenciaSoportes(
     actoresRegion: row?.actores_region === true,
     actoresAgenda: row?.actores_agenda === true,
     actoresSesion: row?.actores_sesion === true,
+    actoresPriorizadoOrigen: row?.actores_priorizado_origen === true,
     actoresPosicionObligatoria: row?.actores_posicion_obligatoria === true,
     actoresInfluenciaObligatoria: row?.actores_influencia_obligatoria === true,
   };
@@ -4118,6 +4127,19 @@ export async function vincularActorCaso(
     );
   }
 
+  // A-S6: el vínculo con un caso activa la marca «Priorizado» del actor, salvo
+  // que el usuario la haya fijado manualmente (origen MANUAL).
+  if (presencia.actoresPriorizadoOrigen) {
+    await client.query(
+      `update core.actores
+          set priorizado = true,
+              priorizado_origen = 'AUTOMATICO'
+        where actor_uid = $1::uuid
+          and priorizado_origen <> 'MANUAL'`,
+      [actorId],
+    );
+  }
+
   await auditChange(client, {
     tabla: "core.casos_actores",
     registroId: `${caso.id}/${actorId}`,
@@ -4583,6 +4605,22 @@ export async function desvincularActorCaso(
       );
     }
     throw new ApiError(404, "El actor no está vinculado al caso.", "NOT_FOUND");
+  }
+
+  // A-S6: al desvincular, la marca automática se recalcula; la manual se conserva.
+  if (presencia.actoresPriorizadoOrigen) {
+    await client.query(
+      `update core.actores a
+          set priorizado = exists (
+                select 1 from core.casos_actores ca
+                 where ca.actor_id = a.actor_uid
+                   and ca.anulado_en is null
+              ),
+              priorizado_origen = 'AUTOMATICO'
+        where a.actor_uid = $1::uuid
+          and a.priorizado_origen = 'AUTOMATICO'`,
+      [actor],
+    );
   }
 
   await auditChange(client, {

@@ -53,6 +53,93 @@
             />
           </label>
 
+          <div class="actor-alta-rapida">
+            @if (!altaRapidaAbierta()) {
+              <button type="button" class="button-secondary" (click)="abrirAltaRapida()">
+                Alta rápida de actor
+              </button>
+            } @else {
+              <form (submit)="guardarAltaRapida($event)">
+                <p class="form-hint">
+                  Crea el actor con datos mínimos y lo marca «Por completar»; puede completarlo
+                  después desde el Directorio.
+                </p>
+                <label class="form-campo">
+                  <span>Nombre *</span>
+                  <input
+                    class="form-input"
+                    type="text"
+                    maxlength="255"
+                    autocomplete="off"
+                    [value]="altaNombre()"
+                    (input)="alCambiarAltaNombre($event)"
+                  />
+                </label>
+                <label class="form-campo">
+                  <span>Naturaleza</span>
+                  <select class="form-input" (change)="alCambiarAltaNaturaleza($event)">
+                    <option value="persona" [selected]="altaNaturaleza() === 'persona'">
+                      Persona
+                    </option>
+                    <option value="organizacion" [selected]="altaNaturaleza() === 'organizacion'">
+                      Organización
+                    </option>
+                  </select>
+                </label>
+                <label class="form-campo">
+                  <span>Región (heredada del caso)</span>
+                  <input class="form-input" type="text" [value]="region()" readonly />
+                </label>
+                @if (altaNaturaleza() === 'persona') {
+                  <label class="form-campo">
+                    <span>Organización o institución</span>
+                    <input
+                      class="form-input"
+                      type="text"
+                      maxlength="255"
+                      autocomplete="off"
+                      placeholder="Nombre de una organización existente"
+                      [value]="altaOrganizacion()"
+                      (input)="alCambiarAltaOrganizacion($event)"
+                    />
+                  </label>
+                }
+                <label class="form-campo">
+                  <span>Tipología</span>
+                  <input
+                    class="form-input"
+                    type="text"
+                    maxlength="100"
+                    autocomplete="off"
+                    placeholder="Actor público, Actor social, Actor privado…"
+                    [value]="altaTipo()"
+                    (input)="alCambiarAltaTipo($event)"
+                  />
+                </label>
+                @if (altaError(); as falloAlta) {
+                  <p class="form-error" role="alert">{{ falloAlta }}</p>
+                }
+                <div class="evento-formulario-acciones">
+                  <button
+                    type="submit"
+                    class="button-primary"
+                    [disabled]="altaEnviando() || !altaNombre().trim()"
+                  >
+                    {{ altaEnviando() ? 'Creando…' : 'Crear actor' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="altaEnviando()"
+                    (click)="cerrarAltaRapida()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+
           @if (region().trim() && region().trim().toLowerCase() !== 'nacional') {
             <p class="form-hint">
               Sugerencias acotadas al ámbito territorial del caso: {{ region() }}.

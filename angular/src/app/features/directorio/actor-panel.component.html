@@ -814,7 +814,9 @@
               </div>
               <div class="panel-campo">
                 <span class="panel-etiqueta">Priorizado</span>
-                <span class="panel-valor">{{ a.priorizado ? 'Sí' : 'No' }}</span>
+                <span class="panel-valor">
+                  {{ a.priorizado ? (a.priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí') : 'No' }}
+                </span>
               </div>
               <div class="panel-campo">
                 <span class="panel-etiqueta">Estado de la ficha</span>
