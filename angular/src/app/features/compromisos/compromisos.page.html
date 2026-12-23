@@ -33,14 +33,6 @@
   <div class="reality-strip" role="group" aria-label="Resumen de compromisos">
     <div class="resumen-metrica">
       <span class="resumen-etiqueta">
-        Establecidos
-        <app-glosario termino="establecidos" />
-      </span>
-      <b>{{ resumen()?.establecidos ?? 0 }}</b>
-      <small>Total de compromisos establecidos</small>
-    </div>
-    <div class="resumen-metrica">
-      <span class="resumen-etiqueta">
         Vigentes
         <app-glosario termino="vigentes" />
       </span>
@@ -51,6 +43,29 @@
       </span>
       <small>
         Pendientes {{ resumenVigentes().pendientes }} · Vencidos {{ resumenVigentes().vencidos }}
+      </small>
+    </div>
+    <div class="resumen-metrica">
+      <span class="resumen-etiqueta">No vigentes</span>
+      <b>{{ resumenNoVigentes().total }}</b>
+      <span class="resumen-barra" aria-hidden="true">
+        <i class="cumplidos" [style.width.%]="resumenNoVigentes().porcentajeCumplidos"></i>
+        <i class="desestimados" [style.width.%]="resumenNoVigentes().porcentajeDesestimados"></i>
+      </span>
+      <small>
+        Cumplidos {{ resumenNoVigentes().cumplidos }} · Desestimados
+        {{ resumenNoVigentes().desestimados }}
+      </small>
+    </div>
+    <div class="resumen-metrica">
+      <span class="resumen-etiqueta">
+        Establecidos
+        <app-glosario termino="establecidos" />
+      </span>
+      <b>{{ resumenEstablecidos().total }}</b>
+      <small>
+        Vigentes {{ resumenEstablecidos().vigentes }} · No vigentes
+        {{ resumenEstablecidos().noVigentes }}
       </small>
     </div>
   </div>
@@ -369,7 +384,9 @@
     </ng-template>
 
     <ng-template appCeldaTabla="compromiso" let-fila>
-      <span class="compromiso-accion">{{ fila.accion }}</span>
+      <div class="celda-compromiso">
+        <span class="compromiso-accion">{{ fila.accion }}</span>
+      </div>
     </ng-template>
 
     <ng-template appCeldaTabla="tipo" let-fila>

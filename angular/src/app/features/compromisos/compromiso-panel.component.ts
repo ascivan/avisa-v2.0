@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -238,6 +239,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     BotonAccionComponent,
     GlosarioComponent,
     AdjuntosPanelComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -644,6 +646,8 @@ export class CompromisoPanelComponent {
   readonly capacidades = inject(CapacidadesService);
 
   readonly compromiso = input<Compromiso | null>(null);
+  /** Caso preseleccionado al abrir el alta desde la ficha del caso. */
+  readonly casoInicial = input<Caso | null>(null);
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -697,6 +701,8 @@ export class CompromisoPanelComponent {
   readonly hitoGuardando = signal(false);
   readonly hitoCambiando = signal<string | null>(null);
   readonly hitosError = signal<string | null>(null);
+  /** Hitos que se crearán al guardar el compromiso en el alta. */
+  readonly hitosNuevos = signal<readonly FormularioHito[]>([]);
 
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
@@ -913,7 +919,7 @@ export class CompromisoPanelComponent {
       : this.capacidades.puedeModificar(this.cabecera().clasificacion),
   );
 
-  /** Sólo el sectorista OAIPCS escribe el estado de los hitos. */
+  /** Quien puede editar el compromiso escribe sus hitos. */
   readonly puedeEscribirHitos = computed(
     () =>
       this.capacidades.puedeEscribirHitos() &&
@@ -1014,6 +1020,15 @@ export class CompromisoPanelComponent {
       if (!actual.responsableTexto.trim()) {
         this.hitoNuevo.set({ ...actual, responsableTexto: unidad });
       }
+    });
+
+    // Alta desde la ficha del caso: el caso llega ya elegido.
+    effect(() => {
+      const inicial = this.casoInicial();
+      if (!inicial || !this.modoAlta()) return;
+      if (this.casoElegido()?.codigo === inicial.codigo) return;
+      this.casoElegido.set(inicial);
+      this.busquedaCaso.set(inicial.codigo);
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -1394,10 +1409,26 @@ export class CompromisoPanelComponent {
 
     try {
       if (this.modoAlta()) {
-        await firstValueFrom(
+        const respuesta = await firstValueFrom(
           this.http.post<unknown>(urlApi('/v1/commitments'), this.cuerpoAlta(criterios.valor)),
         );
         creado = true;
+        const idCreado = aDetalleCompromiso(respuesta).compromiso.id;
+        if (idCreado) {
+          for (const hito of this.hitosNuevos()) {
+            try {
+              await firstValueFrom(
+                this.http.post<unknown>(
+                  urlApi(`/v1/commitments/${encodeURIComponent(idCreado)}/hitos`),
+                  this.cuerpoHito(hito),
+                ),
+              );
+            } catch {
+              // El compromiso ya existe: se cierra el alta y el hito fallido
+              // puede añadirse desde la ficha del compromiso.
+            }
+          }
+        }
       } else {
         const id = this.cabecera().id;
         const estadoActual = estadoCuatroDe(this.cabecera());
@@ -1521,9 +1552,32 @@ export class CompromisoPanelComponent {
     return cambios;
   }
 
+  private cuerpoHito(form: FormularioHito): Record<string, unknown> {
+    const cuerpo: Record<string, unknown> = {
+      descripcion: form.descripcion.trim(),
+      estado: form.estado,
+    };
+    if (form.fecha.trim()) cuerpo['fecha'] = form.fecha.trim();
+    if (form.fechaReal.trim()) cuerpo['fechaReal'] = form.fechaReal.trim();
+    if (form.responsableTexto.trim()) {
+      cuerpo['responsableTexto'] = form.responsableTexto.trim();
+    }
+    return cuerpo;
+  }
+
+  private limpiarHitoNuevo(): void {
+    this.hitoNuevo.set({
+      descripcion: '',
+      fecha: '',
+      fechaReal: '',
+      estado: 'Pendiente',
+      responsableTexto: this.cabecera().unidad ?? '',
+    });
+  }
+
   async anadirHito(): Promise<void> {
     if (!this.puedeEscribirHitos()) {
-      this.hitosError.set('Sólo el sectorista OAIPCS puede registrar hitos.');
+      this.hitosError.set('No tiene permisos para registrar hitos.');
       return;
     }
 
@@ -1534,20 +1588,19 @@ export class CompromisoPanelComponent {
       return;
     }
 
+    // En el alta el compromiso aún no existe: el hito se guarda en memoria y
+    // se crea justo después de `POST /v1/commitments`.
+    if (this.modoAlta()) {
+      this.hitosNuevos.update((actuales) => [...actuales, { ...form, descripcion }]);
+      this.hitosError.set(null);
+      this.limpiarHitoNuevo();
+      return;
+    }
+
     const id = this.cabecera().id;
     if (!id) {
       this.hitosError.set('El compromiso no tiene identificador.');
       return;
-    }
-
-    const cuerpo: Record<string, unknown> = {
-      descripcion,
-      estado: form.estado,
-    };
-    if (form.fecha.trim()) cuerpo['fecha'] = form.fecha.trim();
-    if (form.fechaReal.trim()) cuerpo['fechaReal'] = form.fechaReal.trim();
-    if (form.responsableTexto.trim()) {
-      cuerpo['responsableTexto'] = form.responsableTexto.trim();
     }
 
     this.hitoGuardando.set(true);
@@ -1555,15 +1608,12 @@ export class CompromisoPanelComponent {
 
     try {
       await firstValueFrom(
-        this.http.post<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos`), cuerpo),
+        this.http.post<unknown>(
+          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos`),
+          this.cuerpoHito(form),
+        ),
       );
-      this.hitoNuevo.set({
-        descripcion: '',
-        fecha: '',
-        fechaReal: '',
-        estado: 'Pendiente',
-        responsableTexto: this.cabecera().unidad ?? '',
-      });
+      this.limpiarHitoNuevo();
       this.recurso.recargar();
       this.historialRecurso.recargar();
       this.actualizado.emit();
@@ -1572,6 +1622,10 @@ export class CompromisoPanelComponent {
     } finally {
       this.hitoGuardando.set(false);
     }
+  }
+
+  quitarHitoPendiente(indice: number): void {
+    this.hitosNuevos.update((actuales) => actuales.filter((_, i) => i !== indice));
   }
 
   async cambiarEstadoHito(hito: Hito, evento: Event): Promise<void> {
@@ -1583,7 +1637,7 @@ export class CompromisoPanelComponent {
 
     if (!this.puedeEscribirHitos()) {
       select.value = estadoActual;
-      this.hitosError.set('Sólo el sectorista OAIPCS puede cambiar el estado de un hito.');
+      this.hitosError.set('No tiene permisos para cambiar el estado de un hito.');
       return;
     }
 
@@ -1643,6 +1697,95 @@ export class CompromisoPanelComponent {
         this.http.patch<unknown>(
           urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
           { responsableTexto: nuevo || null },
+        ),
+      );
+      this.recurso.recargar();
+      this.historialRecurso.recargar();
+      this.actualizado.emit();
+    } catch (fallo) {
+      input.value = actual;
+      this.hitosError.set(this.mensajeDeError(fallo));
+    } finally {
+      this.hitoCambiando.set(null);
+    }
+  }
+
+  async cambiarDescripcionHito(hito: Hito, evento: Event): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const nuevo = input.value.trim();
+    const actual = (hito.descripcion ?? '').trim();
+
+    if (nuevo === actual) return;
+    if (!nuevo) {
+      input.value = actual;
+      this.hitosError.set('La descripción del hito es obligatoria.');
+      return;
+    }
+    if (!this.puedeModificar()) {
+      input.value = actual;
+      this.hitosError.set('No tiene permisos para modificar este compromiso.');
+      return;
+    }
+
+    const id = this.cabecera().id;
+    if (!id) {
+      input.value = actual;
+      this.hitosError.set('El compromiso no tiene identificador.');
+      return;
+    }
+
+    this.hitoCambiando.set(hito.id);
+    this.hitosError.set(null);
+
+    try {
+      await firstValueFrom(
+        this.http.patch<unknown>(
+          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
+          { descripcion: nuevo },
+        ),
+      );
+      this.recurso.recargar();
+      this.historialRecurso.recargar();
+      this.actualizado.emit();
+    } catch (fallo) {
+      input.value = actual;
+      this.hitosError.set(this.mensajeDeError(fallo));
+    } finally {
+      this.hitoCambiando.set(null);
+    }
+  }
+
+  async cambiarFechaHito(
+    hito: Hito,
+    campo: 'fecha' | 'fechaReal',
+    evento: Event,
+  ): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const nuevo = input.value.trim();
+    const actual = (campo === 'fecha' ? hito.fecha : hito.fechaReal) ?? '';
+
+    if (nuevo === actual) return;
+    if (!this.puedeModificar()) {
+      input.value = actual;
+      this.hitosError.set('No tiene permisos para modificar este compromiso.');
+      return;
+    }
+
+    const id = this.cabecera().id;
+    if (!id) {
+      input.value = actual;
+      this.hitosError.set('El compromiso no tiene identificador.');
+      return;
+    }
+
+    this.hitoCambiando.set(hito.id);
+    this.hitosError.set(null);
+
+    try {
+      await firstValueFrom(
+        this.http.patch<unknown>(
+          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
+          { [campo]: nuevo || null },
         ),
       );
       this.recurso.recargar();

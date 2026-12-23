@@ -288,10 +288,6 @@
                 <dt>Demanda que atiende</dt>
                 <dd>{{ etiquetaDemanda(cabecera()) }}</dd>
               </div>
-              <div>
-                <dt>Brecha de género</dt>
-                <dd>{{ cabecera().atiendeGenero ? 'Sí' : 'No' }}</dd>
-              </div>
             </dl>
           </div>
 
@@ -695,18 +691,6 @@
             </div>
 
             <div class="form-field form-campo">
-              <span class="form-label">Brecha de género</span>
-              <label class="panel-check">
-                <input
-                  type="checkbox"
-                  [checked]="formulario().atiendeGenero"
-                  (change)="actualizarBooleano('atiendeGenero', $event)"
-                />
-                Atiende brecha de género
-              </label>
-            </div>
-
-            <div class="form-field form-campo">
               <label class="form-label" for="comp-evidencia">Medios de verificación</label>
               <input
                 id="comp-evidencia"
@@ -717,6 +701,63 @@
               />
             </div>
           </div>
+        </section>
+      }
+
+      @if (modoAlta()) {
+        <section class="detail-section" aria-labelledby="hitos-compromiso">
+          <div class="detail-section-title">
+            <div>
+              <h3 id="hitos-compromiso">Hitos</h3>
+              <p>Se registrarán al guardar el compromiso.</p>
+            </div>
+          </div>
+
+          @if (hitosNuevos().length === 0) {
+            <p class="form-hint">Sin hitos agregados.</p>
+          } @else {
+            <ul class="hitos-lista">
+              @for (hito of hitosNuevos(); track $index) {
+                <li class="hito-fila">
+                  <div class="hito-campo hito-texto">
+                    <span class="hito-campo-etiqueta">Texto</span>
+                    <strong>{{ hito.descripcion }}</strong>
+                  </div>
+                  <div class="hito-campo hito-fecha">
+                    <span class="hito-campo-etiqueta">Fecha planificada</span>
+                    <span>{{ fechaLarga(hito.fecha) }}</span>
+                  </div>
+                  <div class="hito-campo hito-fecha">
+                    <span class="hito-campo-etiqueta">Fecha real</span>
+                    <span>{{ fechaLarga(hito.fechaReal) }}</span>
+                  </div>
+                  <div class="hito-campo hito-area">
+                    <span class="hito-campo-etiqueta">Área encargada</span>
+                    <span>{{ hito.responsableTexto || '—' }}</span>
+                  </div>
+                  <div class="hito-campo hito-estado">
+                    <span class="hito-campo-etiqueta">Estado</span>
+                    <span>{{ hito.estado }}</span>
+                  </div>
+                  <div class="hito-campo hito-adjuntos">
+                    <button
+                      type="button"
+                      class="panel-hito-toggle"
+                      (click)="quitarHitoPendiente($index)"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (puedeEscribirHitos()) {
+            <ng-container [ngTemplateOutlet]="formHito" />
+          } @else if (hitosError(); as errorHito) {
+            <p class="form-error" role="alert">{{ errorHito }}</p>
+          }
         </section>
       }
 
@@ -754,9 +795,22 @@
                 <li class="hito-fila">
                   <div class="hito-campo hito-texto">
                     <span class="hito-campo-etiqueta">Texto</span>
-                    <strong [attr.title]="etiquetaActual">{{
-                      hito.descripcion || etiquetaActual
-                    }}</strong>
+                    @if (puedeModificar()) {
+                      <input
+                        class="form-input hito-descripcion-input"
+                        type="text"
+                        maxlength="500"
+                        autocomplete="off"
+                        [attr.aria-label]="'Descripción del hito ' + etiquetaActual"
+                        [value]="hito.descripcion || ''"
+                        [disabled]="hitoCambiando() === hito.id"
+                        (change)="cambiarDescripcionHito(hito, $event)"
+                      />
+                    } @else {
+                      <strong [attr.title]="etiquetaActual">{{
+                        hito.descripcion || etiquetaActual
+                      }}</strong>
+                    }
                   </div>
                   <div class="hito-campo hito-area">
                     <span class="hito-campo-etiqueta">Área encargada</span>
@@ -790,8 +844,38 @@
                     </select>
                   </div>
                   <div class="hito-campo hito-fecha">
+                    <span class="hito-campo-etiqueta">Fecha planificada</span>
+                    @if (puedeModificar()) {
+                      <input
+                        class="form-input hito-fecha-input"
+                        type="date"
+                        [attr.aria-label]="'Fecha planificada del hito ' + etiquetaActual"
+                        [value]="hito.fecha || ''"
+                        [disabled]="hitoCambiando() === hito.id"
+                        (change)="cambiarFechaHito(hito, 'fecha', $event)"
+                      />
+                    } @else {
+                      <span>{{ fechaLarga(hito.fecha) }}</span>
+                    }
+                  </div>
+                  <div class="hito-campo hito-fecha">
+                    <span class="hito-campo-etiqueta">Fecha real</span>
+                    @if (puedeModificar()) {
+                      <input
+                        class="form-input hito-fecha-input"
+                        type="date"
+                        [attr.aria-label]="'Fecha real del hito ' + etiquetaActual"
+                        [value]="hito.fechaReal || ''"
+                        [disabled]="hitoCambiando() === hito.id"
+                        (change)="cambiarFechaHito(hito, 'fechaReal', $event)"
+                      />
+                    } @else {
+                      <span>{{ fechaLarga(hito.fechaReal) }}</span>
+                    }
+                  </div>
+                  <div class="hito-campo hito-fecha">
                     <span class="hito-campo-etiqueta">Actualizado</span>
-                    <time>{{ fechaLarga(hito.actualizadoEn ?? hito.fechaReal ?? hito.fecha) }}</time>
+                    <time>{{ fechaLarga(hito.actualizadoEn) }}</time>
                   </div>
                   <div class="hito-campo hito-usuario">
                     <span class="hito-campo-etiqueta">Usuario</span>
@@ -823,79 +907,7 @@
           }
 
           @if (puedeEscribirHitos()) {
-            <div class="panel-hito-form">
-              <h4>Nuevo hito</h4>
-              <div class="form-field">
-                <label class="form-label" for="hito-descripcion">Descripción</label>
-                <textarea
-                  id="hito-descripcion"
-                  class="form-textarea"
-                  rows="2"
-                  [value]="hitoNuevo().descripcion"
-                  (input)="actualizarHito('descripcion', $event)"
-                ></textarea>
-              </div>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label class="form-label" for="hito-fecha"> Fecha planificada </label>
-                  <input
-                    id="hito-fecha"
-                    class="form-input"
-                    type="date"
-                    [value]="hitoNuevo().fecha"
-                    (input)="actualizarHito('fecha', $event)"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-fecha-real">Fecha real</label>
-                  <input
-                    id="hito-fecha-real"
-                    class="form-input"
-                    type="date"
-                    [value]="hitoNuevo().fechaReal"
-                    (input)="actualizarHito('fechaReal', $event)"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-responsable">Área encargada</label>
-                  <input
-                    id="hito-responsable"
-                    class="form-input"
-                    maxlength="200"
-                    [value]="hitoNuevo().responsableTexto"
-                    (input)="actualizarHito('responsableTexto', $event)"
-                    [placeholder]="cabecera().unidad || 'Área encargada'"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-estado">Estado</label>
-                  <select
-                    id="hito-estado"
-                    class="form-select"
-                    (change)="actualizarEstadoHitoNuevo($event)"
-                  >
-                    @for (estado of estadosHitoCuatro; track estado) {
-                      <option [value]="estado" [selected]="estado === hitoNuevo().estado">
-                        {{ estado }}
-                      </option>
-                    }
-                  </select>
-                </div>
-              </div>
-
-              @if (hitosError(); as errorHito) {
-                <p class="form-error" role="alert">{{ errorHito }}</p>
-              }
-
-              <button
-                type="button"
-                class="button-secondary"
-                [disabled]="hitoGuardando()"
-                (click)="anadirHito()"
-              >
-                {{ hitoGuardando() ? 'Agregando…' : 'Agregar hito' }}
-              </button>
-            </div>
+            <ng-container [ngTemplateOutlet]="formHito" />
           } @else if (hitosError(); as errorHito) {
             <p class="form-error" role="alert">{{ errorHito }}</p>
           }
@@ -1129,5 +1141,81 @@
         }
       </footer>
     }
+
+    <ng-template #formHito>
+      <div class="panel-hito-form">
+        <h4>Nuevo hito</h4>
+        <div class="form-field">
+          <label class="form-label" for="hito-descripcion">Descripción</label>
+          <textarea
+            id="hito-descripcion"
+            class="form-textarea"
+            rows="2"
+            [value]="hitoNuevo().descripcion"
+            (input)="actualizarHito('descripcion', $event)"
+          ></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="hito-fecha"> Fecha planificada </label>
+            <input
+              id="hito-fecha"
+              class="form-input"
+              type="date"
+              [value]="hitoNuevo().fecha"
+              (input)="actualizarHito('fecha', $event)"
+            />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="hito-fecha-real">Fecha real</label>
+            <input
+              id="hito-fecha-real"
+              class="form-input"
+              type="date"
+              [value]="hitoNuevo().fechaReal"
+              (input)="actualizarHito('fechaReal', $event)"
+            />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="hito-responsable">Área encargada</label>
+            <input
+              id="hito-responsable"
+              class="form-input"
+              maxlength="200"
+              [value]="hitoNuevo().responsableTexto"
+              (input)="actualizarHito('responsableTexto', $event)"
+              [placeholder]="cabecera().unidad || 'Área encargada'"
+            />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="hito-estado">Estado</label>
+            <select
+              id="hito-estado"
+              class="form-select"
+              (change)="actualizarEstadoHitoNuevo($event)"
+            >
+              @for (estado of estadosHitoCuatro; track estado) {
+                <option [value]="estado" [selected]="estado === hitoNuevo().estado">
+                  {{ estado }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (hitosError(); as errorHito) {
+          <p class="form-error" role="alert">{{ errorHito }}</p>
+        }
+
+        <button
+          type="button"
+          class="button-secondary"
+          [disabled]="hitoGuardando()"
+          (click)="anadirHito()"
+        >
+          {{ hitoGuardando() ? 'Agregando…' : 'Agregar hito' }}
+        </button>
+      </div>
+    </ng-template>
   </aside>
 </div>

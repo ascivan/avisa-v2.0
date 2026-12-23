@@ -62,10 +62,10 @@ describe('puedeEliminar', () => {
 });
 
 describe('permisos de Compromisos', () => {
-  it('sólo el sectorista escribe el estado de los hitos', () => {
+  it('quien puede editar compromisos escribe los hitos', () => {
     expect(servicioCon(ROL.sectorista).puedeEscribirHitos()).toBe(true);
-    expect(servicioCon(ROL.administrador).puedeEscribirHitos()).toBe(false);
-    expect(servicioCon(ROL.direccionOaipcs).puedeEscribirHitos()).toBe(false);
+    expect(servicioCon(ROL.administrador).puedeEscribirHitos()).toBe(true);
+    expect(servicioCon(ROL.direccionOaipcs).puedeEscribirHitos()).toBe(true);
     expect(servicioCon(ROL.altaDireccion).puedeEscribirHitos()).toBe(false);
   });
 

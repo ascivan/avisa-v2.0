@@ -67,6 +67,10 @@ export async function GET(request: Request) {
     if (leerBooleano(params.get("soloCasos"))) {
       filtros.soloCasos = true;
     }
+    const vencimientoDesde = params.get("vencimiento_desde")?.trim();
+    const vencimientoHasta = params.get("vencimiento_hasta")?.trim();
+    if (vencimientoDesde) filtros.vencimientoDesde = vencimientoDesde;
+    if (vencimientoHasta) filtros.vencimientoHasta = vencimientoHasta;
 
     const estadisticas = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

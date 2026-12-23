@@ -36,7 +36,7 @@ const COMMITMENT_COLUMNS = `
   ec.categoria as estado_categoria,
   ec.es_terminal as terminal,
   to_char(cmp.fecha_inicio, 'YYYY-MM-DD') as fecha_inicio,
-  null::text as fecha_vencimiento,
+  to_char(cmp.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
   uo.siglas as unidad,
   -- Institución dueña del área responsable: la unidad orgánica pertenece a una
   -- entidad (tenant), así que el compromiso hereda siglas y nombre de ella.
@@ -108,10 +108,17 @@ const COMMITMENT_FROM = `
  * Vive en el WHERE y en el ORDER BY del rango de fechas, nunca se concatena
  * un valor: los límites van como parámetros `$n`.
  */
-// El modelo de seguimiento no guarda plazo por hito: el vencimiento es el
-// estado `Vencido`. Se conserva la constante para no romper los filtros de
-// calendario, que quedan sin fechas.
-const VENCIMIENTO_EFECTIVO = "null::date";
+const VENCIMIENTO_EFECTIVO = `coalesce(
+    cmp.fecha_vencimiento,
+    (
+      select min(h.fecha_vencimiento)
+        from core.hitos_compromiso h
+        left join core.cat_estados_hito eh on eh.id = h.estado_id
+       where h.compromiso_id = cmp.id
+         and h.fecha_vencimiento is not null
+         and coalesce(eh.es_terminal, false) = false
+    )
+  )`;
 
 const HITOS_LIST_JSON = `
   coalesce((
@@ -119,18 +126,18 @@ const HITOS_LIST_JSON = `
              'id', h.id,
              'codigo', h.codigo_hito,
              'descripcion', h.descripcion_hito,
-             'fecha', null::text,
-             'fechaReal', null::text,
+             'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD'),
+             'fechaReal', to_char(h.fecha_real, 'YYYY-MM-DD'),
              'estado', replace(eh.codigo, '_', ' '),
              'terminal', eh.es_terminal,
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
-             'fechaTexto', null::text,
-             'fechaRealTexto', null::text,
+             'fechaTexto', h.fecha_vencimiento_texto,
+             'fechaRealTexto', h.fecha_real_texto,
              'actualizadoEn', h.actualizado_en,
              'actualizadoPor', h.actualizado_por,
              'actualizadoPorNombre', hu.nombre
-           ) order by h.codigo_hito)
+           ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
       left join core.usuarios hu on hu.id = h.actualizado_por
@@ -144,8 +151,8 @@ const HITOS_DETAIL_JSON = `
              'id', h.id,
              'codigo', h.codigo_hito,
              'descripcion', h.descripcion_hito,
-             'fecha', null::text,
-             'fechaReal', null::text,
+             'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD'),
+             'fechaReal', to_char(h.fecha_real, 'YYYY-MM-DD'),
              'estado', replace(eh.codigo, '_', ' '),
              'terminal', eh.es_terminal,
              'validacion', null::text,
@@ -153,12 +160,12 @@ const HITOS_DETAIL_JSON = `
              'linkEvidencia', null::text,
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
-             'fechaTexto', null::text,
-             'fechaRealTexto', null::text,
+             'fechaTexto', h.fecha_vencimiento_texto,
+             'fechaRealTexto', h.fecha_real_texto,
              'actualizadoEn', h.actualizado_en,
              'actualizadoPor', h.actualizado_por,
              'actualizadoPorNombre', hu.nombre
-           ) order by h.codigo_hito)
+           ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
       left join core.usuarios hu on hu.id = h.actualizado_por
@@ -410,12 +417,14 @@ type CommitmentRow = Record<string, any>;
 function mapItem(row: CommitmentRow): CommitmentListItem {
   const hitos = (row.hitos ?? []) as CommitmentHito[];
   const proximoHito = pickProximoHito(hitos);
+  const today = row.today as string;
   const fechaVencimiento = (row.fecha_vencimiento as string | null) ?? null;
-  // El modelo de seguimiento no guarda plazo: el vencimiento es el estado
-  // `Vencido` del compromiso o de alguno de sus hitos.
+  // coalesce(fecha_vencimiento, fecha del próximo hito no terminal)
   const fechaVencimientoEfectiva =
     fechaVencimiento ?? proximoHito?.fecha ?? null;
+  // Vencido por fecha (comparación lexicográfica de YYYY-MM-DD) o por estado.
   const vencido =
+    (fechaVencimientoEfectiva ? fechaVencimientoEfectiva < today : false) ||
     String(row.estado ?? "").toLowerCase().includes("vencid") ||
     hitos.some((hito) => String(hito.estado ?? "").toLowerCase().includes("vencid"));
 
@@ -1340,18 +1349,19 @@ export async function createCommitment(
 
   const fechaInicio = optionalDate(input, "fechaInicio");
   if (fechaInicio === null) invalid();
+  const fechaVencimiento = optionalDate(input, "fechaVencimiento");
 
   const sql = `
     insert into core.compromisos
       (codigo_compromiso, caso_id, documento_origen_id, unidad_responsable_id,
-       alcance_id, tematica_id, fecha_inicio,
+       alcance_id, tematica_id, fecha_inicio, fecha_vencimiento,
        accion_compromiso, tipo_compromiso, nivel_gobierno, estado_id,
        evidencia_cumplimiento_uri, atiende_brecha_genero, criterios_smart,
        origen_dato, clasificacion_alcance, formal_verbal, asumido_ministro,
        demanda_id, punto_focal_usuario_id, punto_focal_texto)
-    values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date),
-            $8, $9, $10, $11, $12, $13, $14::jsonb, 'MANUAL',
-            $15, $16, $17, $18, $19, $20)
+    values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
+            $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
+            $16, $17, $18, $19, $20, $21)
     returning *
   `;
 
@@ -1371,6 +1381,7 @@ export async function createCommitment(
       alcanceId,
       tematicaId,
       fechaInicio ?? null,
+      fechaVencimiento ?? null,
       accion,
       tipo,
       nivelGobierno,
@@ -1428,6 +1439,11 @@ export async function updateCommitment(
   const fechaInicio = optionalDate(input, "fechaInicio");
   if (fechaInicio === null) invalid();
   if (fechaInicio !== undefined) add("fecha_inicio", fechaInicio, "::date");
+
+  const fechaVencimiento = optionalDate(input, "fechaVencimiento");
+  if (fechaVencimiento !== undefined) {
+    add("fecha_vencimiento", fechaVencimiento, "::date");
+  }
 
   const tipo = optionalText(input, "tipo");
   if (tipo === null) invalid();
@@ -1642,8 +1658,8 @@ const HITO_DETAIL_SELECT = `
   select h.id,
          h.codigo_hito as codigo,
          h.descripcion_hito as descripcion,
-         null::text as fecha,
-         null::text as fecha_real,
+         to_char(h.fecha_vencimiento, 'YYYY-MM-DD') as fecha,
+         to_char(h.fecha_real, 'YYYY-MM-DD') as fecha_real,
          replace(eh.codigo, '_', ' ') as estado,
          eh.es_terminal as terminal,
          null::text as validacion,
@@ -1651,8 +1667,8 @@ const HITO_DETAIL_SELECT = `
          null::text as link_evidencia,
          h.responsable_texto as responsable_texto,
          h.responsable_usuario_id as responsable_usuario_id,
-         null::text as fecha_vencimiento_texto,
-         null::text as fecha_real_texto,
+         h.fecha_vencimiento_texto as fecha_vencimiento_texto,
+         h.fecha_real_texto as fecha_real_texto,
          h.actualizado_en as actualizado_en,
          h.actualizado_por as actualizado_por,
          hu.nombre as actualizado_por_nombre
@@ -1734,14 +1750,6 @@ export async function createHito(
   commitmentRef: string,
   body: unknown,
 ): Promise<CommitmentHitoDetail> {
-  if (ctx.rolCodigo !== "sectorista") {
-    throw new ApiError(
-      403,
-      "Sólo el sectorista OAIPCS puede registrar hitos.",
-      "SIN_PERMISO",
-    );
-  }
-
   // El código del hito se deriva del compromiso (Anexo 12/14):
   // <codigo_compromiso>_H001.
   const compromiso = await resolveCommitmentTarget(client, commitmentRef);
@@ -1749,10 +1757,14 @@ export async function createHito(
   const input = asObject(body);
 
   const descripcion = requiredText(input, "descripcion");
+  const fecha = optionalDate(input, "fecha");
   const estadoCodigo = optionalText(input, "estado");
   const estadoFinal = estadoCodigo ?? "Pendiente";
   const estadoId = await resolveEstadoHito(client, estadoFinal);
   const responsableTexto = optionalText(input, "responsableTexto");
+  const fechaTexto = optionalText(input, "fechaTexto");
+  const fechaReal = optionalDate(input, "fechaReal");
+  const fechaRealTexto = optionalText(input, "fechaRealTexto");
 
   const inserted = await retryUnique(client, async () => {
     const codigo = await nextSequentialCode(
@@ -1764,16 +1776,23 @@ export async function createHito(
     );
     const result = await client.query(
       `insert into core.hitos_compromiso
-         (compromiso_id, codigo_hito, descripcion_hito, estado_id, origen_dato,
-          responsable_texto, actualizado_en, actualizado_por)
-       values ($1, $2, $3, $4, 'MANUAL', $5, now(), $6::uuid)
+         (compromiso_id, codigo_hito, descripcion_hito, fecha_vencimiento,
+          fecha_real, estado_id, origen_dato, responsable_texto,
+          fecha_vencimiento_texto, fecha_real_texto, actualizado_en,
+          actualizado_por)
+       values ($1, $2, $3, $4::date, $5::date, $6, 'MANUAL', $7, $8, $9,
+               now(), $10::uuid)
        returning *`,
       [
         compromisoId,
         codigo,
         descripcion,
+        fecha ?? null,
+        fechaReal ?? null,
         estadoId,
         responsableTexto ?? null,
+        fechaTexto ?? null,
+        fechaRealTexto ?? null,
         ctx.usuarioId || null,
       ],
     );
@@ -1829,18 +1848,17 @@ export async function updateHito(
   if (descripcion === null) invalid();
   if (descripcion !== undefined) add("descripcion_hito", descripcion);
 
+  const fecha = optionalDate(input, "fecha");
+  if (fecha !== undefined) add("fecha_vencimiento", fecha, "::date");
+
   const estadoCodigo = optionalText(input, "estado");
   if (estadoCodigo === null) invalid();
   if (estadoCodigo !== undefined) {
-    if (ctx.rolCodigo !== "sectorista") {
-      throw new ApiError(
-        403,
-        "Sólo el sectorista OAIPCS puede cambiar el estado de un hito.",
-        "SIN_PERMISO",
-      );
-    }
     add("estado_id", await resolveEstadoHito(client, estadoCodigo));
   }
+
+  const fechaReal = optionalDate(input, "fechaReal");
+  if (fechaReal !== undefined) add("fecha_real", fechaReal, "::date");
 
   const responsableTexto = optionalText(input, "responsableTexto");
   if (responsableTexto !== undefined) {
@@ -1850,6 +1868,12 @@ export async function updateHito(
     // retira la resolución a usuario.
     if (responsableTexto !== null) add("responsable_usuario_id", null);
   }
+
+  const fechaTexto = optionalText(input, "fechaTexto");
+  if (fechaTexto !== undefined) add("fecha_vencimiento_texto", fechaTexto);
+
+  const fechaRealTexto = optionalText(input, "fechaRealTexto");
+  if (fechaRealTexto !== undefined) add("fecha_real_texto", fechaRealTexto);
 
   if (sets.length === 0) invalid();
 
@@ -1969,15 +1993,29 @@ export async function getCommitmentsSummary(
          from core.hitos_compromiso h
          join core.compromisos c on c.id = h.compromiso_id
         where h.anulado_en is null and c.anulado_en is null) as hitos,
-      0::int as hitos_con_fecha,
+      (select count(*)::int
+         from core.hitos_compromiso h
+         join core.compromisos c on c.id = h.compromiso_id
+        where h.anulado_en is null and c.anulado_en is null
+          and h.fecha_vencimiento is not null) as hitos_con_fecha,
       (select count(*)::int
          from core.hitos_compromiso h
          join core.compromisos c on c.id = h.compromiso_id
          join core.cat_estados_hito e on e.id = h.estado_id
         where h.anulado_en is null and c.anulado_en is null
           and e.codigo = 'Cumplido') as hitos_cumplidos,
-      0::int as hitos_cumplidos_con_fecha,
-      0::int as compromisos_con_plazo
+      (select count(*)::int
+         from core.hitos_compromiso h
+         join core.compromisos c on c.id = h.compromiso_id
+         join core.cat_estados_hito e on e.id = h.estado_id
+        where h.anulado_en is null and c.anulado_en is null
+          and e.codigo = 'Cumplido'
+          and h.fecha_vencimiento is not null) as hitos_cumplidos_con_fecha,
+      (select count(distinct h.compromiso_id)::int
+         from core.hitos_compromiso h
+         join core.compromisos c on c.id = h.compromiso_id
+        where h.anulado_en is null and c.anulado_en is null
+          and h.fecha_vencimiento is not null) as compromisos_con_plazo
   `);
 
   const row = result.rows[0];
@@ -2219,7 +2257,25 @@ export async function getCommitmentsEstadisticas(
   if (filtros.excluirTerminales) {
     where.push("coalesce(ec.es_terminal, false) = false");
   }
-
+  const desde = filtros.vencimientoDesde?.trim();
+  const hasta = filtros.vencimientoHasta?.trim();
+  const vencimiento = `coalesce(
+    c.fecha_vencimiento,
+    (
+      select min(h.fecha_vencimiento)
+        from core.hitos_compromiso h
+        left join core.cat_estados_hito eh on eh.id = h.estado_id
+       where h.compromiso_id = c.id
+         and h.fecha_vencimiento is not null
+         and coalesce(eh.es_terminal, false) = false
+    )
+  )`;
+  if (desde && isIsoDate(desde)) {
+    where.push(`${vencimiento} >= ${bind(desde)}::date`);
+  }
+  if (hasta && isIsoDate(hasta)) {
+    where.push(`${vencimiento} <= ${bind(hasta)}::date`);
+  }
 
   const result = await client.query<CommitmentsEstadisticasRow>(
     `
@@ -2236,12 +2292,20 @@ export async function getCommitmentsEstadisticas(
         exists (
           select 1
             from core.hitos_compromiso h
-            join core.cat_estados_hito eh on eh.id = h.estado_id
+            left join core.cat_estados_hito eh on eh.id = h.estado_id
            where h.compromiso_id = c.id
              and h.anulado_en is null
-             and core.normalizar_ref(eh.codigo) = core.normalizar_ref('Vencido')
+             and h.fecha_vencimiento is not null
+             and h.fecha_vencimiento < current_date
+             and coalesce(eh.codigo, '') <> 'Cumplido'
         ) as vencido,
-        false as con_plazo
+        exists (
+          select 1
+            from core.hitos_compromiso h
+           where h.compromiso_id = c.id
+             and h.anulado_en is null
+             and h.fecha_vencimiento is not null
+        ) as con_plazo
       from core.compromisos c
       join core.cat_estados_compromiso ec on ec.id = c.estado_id
       left join core.casos cs on cs.id = c.caso_id
@@ -2537,8 +2601,8 @@ export async function getCommitmentHistorial(
       `select h.id,
               h.codigo_hito as codigo,
               h.descripcion_hito as descripcion,
-              null::text as fecha,
-              null::text as fecha_real,
+              to_char(h.fecha_vencimiento, 'YYYY-MM-DD') as fecha,
+              to_char(h.fecha_real, 'YYYY-MM-DD') as fecha_real,
               replace(eh.codigo, '_', ' ') as estado,
               eh.es_terminal as terminal,
               h.responsable_texto as responsable_texto,
@@ -2553,7 +2617,7 @@ export async function getCommitmentHistorial(
          left join core.cat_estados_hito eh on eh.id = h.estado_id
         where h.compromiso_id = $1::uuid
           and h.anulado_en is null
-        order by h.codigo_hito`,
+        order by h.fecha_vencimiento asc nulls last, h.codigo_hito`,
       [compromiso.id],
     ),
 

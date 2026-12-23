@@ -145,10 +145,10 @@ export class CapacidadesService {
   readonly puedeEliminar = computed(() => this.roles().some((rol) => ANULAN.has(rol)));
 
   /**
-   * Sólo el sectorista OAIPCS escribe el estado de los hitos. El administrador
-   * administra catálogos maestros y no edita estados de hitos.
+   * Los hitos los escribe quien puede editar compromisos. La RLS de
+   * `core.hitos_compromiso` sigue siendo la última barrera.
    */
-  readonly puedeEscribirHitos = computed(() => this.roles().includes(ROL.sectorista));
+  readonly puedeEscribirHitos = computed(() => this.puedeEditar());
 
   /**
    * El área técnica (punto focal) puede adjuntar archivos al compromiso sin

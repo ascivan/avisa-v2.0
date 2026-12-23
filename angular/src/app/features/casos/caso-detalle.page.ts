@@ -54,6 +54,7 @@ import {
   type FormalVerbal,
   type HitoCasoConResponsable,
 } from '../compromisos/compromiso.mapeo';
+import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
 import {
   claseVigencia,
   fechaTexto as fechaTextoMesa,
@@ -669,6 +670,7 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
     VincularActorComponent,
     BotonAccionComponent,
     ExtraccionIaComponent,
+    CompromisoPanelComponent,
   ],
   templateUrl: './caso-detalle.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -2871,6 +2873,23 @@ export class CasoDetallePage {
 
   /** Extracción asistida con IA: modelo visual de referencia. */
   readonly panelExtraccionAbierto = signal(false);
+
+  /** Alta de compromiso desde la ficha del caso. */
+  readonly panelCompromisoAbierto = signal(false);
+
+  abrirAltaCompromiso(): void {
+    if (!this.puedeModificar()) return;
+    this.panelCompromisoAbierto.set(true);
+  }
+
+  cerrarAltaCompromiso(): void {
+    this.panelCompromisoAbierto.set(false);
+  }
+
+  alCrearCompromiso(): void {
+    this.panelCompromisoAbierto.set(false);
+    this.recurso.recargar();
+  }
 
   abrirExtraccion(): void {
     if ((this.ficha()?.documentos.length ?? 0) === 0) return;

@@ -357,6 +357,12 @@ function isoAyer(): string {
     .resumen-barra i.vencidos {
       background: var(--red);
     }
+    .resumen-barra i.cumplidos {
+      background: var(--green);
+    }
+    .resumen-barra i.desestimados {
+      background: var(--muted);
+    }
     .aviso-ok {
       margin: 0;
       color: var(--green);
@@ -372,6 +378,7 @@ function isoAyer(): string {
       display: block;
       max-width: 320px;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-compromiso .compromiso-codigo {
       display: block;
@@ -430,6 +437,7 @@ function isoAyer(): string {
     .celda-vencimiento {
       display: block;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-vencimiento small {
       display: block;
@@ -469,6 +477,7 @@ function isoAyer(): string {
       display: block;
       max-width: 220px;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-mesa small {
       display: block;
@@ -486,6 +495,7 @@ function isoAyer(): string {
       gap: 4px;
       min-width: 150px;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .estado-cuatro-texto {
       color: var(--ink-2);
@@ -517,6 +527,7 @@ function isoAyer(): string {
       flex-direction: column;
       gap: 2px;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-area small {
       color: var(--muted);
@@ -546,10 +557,12 @@ function isoAyer(): string {
     .anexo-observaciones {
       display: block;
       min-width: 220px;
+      max-width: 320px;
       color: var(--muted);
       font-size: 12px;
       line-height: 1.4;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     /* La papelera la nombra el código, no una acción: conserva su ancho menor. */
@@ -878,42 +891,46 @@ export class CompromisosPage {
 
   /** Columnas de la matriz del Anexo 14, en el orden del mockup. */
   readonly columnasAnexo14: readonly ColumnaTabla[] = [
-    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
-    { clave: 'unidad', titulo: 'Responsable', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
+    { clave: 'unidad', titulo: 'Responsable', ancho: '150px', ordenable: true },
     {
       clave: 'fechaInicio',
       titulo: 'Fecha de inicio',
+      ancho: '110px',
       formato: (valor) => this.fechaTexto(valor as string | null),
     },
     {
       clave: 'plazo',
       titulo: 'Plazo',
+      ancho: '150px',
       ordenable: true,
       acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
       formato: (valor) => this.fechaTexto(valor as string | null),
     },
-    { clave: 'estado', titulo: 'Estado de cumplimiento', ordenable: true },
+    { clave: 'estado', titulo: 'Estado de cumplimiento', ancho: '150px', ordenable: true },
     {
       clave: 'avance',
       titulo: 'Avance',
+      ancho: '110px',
       acceso: (fila) => this.avanceTexto(fila as Compromiso),
     },
-    { clave: 'observaciones', titulo: 'Observaciones' },
+    { clave: 'observaciones', titulo: 'Observaciones', ancho: '260px' },
   ];
 
   /** Columnas de la papelera: mismo orden que el listado de anulados. */
   readonly columnasPapelera: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ordenable: true },
-    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
-    { clave: 'caso', titulo: 'Caso', ordenable: true },
+    { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
+    { clave: 'caso', titulo: 'Caso', ancho: '150px', ordenable: true },
     {
       clave: 'anulado',
       titulo: 'Fecha de anulación',
+      ancho: '150px',
       ordenable: true,
       acceso: (fila) => (fila as Compromiso).anuladoEn,
       formato: (valor) => this.fechaHoraTexto(valor as string | null),
     },
-    { clave: 'accion', titulo: 'Acción' },
+    { clave: 'accion', titulo: 'Acción', ancho: '72px' },
   ];
 
   /**
@@ -926,13 +943,13 @@ export class CompromisosPage {
    * derivado de cumplimiento.
    */
   readonly columnasListado: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ordenable: true },
-    { clave: 'region', titulo: 'Región', ordenable: true },
-    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
-    { clave: 'tipo', titulo: 'Tipo de compromiso', ordenable: true },
-    { clave: 'estadoCuatro', titulo: 'Estado', ordenable: true },
-    { clave: 'area', titulo: 'Área responsable', ordenable: true },
-    { clave: 'compartir', titulo: 'Compartir' },
+    { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
+    { clave: 'region', titulo: 'Región', ancho: '120px', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
+    { clave: 'tipo', titulo: 'Tipo de compromiso', ancho: '140px', ordenable: true },
+    { clave: 'estadoCuatro', titulo: 'Estado', ancho: '150px', ordenable: true },
+    { clave: 'area', titulo: 'Área responsable', ancho: '150px', ordenable: true },
+    { clave: 'compartir', titulo: 'Compartir', ancho: '72px' },
   ];
 
 
@@ -1067,9 +1084,10 @@ export class CompromisosPage {
   });
 
   /**
-   * Franja de resumen: Establecidos y desglose de Vigentes (pendientes y
-   * vencidos). Usa el mismo sobre agregado que la vista de Indicadores y
-   * respeta los filtros activos.
+   * Franja de resumen: Vigentes (pendientes y vencidos), No vigentes
+   * (cumplidos y desestimados) y Establecidos (vigentes + no vigentes). Usa el
+   * mismo sobre agregado que la vista de Indicadores y respeta los filtros
+   * activos.
    */
   private readonly resumenRecurso = consulta<EstadisticasCompromisos>({
     fuente: () => {
@@ -1092,6 +1110,33 @@ export class CompromisosPage {
       vencidos,
       porcentajePendientes: total ? Math.round((pendientes / total) * 100) : 0,
       porcentajeVencidos: total ? Math.round((vencidos / total) * 100) : 0,
+    };
+  });
+
+  /** No vigentes = cerrados: Cumplidos + Desestimados. */
+  readonly resumenNoVigentes = computed(() => {
+    const datos = this.resumen();
+    const cumplidos = datos?.cumplidos ?? 0;
+    const desestimados = datos?.desestimados ?? 0;
+    const total = cumplidos + desestimados;
+    return {
+      total,
+      cumplidos,
+      desestimados,
+      porcentajeCumplidos: total ? Math.round((cumplidos / total) * 100) : 0,
+      porcentajeDesestimados: total ? Math.round((desestimados / total) * 100) : 0,
+    };
+  });
+
+  /** Establecidos = vigentes + no vigentes. */
+  readonly resumenEstablecidos = computed(() => {
+    const datos = this.resumen();
+    const vigentes = this.resumenVigentes().total;
+    const noVigentes = this.resumenNoVigentes().total;
+    return {
+      total: datos?.establecidos ?? vigentes + noVigentes,
+      vigentes,
+      noVigentes,
     };
   });
 

@@ -1325,6 +1325,15 @@
               {{ estaSeccionAbierta('compromisos') ? '▾' : '▸' }}
             </button>
             <h2 id="compromisos-caso">Acuerdos y compromisos ({{ d.compromisos.length }})</h2>
+            @if (puedeModificar()) {
+              <button
+                type="button"
+                class="button-secondary"
+                (click)="abrirAltaCompromiso()"
+              >
+                Registrar compromiso
+              </button>
+            }
             <div class="seccion-orden">
               <button
                 type="button"
@@ -1688,6 +1697,13 @@
         [documentos]="d.documentos"
         [codigoCaso]="d.caso.codigo"
         (cerrar)="cerrarExtraccion()"
+      />
+    }
+    @if (panelCompromisoAbierto()) {
+      <app-compromiso-panel
+        [casoInicial]="caso() ?? null"
+        (cerrado)="cerrarAltaCompromiso()"
+        (creado)="alCrearCompromiso()"
       />
     }
   }
