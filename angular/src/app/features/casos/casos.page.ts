@@ -91,6 +91,8 @@ type FiltrosCasos = {
   alcance: string;
   /** Nombre canónico de `core.regiones`; la API lo normaliza y lo valida. */
   region: string;
+  /** Regiones del sectorista elegido en la cabecera (lista separada por comas). */
+  regiones: string;
   /**
    * Texto libre que la API compara contra el nombre resuelto del sectorista
    * asignado al caso. Viaja como `sectorista` y se filtra en el servidor: no se
@@ -123,6 +125,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
   riesgo: '',
   alcance: '',
   region: '',
+  regiones: '',
   sectorista: '',
   sinRegion: false,
   pagina: 1,
@@ -678,6 +681,7 @@ export class CasosPage {
             espacio === 'mesas'
               ? ''
               : regionInicial(this.ambitoRegiones(), params.get('region'), params.get('sinregion')),
+          regiones: espacio === 'mesas' ? '' : (params.get('regiones') ?? ''),
           sectorista: params.get('sectorista') ?? '',
           sinRegion: espacio === 'mesas' ? false : params.get('sinregion') === 'true',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
@@ -725,6 +729,7 @@ export class CasosPage {
       riesgo: filtros.riesgo,
       alcance: filtros.alcance,
       region: filtros.region,
+      regiones: filtros.regiones,
       sectorista: filtros.sectorista,
       sinregion: filtros.sinRegion ? 'true' : '',
       espacio: filtros.espacio,
@@ -771,6 +776,7 @@ export class CasosPage {
         riesgo: filtros.riesgo,
         alcance: filtros.alcance,
         region: filtros.region,
+        regiones: filtros.regiones,
         sectorista: filtros.sectorista,
         sinregion: filtros.sinRegion ? 'true' : '',
         espacio: filtros.espacio,

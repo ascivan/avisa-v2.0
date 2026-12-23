@@ -72,6 +72,7 @@ const FILTERS = [
   "naturaleza",
   "unidad",
   "region",
+  "regiones",
   "sectorista",
   "sectoristaId",
   "sort",
@@ -91,7 +92,19 @@ export async function GET(request: Request) {
       // vista pide no aplicar ningún ámbito. Se interpreta aquí y no se reenvía
       // al repositorio, que la rechazaría como filtro inválido.
       if (key === "alcance" && value === "todos") continue;
+      if (key === "regiones") continue;
       query[key] = value;
+    }
+
+    // `regiones` es una lista separada por comas (regiones del sectorista
+    // elegido en la cabecera). Se traduce al arreglo que espera el repositorio.
+    const regionesParam = params.get("regiones");
+    if (regionesParam) {
+      const regiones = regionesParam
+        .split(",")
+        .map((valor) => valor.trim())
+        .filter(Boolean);
+      if (regiones.length > 0) query.regiones = regiones;
     }
 
     const anulados = leerBooleano(params.get("anulados"));
@@ -133,6 +146,7 @@ export async function GET(request: Request) {
     const scope = resolveDataScope(session);
     const pidioTerritorio =
       Boolean(params.get("region")) ||
+      Boolean(params.get("regiones")) ||
       leerBooleano(params.get("sinregion")) ||
       params.get("alcance") === "todos";
     if (

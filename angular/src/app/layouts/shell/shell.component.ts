@@ -13,14 +13,12 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 
-import { AlcanceService, esAlcance } from '../../core/alcance/alcance.service';
-import type { AlcancePreferido } from '../../core/alcance/alcance.service';
 import { AtajosService } from '../../core/atajos/atajos.service';
 import { SesionStore } from '../../core/auth/sesion.store';
 import { ENTORNO } from '../../core/config/entorno';
 import { NotificacionesService } from '../../core/http/notificaciones.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { ALCANCES } from '../../dominio/mapeo';
+import { SectorService } from '../../core/sector/sector.service';
 import { ActorPanelAltaComponent } from '../../features/directorio/actor-panel-alta.component';
 import { TIPO_ACTOR_PUBLICO } from '../../features/directorio/directorio.mapeo';
 import { ImportacionService } from '../../features/importacion/importacion.service';
@@ -584,7 +582,7 @@ export class ShellComponent {
   private readonly router = inject(Router);
   private readonly atajos = inject(AtajosService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly alcance = inject(AlcanceService);
+  private readonly sector = inject(SectorService);
   private readonly notificaciones = inject(NotificacionesService);
 
   /** Avisos sin leer para el globo de la campana. */
@@ -609,7 +607,7 @@ export class ShellComponent {
   /** `null` = cerrado; si no, qué variante de actor está en alta. */
   readonly altaActor = signal<AltaDesdeMenu | null>(null);
   readonly ambitoAbierto = signal(false);
-  readonly alcances = ALCANCES;
+  readonly sectoristas = this.sector.sectoristas;
 
   /** Servicio de importación; el panel lee su estado, el shell sólo lo abre. */
   readonly importacion = inject(ImportacionService);
@@ -641,38 +639,18 @@ export class ShellComponent {
     return new URLSearchParams(consulta).get('alcance');
   });
 
-  /**
-   * Ámbito que la interfaz está aplicando: manda la URL (panorama y lista de
-   * Casos), después la preferencia y, en «Sesión», el que entrega el inicio de
-   * sesión. No es un permiso: la RLS decide qué datos llegan.
-   */
-  readonly ambitoEtiqueta = computed(() => {
-    const parametro = this.alcanceParam();
-    if (parametro === 'todos') return 'Todos';
-    if (esAlcance(parametro)) return parametro;
+  /** Nombre del sectorista seleccionado en el selector «Sector». */
+  readonly sectorEtiqueta = computed(() => this.sector.activo()?.nombre ?? 'Todos');
 
-    const preferido = this.alcance.preferido();
-    if (preferido !== 'auto') return preferido;
-
-    const regiones = this.usuario()?.regiones ?? [];
-    if (regiones.length === 0) return 'Nacional';
-    if (regiones.length === 1) return regiones[0];
-    return `${regiones.length} regiones`;
-  });
-
-  /** Opción marcada en el menú: la URL si la fija y, si no, la preferencia. */
-  readonly ambitoSeleccionado = computed<AlcancePreferido>(() => {
-    const parametro = this.alcanceParam();
-    if (parametro === 'todos') return 'auto';
-    if (esAlcance(parametro)) return parametro;
-    return this.alcance.preferido();
-  });
+  /** Id del sectorista seleccionado (o `null` = todos). */
+  readonly sectorSeleccionado = computed(() => this.sector.seleccionado());
 
   readonly menuAbierto = signal(false);
   readonly perfilAbierto = signal(false);
 
   constructor() {
     this.destroyRef.onDestroy(this.atajos.instalar());
+    void this.sector.cargar();
   }
 
   /**
@@ -839,19 +817,19 @@ export class ShellComponent {
   }
 
   /**
-   * Fija la preferencia y, en las pantallas que aceptan `alcance` en la URL
-   * (panorama y lista de Casos), lo aplica en el acto sin perder el resto de
-   * filtros. `todos` es la limpieza explícita de «Sesión».
+   * Fija el sectorista seleccionado y, en la lista de Casos, aplica sus
+   * regiones como filtro territorial sin perder el resto de filtros.
    */
-  elegirAmbito(valor: AlcancePreferido): void {
-    this.alcance.fijar(valor);
+  elegirSector(id: string | null): void {
+    this.sector.fijar(id);
     this.ambitoAbierto.set(false);
 
     const camino = (this.urlActual().split('?')[0] ?? '/').replace(/\/+$/, '') || '/';
-    if (camino !== '/mapa' && camino !== '/casos') return;
+    if (camino !== '/casos') return;
 
+    const regiones = this.sector.regiones();
     void this.router.navigate(camino.split('/').filter(Boolean), {
-      queryParams: { alcance: valor === 'auto' ? 'todos' : valor },
+      queryParams: { regiones: regiones.length > 0 ? regiones.join(',') : null },
       queryParamsHandling: 'merge',
     });
   }

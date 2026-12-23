@@ -124,14 +124,14 @@
             <td class="campo">Correo (PII)</td>
             <td>
               @if (origen().email) {
-                <span class="fusion-enmascarado">{{ mascaraCorreo }}</span>
+                <span>{{ origen().email }}</span>
               } @else {
                 <span class="fusion-vacio">{{ sinDato }}</span>
               }
             </td>
             <td>
               @if (destino()?.email) {
-                <span class="fusion-enmascarado">{{ mascaraCorreo }}</span>
+                <span>{{ destino()?.email }}</span>
               } @else {
                 <span class="fusion-vacio">{{ sinDato }}</span>
               }

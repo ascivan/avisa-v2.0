@@ -16,6 +16,7 @@ import {
   aConfiguracionItem,
   aListaBlancaItem,
   aMigracionItem,
+  aRegionAdmin,
   aResumenAdmin,
   aRolDisponible,
   aUsuarioAdmin,
@@ -23,6 +24,7 @@ import {
   type ConfiguracionItem,
   type ListaBlancaItem,
   type MigracionItem,
+  type RegionAdmin,
   type ResumenAdmin,
   type RolDisponible,
   type UsuarioAdmin,
@@ -180,6 +182,29 @@ export class AdministracionService {
     const url = urlApi(`/v1/admin/configuracion/${encodeURIComponent(clave)}`);
     const bruto = await this.enviar('PUT', url, { valor, descripcion });
     return aConfiguracionItem(esRegistro(bruto) ? bruto['item'] : null);
+  }
+
+  async regiones(): Promise<RegionAdmin[]> {
+    const bruto = await this.pedir(urlApi('/v1/admin/regiones'));
+    return esRegistro(bruto) ? lista(bruto, ['regiones']).map(aRegionAdmin) : [];
+  }
+
+  async regionesDeUsuario(id: string): Promise<number[]> {
+    const url = urlApi(`/v1/admin/usuarios/${encodeURIComponent(id)}/regiones`);
+    const bruto = await this.pedir(url);
+    if (!esRegistro(bruto) || !Array.isArray(bruto['regiones'])) return [];
+    return (bruto['regiones'] as unknown[])
+      .map((valor) => Number(valor))
+      .filter((valor) => Number.isFinite(valor));
+  }
+
+  async asignarRegiones(id: string, regiones: number[]): Promise<number[]> {
+    const url = urlApi(`/v1/admin/usuarios/${encodeURIComponent(id)}/regiones`);
+    const bruto = await this.enviar('PUT', url, { regiones });
+    if (!esRegistro(bruto) || !Array.isArray(bruto['regiones'])) return [];
+    return (bruto['regiones'] as unknown[])
+      .map((valor) => Number(valor))
+      .filter((valor) => Number.isFinite(valor));
   }
 
   async migraciones(): Promise<MigracionItem[]> {

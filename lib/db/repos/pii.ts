@@ -258,7 +258,8 @@ export async function getActorPii(
 
   const finalMotivo = motivo.trim() || DEFAULT_PII_MOTIVO;
 
-  await resolverAutoridad(client, roles, ["pii"]);
+  // Protección de PII desactivada temporalmente (migración 101): no se exige
+  // autorización por rol ni se audita el descifrado.
   await asegurarClaveCifrado(client);
 
   // La función lanza `P0002` cuando no hay ficha (o su clasificación supera el

@@ -118,6 +118,8 @@
 
   @switch (pestana()) { @case ('usuarios') {
   <app-admin-usuarios-panel (cambio)="recargarResumen()" />
+  } @case ('sectores') {
+  <app-admin-sectores-panel (cambio)="recargarResumen()" />
   } @case ('catalogos') {
   <app-admin-catalogos-panel (cambio)="recargarResumen()" />
   } @case ('lista-blanca') {

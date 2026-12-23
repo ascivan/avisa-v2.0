@@ -1403,6 +1403,145 @@ export async function listarMigraciones(
   }));
 }
 
+/* ── Regiones por sectorista ──────────────────────────────────────────────── */
+
+export type RegionAdmin = { id: number; nombre: string };
+
+export async function listarRegiones(client: PoolClient): Promise<RegionAdmin[]> {
+  const result = await client.query<{ id: number; nombre: string }>(
+    `select id, nombre from core.regiones order by nombre`,
+  );
+  return result.rows.map((row) => ({ id: aNumero(row.id), nombre: row.nombre }));
+}
+
+export async function regionesDeUsuario(
+  client: PoolClient,
+  usuarioId: string,
+): Promise<number[]> {
+  if (!esUuidAdmin(usuarioId)) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+  const result = await client.query<{ region_id: number }>(
+    `select region_id from core.usuario_territorio where usuario_id = $1::uuid order by region_id`,
+    [usuarioId],
+  );
+  return result.rows.map((row) => aNumero(row.region_id));
+}
+
+/**
+ * Reemplaza las regiones asignadas a un usuario.
+ *
+ * Regla de negocio: una región no puede estar asignada a más de un sectorista.
+ * Si alguna región pedida ya pertenece a otro sectorista vigente, se responde
+ * 409 con el detalle. El índice único `usuario_territorio_region_id_uidx`
+ * (migración 100) respalda la regla en la base.
+ */
+export async function asignarRegionesUsuario(
+  client: PoolClient,
+  ctx: DbSession,
+  usuarioId: string,
+  regionIds: number[],
+): Promise<number[]> {
+  if (!esUuidAdmin(usuarioId)) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+  const existe = await client.query(`select 1 from core.usuarios where id = $1::uuid`, [usuarioId]);
+  if (existe.rowCount === 0) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+
+  const ids = [...new Set(regionIds.map((n) => Math.trunc(n)).filter((n) => n > 0))];
+  if (ids.length > 0) {
+    const validas = await client.query<{ id: number }>(
+      `select id from core.regiones where id = any($1::int[])`,
+      [ids],
+    );
+    if (validas.rowCount !== ids.length) {
+      throw new ApiError(422, "Alguna región no existe.", "REGION_INVALIDA");
+    }
+
+    const ocupadas = await client.query<{ nombre: string; usuario: string }>(
+      `select r.nombre, u.nombre as usuario
+         from core.usuario_territorio ut
+         join core.regiones r on r.id = ut.region_id
+         join core.usuarios u on u.id = ut.usuario_id
+        where ut.region_id = any($1::int[])
+          and ut.usuario_id <> $2::uuid
+          and exists (
+            select 1 from core.usuario_roles ur
+            join core.roles ro on ro.id = ur.rol_id
+            where ur.usuario_id = ut.usuario_id
+              and ro.codigo = 'sectorista'
+              and (ur.hasta is null or ur.hasta >= current_date)
+          )`,
+      [ids, usuarioId],
+    );
+    if (ocupadas.rowCount && ocupadas.rowCount > 0) {
+      const nombres = ocupadas.rows.map((r) => `${r.nombre} (${r.usuario})`).join(", ");
+      throw new ApiError(
+        409,
+        `Región ya asignada a otro sectorista: ${nombres}.`,
+        "REGION_DUPLICADA",
+      );
+    }
+  }
+
+  const antes = await regionesDeUsuario(client, usuarioId);
+  await client.query(`delete from core.usuario_territorio where usuario_id = $1::uuid`, [usuarioId]);
+  if (ids.length > 0) {
+    await client.query(
+      `insert into core.usuario_territorio (usuario_id, region_id)
+       select $1::uuid, unnest($2::int[])
+       on conflict (usuario_id, region_id) do nothing`,
+      [usuarioId, ids],
+    );
+  }
+
+  await auditChange(client, {
+    tabla: "core.usuario_territorio",
+    registroId: usuarioId,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: { regiones: antes },
+    despues: { regiones: ids },
+  });
+
+  return ids;
+}
+
+export type SectoristaConRegiones = { id: string; nombre: string; regiones: string[] };
+
+/** Sectoristas vigentes con sus regiones asignadas (para el selector «Sector»). */
+export async function listarSectoristasConRegiones(
+  client: PoolClient,
+): Promise<SectoristaConRegiones[]> {
+  const result = await client.query<{
+    id: string;
+    nombre: string;
+    regiones: string[] | null;
+  }>(
+    `select u.id::text as id,
+            u.nombre,
+            array_remove(array_agg(r.nombre order by r.nombre), null) as regiones
+       from core.usuarios u
+       join core.usuario_roles ur on ur.usuario_id = u.id
+       join core.roles ro on ro.id = ur.rol_id
+       left join core.usuario_territorio ut on ut.usuario_id = u.id
+       left join core.regiones r on r.id = ut.region_id
+      where ro.codigo = 'sectorista'
+        and (ur.hasta is null or ur.hasta >= current_date)
+        and u.activo
+      group by u.id, u.nombre
+      order by u.nombre`,
+  );
+  return result.rows.map((row) => ({
+    id: row.id,
+    nombre: row.nombre,
+    regiones: Array.isArray(row.regiones) ? row.regiones : [],
+  }));
+}
+
 /* ── Resumen para las tarjetas ────────────────────────────────────────────── */
 
 export type ResumenAdmin = {

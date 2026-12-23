@@ -281,6 +281,38 @@ export function aConfiguracionItem(bruto: unknown): ConfiguracionItem {
   };
 }
 
+/* ── Regiones por sectorista ─────────────────────────────────────────────── */
+
+export type RegionAdmin = { id: number; nombre: string };
+
+export function aRegionAdmin(bruto: unknown): RegionAdmin {
+  const r = esRegistro(bruto) ? bruto : {};
+  return {
+    id: numero(r, ['id']) ?? 0,
+    nombre: texto(r, ['nombre']) ?? '—',
+  };
+}
+
+export type SectoristaAdmin = {
+  id: string;
+  nombre: string;
+  regiones: number[];
+};
+
+export function aSectoristaAdmin(bruto: unknown): SectoristaAdmin {
+  const r = esRegistro(bruto) ? bruto : {};
+  const regiones = Array.isArray(r['regiones'])
+    ? (r['regiones'] as unknown[])
+        .map((valor) => Number(valor))
+        .filter((valor) => Number.isFinite(valor))
+    : [];
+  return {
+    id: texto(r, ['id']) ?? '',
+    nombre: texto(r, ['nombre']) ?? '—',
+    regiones,
+  };
+}
+
 /* ── Migraciones ──────────────────────────────────────────────────────────── */
 
 export type MigracionItem = {
@@ -311,6 +343,8 @@ const MENSAJES_ADMIN: Record<string, string> = {
   EMAIL_DUPLICADO: 'Ya existe un usuario con ese correo.',
   DUPLICADO: 'Ya existe un registro con esa clave.',
   ROL_INVALIDO: 'El rol indicado no existe.',
+  REGION_DUPLICADA: 'La región ya está asignada a otro sectorista.',
+  REGION_INVALIDA: 'Alguna región indicada no existe.',
   CAPACIDAD_INVALIDA: 'Un rol no puede eliminar sin poder editar.',
   CLAVE_INVALIDA: 'La clave del parámetro no es válida.',
   VALOR_INVALIDO: 'El valor no es JSON válido.',

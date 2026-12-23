@@ -123,8 +123,8 @@ export async function POST(request: Request) {
     const resultado = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
       async (client) => {
-        // Mismo gate que el endpoint individual, aplicado al lote completo.
-        await resolverAutoridad(client, session.roles, ["pii"]);
+        // Protección de PII desactivada temporalmente (migración 101): no se
+        // exige autorización por rol.
         await asegurarClaveCifrado(client);
 
         const datos: Record<

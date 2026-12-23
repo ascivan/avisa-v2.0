@@ -32,13 +32,13 @@
           [attr.aria-expanded]="ambitoAbierto()"
           aria-haspopup="menu"
           aria-controls="menu-ambito"
-          [attr.aria-label]="'Ámbito vigente: ' + ambitoEtiqueta() + '. Abrir selector de ámbito'"
-          [attr.title]="'Ámbito vigente: ' + ambitoEtiqueta() + '. Abrir selector de ámbito'"
+          [attr.aria-label]="'Sector vigente: ' + sectorEtiqueta() + '. Abrir selector de sector'"
+          [attr.title]="'Sector vigente: ' + sectorEtiqueta() + '. Abrir selector de sector'"
           (click)="alternarAmbito()"
         >
           <app-icono nombre="mapa" [tamano]="13" />
           <span class="ambito-etiqueta"
-            >Ámbito: <strong>{{ ambitoEtiqueta() }}</strong></span
+            >Sector: <strong>{{ sectorEtiqueta() }}</strong></span
           >
           <app-icono class="ambito-flecha" nombre="chevron-abajo" [tamano]="13" />
         </button>
@@ -50,34 +50,34 @@
             id="menu-ambito"
             role="menu"
             tabindex="-1"
-            aria-label="Ámbito territorial"
+            aria-label="Sector"
             (keydown)="navegarAmbito($event)"
           >
-            <p class="registrar-titulo">Ámbito territorial</p>
+            <p class="registrar-titulo">Sector</p>
             <button
               type="button"
               role="menuitemradio"
               class="registrar-opcion ambito-opcion"
-              [attr.aria-checked]="ambitoSeleccionado() === 'auto'"
-              (click)="elegirAmbito('auto')"
+              [attr.aria-checked]="sectorSeleccionado() === null"
+              (click)="elegirSector(null)"
             >
-              <span>Sesión</span>
-              @if (ambitoSeleccionado() === 'auto') {
+              <span>Todos</span>
+              @if (sectorSeleccionado() === null) {
                 <app-icono nombre="check" [tamano]="13" />
               } @else {
-                <span class="registrar-ayuda">ámbito de la sesión</span>
+                <span class="registrar-ayuda">sin filtro de sector</span>
               }
             </button>
-            @for (alcance of alcances; track alcance) {
+            @for (sectorista of sectoristas(); track sectorista.id) {
               <button
                 type="button"
                 role="menuitemradio"
                 class="registrar-opcion ambito-opcion"
-                [attr.aria-checked]="ambitoSeleccionado() === alcance"
-                (click)="elegirAmbito(alcance)"
+                [attr.aria-checked]="sectorSeleccionado() === sectorista.id"
+                (click)="elegirSector(sectorista.id)"
               >
-                <span>{{ alcance }}</span>
-                @if (ambitoSeleccionado() === alcance) {
+                <span>{{ sectorista.nombre }}</span>
+                @if (sectorSeleccionado() === sectorista.id) {
                   <app-icono nombre="check" [tamano]="13" />
                 }
               </button>

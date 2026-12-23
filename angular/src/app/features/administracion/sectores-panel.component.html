@@ -1,0 +1,69 @@
+<section class="surface admin-section" aria-labelledby="titulo-admin-sectores">
+  <div class="admin-panel-head">
+    <div>
+      <h2 id="titulo-admin-sectores">Sectores y regiones</h2>
+      <p>
+        Regiones asignadas a cada sectorista. Una región no puede estar asignada a más de un
+        sectorista: al marcarla en uno, el sistema rechaza la asignación si ya pertenece a otro.
+      </p>
+    </div>
+    <div class="admin-actions">
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="cargando()"
+        (click)="cargar()"
+      >
+        <app-icono nombre="reloj" [tamano]="14" />
+        {{ cargando() ? 'Actualizando…' : 'Recargar' }}
+      </button>
+    </div>
+  </div>
+
+  @if (aviso(); as texto) {
+    <p class="form-hint" role="status">{{ texto }}</p>
+  }
+  @if (error(); as texto) {
+    <p class="form-error" role="alert">{{ texto }}</p>
+  }
+
+  @if (cargando() && sectoristas().length === 0) {
+    <div class="empty-state" role="status">Cargando regiones…</div>
+  } @else if (sectoristas().length === 0) {
+    <div class="empty-state">
+      <strong>No hay sectoristas activos</strong>
+      <p>Asigne el rol sectorista a una cuenta para poder gestionar sus regiones.</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Sectorista</th>
+            @for (region of regiones(); track region.id) {
+              <th scope="col">{{ region.nombre }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (sectorista of sectoristas(); track sectorista.id) {
+            <tr>
+              <th scope="row">{{ sectorista.nombre }}</th>
+              @for (region of regiones(); track region.id) {
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="tieneRegion(sectorista, region.id)"
+                    [disabled]="guardando() === sectorista.id"
+                    [attr.aria-label]="region.nombre + ' para ' + sectorista.nombre"
+                    (change)="alternarRegion(sectorista, region.id, $event)"
+                  />
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

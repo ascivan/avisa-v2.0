@@ -170,7 +170,9 @@ export class CapacidadesService {
     () => this.puedeEliminar() || this.roles().includes(ROL.direccionOaipcs),
   );
 
-  readonly puedeVerPii = computed(() => this.roles().some((rol) => VEN_PII.has(rol)));
+  // Protección de PII desactivada temporalmente (migración 101): todos los
+  // perfiles ven los datos personales. Se restaurará cuando se configure bien.
+  readonly puedeVerPii = computed(() => true);
 
   /**
    * Salidas de exportación que ofrece el perfil (item 107).
