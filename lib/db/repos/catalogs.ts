@@ -87,6 +87,8 @@ export type Catalogs = {
   ciclos: CatalogItem[];
   unidades: CatalogItem[];
   tiposDocumento: CatalogItem[];
+  /** Tipos de espacio de diálogo (`core.cat_tipos_espacio_dialogo`). */
+  tiposEspacio: CatalogItem[];
   estadosCompromiso: CatalogItem[];
   estadosHito: CatalogItem[];
   tiposActor: CatalogItem[];
@@ -119,6 +121,7 @@ export async function getCatalogs(): Promise<Catalogs> {
     ciclos,
     unidades,
     tiposDocumento,
+    tiposEspacio,
     estadosCompromiso,
     estadosHito,
     tiposActor,
@@ -200,6 +203,11 @@ export async function getCatalogs(): Promise<Catalogs> {
         order by id`,
     ),
     query(
+      `select id, nombre as codigo, nombre as etiqueta
+         from core.cat_tipos_espacio_dialogo
+        order by id`,
+    ),
+    query(
       `select id, replace(codigo, '_', ' ') as codigo,
               replace(codigo, '_', ' ') as etiqueta, categoria, es_terminal
          from core.cat_estados_compromiso
@@ -253,6 +261,7 @@ export async function getCatalogs(): Promise<Catalogs> {
     ciclos,
     unidades,
     tiposDocumento,
+    tiposEspacio,
     estadosCompromiso,
     estadosHito,
     tiposActor,

@@ -195,6 +195,10 @@ export type Compromiso = {
   /** Fecha de última actualización del compromiso, sus hitos o adjuntos. */
   ultimaActualizacion: string | null;
   clasificacion: number;
+  /** Marca «Priorizado» (migración 108). */
+  priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
+  priorizadoOrigen: string | null;
   hitos: Hito[];
   proximoHito: ProximoHito | null;
   vencido: boolean;
@@ -235,6 +239,49 @@ export type CatalogosCompromiso = {
   unidades: OpcionCatalogo[];
   tematicas: OpcionCatalogo[];
   alcances: OpcionCatalogo[];
+  /** Tipos de espacio de diálogo (`core.cat_tipos_espacio_dialogo`). */
+  tiposEspacio: OpcionCatalogo[];
+  /** Tipos de documento para el documento de respaldo. */
+  tiposDocumento: OpcionCatalogo[];
+  /** Regiones del catálogo territorial. */
+  regiones: OpcionCatalogo[];
+};
+
+/** Espacio de diálogo listado/creado por el formulario de compromisos. */
+export type EspacioDialogo = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  tipoEspacioId: number | null;
+  tipoEspacio: string | null;
+  fechaSesion: string | null;
+  casoId: string | null;
+  /** Código del caso espejo `MD-<año>-<NNNN>` donde cuelgan los compromisos. */
+  casoCodigo: string | null;
+  casoConflictoId: string | null;
+  casoConflictoCodigo: string | null;
+  nivelGobierno: string | null;
+  alcance: string | null;
+  region: string | null;
+  provincia: string | null;
+  distrito: string | null;
+  documentoRespaldoId: string | null;
+  priorizado: boolean;
+  priorizadoOrigen: string | null;
+};
+
+/** Actor participante vinculado a un espacio de diálogo. */
+export type ActorParticipante = {
+  id: string;
+  actorId: string | null;
+  nombre: string;
+  rol: string;
+  institucion: string | null;
+  cargo: string | null;
+  contacto: string | null;
+  tipologias: string[];
+  desde: string | null;
+  hasta: string | null;
 };
 
 /** Resultado de aplicar la regla de vencimiento manual → próximo hito → nada. */
@@ -463,6 +510,8 @@ export function aCompromiso(bruto: unknown): Compromiso {
     anulacionId: texto(registro, ['anulacionId', 'anulacion_id']),
     ultimaActualizacion: texto(registro, ['ultimaActualizacion', 'ultima_actualizacion']),
     clasificacion: numero(registro, ['clasificacion']) ?? 1,
+    priorizado: booleano(registro, ['priorizado']),
+    priorizadoOrigen: texto(registro, ['priorizadoOrigen', 'priorizado_origen']),
     hitos: lista(registro, ['hitos']).map(aHito),
     proximoHito: aProximoHito(leer(registro, ['proximoHito', 'proximo_hito'])),
     vencido: booleano(registro, ['vencido']),
@@ -800,6 +849,69 @@ export function aCatalogosCompromiso(bruto: unknown): CatalogosCompromiso {
     unidades: aOpciones(leer(catalogo, ['unidades'])),
     tematicas: aOpciones(leer(catalogo, ['tematicas'])),
     alcances: aOpciones(leer(catalogo, ['alcances'])),
+    tiposEspacio: aOpciones(leer(catalogo, ['tiposEspacio', 'tipos_espacio'])),
+    tiposDocumento: aOpciones(
+      leer(catalogo, ['tiposDocumento', 'tipos_documento']),
+    ),
+    regiones: aOpciones(leer(catalogo, ['regiones'])),
+  };
+}
+
+/** `GET /api/v1/commitments/espacios` o el detalle de un espacio. */
+export function aEspacioDialogo(bruto: unknown): EspacioDialogo {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo']) ?? 'Sin código',
+    titulo: texto(registro, ['titulo', 'nombre']) ?? 'Sin nombre',
+    tipoEspacioId: numero(registro, ['tipoEspacioId', 'tipo_espacio_id']),
+    tipoEspacio: texto(registro, ['tipoEspacio', 'tipo_espacio']),
+    fechaSesion: texto(registro, ['fechaSesion', 'fecha_sesion']),
+    casoId: texto(registro, ['casoId', 'caso_id']),
+    casoCodigo: texto(registro, ['casoCodigo', 'caso_codigo']),
+    casoConflictoId: texto(registro, ['casoConflictoId', 'caso_conflicto_id']),
+    casoConflictoCodigo: texto(registro, [
+      'casoConflictoCodigo',
+      'caso_conflicto_codigo',
+    ]),
+    nivelGobierno: nivelGobiernoDe(
+      texto(registro, ['nivelGobierno', 'nivel_gobierno']),
+    ),
+    alcance: texto(registro, ['alcance']),
+    region: texto(registro, ['region']),
+    provincia: texto(registro, ['provincia']),
+    distrito: texto(registro, ['distrito']),
+    documentoRespaldoId: texto(registro, [
+      'documentoRespaldoId',
+      'documento_respaldo_id',
+    ]),
+    priorizado: booleano(registro, ['priorizado']),
+    priorizadoOrigen: texto(registro, [
+      'priorizadoOrigen',
+      'priorizado_origen',
+    ]),
+  };
+}
+
+export function aActorParticipante(bruto: unknown): ActorParticipante {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const tipologiasCrudas = leer(registro, ['tipologias']);
+  const tipologias = Array.isArray(tipologiasCrudas)
+    ? tipologiasCrudas.filter(
+        (valor): valor is string => typeof valor === 'string' && valor.trim() !== '',
+      )
+    : [];
+  return {
+    id: texto(registro, ['id']) ?? '',
+    actorId: texto(registro, ['actorId', 'actor_id', 'actorUid']),
+    nombre: texto(registro, ['nombre']) ?? 'Sin nombre',
+    rol: texto(registro, ['rol']) ?? 'Integrante',
+    institucion: texto(registro, ['institucion']),
+    cargo: texto(registro, ['cargo']),
+    contacto: texto(registro, ['contacto']),
+    tipologias,
+    desde: texto(registro, ['desde']),
+    hasta: texto(registro, ['hasta']),
   };
 }
 

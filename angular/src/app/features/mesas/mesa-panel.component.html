@@ -11,6 +11,9 @@
       <div>
         <p class="micro-label">{{ codigo() }}</p>
         <h2 id="panel-mesa-titulo">{{ mesa()?.titulo ?? 'Espacio de Diálogo' }}</h2>
+        @if (mesa()?.priorizado) {
+        <span class="badge badge-formal">Priorizado</span>
+        }
       </div>
       <button
         type="button"

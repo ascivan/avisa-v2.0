@@ -1875,7 +1875,7 @@ export async function listEspaciosDialogo(
     return `$${params.length}`;
   };
   const porTexto = filtroTexto(
-    ["m.codigo", "m.titulo", "c.codigo_caso", "cc.codigo_caso"],
+    ["e.codigo", "e.titulo", "e.caso_codigo", "e.caso_conflicto_codigo"],
     query.q,
     bind,
   );
@@ -1883,23 +1883,21 @@ export async function listEspaciosDialogo(
   if (query.priorizado !== undefined) {
     const priorizado = parseBool(query.priorizado);
     if (priorizado !== undefined) {
-      where.push(`m.priorizado = ${bind(priorizado)}`);
+      where.push(`e.priorizado = ${bind(priorizado)}`);
     }
   }
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const whereSql = where.length ? `where ${where.join(" and ")}` : "";
   const resultado = await client.query(
     `select * from (${ESPACIO_SELECT}) e
-     ${where.length ? `where ${where.join(" and ")}` : ""}
+     ${whereSql}
      order by e.codigo
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}`,
     params,
   );
   const totalResult = await client.query<{ total: number }>(
-    `select count(*)::int as total from (
-       ${ESPACIO_SELECT}
-       ${where.length ? `where ${where.join(" and ")}` : ""}
-     ) x`,
+    `select count(*)::int as total from (${ESPACIO_SELECT}) e ${whereSql}`,
     params.slice(0, params.length - 2),
   );
   return {
@@ -2077,8 +2075,9 @@ export async function createEspacioDialogo(
   const codigoResult = await client.query<{ codigo: string }>(
     `select core.siguiente_codigo_mesa() as codigo`,
   );
-  const codigo = codigoResult.rows[0]?.codigo;
-  if (!codigo) throw new Error("No se pudo generar el código del espacio.");
+  const codigoInicial = codigoResult.rows[0]?.codigo;
+  if (!codigoInicial) throw new Error("No se pudo generar el código del espacio.");
+  let codigo = codigoInicial;
 
   const mesaInsert = await client.query<{ id: string }>(
     `insert into core.mesas_dialogo
@@ -2115,6 +2114,27 @@ export async function createEspacioDialogo(
   );
   const casoId = casoResult.rows[0]?.caso_id;
   if (!casoId) throw new Error("No se pudo crear el caso espejo del espacio.");
+
+  // El código visible del espacio es el del caso espejo `MD-<año>-<NNNN>`;
+  // así el código del compromiso (`<código>_COMP00#`) coincide con el del
+  // espacio y ambos comparten la serie correlativa.
+  const casoCodigoRes = await client.query<{ codigo_caso: string }>(
+    `select codigo_caso from core.casos where id = $1`,
+    [casoId],
+  );
+  const codigoFinal = casoCodigoRes.rows[0]?.codigo_caso;
+  if (codigoFinal && codigoFinal !== codigo) {
+    await client.query(
+      `update core.mesas_dialogo set codigo = $1 where id = $2`,
+      [codigoFinal, mesaId],
+    );
+    await client.query(
+      `update core.casos set codigo_legado = null
+        where id = $1 and codigo_legado = $2`,
+      [casoId, codigo],
+    );
+    codigo = codigoFinal;
+  }
 
   // El caso espejo hereda la ubicación, el alcance y (si existe) la temática y
   // el riesgo del caso de conflicto relacionado.
@@ -2169,11 +2189,7 @@ export async function createEspacioDialogo(
       );
     }
     const tipoDoc = await resolveTipoDocumentoRespaldo(client, tipoDocRef);
-    const casoCodigoRes = await client.query<{ codigo_caso: string }>(
-      `select codigo_caso from core.casos where id = $1`,
-      [casoId],
-    );
-    const casoCodigo = casoCodigoRes.rows[0]?.codigo_caso;
+    const casoCodigo = codigo;
     const tituloDoc =
       optionalText(documento, "titulo") ??
       optionalText(input, "documentoTitulo") ??
@@ -2191,9 +2207,13 @@ export async function createEspacioDialogo(
       casoCode: casoCodigo,
       fecha: fechaSesion ?? undefined,
     });
+    const documentoId = createdDoc.document?.id;
+    if (!documentoId) {
+      throw new Error("No se pudo leer el documento de respaldo recién creado.");
+    }
     await createAdjunto(client, ctx, {
       entidadTipo: "documento",
-      entidadId: createdDoc.id,
+      entidadId: documentoId,
       nombre: nombreArchivo,
       mime: mime ?? null,
       contenidoBase64: archivoBase64,
@@ -2203,7 +2223,7 @@ export async function createEspacioDialogo(
           set tipo_documento_id = $2,
               documento_respaldo_id = $3
         where id = $1`,
-      [mesaId, tipoDoc.id, createdDoc.id],
+      [mesaId, tipoDoc.id, documentoId],
     );
   }
 
@@ -2371,7 +2391,7 @@ export async function listActoresEspacioDialogo(
             mm.rol,
             coalesce(ca.institucion_sesion, act.abreviatura, org.nombre_actual) as institucion,
             coalesce(ca.cargo_sesion, act.cargo_actual) as cargo,
-            coalesce(act.email_contacto, act.telefono_contacto) as contacto,
+            coalesce(mm.contacto, act.email_contacto, act.telefono_contacto) as contacto,
             ta.nombre as tipo,
             pa.nombre as perfil,
             to_char(mm.valid_from, 'YYYY-MM-DD') as desde,
@@ -2463,17 +2483,17 @@ export async function vincularActoresEspacioDialogo(
     if (miembroId) {
       await client.query(
         `update core.mesa_miembros
-            set nombre_texto = $2, valid_to = null
+            set nombre_texto = $2, contacto = coalesce($3, contacto), valid_to = null
           where id = $1`,
-        [miembroId, actor.nombre_actual],
+        [miembroId, actor.nombre_actual, contacto ?? null],
       );
     } else {
       const inserted = await client.query<{ id: string }>(
         `insert into core.mesa_miembros
-           (mesa_id, rol, actor_uid, nombre_texto, valid_from)
-         values ($1, $2, $3, $4, current_date)
+           (mesa_id, rol, actor_uid, nombre_texto, contacto, valid_from)
+         values ($1, $2, $3, $4, $5, current_date)
          returning id`,
-        [espacio.id, rol, actor.actor_uid, actor.nombre_actual],
+        [espacio.id, rol, actor.actor_uid, actor.nombre_actual, contacto ?? null],
       );
       miembroId = inserted.rows[0]?.id;
     }

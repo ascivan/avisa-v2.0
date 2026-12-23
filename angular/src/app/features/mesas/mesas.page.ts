@@ -176,6 +176,7 @@ export class MesasPage {
 
   readonly columnas: readonly ColumnaTabla[] = [
     { clave: 'mesa', titulo: 'Mesa', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
     { clave: 'vigencia', titulo: 'Vigencia', ordenable: true },
     { clave: 'ambito', titulo: 'Ámbito', ordenable: true },
     { clave: 'compromisos', titulo: 'Compromisos', ordenable: true },

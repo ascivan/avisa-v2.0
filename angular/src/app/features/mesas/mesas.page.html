@@ -110,6 +110,16 @@
       </div>
     </ng-template>
 
+    <ng-template appCeldaTabla="priorizado" let-fila>
+      @if (fila.priorizado) {
+      <span class="badge badge-formal" [attr.title]="fila.priorizadoOrigen === 'AUTOMATICO' ? 'Priorizado (automático)' : 'Priorizado'">
+        Priorizado
+      </span>
+      } @else {
+      <span>—</span>
+      }
+    </ng-template>
+
     <ng-template appCeldaTabla="vigencia" let-fila>
       <span [class]="'commit-status ' + claseVigencia(fila.estadoVigencia)">
         {{ fila.estadoVigencia }}

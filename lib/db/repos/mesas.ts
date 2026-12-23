@@ -29,6 +29,8 @@ type MesaFila = {
   compromisos: number;
   compromisosCumplidos: number;
   casoCodigo: string | null;
+  priorizado?: boolean | null;
+  priorizadoOrigen?: string | null;
   total?: number;
 };
 
@@ -83,6 +85,8 @@ export type MesaListQuery = {
   q?: string;
   vigencia?: string;
   naturaleza?: string;
+  /** `true`/`false` para filtrar por la marca «Priorizado» (migración 108). */
+  priorizado?: string;
   sort?: string;
   page?: number;
   pageSize?: number;
@@ -95,6 +99,7 @@ const SORTS_MESAS: Record<string, string> = {
   ambito: ordenTexto("coalesce(m.ambito_departamento, '')"),
   miembros:
     "(select count(*)::int from core.mesa_miembros mm where mm.mesa_id = m.id)",
+  priorizado: "coalesce(m.priorizado, false)",
 };
 
 export type MesaResumen = {
@@ -125,6 +130,10 @@ export type MesaListItem = {
   compromisos: number;
   compromisosCumplidos: number;
   casoCodigo: string | null;
+  /** Marca «Priorizado» del espacio de diálogo (migración 108). */
+  priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
+  priorizadoOrigen: string | null;
 };
 
 export type MesaListResult = {
@@ -291,6 +300,8 @@ function mapMesa(row: MesaFila): MesaListItem {
     compromisos: Number(row.compromisos ?? 0),
     compromisosCumplidos: Number(row.compromisosCumplidos ?? 0),
     casoCodigo: row.casoCodigo ?? null,
+    priorizado: row.priorizado === true,
+    priorizadoOrigen: (row.priorizadoOrigen as string | null) ?? null,
   };
 }
 
@@ -384,6 +395,11 @@ export async function listMesas(
       `core.normalizar_ref(m.naturaleza) = core.normalizar_ref(${bind(filtros.naturaleza)})`,
     );
   }
+  if (filtros.priorizado !== undefined) {
+    const valor = filtros.priorizado.trim().toLowerCase();
+    if (valor === "true" || valor === "1") where.push("m.priorizado = true");
+    else if (valor === "false" || valor === "0") where.push("m.priorizado = false");
+  }
 
   const page = Math.max(1, Math.trunc(filtros.page ?? 1));
   const pageSize = Math.min(
@@ -441,6 +457,8 @@ export async function listMesas(
            ${compromisosSql} as compromisos,
            ${cumplidosSql} as "compromisosCumplidos",
            ${casoCodigoSql} as "casoCodigo",
+           coalesce(m.priorizado, false) as priorizado,
+           m.priorizado_origen as "priorizadoOrigen",
            count(*) over()::int as total
       from core.mesas_dialogo m
       ${where.length ? `where ${where.join(" and ")}` : ""}
@@ -552,6 +570,8 @@ export async function getMesaDetalle(
             m.link_evidencia as "linkEvidencia",
             m.doc_designacion as "docDesignacion",
             m.origen_dato as "origenDato",
+            coalesce(m.priorizado, false) as priorizado,
+            m.priorizado_origen as "priorizadoOrigen",
             (select count(*)::int
                from core.mesa_miembros mm
               where mm.mesa_id = m.id) as miembros,

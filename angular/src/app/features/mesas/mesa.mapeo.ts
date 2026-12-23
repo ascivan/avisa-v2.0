@@ -56,6 +56,10 @@ export type Mesa = {
   compromisosCumplidos: number;
   /** Código del caso espejo (`MD-AAAA-NNNN`); `null` si la mesa no está enlazada. */
   casoCodigo: string | null;
+  /** Marca «Priorizado» del espacio de diálogo (migración 108). */
+  priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
+  priorizadoOrigen: string | null;
 };
 
 export type MesaResumen = {
@@ -160,6 +164,8 @@ export function aMesa(bruto: unknown): Mesa {
     compromisos: numero(registro, ['compromisos']) ?? 0,
     compromisosCumplidos: numero(registro, ['compromisosCumplidos', 'compromisos_cumplidos']) ?? 0,
     casoCodigo: texto(registro, ['casoCodigo', 'caso_codigo']),
+    priorizado: registro['priorizado'] === true,
+    priorizadoOrigen: texto(registro, ['priorizadoOrigen', 'priorizado_origen']),
   };
 }
 

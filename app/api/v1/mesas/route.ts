@@ -12,7 +12,7 @@ import { withSession } from "@/lib/db/tenant";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTROS = ["q", "vigencia", "naturaleza", "sort"] as const;
+const FILTROS = ["q", "vigencia", "naturaleza", "priorizado", "sort"] as const;
 
 /**
  * Listado de mesas de diálogo.

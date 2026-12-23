@@ -30,6 +30,7 @@ const FILTERS = [
   "tematica",
   "tab",
   "origen",
+  "priorizado",
   "sort",
 ] as const;
 

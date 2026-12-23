@@ -77,6 +77,8 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     anulacionId: null,
     ultimaActualizacion: null,
     clasificacion: 1,
+    priorizado: false,
+    priorizadoOrigen: null,
     hitos: [],
     proximoHito: null,
     vencido: false,

@@ -43,6 +43,10 @@ alter table core.mesas_dialogo
   add column if not exists documento_respaldo_id uuid
     references core.documentos(id) on delete set null;
 
+-- Contacto de la sesión para los actores participantes (Bloque 2).
+alter table core.mesa_miembros
+  add column if not exists contacto varchar(200);
+
 do $$
 begin
   if not exists (
@@ -76,6 +80,8 @@ comment on column core.mesas_dialogo.tipo_documento_id is
   'Tipo del documento de respaldo del espacio de diálogo.';
 comment on column core.mesas_dialogo.documento_respaldo_id is
   'Documento de respaldo del espacio de diálogo (core.documentos).';
+comment on column core.mesa_miembros.contacto is
+  'Contacto declarado para el actor en la sesión del espacio de diálogo (Bloque 2).';
 
 -- Permisos de la serie MD para el rol de aplicación y envoltorio con control
 -- de `core.puede_crear()`. La creación del caso espejo queda así disponible

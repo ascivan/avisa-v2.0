@@ -30,6 +30,17 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import {
+  ActorPanelAltaComponent,
+} from '../directorio/actor-panel-alta.component';
+import {
+  aActorDirectorio,
+  type ActorDirectorio,
+} from '../directorio/directorio.mapeo';
+import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
+import {
   aCaso,
   aDetalleCaso,
   esRegistro,
@@ -56,6 +67,7 @@ import {
   aCatalogosCompromiso,
   aCompromiso,
   aDetalleCompromiso,
+  aEspacioDialogo,
   aHistorialCompromiso,
   aSugerenciaUsuario,
   avanceHitosDe,
@@ -80,6 +92,7 @@ import {
   type CatalogosCompromiso,
   type Compromiso,
   type DetalleCompromiso,
+  type EspacioDialogo,
   type EstadoCumplimiento,
   type EstadoHitoCuatro,
   type EventoCompromiso,
@@ -113,9 +126,74 @@ type FormularioCompromiso = {
   puntoFocalUsuarioId: string;
   /** Nombre del punto focal: lo que se pinta y lo que viaja como texto libre. */
   puntoFocalTexto: string;
+  /** Marca «Priorizado» editable sólo por la Dirección (migración 108). */
+  priorizado: boolean;
 };
 
-type CampoTexto = Exclude<keyof FormularioCompromiso, 'atiendeGenero' | 'asumidoMinistro'>;
+type CampoTexto = Exclude<
+  keyof FormularioCompromiso,
+  'atiendeGenero' | 'asumidoMinistro' | 'priorizado'
+>;
+
+/** Elección del Bloque 1: espacio existente o espacio nuevo. */
+type ModoEspacio = 'nuevo' | 'existente';
+
+type FormularioEspacio = {
+  nombre: string;
+  fechaSesion: string;
+  tipoEspacio: string;
+  nivelGobierno: string;
+  alcance: string;
+  region: string;
+  provincia: string;
+  distrito: string;
+  distritoId: number | null;
+  tipoDocumento: string;
+  documentoNombre: string;
+  documentoMime: string;
+  documentoBase64: string;
+};
+
+function espacioVacio(): FormularioEspacio {
+  return {
+    nombre: '',
+    fechaSesion: '',
+    tipoEspacio: '',
+    nivelGobierno: '',
+    alcance: '',
+    region: '',
+    provincia: '',
+    distrito: '',
+    distritoId: null,
+    tipoDocumento: '',
+    documentoNombre: '',
+    documentoMime: '',
+    documentoBase64: '',
+  };
+}
+
+/** Borrador de actor participante (Bloque 2). */
+type BorradorActor = {
+  actorId: string;
+  nombre: string;
+  institucion: string;
+  cargo: string;
+  rol: string;
+  contacto: string;
+  tipologias: string[];
+};
+
+function borradorActorVacio(): BorradorActor {
+  return {
+    actorId: '',
+    nombre: '',
+    institucion: '',
+    cargo: '',
+    rol: 'Integrante',
+    contacto: '',
+    tipologias: [],
+  };
+}
 
 type FormularioHito = {
   descripcion: string;
@@ -185,6 +263,7 @@ function formularioVacio(): FormularioCompromiso {
     demandaId: '',
     puntoFocalUsuarioId: '',
     puntoFocalTexto: '',
+    priorizado: false,
   };
 }
 
@@ -219,6 +298,7 @@ function formularioDe(compromiso: Compromiso): FormularioCompromiso {
       compromiso.puntoFocalUsuarioId !== null
         ? (compromiso.puntoFocal ?? '')
         : (compromiso.puntoFocalTexto ?? compromiso.puntoFocal ?? ''),
+    priorizado: compromiso.priorizado,
   };
 }
 
@@ -237,6 +317,8 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     BotonAccionComponent,
     GlosarioComponent,
     AdjuntosPanelComponent,
+    ActorPanelAltaComponent,
+    TerritorioBuscadorComponent,
     NgTemplateOutlet,
   ],
   templateUrl: './compromiso-panel.component.html',
@@ -720,7 +802,10 @@ export class CompromisoPanelComponent {
   });
 
   private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
-    fuente: () => (this.compromiso() !== null || this.editando() ? urlApi('/v1/catalogs') : null),
+    fuente: () =>
+      this.compromiso() !== null || this.editando() || this.modoAlta()
+        ? urlApi('/v1/catalogs')
+        : null,
     esquema: aCatalogosCompromiso,
   });
 
@@ -760,6 +845,94 @@ export class CompromisoPanelComponent {
   readonly demandasCaso = computed(() => this.demandasRecurso.valor() ?? []);
   readonly estadoDemandas = this.demandasRecurso.estado;
   readonly errorDemandas = this.demandasRecurso.error;
+
+  /* ------------------------------------------------------------------ */
+  /* Formulario de registro en 3 bloques (RF-05)                         */
+  /* ------------------------------------------------------------------ */
+
+  /** Bloque 1: elegir un espacio existente o crear uno nuevo. */
+  readonly modoEspacio = signal<ModoEspacio>('nuevo');
+  readonly formularioEspacio = signal<FormularioEspacio>(espacioVacio());
+  readonly busquedaEspacio = signal('');
+  readonly espacioElegido = signal<EspacioDialogo | null>(null);
+
+  private readonly espaciosRecurso = consulta<readonly EspacioDialogo[]>({
+    fuente: () => {
+      if (!this.modoAlta() || this.modoEspacio() !== 'existente') return null;
+      return urlConParametros(urlApi('/v1/commitments/espacios'), {
+        ...paramsDePagina({ pagina: 1, tamano: 100 }),
+        q: this.busquedaEspacio(),
+      });
+    },
+    esquema: (bruto) =>
+      normalizarColeccion<unknown>(bruto).elementos.map(aEspacioDialogo),
+  });
+
+  readonly espaciosEncontrados = computed(() => this.espaciosRecurso.valor() ?? []);
+  readonly estadoEspacios = this.espaciosRecurso.estado;
+  readonly errorEspacios = this.espaciosRecurso.error;
+
+  readonly tiposEspacio = computed(() => this.catalogoRecurso.valor()?.tiposEspacio ?? []);
+  readonly tiposDocumento = computed(
+    () => this.catalogoRecurso.valor()?.tiposDocumento ?? [],
+  );
+  readonly regionesFormulario = computed(
+    () => this.catalogoRecurso.valor()?.regiones ?? [],
+  );
+
+  /** Selección inicial del buscador territorial cuando ya hay distrito. */
+  readonly lugarInicial = computed(() => {
+    const form = this.formularioEspacio();
+    if (form.distritoId === null || !form.distrito) return null;
+    return {
+      id: form.distritoId,
+      nombre: form.distrito,
+      ruta: [form.region, form.provincia, form.distrito]
+        .filter(Boolean)
+        .join(' › '),
+    };
+  });
+
+  /** Aviso transitorio (4 s) cuando la región del espacio difiere de la del caso. */
+  readonly avisoRegion = signal<string | null>(null);
+  private temporizadorRegion?: ReturnType<typeof setTimeout>;
+
+  /** Bloque 2: actores participantes. */
+  readonly actorConsulta = signal('');
+  readonly actorBorrador = signal<BorradorActor>(borradorActorVacio());
+  readonly actoresBorrador = signal<readonly BorradorActor[]>([]);
+  readonly nuevoActorAbierto = signal(false);
+  readonly rolesEspacio = [
+    'Presidente',
+    'Secretario técnico',
+    'Titular',
+    'Alterno',
+    'Integrante',
+    'Invitado',
+  ] as const;
+
+  private readonly actoresRecurso = consulta<readonly ActorDirectorio[]>({
+    fuente: () => {
+      if (!this.modoAlta()) return null;
+      const termino = this.actorConsulta().trim();
+      if (termino.length < 2) return null;
+      return urlConParametros(urlApi('/v1/actors'), {
+        q: termino,
+        ...paramsDePagina({ pagina: 1, tamano: 8 }),
+      });
+    },
+    esquema: (bruto) =>
+      normalizarColeccion<unknown>(bruto).elementos.map(aActorDirectorio),
+  });
+
+  readonly actoresEncontrados = computed(() => this.actoresRecurso.valor() ?? []);
+  readonly estadoActores = this.actoresRecurso.estado;
+  readonly errorActores = this.actoresRecurso.error;
+
+  /** Bloque 3: compromisos asumidos, uno a la vez. */
+  readonly compromisosBorrador = signal<readonly FormularioCompromiso[]>([
+    formularioVacio(),
+  ]);
 
   /** Texto con el que se consulta el directorio de usuarios del punto focal. */
   readonly puntoFocalConsulta = signal('');
@@ -1037,6 +1210,7 @@ export class CompromisoPanelComponent {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
       clearTimeout(this.temporizadorPuntoFocal);
+      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
   }
@@ -1069,6 +1243,8 @@ export class CompromisoPanelComponent {
     this.busquedaCaso.set('');
     // La demanda pertenece al caso: al cambiarlo, la anterior deja de valer.
     this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
+    this.limpiarDemandasBorrador();
+    this.comprobarAvisoRegion(this.formularioEspacio().region);
     this.editError.set(null);
   }
 
@@ -1076,6 +1252,228 @@ export class CompromisoPanelComponent {
     this.casoElegido.set(null);
     this.busquedaCaso.set('');
     this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
+    this.limpiarDemandasBorrador();
+    this.avisoRegion.set(null);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 1 · Espacio de diálogo                                        */
+  /* ------------------------------------------------------------------ */
+
+  alElegirModoEspacio(modo: ModoEspacio): void {
+    this.modoEspacio.set(modo);
+    this.editError.set(null);
+    if (modo === 'nuevo') {
+      this.espacioElegido.set(null);
+      this.busquedaEspacio.set('');
+    }
+  }
+
+  buscarEspacio(evento: Event): void {
+    this.busquedaEspacio.set(leerValor(evento));
+  }
+
+  async elegirEspacio(espacio: EspacioDialogo): Promise<void> {
+    this.espacioElegido.set(espacio);
+    this.busquedaEspacio.set('');
+    this.editError.set(null);
+    this.limpiarDemandasBorrador();
+    const codigoConflicto = espacio.casoConflictoCodigo;
+    if (!codigoConflicto) {
+      this.casoElegido.set(null);
+      return;
+    }
+    try {
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(urlApi(`/v1/cases/${encodeURIComponent(codigoConflicto)}`)),
+      );
+      this.casoElegido.set(aDetalleCaso(bruto).caso);
+      this.comprobarAvisoRegion(this.formularioEspacio().region);
+    } catch {
+      // El espacio ya quedó elegido; si el caso de conflicto no se puede leer,
+      // el selector de demandas queda vacío sin inventar demandas.
+      this.casoElegido.set(null);
+    }
+  }
+
+  quitarEspacio(): void {
+    this.espacioElegido.set(null);
+    this.busquedaEspacio.set('');
+    this.limpiarDemandasBorrador();
+  }
+
+  actualizarEspacio(campo: Exclude<keyof FormularioEspacio, 'distritoId'>, evento: Event): void {
+    const valor = leerValor(evento);
+    this.formularioEspacio.update((actual) => ({ ...actual, [campo]: valor }));
+    if (campo === 'region') this.comprobarAvisoRegion(valor);
+  }
+
+  alElegirLugar(opcion: OpcionTerritorio | null): void {
+    if (!opcion) {
+      this.formularioEspacio.update((actual) => ({
+        ...actual,
+        region: '',
+        provincia: '',
+        distrito: '',
+        distritoId: null,
+      }));
+      this.avisoRegion.set(null);
+      return;
+    }
+    const esDistrito = opcion.tipo === 'distrito';
+    const region = opcion.region ?? '';
+    const provincia = esDistrito ? (opcion.provincia ?? '') : '';
+    const distrito = esDistrito ? opcion.nombre : opcion.distrito;
+    this.formularioEspacio.update((actual) => ({
+      ...actual,
+      region,
+      provincia,
+      distrito,
+      distritoId: esDistrito ? opcion.id : null,
+    }));
+    this.comprobarAvisoRegion(region);
+  }
+
+  alCambiarArchivo(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      const resultado = typeof lector.result === 'string' ? lector.result : '';
+      this.formularioEspacio.update((actual) => ({
+        ...actual,
+        documentoNombre: archivo.name,
+        documentoMime: archivo.type || '',
+        documentoBase64: resultado,
+      }));
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  private limpiarDemandasBorrador(): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador) => ({ ...borrador, demandaId: '' })),
+    );
+  }
+
+  /** Aviso transitorio de región (4 s), igual que en alertas y actores. */
+  private comprobarAvisoRegion(region: string): void {
+    const regionCaso = (this.casoElegido()?.region ?? '').trim();
+    const actual = region.trim();
+    if (regionCaso && actual && actual !== regionCaso) {
+      this.mostrarAvisoRegion(
+        `La región del espacio (${actual}) difiere de la del caso (${regionCaso}).`,
+      );
+    } else {
+      this.avisoRegion.set(null);
+    }
+  }
+
+  private mostrarAvisoRegion(texto: string): void {
+    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
+    this.avisoRegion.set(texto);
+    this.temporizadorRegion = setTimeout(() => {
+      this.temporizadorRegion = undefined;
+      this.avisoRegion.set(null);
+    }, 4000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 2 · Actores participantes                                     */
+  /* ------------------------------------------------------------------ */
+
+  buscarActorDirectorio(evento: Event): void {
+    this.actorConsulta.set(leerValor(evento));
+  }
+
+  elegirActorDirectorio(actor: ActorDirectorio): void {
+    this.actorBorrador.set({
+      actorId: actor.id,
+      nombre: actor.nombre,
+      institucion: actor.organizacionAncla ?? '',
+      cargo: actor.cargo ?? '',
+      rol: 'Integrante',
+      contacto: actor.email ?? actor.telefono ?? '',
+      tipologias: [actor.tipo, actor.funcion].filter(
+        (valor): valor is string => Boolean(valor),
+      ),
+    });
+    this.actorConsulta.set('');
+    this.editError.set(null);
+  }
+
+  actualizarActorBorrador(campo: 'institucion' | 'cargo' | 'rol' | 'contacto', evento: Event): void {
+    const valor = leerValor(evento);
+    this.actorBorrador.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  agregarActorBorrador(): void {
+    const borrador = this.actorBorrador();
+    if (!borrador.actorId) {
+      this.editError.set('Elija un actor del directorio o cree uno nuevo.');
+      return;
+    }
+    if (this.actoresBorrador().some((actor) => actor.actorId === borrador.actorId)) {
+      this.editError.set('El actor ya está agregado al espacio.');
+      return;
+    }
+    this.actoresBorrador.update((lista) => [...lista, borrador]);
+    this.actorBorrador.set(borradorActorVacio());
+    this.editError.set(null);
+  }
+
+  quitarActorBorrador(indice: number): void {
+    this.actoresBorrador.update((lista) => lista.filter((_, pos) => pos !== indice));
+  }
+
+  abrirNuevoActor(): void {
+    this.nuevoActorAbierto.set(true);
+  }
+
+  cerrarNuevoActor(): void {
+    this.nuevoActorAbierto.set(false);
+  }
+
+  alCrearActor(actor: ActorDirectorio): void {
+    this.nuevoActorAbierto.set(false);
+    this.elegirActorDirectorio(actor);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 3 · Compromisos asumidos                                      */
+  /* ------------------------------------------------------------------ */
+
+  agregarCompromisoBorrador(): void {
+    this.compromisosBorrador.update((lista) => [...lista, formularioVacio()]);
+  }
+
+  quitarCompromisoBorrador(indice: number): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.length <= 1 ? lista : lista.filter((_, pos) => pos !== indice),
+    );
+  }
+
+  actualizarCompromisoBorrador(
+    indice: number,
+    campo: 'accion' | 'unidad' | 'tipo' | 'demandaId',
+    evento: Event,
+  ): void {
+    const valor = leerValor(evento);
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
+  actualizarBooleanoBorrador(indice: number, campo: 'atiendeGenero', evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: marcado } : borrador,
+      ),
+    );
   }
 
   /** Sugiere usuarios mientras se escribe y vuelve a texto libre al teclear. */
@@ -1248,13 +1646,16 @@ export class CompromisoPanelComponent {
     });
   }
 
-  actualizarBooleano(campo: 'atiendeGenero' | 'asumidoMinistro', evento: Event): void {
+  actualizarBooleano(
+    campo: 'atiendeGenero' | 'asumidoMinistro' | 'priorizado',
+    evento: Event,
+  ): void {
     const marcado = (evento.target as HTMLInputElement).checked;
-    this.formulario.update((actual) =>
-      campo === 'atiendeGenero'
-        ? { ...actual, atiendeGenero: marcado }
-        : { ...actual, asumidoMinistro: marcado },
-    );
+    this.formulario.update((actual) => {
+      if (campo === 'atiendeGenero') return { ...actual, atiendeGenero: marcado };
+      if (campo === 'asumidoMinistro') return { ...actual, asumidoMinistro: marcado };
+      return { ...actual, priorizado: marcado };
+    });
   }
 
   actualizarHito(campo: 'descripcion' | 'responsableTexto', evento: Event): void {
@@ -1272,6 +1673,134 @@ export class CompromisoPanelComponent {
     this.hitoNuevo.update((actual) => ({ ...actual, estado: valor }));
   }
 
+  /**
+   * Alta en tres bloques (RF-05): crea o usa el espacio de diálogo, vincula a
+   * los actores participantes y registra los compromisos asumidos uno a uno.
+   */
+  private async guardarAlta(): Promise<void> {
+    if (this.guardando()) return;
+
+    const modo = this.modoEspacio();
+    const espacioForm = this.formularioEspacio();
+    if (modo === 'existente' && !this.espacioElegido()) {
+      this.editError.set('Seleccione el espacio de diálogo existente.');
+      return;
+    }
+    if (modo === 'nuevo') {
+      if (!espacioForm.nombre.trim()) {
+        this.editError.set('El nombre del espacio es obligatorio.');
+        return;
+      }
+      if (!espacioForm.tipoEspacio) {
+        this.editError.set('Seleccione el tipo de espacio.');
+        return;
+      }
+      if (!espacioForm.tipoDocumento || !espacioForm.documentoBase64) {
+        this.editError.set(
+          'El documento de respaldo requiere tipo de documento y archivo adjunto.',
+        );
+        return;
+      }
+    }
+
+    const borradores = this.compromisosBorrador().filter(
+      (borrador) => borrador.accion.trim().length > 0,
+    );
+    if (borradores.length === 0) {
+      this.editError.set('Registre al menos un compromiso con su redacción.');
+      return;
+    }
+    for (const borrador of borradores) {
+      if (!(TIPOS_COMPROMISO as readonly string[]).includes(borrador.tipo)) {
+        this.editError.set('El tipo de compromiso no es válido.');
+        return;
+      }
+      if (this.demandasCaso().length > 0 && !borrador.demandaId) {
+        this.editError.set('Seleccione la demanda que atiende el compromiso.');
+        return;
+      }
+    }
+
+    this.guardando.set(true);
+    this.editError.set(null);
+    let creado = false;
+    try {
+      let espacio = modo === 'existente' ? this.espacioElegido() : null;
+      if (modo === 'nuevo') {
+        const cuerpoEspacio: Record<string, unknown> = {
+          nombre: espacioForm.nombre.trim(),
+          tipoEspacio: espacioForm.tipoEspacio,
+        };
+        if (espacioForm.fechaSesion) cuerpoEspacio['fechaSesion'] = espacioForm.fechaSesion;
+        if (this.casoElegido()?.codigo) {
+          cuerpoEspacio['casoConflictoCode'] = this.casoElegido()?.codigo;
+        }
+        if (espacioForm.nivelGobierno) cuerpoEspacio['nivelGobierno'] = espacioForm.nivelGobierno;
+        if (espacioForm.alcance) cuerpoEspacio['alcance'] = espacioForm.alcance;
+        if (espacioForm.region) cuerpoEspacio['region'] = espacioForm.region;
+        if (espacioForm.provincia) cuerpoEspacio['provincia'] = espacioForm.provincia;
+        if (espacioForm.distrito) cuerpoEspacio['distrito'] = espacioForm.distrito;
+        if (espacioForm.distritoId !== null) cuerpoEspacio['distritoId'] = espacioForm.distritoId;
+        cuerpoEspacio['documentoRespaldo'] = {
+          tipo: espacioForm.tipoDocumento,
+          titulo: `Documento de respaldo — ${espacioForm.nombre.trim()}`,
+          nombre: espacioForm.documentoNombre || 'documento-de-respaldo',
+          mime: espacioForm.documentoMime || undefined,
+          contenidoBase64: espacioForm.documentoBase64,
+        };
+
+        const respuesta = await firstValueFrom(
+          this.http.post<unknown>(urlApi('/v1/commitments/espacios'), cuerpoEspacio),
+        );
+        espacio = aEspacioDialogo(respuesta);
+      }
+      if (!espacio) throw new Error('No se pudo determinar el espacio de diálogo.');
+
+      const actores = this.actoresBorrador();
+      if (actores.length > 0) {
+        await firstValueFrom(
+          this.http.post<unknown>(
+            urlApi(`/v1/commitments/espacios/${encodeURIComponent(espacio.codigo)}/actores`),
+            {
+              actores: actores.map((actor) => ({
+                actorId: actor.actorId,
+                institucion: actor.institucion.trim() || undefined,
+                cargo: actor.cargo.trim() || undefined,
+                rol: actor.rol,
+                contacto: actor.contacto.trim() || undefined,
+              })),
+            },
+          ),
+        );
+      }
+
+      const casoCode = espacio.casoCodigo;
+      if (!casoCode) {
+        throw new Error('El espacio de diálogo no tiene caso espejo asociado.');
+      }
+      for (const borrador of borradores) {
+        const cuerpo: Record<string, unknown> = {
+          casoCode,
+          accion: borrador.accion.trim(),
+          tipo: borrador.tipo,
+          atiendeGenero: borrador.atiendeGenero,
+        };
+        if (borrador.unidad.trim()) cuerpo['unidad'] = borrador.unidad.trim();
+        if (borrador.demandaId) cuerpo['demandaId'] = borrador.demandaId;
+        await firstValueFrom(
+          this.http.post<unknown>(urlApi('/v1/commitments'), cuerpo),
+        );
+      }
+      creado = true;
+    } catch (fallo) {
+      this.editError.set(aErrorApi(fallo).message);
+    } finally {
+      this.guardando.set(false);
+    }
+
+    if (creado) this.creado.emit();
+  }
+
   async guardar(): Promise<void> {
     if (!this.puedeModificar()) {
       this.editError.set(
@@ -1279,6 +1808,11 @@ export class CompromisoPanelComponent {
           ? 'No tiene permisos para registrar compromisos.'
           : 'No tiene permisos para modificar este compromiso.',
       );
+      return;
+    }
+
+    if (this.modoAlta()) {
+      await this.guardarAlta();
       return;
     }
 
@@ -1389,6 +1923,11 @@ export class CompromisoPanelComponent {
           fechaVencimiento: form.fechaVencimiento.trim() || null,
           ...this.camposPuntoFocal(form),
         };
+
+        // La marca manual sólo la envía un rol autorizado (Dirección OAIPCS).
+        if (this.capacidades.esDireccion()) {
+          cuerpo['priorizado'] = form.priorizado;
+        }
 
         // Si el usuario no confirma, el cambio de estado no se envía y el
         // compromiso conserva el estado calculado por sus hitos.

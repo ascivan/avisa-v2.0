@@ -101,6 +101,8 @@ type FiltrosCompromisos = {
   tab: string;
   /** Origen derivado del tipo de espacio: espacio o mesa. */
   origen: string;
+  /** «Priorizado»: vacío = todos, `true` / `false` (migración 108). */
+  priorizado: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
   /** Recorte principal: compromisos de casos o de Espacios de Diálogo. */
@@ -848,6 +850,7 @@ export class CompromisosPage {
       tematica: this.filtros().tematica,
       tab: this.filtros().tab,
       origen: this.filtros().origen,
+      priorizado: this.filtros().priorizado,
       soloMesas: this.filtros().espacio === 'espacios' ? '1' : '',
       soloCasos: this.filtros().espacio === 'casos' ? '1' : '',
     }),
@@ -912,6 +915,7 @@ export class CompromisosPage {
    */
   readonly columnasListado: readonly ColumnaTabla[] = [
     { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
     { clave: 'region', titulo: 'Región', ancho: '120px', ordenable: true },
     { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
     { clave: 'tipo', titulo: 'Tipo de compromiso', ancho: '140px', ordenable: true },
@@ -987,6 +991,7 @@ export class CompromisosPage {
         tematica: params.get('tematica') ?? '',
         tab: params.get('tab') ?? '',
         origen: params.get('origen') ?? '',
+        priorizado: params.get('priorizado') ?? '',
         vencidos: params.get('vencidos') === '1',
         espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
@@ -1008,6 +1013,7 @@ export class CompromisosPage {
         tematica: '',
         tab: '',
         origen: '',
+        priorizado: '',
         vencidos: false,
         espacio: 'casos',
         ver: 'activos',
@@ -1037,6 +1043,7 @@ export class CompromisosPage {
       tematica: filtros.tematica,
       tab: filtros.tab,
       origen: filtros.origen,
+      priorizado: filtros.priorizado,
       mesa: filtros.mesa,
       soloMesas: filtros.espacio === 'espacios' ? '1' : '',
       soloCasos: filtros.espacio === 'casos' ? '1' : '',
@@ -1170,6 +1177,7 @@ export class CompromisosPage {
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
+        priorizado: filtros.priorizado,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
         sort: filtros.sort,
@@ -1247,6 +1255,7 @@ export class CompromisosPage {
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
+        priorizado: filtros.priorizado,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
       });
@@ -1388,6 +1397,10 @@ export class CompromisosPage {
     void this.actualizar({ origen: this.valorDe(evento), pagina: 1 });
   }
 
+  filtrarPriorizado(evento: Event): void {
+    void this.actualizar({ priorizado: this.valorDe(evento), pagina: 1 });
+  }
+
   filtrarUnidad(evento: Event): void {
     void this.actualizar({ unidad: this.valorDe(evento), pagina: 1 });
   }
@@ -1448,9 +1461,12 @@ export class CompromisosPage {
 
   cambiarModo(modo: ModoVista): void {
     this.modo.set(modo);
+    // La selección sólo existe en la tabla; al salir de ella no debe quedar
+    // una barra de acciones ni el botón de compartir apuntando a filas ocultas.
+    if (modo !== 'tabla') this.seleccion.limpiar();
     const cambios: Partial<FiltrosCompromisos> = {};
-    // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario,
-    // resumen o matriz no aplica.
+    // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario o
+    // indicadores no aplica.
     if (modo !== 'tabla' && this.parametros().vencidos) {
       cambios.vencidos = false;
     }
@@ -1462,6 +1478,7 @@ export class CompromisosPage {
     this.cerrarPanel();
     this.cerrarAlta();
     this.cerrarAnulacion();
+    this.seleccion.limpiar();
     // La papelera oculta la franja: no puede quedar un filtro de vencidos invisible.
     void this.actualizar({ ver, vencidos: false, pagina: 1 });
   }
@@ -1876,6 +1893,7 @@ export class CompromisosPage {
         tematica: siguiente.tematica || null,
         tab: siguiente.tab || null,
         origen: siguiente.origen || null,
+        priorizado: siguiente.priorizado || null,
         vencidos: siguiente.vencidos ? '1' : null,
         espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,

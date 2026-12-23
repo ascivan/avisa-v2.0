@@ -146,6 +146,15 @@
       </select>
     </label>
 
+    <label class="select-filter">
+      Priorizado
+      <select aria-label="Filtrar por priorizado" (change)="filtrarPriorizado($event)">
+        <option value="" [selected]="!filtros().priorizado">Todos</option>
+        <option value="true" [selected]="filtros().priorizado === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().priorizado === 'false'">No</option>
+      </select>
+    </label>
+
     @if (mesas().length > 0) {
     <label class="select-filter">
       Espacio de Diálogo
@@ -295,6 +304,19 @@
       >
         {{ fila.codigo }}
       </button>
+    </ng-template>
+
+    <ng-template appCeldaTabla="priorizado" let-fila>
+      @if (fila.priorizado) {
+      <span
+        class="badge badge-formal"
+        [attr.title]="fila.priorizadoOrigen === 'AUTOMATICO' ? 'Priorizado (automático)' : 'Priorizado'"
+      >
+        Priorizado
+      </span>
+      } @else {
+      <span>—</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="region" let-fila>
