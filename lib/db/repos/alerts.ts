@@ -15,19 +15,18 @@ import { anularRegistro, restaurarRegistro } from "./anulacion";
  * estado derivado sin duplicar el `case` y arriesgar que diverjan.
  */
 export const ALERT_STATE = `case
-    when a.paso_actual >= 5 then 'Atendida'
-    when a.aprobada_por is not null then 'Aprobada'
-    when a.validada_por is not null then 'Validada'
-    when a.paso_actual >= 3 then 'En revisión'
-    else 'Pendiente de revisión'
+    when a.paso_actual >= 3 then 'Atendida'
+    when a.aprobada_por is not null then 'Atendida'
+    when a.paso_actual = 2 then 'En modificación'
+    else 'Pendiente'
   end`;
 
-const ALERT_ATENDIDA = `(a.paso_actual >= 5)`;
+const ALERT_ATENDIDA = `(a.paso_actual >= 3)`;
 
 // Complemento binario de «Atendida». No basta negar `ALERT_ATENDIDA`: con
 // `paso_actual` nulo la comparación da NULL y la fila se caería; el coalesce la
 // cuenta como no atendida, igual que hace `ALERT_STATE` al clasificarla.
-const ALERT_PENDIENTE = `coalesce(a.paso_actual, 0) < 5`;
+const ALERT_PENDIENTE = `coalesce(a.paso_actual, 0) < 3`;
 
 /**
  * Eje de riesgo de la alerta: el declarado en `nivel_riesgo_id` y, si falta, el

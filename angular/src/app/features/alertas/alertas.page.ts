@@ -603,7 +603,7 @@ export class AlertasPage {
 
   private readonly atendidasRec = this.contar({ estado: 'Atendida' });
   // «Pendientes» usa el mismo filtro binario que el `<select>`: todo lo que no
-  // ha llegado a `paso_actual >= 5`, no sólo la etapa «Pendiente de revisión».
+  // ha llegado a `paso_actual >= 3` (Atendida), incluido «En modificación».
   private readonly pendientesRec = this.contar({ estado: 'Pendiente' });
 
   // Segmento «Con caso» / «Sin caso»: respeta el resto de filtros y el archivo

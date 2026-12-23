@@ -109,13 +109,7 @@ export const OPCIONES_NIVEL: readonly { valor: string; etiqueta: NivelAlerta }[]
 ];
 
 /** Estados derivados que el servidor acepta filtrar. */
-export const ESTADOS_ALERTA = [
-  'Pendiente de revisión',
-  'En revisión',
-  'Validada',
-  'Aprobada',
-  'Atendida',
-] as const;
+export const ESTADOS_ALERTA = ['Pendiente', 'En modificación', 'Atendida'] as const;
 
 /**
  * Opciones del filtro de estado del listado. La cola se opera de forma binaria
@@ -408,7 +402,6 @@ export function puedeDifundirAlerta(alerta: Alerta): boolean {
   return Boolean(
     alerta.aprobadaPor ||
       alerta.fechaAprobacion ||
-      alerta.estado === 'Aprobada' ||
       alerta.estado === 'Atendida',
   );
 }
@@ -774,8 +767,6 @@ export function clavePrioridad(prioridad: PrioridadAlerta | null): string {
 /** Clases de estado ya definidas en `global.css`. */
 export function claseEstado(estado: string): string {
   switch (estado) {
-    case 'Aprobada':
-      return 'state-approved';
     case 'Atendida':
       return 'state-dismissed';
     default:
@@ -790,16 +781,12 @@ export function claseEstado(estado: string): string {
  */
 export function etiquetaEstado(estado: string | null): string {
   switch (estado) {
-    case 'Pendiente de revisión':
+    case 'Pendiente':
       return 'Pendiente';
-    case 'En revisión':
-      return 'Revisión';
     case 'En modificación':
       return 'Modificación';
-    case 'Validada':
-      return 'Validado';
-    case 'Aprobada':
-      return 'Aprobado';
+    case 'Atendida':
+      return 'Atendida';
     default:
       return estado?.trim() || 'Sin estado';
   }

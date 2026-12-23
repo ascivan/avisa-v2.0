@@ -1278,7 +1278,7 @@ export class AlertaPanelComponent {
    * rótulo corto de `etiquetaEstado`.
    */
   estadoVisible(alerta: Alerta): string {
-    if (alerta.estado === 'Pendiente de revisión') return 'Pendiente de aprobación';
+    if (alerta.estado === 'Pendiente') return 'Pendiente de aprobación';
     return etiquetaEstado(alerta.estado);
   }
 

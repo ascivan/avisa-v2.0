@@ -328,12 +328,9 @@ describe('plantillaWhatsapp', () => {
 
 describe('claseEstado', () => {
   it.each([
-    ['Aprobada', 'state-approved'],
     ['Atendida', 'state-dismissed'],
-    ['Registrado', 'state-pending'],
-    ['Validado', 'state-pending'],
-    ['Remitido', 'state-pending'],
-    ['Archivado', 'state-pending'],
+    ['En modificación', 'state-pending'],
+    ['Pendiente', 'state-pending'],
     ['', 'state-pending'],
   ] as const)('%s usa la clase %s', (estado: string, clase: string) => {
     expect(claseEstado(estado)).toBe(clase);
