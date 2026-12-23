@@ -1,6 +1,7 @@
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, leerMotivo, requireSession } from "@/lib/db/http";
 import { deleteCase, getCaseByCode, updateCase } from "@/lib/db/repos/cases";
+import { propagarHerenciaCaso } from "@/lib/db/repos/herencia";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -55,9 +56,48 @@ export async function PATCH(
     const body = await readBody(request);
     const scope = { usuarioId: session.uid, rolCodigo: session.rol };
 
-    const detail = await withSession(scope, (client) =>
-      updateCase(client, scope, decoded, body),
-    );
+    const detail = await withSession(scope, async (client) => {
+      const previos = await client.query(
+        `select id, region_principal_id, nivel_clasificacion
+           from core.casos
+          where codigo_caso = $1`,
+        [decoded],
+      );
+      const antes = previos.rows[0] ?? null;
+
+      const actualizado = await updateCase(client, scope, decoded, body);
+
+      const posteriores = await client.query(
+        `select id, region_principal_id, nivel_clasificacion
+           from core.casos
+          where codigo_caso = $1`,
+        [decoded],
+      );
+      const despues = posteriores.rows[0] ?? null;
+      if (!despues) return actualizado;
+
+      const regionAnterior = antes?.region_principal_id ?? null;
+      const regionNueva = despues.region_principal_id ?? null;
+      const clasificacionAnterior = antes?.nivel_clasificacion ?? null;
+      const clasificacionNueva = despues.nivel_clasificacion ?? null;
+      if (
+        regionAnterior !== regionNueva ||
+        clasificacionAnterior !== clasificacionNueva
+      ) {
+        await propagarHerenciaCaso(client, String(despues.id), {
+          regionAnterior,
+          regionNueva,
+          clasificacionAnterior,
+          clasificacionNueva,
+          usuarioId: session.uid,
+          rolCodigo: session.rol,
+        });
+        const refrescado = await getCaseByCode(client, decoded);
+        if (refrescado) return refrescado;
+      }
+
+      return actualizado;
+    });
 
     return jsonOk(detail);
   } catch (error) {

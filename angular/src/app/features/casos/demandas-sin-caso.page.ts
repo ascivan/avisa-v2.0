@@ -68,6 +68,12 @@ const FILTROS_INICIALES: FiltrosDemandas = {
  * `PATCH /api/v1/demandas/:id` con `casoCode`, la clave que acepta
  * `updateDemanda` (`lib/db/repos/demandas.ts`) para resolver el caso y fijar
  * `caso_id`. Sólo se ofrece a quien puede editar.
+ *
+ * No existe una vista general de demandas: las demandas de un caso se
+ * consultan en el detalle del caso (sección «Demandas»), que ya aplica el
+ * filtro por caso. Esta pantalla cubre únicamente las demandas sin caso. El
+ * endpoint `GET /api/v1/demandas` ya acepta `?caso=<codigo>` si en el futuro se
+ * añade una vista general.
  */
 @Component({
   selector: 'app-demandas-sin-caso',

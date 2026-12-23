@@ -864,6 +864,14 @@
                                 <option value="" [selected]="!borradorPosicion().posicion">
                                   Sin declarar
                                 </option>
+                                @if (posicionDesconocida(); as desconocida) {
+                                  <option
+                                    [value]="desconocida"
+                                    [selected]="borradorPosicion().posicion === desconocida"
+                                  >
+                                    {{ desconocida }}
+                                  </option>
+                                }
                                 @for (opcion of posicionesActor; track opcion) {
                                   <option
                                     [value]="opcion"

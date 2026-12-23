@@ -228,6 +228,43 @@ export const SECCIONES_CASO: readonly { clave: SeccionCaso; etiqueta: string }[]
 
 const CLAVE_ORDEN_SECCIONES = 'columnasSeccionesCasos';
 
+/** Ancla de cada sección de la ficha; la usan el riel y los enlaces del listado. */
+const ANCLAS_SECCION: Readonly<Record<string, SeccionCaso>> = {
+  'actores-caso': 'actores',
+  'eventos-caso': 'eventos',
+  'demandas-caso': 'demandas',
+  'compromisos-caso': 'compromisos',
+  'documentos-caso': 'documentos',
+  'historial-posiciones-caso': 'posiciones',
+};
+
+/** Sección a la que apunta un fragmento de la ruta, o `null` si no es una sección. */
+export function seccionDeAncla(ancla: string | null | undefined): SeccionCaso | null {
+  if (!ancla) return null;
+  return ANCLAS_SECCION[ancla] ?? null;
+}
+
+/**
+ * Orden de secciones guardado en preferencias: descarta claves desconocidas y
+ * duplicadas, y completa al final las secciones que falten.
+ */
+export function normalizarOrdenSecciones(valor: unknown): SeccionCaso[] {
+  const validas = SECCIONES_CASO.map((seccion) => seccion.clave);
+  if (!Array.isArray(valor)) return [...validas];
+  const guardadas: SeccionCaso[] = [];
+  for (const item of valor) {
+    if (
+      typeof item === 'string' &&
+      (validas as readonly string[]).includes(item) &&
+      !guardadas.includes(item as SeccionCaso)
+    ) {
+      guardadas.push(item as SeccionCaso);
+    }
+  }
+  const faltantes = validas.filter((clave) => !guardadas.includes(clave));
+  return [...guardadas, ...faltantes];
+}
+
 /** Estados del hito que edita la ficha: el catálogo completo, en su orden. */
 export const ESTADOS_HITO_FICHA = [
   'Registrado',
@@ -458,6 +495,12 @@ export function hechosCronologia<T extends { fecha: string }>(eventos: readonly 
 export function demandasDeFicha<T>(demandas: readonly T[]): T[] {
   return [...demandas];
 }
+
+/*
+ * No existe una vista general de demandas en la aplicación: el filtro por caso
+ * se cubre en esta sección del detalle del caso. La pantalla
+ * `demandas-sin-caso` sólo lista las demandas que aún no tienen caso.
+ */
 
 /**
  * Tipologías del actor para la tabla: agrega las columnas de categoría que el
@@ -1445,6 +1488,7 @@ export class CasoDetallePage {
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
+  private readonly fragmento = toSignal(this.ruta.fragment, { initialValue: null });
 
   private readonly recurso = consulta<DetalleCasoConCompromisos>({
     fuente: () => {
@@ -1506,17 +1550,9 @@ export class CasoDetallePage {
   readonly seccionesAbiertas = signal<ReadonlySet<SeccionCaso>>(new Set());
 
   /** Orden persistido en preferencias; las claves desconocidas se descartan. */
-  readonly ordenSecciones = computed<readonly SeccionCaso[]>(() => {
-    const valor = this.preferencias.columnas('seccionesCasos');
-    const validas = SECCIONES_CASO.map((seccion) => seccion.clave);
-    if (!Array.isArray(valor)) return validas;
-    const guardadas = valor.filter(
-      (item): item is SeccionCaso =>
-        typeof item === 'string' && (validas as readonly string[]).includes(item),
-    );
-    const faltantes = validas.filter((clave) => !guardadas.includes(clave));
-    return [...guardadas, ...faltantes];
-  });
+  readonly ordenSecciones = computed<readonly SeccionCaso[]>(() =>
+    normalizarOrdenSecciones(this.preferencias.columnas('seccionesCasos')),
+  );
 
   ordenDeSeccion(clave: SeccionCaso): number {
     return this.ordenSecciones().indexOf(clave) + 1;
@@ -1548,7 +1584,9 @@ export class CasoDetallePage {
     const indice = orden.indexOf(clave);
     const destino = indice + direccion;
     [orden[indice], orden[destino]] = [orden[destino], orden[indice]];
-    void this.preferencias.fijar(CLAVE_ORDEN_SECCIONES, orden);
+    // El servicio revierte la señal optimista si el PATCH falla; aquí sólo se
+    // evita que el rechazo quede sin manejar.
+    void this.preferencias.fijar(CLAVE_ORDEN_SECCIONES, orden).catch(() => undefined);
   }
   readonly editandoPosicion = signal<string | null>(null);
   readonly borradorPosicion = signal({
@@ -2252,6 +2290,17 @@ export class CasoDetallePage {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
       .value;
     this.borradorPosicion.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  /**
+   * Posición guardada que no pertenece al catálogo vigente (valores legados como
+   * «No dialogante»). Se conserva como opción para que el `select` no la pierda
+   * al abrir la edición.
+   */
+  posicionDesconocida(): string | null {
+    const valor = this.borradorPosicion().posicion;
+    if (!valor) return null;
+    return (this.posicionesActor as readonly string[]).includes(valor) ? null : valor;
   }
 
   guardarPosicion(grupo: PosicionHistorialGrupo): void {
@@ -3024,6 +3073,19 @@ export class CasoDetallePage {
       });
     });
 
+    // Un fragmento (`#demandas-caso`, `#historial-posiciones-caso`, …) debe
+    // dejar visible la sección destino: las secciones nacen plegadas.
+    effect(() => {
+      const seccion = seccionDeAncla(this.fragmento());
+      if (!seccion) return;
+      this.seccionesAbiertas.update((actual) => {
+        if (actual.has(seccion)) return actual;
+        const siguiente = new Set(actual);
+        siguiente.add(seccion);
+        return siguiente;
+      });
+    });
+
     // Al cambiar de caso en la ruta se reinician los estados de esta pantalla:
     // la respuesta de un PATCH anterior no debe sobrevivir al nuevo expediente.
     effect(() => {
@@ -3040,6 +3102,10 @@ export class CasoDetallePage {
       this.hechoAQuitar.set(null);
       this.demandasSeleccionadas.set(new Set());
       this.confirmandoEliminarDemandas.set(false);
+      this.posicionesAbiertas.set(new Set());
+      this.editandoPosicion.set(null);
+      this.errorPosicion.set(null);
+      this.avisoPosicion.set(null);
     });
 
     // Si el catálogo llega después de abrir un `select`, el borrador se
