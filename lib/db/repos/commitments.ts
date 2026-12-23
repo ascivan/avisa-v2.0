@@ -5,6 +5,8 @@ import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { createAdjunto } from "./adjuntos";
+import { createDocument } from "./documents";
 
 /**
  * Columnas de un compromiso compartidas por list y detail.
@@ -1398,6 +1400,21 @@ export async function createCommitment(
   if (fechaInicio === null) invalid();
   const fechaVencimiento = optionalDate(input, "fechaVencimiento");
 
+  // Marca «Priorizado» (migración 108): manual para la Dirección o automática
+  // si el caso/espacio está priorizado o tiene riesgo Alto.
+  const priorizadoInput = optionalBoolean(input, "priorizado");
+  if (priorizadoInput !== undefined && !ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+    throw new ApiError(
+      403,
+      "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
+      "SIN_PERMISO",
+    );
+  }
+  const riesgoAlto = claveEnum(caso.nivelRiesgo ?? "") === "alto";
+  const priorizado = priorizadoInput ?? (caso.priorizado || riesgoAlto);
+  const priorizadoOrigen =
+    priorizadoInput !== undefined ? "MANUAL" : "AUTOMATICO";
+
   const sql = `
     insert into core.compromisos
       (codigo_compromiso, caso_id, documento_origen_id, unidad_responsable_id,
@@ -1405,10 +1422,11 @@ export async function createCommitment(
        accion_compromiso, tipo_compromiso, nivel_gobierno, estado_id,
        evidencia_cumplimiento_uri, atiende_brecha_genero, criterios_smart,
        origen_dato, clasificacion_alcance, formal_verbal, asumido_ministro,
-       demanda_id, punto_focal_usuario_id, punto_focal_texto)
+       demanda_id, punto_focal_usuario_id, punto_focal_texto,
+       priorizado, priorizado_origen)
     values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
             $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
-            $16, $17, $18, $19, $20, $21)
+            $16, $17, $18, $19, $20, $21, $22, $23)
     returning *
   `;
 
@@ -1442,6 +1460,8 @@ export async function createCommitment(
       demandaId,
       puntoFocalUsuarioId,
       puntoFocalTextoFinal,
+      priorizado,
+      priorizadoOrigen,
     ]);
     return result.rows[0] as Record<string, any>;
   });
@@ -1625,6 +1645,21 @@ export async function updateCommitment(
     add("evidencia_cumplimiento_uri", evidenciaUri);
   }
 
+  if (has(input, "priorizado")) {
+    const priorizado = optionalBoolean(input, "priorizado");
+    if (priorizado === undefined) invalid();
+    if (!ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+      throw new ApiError(
+        403,
+        "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
+        "SIN_PERMISO",
+      );
+    }
+    add("priorizado", priorizado);
+    // La decisión manual deja de ser automática y no se sobrescribe después.
+    add("priorizado_origen", "MANUAL");
+  }
+
   if (sets.length === 0) invalid();
 
   params.push(current.id);
@@ -1695,6 +1730,815 @@ export async function restoreCommitment(
   }
 
   await restaurarRegistro(client, "compromisos", String(current.id));
+}
+
+/* ------------------------------------------------------------------ */
+/* Espacios de diálogo y actores participantes (RF-05 · Bloque 1 y 2)  */
+/* ------------------------------------------------------------------ */
+
+export type EspacioDialogoResumen = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  tipoEspacioId: number | null;
+  tipoEspacio: string | null;
+  fechaSesion: string | null;
+  casoId: string | null;
+  casoCodigo: string | null;
+  casoConflictoId: string | null;
+  casoConflictoCodigo: string | null;
+  nivelGobierno: string | null;
+  alcance: string | null;
+  region: string | null;
+  provincia: string | null;
+  distrito: string | null;
+  documentoRespaldoId: string | null;
+  priorizado: boolean;
+  priorizadoOrigen: string | null;
+};
+
+export type ActorParticipanteEspacio = {
+  id: string;
+  actorId: string | null;
+  nombre: string;
+  rol: string;
+  institucion: string | null;
+  cargo: string | null;
+  contacto: string | null;
+  tipologias: string[];
+  desde: string | null;
+  hasta: string | null;
+};
+
+const ROLES_ESPACIO: Record<string, string> = {
+  presidente: "Presidente",
+  secretariotecnico: "Secretario_tecnico",
+  secretario: "Secretario_tecnico",
+  titular: "Titular",
+  alterno: "Alterno",
+  integrante: "Integrante",
+  invitado: "Invitado",
+};
+
+function normalizarRolEspacio(valor: string | undefined): string {
+  if (!valor) return "Integrante";
+  return ROLES_ESPACIO[claveEnum(valor)] ?? "Integrante";
+}
+
+const ESPACIO_SELECT = `
+  select m.id,
+         m.codigo,
+         m.titulo,
+         m.tipo_espacio_id as tipo_espacio_id,
+         te.nombre as tipo_espacio,
+         to_char(m.fecha_sesion, 'YYYY-MM-DD') as fecha_sesion,
+         m.caso_id,
+         c.codigo_caso as caso_codigo,
+         m.caso_conflicto_id,
+         cc.codigo_caso as caso_conflicto_codigo,
+         m.nivel_gobierno,
+         ag.codigo as alcance,
+         r.nombre as region,
+         p.nombre as provincia,
+         d.nombre as distrito,
+         m.documento_respaldo_id,
+         m.priorizado,
+         m.priorizado_origen
+    from core.mesas_dialogo m
+    left join core.cat_tipos_espacio_dialogo te on te.id = m.tipo_espacio_id
+    left join core.casos c on c.id = m.caso_id
+    left join core.casos cc on cc.id = m.caso_conflicto_id
+    left join core.cat_alcances_geograficos ag on ag.id = m.alcance_id
+    left join core.regiones r on r.id = m.region_id
+    left join core.provincias p on p.id = m.provincia_id
+    left join core.distritos d on d.id = m.distrito_id
+`;
+
+function mapEspacio(row: Record<string, any>): EspacioDialogoResumen {
+  return {
+    id: row.id,
+    codigo: row.codigo,
+    titulo: row.titulo,
+    tipoEspacioId: row.tipo_espacio_id ?? null,
+    tipoEspacio: row.tipo_espacio ?? null,
+    fechaSesion: row.fecha_sesion ?? null,
+    casoId: row.caso_id ?? null,
+    casoCodigo: row.caso_codigo ?? null,
+    casoConflictoId: row.caso_conflicto_id ?? null,
+    casoConflictoCodigo: row.caso_conflicto_codigo ?? null,
+    nivelGobierno: row.nivel_gobierno ?? null,
+    alcance: row.alcance ?? null,
+    region: row.region ?? null,
+    provincia: row.provincia ?? null,
+    distrito: row.distrito ?? null,
+    documentoRespaldoId: row.documento_respaldo_id ?? null,
+    priorizado: row.priorizado === true,
+    priorizadoOrigen: row.priorizado_origen ?? null,
+  };
+}
+
+async function getEspacioDialogoRow(
+  client: PoolClient,
+  ref: string,
+): Promise<EspacioDialogoResumen | null> {
+  const result = await client.query(
+    `${ESPACIO_SELECT}
+      where m.id::text = $1
+         or m.codigo = $1
+         or c.codigo_caso = $1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  return row ? mapEspacio(row) : null;
+}
+
+export type EspacioDialogoQuery = {
+  q?: string;
+  priorizado?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export async function listEspaciosDialogo(
+  client: PoolClient,
+  query: EspacioDialogoQuery = {},
+): Promise<{
+  items: EspacioDialogoResumen[];
+  total: number;
+  page: number;
+  pageSize: number;
+}> {
+  const params: unknown[] = [];
+  const where: string[] = [];
+  const bind = (value: unknown) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const porTexto = filtroTexto(
+    ["m.codigo", "m.titulo", "c.codigo_caso", "cc.codigo_caso"],
+    query.q,
+    bind,
+  );
+  if (porTexto) where.push(porTexto);
+  if (query.priorizado !== undefined) {
+    const priorizado = parseBool(query.priorizado);
+    if (priorizado !== undefined) {
+      where.push(`m.priorizado = ${bind(priorizado)}`);
+    }
+  }
+  const page = Math.max(1, Math.trunc(query.page ?? 1));
+  const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const resultado = await client.query(
+    `select * from (${ESPACIO_SELECT}) e
+     ${where.length ? `where ${where.join(" and ")}` : ""}
+     order by e.codigo
+     limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}`,
+    params,
+  );
+  const totalResult = await client.query<{ total: number }>(
+    `select count(*)::int as total from (
+       ${ESPACIO_SELECT}
+       ${where.length ? `where ${where.join(" and ")}` : ""}
+     ) x`,
+    params.slice(0, params.length - 2),
+  );
+  return {
+    items: resultado.rows.map(mapEspacio),
+    total: totalResult.rows[0]?.total ?? resultado.rows.length,
+    page,
+    pageSize,
+  };
+}
+
+async function resolveTipoEspacio(
+  client: PoolClient,
+  ref: string,
+): Promise<number> {
+  const result = await client.query<{ id: number }>(
+    `select id from core.cat_tipos_espacio_dialogo
+      where id::text = $1
+         or core.normalizar_ref(nombre) = core.normalizar_ref($1)
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) invalid();
+  return row.id;
+}
+
+async function resolveTipoDocumentoRespaldo(
+  client: PoolClient,
+  ref: string,
+): Promise<{ id: number; codigo: string }> {
+  const result = await client.query<{ id: number; codigo: string }>(
+    `select id, codigo from core.cat_tipos_documento
+      where id::text = $1
+         or core.normalizar_ref(codigo) = core.normalizar_ref($1)
+         or core.normalizar_ref(nombre) = core.normalizar_ref($1)
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) invalid();
+  return row;
+}
+
+type LugarResuelto = {
+  regionId: number | null;
+  provinciaId: number | null;
+  distritoId: number | null;
+  regionNombre: string | null;
+  provinciaNombre: string | null;
+  distritoNombre: string | null;
+};
+
+/**
+ * Resuelve el lugar por distrito (id o nombre) y los nombres de respaldo. La
+ * provincia y la región se derivan del catálogo territorial cuando hay
+ * distrito; si sólo llegan nombres, se guarda el texto sin inventar ids.
+ */
+async function resolverLugar(
+  client: PoolClient,
+  input: Record<string, unknown>,
+): Promise<LugarResuelto> {
+  const distritoRef =
+    optionalRef(input, "distritoId") ?? optionalText(input, "distrito");
+  const provinciasRef = optionalText(input, "provincia");
+  const regionRef = optionalText(input, "region");
+
+  if (distritoRef !== null && distritoRef !== undefined) {
+    const result = await client.query<{
+      distrito_id: number;
+      distrito: string;
+      provincia_id: number;
+      provincia: string;
+      region_id: number;
+      region: string;
+    }>(
+      `select d.id as distrito_id, d.nombre as distrito,
+              p.id as provincia_id, p.nombre as provincia,
+              r.id as region_id, r.nombre as region
+         from core.distritos d
+         left join core.provincias p on p.id = d.provincia_id
+         left join core.regiones r on r.id = p.region_id
+        where d.id::text = $1
+           or core.normalizar_ref(d.nombre) = core.normalizar_ref($1)
+        order by (d.id::text = $1) desc
+        limit 1`,
+      [distritoRef],
+    );
+    const row = result.rows[0];
+    if (row) {
+      return {
+        regionId: row.region_id ?? null,
+        provinciaId: row.provincia_id ?? null,
+        distritoId: row.distrito_id,
+        regionNombre: row.region ?? regionRef ?? null,
+        provinciaNombre: row.provincia ?? provinciasRef ?? null,
+        distritoNombre: row.distrito,
+      };
+    }
+  }
+
+  let regionId: number | null = null;
+  if (regionRef) {
+    const result = await client.query<{ id: number }>(
+      `select id from core.regiones
+        where core.normalizar_ref(nombre) = core.normalizar_ref($1)
+        limit 1`,
+      [regionRef],
+    );
+    regionId = result.rows[0]?.id ?? null;
+  }
+
+  return {
+    regionId,
+    provinciaId: null,
+    distritoId: null,
+    regionNombre: regionRef ?? null,
+    provinciaNombre: provinciasRef ?? null,
+    distritoNombre: optionalText(input, "distrito") ?? null,
+  };
+}
+
+export async function createEspacioDialogo(
+  client: PoolClient,
+  ctx: CommitmentWriteContext,
+  body: unknown,
+): Promise<EspacioDialogoResumen> {
+  const input = asObject(body);
+  const nombre = requiredText(input, "nombre");
+  const tipoRef =
+    optionalText(input, "tipoEspacio") ?? optionalRef(input, "tipoEspacioId");
+  if (!tipoRef) invalid();
+  const tipoEspacioId = await resolveTipoEspacio(client, tipoRef);
+
+  const fechaSesion = optionalDate(input, "fechaSesion");
+  if (fechaSesion === null) invalid();
+
+  const nivelRef = optionalText(input, "nivelGobierno");
+  const nivelGobierno = nivelRef ? normalizeEnum(nivelRef) : null;
+  if (
+    nivelGobierno &&
+    !(NIVELES_GOBIERNO as readonly string[]).includes(nivelGobierno)
+  ) {
+    invalid();
+  }
+
+  const alcanceRef = optionalText(input, "alcance");
+  const alcanceId = alcanceRef ? await resolveAlcance(client, alcanceRef) : null;
+
+  const casoConflictoRef =
+    optionalText(input, "casoConflictoCode") ??
+    optionalText(input, "casoConflictoId") ??
+    optionalText(input, "casoConflicto");
+  const conflicto = casoConflictoRef
+    ? await resolveCaso(client, casoConflictoRef)
+    : null;
+
+  const lugar = await resolverLugar(client, input);
+
+  const priorizadoInput = optionalBoolean(input, "priorizado");
+  if (priorizadoInput !== undefined && !ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+    throw new ApiError(
+      403,
+      "Sólo la Dirección OAIPCS puede marcar un espacio como priorizado.",
+      "SIN_PERMISO",
+    );
+  }
+  const riesgoAltoConflicto =
+    conflicto !== null && claveEnum(conflicto.nivelRiesgo ?? "") === "alto";
+  const priorizado =
+    priorizadoInput ??
+    (conflicto ? conflicto.priorizado || riesgoAltoConflicto : false);
+  const priorizadoOrigen =
+    priorizadoInput !== undefined ? "MANUAL" : "AUTOMATICO";
+
+  const codigoResult = await client.query<{ codigo: string }>(
+    `select core.siguiente_codigo_mesa() as codigo`,
+  );
+  const codigo = codigoResult.rows[0]?.codigo;
+  if (!codigo) throw new Error("No se pudo generar el código del espacio.");
+
+  const mesaInsert = await client.query<{ id: string }>(
+    `insert into core.mesas_dialogo
+       (codigo, titulo, tipo_espacio_id, fecha_sesion, caso_conflicto_id,
+        nivel_gobierno, alcance_id, region_id, provincia_id, distrito_id,
+        ambito_departamento, estado_vigencia, origen_dato, nivel_clasificacion,
+        priorizado, priorizado_origen)
+     values ($1, left($2, 255), $3, $4::date, $5, $6, $7, $8, $9, $10,
+             $11, 'Vigente', 'MANUAL', $12, $13, $14)
+     returning id`,
+    [
+      codigo,
+      nombre,
+      tipoEspacioId,
+      fechaSesion ?? null,
+      conflicto?.id ?? null,
+      nivelGobierno,
+      alcanceId,
+      lugar.regionId,
+      lugar.provinciaId,
+      lugar.distritoId,
+      lugar.regionNombre,
+      conflicto?.clasificacion ?? 2,
+      priorizado,
+      priorizadoOrigen,
+    ],
+  );
+  const mesaId = mesaInsert.rows[0]?.id;
+  if (!mesaId) throw new Error("No se pudo crear el espacio de diálogo.");
+
+  const casoResult = await client.query<{ caso_id: string }>(
+    `select core.crear_caso_de_mesa_autorizado($1::uuid) as caso_id`,
+    [mesaId],
+  );
+  const casoId = casoResult.rows[0]?.caso_id;
+  if (!casoId) throw new Error("No se pudo crear el caso espejo del espacio.");
+
+  // El caso espejo hereda la ubicación, el alcance y (si existe) la temática y
+  // el riesgo del caso de conflicto relacionado.
+  await client.query(
+    `update core.casos m
+        set region_principal_id = coalesce($3::int, m.region_principal_id),
+            provincia_principal_id = coalesce($4::int, m.provincia_principal_id),
+            distrito_principal_id = coalesce($5::int, m.distrito_principal_id),
+            alcance_override = coalesce($6::smallint, m.alcance_override),
+            fecha_inicio = coalesce($7::date, m.fecha_inicio),
+            tematica_id = coalesce(c.tematica_id, m.tematica_id),
+            unidad_responsable_id = coalesce(c.unidad_responsable_id, m.unidad_responsable_id),
+            nivel_riesgo_id = coalesce(c.nivel_riesgo_id, m.nivel_riesgo_id),
+            nivel_conflicto_id = coalesce(c.nivel_conflicto_id, m.nivel_conflicto_id),
+            priorizado = (m.priorizado or coalesce(c.priorizado, false) or $8::boolean)
+       from (select $1::uuid as caso_id) x
+       left join core.casos c on c.id = $2::uuid
+      where m.id = x.caso_id`,
+    [
+      casoId,
+      conflicto?.id ?? null,
+      lugar.regionId,
+      lugar.provinciaId,
+      lugar.distritoId,
+      alcanceId,
+      fechaSesion ?? null,
+      riesgoAltoConflicto,
+    ],
+  );
+
+  // Documento de respaldo: tipo + archivo adjunto. Se registra como documento
+  // tipado del caso espejo y su binario como adjunto del documento.
+  const documento = asObject(
+    has(input, "documentoRespaldo") && input.documentoRespaldo
+      ? input.documentoRespaldo
+      : {},
+  );
+  const tipoDocRef =
+    optionalText(documento, "tipo") ??
+    optionalText(input, "tipoDocumento") ??
+    optionalRef(input, "tipoDocumentoId");
+  const archivoBase64 =
+    optionalText(documento, "contenidoBase64") ??
+    optionalText(documento, "archivo") ??
+    optionalText(input, "documentoArchivoBase64");
+  if (tipoDocRef || archivoBase64) {
+    if (!tipoDocRef || !archivoBase64) {
+      throw new ApiError(
+        422,
+        "El documento de respaldo requiere tipo de documento y archivo adjunto.",
+        "DOCUMENTO_INCOMPLETO",
+      );
+    }
+    const tipoDoc = await resolveTipoDocumentoRespaldo(client, tipoDocRef);
+    const casoCodigoRes = await client.query<{ codigo_caso: string }>(
+      `select codigo_caso from core.casos where id = $1`,
+      [casoId],
+    );
+    const casoCodigo = casoCodigoRes.rows[0]?.codigo_caso;
+    const tituloDoc =
+      optionalText(documento, "titulo") ??
+      optionalText(input, "documentoTitulo") ??
+      `Documento de respaldo — ${nombre}`;
+    const nombreArchivo =
+      optionalText(documento, "nombre") ??
+      optionalText(input, "documentoNombre") ??
+      "documento-de-respaldo";
+    const mime =
+      optionalText(documento, "mime") ?? optionalText(input, "documentoMime");
+
+    const createdDoc = await createDocument(client, ctx, {
+      titulo: tituloDoc,
+      tipo: tipoDoc.codigo,
+      casoCode: casoCodigo,
+      fecha: fechaSesion ?? undefined,
+    });
+    await createAdjunto(client, ctx, {
+      entidadTipo: "documento",
+      entidadId: createdDoc.id,
+      nombre: nombreArchivo,
+      mime: mime ?? null,
+      contenidoBase64: archivoBase64,
+    });
+    await client.query(
+      `update core.mesas_dialogo
+          set tipo_documento_id = $2,
+              documento_respaldo_id = $3
+        where id = $1`,
+      [mesaId, tipoDoc.id, createdDoc.id],
+    );
+  }
+
+  await auditChange(client, {
+    tabla: "core.mesas_dialogo",
+    registroId: mesaId,
+    accion: "INSERT",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    despues: { id: mesaId, codigo, titulo: nombre },
+  });
+
+  const espacio = await getEspacioDialogoRow(client, mesaId);
+  if (!espacio) throw new Error("No se pudo leer el espacio recién creado.");
+  return espacio;
+}
+
+export async function updateEspacioDialogo(
+  client: PoolClient,
+  ctx: CommitmentWriteContext,
+  ref: string,
+  body: unknown,
+): Promise<EspacioDialogoResumen> {
+  const input = asObject(body);
+  const actual = await getEspacioDialogoRow(client, ref);
+  if (!actual) {
+    throw new ApiError(404, "El espacio de diálogo no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast = "") => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast}`);
+  };
+
+  const nombre = optionalText(input, "nombre") ?? optionalText(input, "titulo");
+  if (nombre === null) invalid();
+  if (nombre !== undefined) add("titulo", nombre.slice(0, 255));
+
+  const tipoRef =
+    optionalText(input, "tipoEspacio") ?? optionalRef(input, "tipoEspacioId");
+  if (tipoRef !== undefined && tipoRef !== null) {
+    add("tipo_espacio_id", await resolveTipoEspacio(client, tipoRef));
+  }
+
+  const fechaSesion = optionalDate(input, "fechaSesion");
+  if (fechaSesion !== undefined) add("fecha_sesion", fechaSesion, "::date");
+
+  const nivelRef = optionalText(input, "nivelGobierno");
+  if (nivelRef !== undefined) {
+    if (nivelRef === null) {
+      add("nivel_gobierno", null);
+    } else {
+      const nivel = normalizeEnum(nivelRef);
+      if (!(NIVELES_GOBIERNO as readonly string[]).includes(nivel)) invalid();
+      add("nivel_gobierno", nivel);
+    }
+  }
+
+  const alcanceRef = optionalText(input, "alcance");
+  if (alcanceRef !== undefined) {
+    add(
+      "alcance_id",
+      alcanceRef === null ? null : await resolveAlcance(client, alcanceRef),
+    );
+  }
+
+  const casoConflictoRef =
+    optionalText(input, "casoConflictoCode") ??
+    optionalText(input, "casoConflictoId") ??
+    optionalText(input, "casoConflicto");
+  if (casoConflictoRef !== undefined) {
+    const conflicto = casoConflictoRef
+      ? await resolveCaso(client, casoConflictoRef)
+      : null;
+    add("caso_conflicto_id", conflicto?.id ?? null);
+  }
+
+  if (
+    has(input, "distritoId") ||
+    has(input, "distrito") ||
+    has(input, "provincia") ||
+    has(input, "region")
+  ) {
+    const lugar = await resolverLugar(client, input);
+    add("region_id", lugar.regionId);
+    add("provincia_id", lugar.provinciaId);
+    add("distrito_id", lugar.distritoId);
+    add("ambito_departamento", lugar.regionNombre);
+  }
+
+  if (has(input, "priorizado")) {
+    const priorizado = optionalBoolean(input, "priorizado");
+    if (priorizado === undefined) invalid();
+    if (!ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+      throw new ApiError(
+        403,
+        "Sólo la Dirección OAIPCS puede marcar un espacio como priorizado.",
+        "SIN_PERMISO",
+      );
+    }
+    add("priorizado", priorizado);
+    add("priorizado_origen", "MANUAL");
+    if (actual.casoId) {
+      await client.query(
+        `update core.casos set priorizado = $1 where id = $2`,
+        [priorizado, actual.casoId],
+      );
+      await client.query(
+        `update core.compromisos
+            set priorizado = $1
+          where caso_id = $2 and priorizado_origen <> 'MANUAL'`,
+        [priorizado, actual.casoId],
+      );
+    }
+  }
+
+  if (sets.length === 0) invalid();
+  params.push(actual.id);
+  await client.query(
+    `update core.mesas_dialogo set ${sets.join(", ")} where id = $${params.length}`,
+    params,
+  );
+
+  await auditChange(client, {
+    tabla: "core.mesas_dialogo",
+    registroId: actual.id,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: actual,
+    despues: { ...actual, ...input },
+  });
+
+  const espacio = await getEspacioDialogoRow(client, actual.id);
+  if (!espacio) throw new Error("No se pudo leer el espacio actualizado.");
+  return espacio;
+}
+
+export async function listActoresEspacioDialogo(
+  client: PoolClient,
+  ref: string,
+): Promise<ActorParticipanteEspacio[]> {
+  const espacio = await getEspacioDialogoRow(client, ref);
+  if (!espacio) {
+    throw new ApiError(404, "El espacio de diálogo no existe.", "NOT_FOUND");
+  }
+  const result = await client.query<{
+    id: string;
+    actor_id: string | null;
+    nombre: string | null;
+    rol: string;
+    institucion: string | null;
+    cargo: string | null;
+    contacto: string | null;
+    tipo: string | null;
+    perfil: string | null;
+    desde: string | null;
+    hasta: string | null;
+  }>(
+    `select mm.id,
+            mm.actor_uid as actor_id,
+            coalesce(act.nombre_actual, mm.nombre_texto) as nombre,
+            mm.rol,
+            coalesce(ca.institucion_sesion, act.abreviatura, org.nombre_actual) as institucion,
+            coalesce(ca.cargo_sesion, act.cargo_actual) as cargo,
+            coalesce(act.email_contacto, act.telefono_contacto) as contacto,
+            ta.nombre as tipo,
+            pa.nombre as perfil,
+            to_char(mm.valid_from, 'YYYY-MM-DD') as desde,
+            to_char(mm.valid_to, 'YYYY-MM-DD') as hasta
+       from core.mesa_miembros mm
+       left join core.actores act on act.actor_uid = mm.actor_uid
+       left join core.actores org on org.actor_uid = act.organizacion_ancla_uid
+       left join core.cat_tipos_actor ta on ta.id = act.tipo_actor_id
+       left join core.cat_perfiles_actor pa on pa.id = act.perfil_id
+       left join core.casos_actores ca
+         on ca.caso_id = $2 and ca.actor_id = mm.actor_uid
+      where mm.mesa_id = $1
+      order by case mm.rol
+                 when 'Presidente' then 1
+                 when 'Secretario_tecnico' then 2
+                 when 'Titular' then 3
+                 when 'Alterno' then 4
+                 else 5
+               end,
+               coalesce(act.nombre_actual, mm.nombre_texto)`,
+    [espacio.id, espacio.casoId],
+  );
+  return result.rows.map((row) => ({
+    id: row.id,
+    actorId: row.actor_id ?? null,
+    nombre: row.nombre ?? "Sin nombre",
+    rol: row.rol,
+    institucion: row.institucion ?? null,
+    cargo: row.cargo ?? null,
+    contacto: row.contacto ?? null,
+    tipologias: [row.tipo, row.perfil].filter(
+      (valor): valor is string => Boolean(valor),
+    ),
+    desde: row.desde ?? null,
+    hasta: row.hasta ?? null,
+  }));
+}
+
+export async function vincularActoresEspacioDialogo(
+  client: PoolClient,
+  ctx: CommitmentWriteContext,
+  ref: string,
+  body: unknown,
+): Promise<ActorParticipanteEspacio[]> {
+  const input = asObject(body);
+  const espacio = await getEspacioDialogoRow(client, ref);
+  if (!espacio) {
+    throw new ApiError(404, "El espacio de diálogo no existe.", "NOT_FOUND");
+  }
+
+  const crudos = Array.isArray(input.actores)
+    ? (input.actores as unknown[])
+    : [input];
+  if (crudos.length === 0) invalid();
+
+  for (const crudo of crudos) {
+    const actorInput = asObject(crudo);
+    const actorRef =
+      optionalText(actorInput, "actorId") ??
+      optionalText(actorInput, "actorUid") ??
+      optionalText(actorInput, "id");
+    if (!actorRef) invalid();
+
+    const actorResult = await client.query<{
+      actor_uid: string;
+      nombre_actual: string;
+    }>(
+      `select actor_uid, nombre_actual from core.actores
+        where actor_uid::text = $1 limit 1`,
+      [actorRef],
+    );
+    const actor = actorResult.rows[0];
+    if (!actor) invalid();
+
+    const rol = normalizarRolEspacio(optionalText(actorInput, "rol") ?? undefined);
+    const institucion =
+      optionalText(actorInput, "institucion") ??
+      optionalText(actorInput, "organizacion");
+    const cargo = optionalText(actorInput, "cargo");
+    const contacto = optionalText(actorInput, "contacto");
+
+    const existente = await client.query<{ id: string }>(
+      `select id from core.mesa_miembros
+        where mesa_id = $1 and actor_uid = $2 and rol = $3
+        limit 1`,
+      [espacio.id, actor.actor_uid, rol],
+    );
+    let miembroId = existente.rows[0]?.id;
+    if (miembroId) {
+      await client.query(
+        `update core.mesa_miembros
+            set nombre_texto = $2, valid_to = null
+          where id = $1`,
+        [miembroId, actor.nombre_actual],
+      );
+    } else {
+      const inserted = await client.query<{ id: string }>(
+        `insert into core.mesa_miembros
+           (mesa_id, rol, actor_uid, nombre_texto, valid_from)
+         values ($1, $2, $3, $4, current_date)
+         returning id`,
+        [espacio.id, rol, actor.actor_uid, actor.nombre_actual],
+      );
+      miembroId = inserted.rows[0]?.id;
+    }
+
+    if (espacio.casoId) {
+      await client.query(
+        `insert into core.casos_actores
+           (caso_id, actor_id, nivel_influencia, posicion, rol_en_caso,
+            region, institucion_sesion, cargo_sesion, vigente_desde)
+         values ($1, $2, 50, 'Neutral', $3, $4, $5, $6, current_date)
+         on conflict (caso_id, actor_id) do update
+           set rol_en_caso = excluded.rol_en_caso,
+               institucion_sesion = coalesce(excluded.institucion_sesion, core.casos_actores.institucion_sesion),
+               cargo_sesion = coalesce(excluded.cargo_sesion, core.casos_actores.cargo_sesion),
+               region = coalesce(excluded.region, core.casos_actores.region),
+               anulado_en = null`,
+        [
+          espacio.casoId,
+          actor.actor_uid,
+          rol,
+          espacio.region ?? null,
+          institucion ?? null,
+          cargo ?? null,
+        ],
+      );
+    }
+
+    if (espacio.priorizado) {
+      await client.query(
+        `update core.actores
+            set priorizado = true
+          where actor_uid = $1 and priorizado_origen <> 'MANUAL'`,
+        [actor.actor_uid],
+      );
+    }
+
+    if (miembroId) {
+      await auditChange(client, {
+        tabla: "core.mesa_miembros",
+        registroId: miembroId,
+        accion: existente.rows[0] ? "UPDATE" : "INSERT",
+        usuarioId: ctx.usuarioId,
+        rolCodigo: ctx.rolCodigo,
+        despues: {
+          mesaId: espacio.id,
+          actorId: actor.actor_uid,
+          rol,
+          institucion: institucion ?? null,
+          cargo: cargo ?? null,
+        },
+      });
+    }
+  }
+
+  return listActoresEspacioDialogo(client, espacio.id);
+}
+
+export async function getEspacioDialogo(
+  client: PoolClient,
+  ref: string,
+): Promise<{ espacio: EspacioDialogoResumen; actores: ActorParticipanteEspacio[] } | null> {
+  const espacio = await getEspacioDialogoRow(client, ref);
+  if (!espacio) return null;
+  const actores = await listActoresEspacioDialogo(client, espacio.id);
+  return { espacio, actores };
 }
 
 /* ------------------------------------------------------------------ */
