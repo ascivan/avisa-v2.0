@@ -70,6 +70,58 @@ type Candidato = {
   cargo: string | null;
 };
 
+type EventoFila = {
+  eventoCanonicoId: string;
+  fecha: string | null;
+  lugar: string | null;
+  tema: string | null;
+  totalAsistencias: number | null;
+  actoresUnicos: number | null;
+  totalFirmas: number | null;
+  ospasDistintas: number | null;
+};
+
+type AsistenciaEvento = {
+  eventoCanonicoId: string;
+  fecha: string | null;
+  lugar: string | null;
+  tema: string | null;
+  asistio: boolean;
+};
+
+function aEventoFila(bruto: unknown): EventoFila | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const r = bruto as Record<string, unknown>;
+  const id = texto(r['eventoCanonicoId']);
+  if (!id) return null;
+  const numeroONull = (valor: unknown): number | null =>
+    typeof valor === 'number' && Number.isFinite(valor) ? valor : null;
+  return {
+    eventoCanonicoId: id,
+    fecha: textoONull(r['fecha']),
+    lugar: textoONull(r['lugar']),
+    tema: textoONull(r['tema']),
+    totalAsistencias: numeroONull(r['totalAsistencias']),
+    actoresUnicos: numeroONull(r['actoresUnicos']),
+    totalFirmas: numeroONull(r['totalFirmas']),
+    ospasDistintas: numeroONull(r['ospasDistintas']),
+  };
+}
+
+function aAsistenciaEvento(bruto: unknown): AsistenciaEvento | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const r = bruto as Record<string, unknown>;
+  const id = texto(r['eventoCanonicoId']);
+  if (!id) return null;
+  return {
+    eventoCanonicoId: id,
+    fecha: textoONull(r['fecha']),
+    lugar: textoONull(r['lugar']),
+    tema: textoONull(r['tema']),
+    asistio: r['asistio'] === true,
+  };
+}
+
 type Aviso = { tipo: 'exito' | 'error'; texto: string };
 
 function texto(valor: unknown): string {
@@ -268,11 +320,46 @@ export class ReunionesPage {
   readonly mensajeAbierto = signal(false);
   readonly destinatariosMensaje = signal<DestinatarioMensaje[]>([]);
 
+  /** Vista activa: reuniones de diálogo o eventos/asistencia. */
+  readonly vista = signal<'reuniones' | 'eventos'>('reuniones');
+
+  /** Buscador de actor para su historial de asistencia. */
+  readonly busquedaAsistencia = signal('');
+  readonly resultadosAsistencia = signal<Candidato[]>([]);
+  readonly buscandoAsistencia = signal(false);
+  readonly errorAsistencia = signal<string | null>(null);
+  readonly actorAsistencia = signal<Candidato | null>(null);
+  readonly asistenciaEventos = signal<AsistenciaEvento[]>([]);
+  readonly cargandoAsistencia = signal(false);
+
+  private readonly eventosRecurso = consulta<Coleccion<EventoFila>>({
+    fuente: () =>
+      urlConParametros(urlApi('/v1/eventos'), paramsDePagina({ pagina: 1, tamano: 100 })),
+    esquema: (bruto) => {
+      const coleccion = normalizarColeccion<unknown>(bruto);
+      return {
+        ...coleccion,
+        elementos: coleccion.elementos
+          .map(aEventoFila)
+          .filter((evento): evento is EventoFila => evento !== null),
+      } satisfies Coleccion<EventoFila>;
+    },
+  });
+
+  readonly eventos = computed(() => this.eventosRecurso.valor()?.elementos ?? []);
+  readonly estadoEventos = this.eventosRecurso.estado;
+  readonly errorEventos = this.eventosRecurso.error;
+
   private tokenBusqueda = 0;
+  private tokenAsistencia = 0;
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
+  private temporizadorAsistencia?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorBusqueda));
+    this.destruccion.onDestroy(() => {
+      clearTimeout(this.temporizadorBusqueda);
+      clearTimeout(this.temporizadorAsistencia);
+    });
   }
 
   readonly contextoMensaje = computed(() => {
@@ -469,6 +556,81 @@ export class ReunionesPage {
       );
     } finally {
       if (this.seleccionada()?.id === reunionId) this.cargandoParticipantes.set(false);
+    }
+  }
+
+  cambiarVista(vista: 'reuniones' | 'eventos'): void {
+    this.vista.set(vista);
+  }
+
+  buscarAsistencia(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.busquedaAsistencia.set(valor);
+    clearTimeout(this.temporizadorAsistencia);
+    this.temporizadorAsistencia = setTimeout(() => void this.buscarActorAsistencia(valor), 250);
+  }
+
+  private async buscarActorAsistencia(textoBruto: string): Promise<void> {
+    const termino = textoBruto.trim();
+    this.tokenAsistencia += 1;
+    const token = this.tokenAsistencia;
+    this.errorAsistencia.set(null);
+
+    if (termino.length < MIN_BUSQUEDA) {
+      this.resultadosAsistencia.set([]);
+      this.buscandoAsistencia.set(false);
+      return;
+    }
+
+    this.buscandoAsistencia.set(true);
+    try {
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(
+          urlConParametros(urlApi('/v1/actors'), {
+            q: termino,
+            ...paramsDePagina({ pagina: 1, tamano: TAMANO_BUSQUEDA }),
+          }),
+        ),
+      );
+      if (token !== this.tokenAsistencia) return;
+      const coleccion = normalizarColeccion<unknown>(bruto);
+      this.resultadosAsistencia.set(
+        coleccion.elementos
+          .map(aCandidato)
+          .filter((candidato): candidato is Candidato => candidato !== null),
+      );
+    } catch (fallo) {
+      if (token !== this.tokenAsistencia) return;
+      this.errorAsistencia.set(aErrorApi(fallo, 'No se pudo buscar el actor.').message);
+    } finally {
+      if (token === this.tokenAsistencia) this.buscandoAsistencia.set(false);
+    }
+  }
+
+  async verAsistencia(candidato: Candidato): Promise<void> {
+    this.actorAsistencia.set(candidato);
+    this.asistenciaEventos.set([]);
+    this.errorAsistencia.set(null);
+    this.cargandoAsistencia.set(true);
+    try {
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(
+          urlConParametros(urlApi('/v1/eventos/asistencia'), { actor: candidato.actorId }),
+        ),
+      );
+      const registro = (bruto ?? {}) as Record<string, unknown>;
+      const lista = Array.isArray(registro['eventos']) ? registro['eventos'] : [];
+      this.asistenciaEventos.set(
+        lista
+          .map(aAsistenciaEvento)
+          .filter((evento): evento is AsistenciaEvento => evento !== null),
+      );
+    } catch (fallo) {
+      this.errorAsistencia.set(
+        aErrorApi(fallo, 'No se pudo cargar el historial de asistencia.').message,
+      );
+    } finally {
+      this.cargandoAsistencia.set(false);
     }
   }
 

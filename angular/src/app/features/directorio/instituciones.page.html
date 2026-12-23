@@ -1,0 +1,147 @@
+<section class="view-body" aria-labelledby="titulo-instituciones">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-instituciones">Instituciones</h1>
+      <p class="view-subtitle">
+        Entidades públicas y sus oficinas o direcciones (unidades orgánicas). Seleccione una para
+        ver sus contactos.
+      </p>
+    </div>
+  </header>
+
+  <div class="filter-bar filter-bar-wrap">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar por siglas o nombre"
+        aria-label="Buscar instituciones"
+        [value]="filtros().q"
+        (input)="buscar($event)"
+      />
+    </label>
+
+    <label class="select-filter">
+      Tipo
+      <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
+        <option value="" [selected]="!filtros().tipo">Todos</option>
+        <option value="entidad" [selected]="filtros().tipo === 'entidad'">Entidad</option>
+        <option value="unidad" [selected]="filtros().tipo === 'unidad'">Unidad orgánica</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Estado
+      <select aria-label="Filtrar por estado" (change)="cambiarEstado($event)">
+        <option value="" [selected]="!filtros().estado">Todos</option>
+        <option value="Activo" [selected]="filtros().estado === 'Activo'">Activo</option>
+        <option value="Inactivo" [selected]="filtros().estado === 'Inactivo'">Inactivo</option>
+      </select>
+    </label>
+
+    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+  </div>
+
+  @if (errorListado(); as fallo) {
+    <div class="empty-state" role="alert">
+di      <strong>No se pudieron cargar las instituciones</strong>
+      <p>{{ fallo.message }}</p>
+      <button</strong> type="button" class="button-secondary" (click)="listado.recargar()">
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    <div class="instituciones-layout">
+      <div>
+        <div class="table-wrap">
+          <table class="instituciones-tabla">
+            <thead>
+              <tr>
+                <th scope="col" [appThOrden]="'siglas'" [orden]="orden">Siglas</th>
+                <th scope="col" [appThOrden]="'nombre'" [orden]="orden">Nombre</th>
+                <th scope="col" [appThOrden]="'tipo'" [orden]="orden">Tipo</th>
+                <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
+                <th scope="col" [appThOrden]="'contactos'" [orden]="orden">Contactos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (estadoListado() === 'cargando' && instituciones().length === 0) {
+                <tr>
+                  <td colspan="5">Cargando instituciones…</td>
+                </tr>
+              } @else if (instituciones().length === 0) {
+                <tr>
+                  <td colspan="5">No hay instituciones para estos filtros.</td>
+                </tr>
+              } @else {
+                @for (institucion of instituciones(); track institucion.id) {
+                  <tr
+                    [class.seleccionada]="seleccionada()?.id === institucion.id"
+                    (click)="seleccionar(institucion)"
+                  >
+                    <td>
+                      <span class="institucion-siglas">{{ institucion.siglas }}</span>
+                    </td>
+                    <td>
+                      <span class="institucion-nombre">{{ institucion.nombre }}</span>
+                    </td>
+                    <td>
+                      <span class="institucion-tipo">
+                        {{ institucion.tipo === 'entidad' ? 'Entidad' : 'Unidad orgánica' }}
+                      </span>
+                    </td>
+                    <td>{{ institucion.estado || '—' }}</td>
+                    <td>{{ institucion.contactos }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (total() > 0) {
+          <app-paginacion
+            [pagina]="filtros().pagina"
+            [tamano]="filtros().tamano"
+            [total]="total()"
+            (paginaCambia)="cambiarPagina($event)"
+            (tamanoCambia)="cambiarTamano($event)"
+          />
+        }
+      </div>
+
+      <aside class="panel-contactos" aria-live="polite">
+        @if (seleccionada(); as institucion) {
+          <h2>{{ institucion.siglas }}</h2>
+          <p>{{ institucion.nombre }}</p>
+
+          @if (cargandoContactos()) {
+            <p role="status">Cargando contactos…</p>
+          } @else if (errorContactos(); as fallo) {
+            <p class="form-error" role="alert">{{ fallo }}</p>
+          } @else if (contactos().length === 0) {
+            <p>Sin contactos registrados para esta institución.</p>
+          } @else {
+            @for (contacto of contactos(); track contacto.actorUid) {
+              <div class="contacto">
+                <strong>{{ contacto.nombre }}</strong>
+                @if (contacto.cargo) {
+                  <span>{{ contacto.cargo }}</span>
+                }
+                @if (contacto.email) {
+                  <span>{{ contacto.email }}</span>
+                }
+                @if (contacto.telefono) {
+                  <span>{{ contacto.telefono }}</span>
+                }
+              </div>
+            }
+          }
+        } @else {
+          <h2>Contactos</h2>
+          <p>Seleccione una institución de la tabla para ver sus contactos.</p>
+        }
+      </aside>
+    </div>
+  }
+</section>

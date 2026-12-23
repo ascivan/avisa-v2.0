@@ -60,14 +60,14 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Panorama territorial',
     ruta: '/mapa',
     icono: 'mapa',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'PANORAMA TERRITORIAL',
     etiqueta: 'Dashboard analítico',
     ruta: '/dashboard',
     icono: 'analisis',
-    oculto: true,
+    oculto: false,
   },
   { grupo: 'PREVENCIÓN', etiqueta: 'Casos', ruta: '/casos', icono: 'casos' },
   {
@@ -81,21 +81,21 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Bandeja RED-RADAR',
     ruta: '/red-radar',
     icono: 'alertas',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'PREVENCIÓN',
     etiqueta: 'Matriz de conflictividad',
     ruta: '/matriz-conflictividad',
     icono: 'casos',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'PREVENCIÓN',
     etiqueta: 'Clima social',
     ruta: '/clima-social',
     icono: 'analisis',
-    oculto: true,
+    oculto: false,
   },
 
   {
@@ -119,6 +119,12 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
   },
   {
     grupo: 'INTERVENCIÓN',
+    etiqueta: 'Instituciones',
+    ruta: '/directorio/instituciones',
+    icono: 'instituciones',
+  },
+  {
+    grupo: 'INTERVENCIÓN',
     etiqueta: 'Autoridades y agentes',
     ruta: '/directorio/autoridades',
     icono: 'instituciones',
@@ -128,21 +134,21 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Locales',
     ruta: '/directorio/locales',
     icono: 'mapa',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'INTERVENCIÓN',
     etiqueta: 'Reuniones',
     ruta: '/reuniones',
     icono: 'reloj',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'INTERVENCIÓN',
     etiqueta: 'Productos del diálogo',
     ruta: '/resultados',
     icono: 'check',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'SEGUIMIENTO',
@@ -156,7 +162,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     etiqueta: 'Documentos',
     ruta: '/documentos',
     icono: 'documentos',
-    oculto: true,
+    oculto: false,
   },
   {
     grupo: 'GESTIÓN DE IYC',

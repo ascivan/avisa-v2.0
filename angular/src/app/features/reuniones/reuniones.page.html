@@ -12,6 +12,24 @@
     </div>
   </header>
 
+  <div class="segmented" role="group" aria-label="Vista de reuniones">
+    <button
+      type="button"
+      [attr.aria-pressed]="vista() === 'reuniones'"
+      (click)="cambiarVista('reuniones')"
+    >
+      Reuniones de diálogo
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="vista() === 'eventos'"
+      (click)="cambiarVista('eventos')"
+    >
+      Eventos y asistencia
+    </button>
+  </div>
+
+  @if (vista() === 'reuniones') {
   <div class="filter-bar">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
@@ -105,6 +123,116 @@
       (paginaCambia)="cambiarPagina($event)"
       (tamanoCambia)="cambiarTamano($event)"
     />
+  }
+  } @else {
+  <div class="filter-bar">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar un actor para ver su historial de asistencia"
+        aria-label="Buscar actor para su historial de asistencia"
+        [value]="busquedaAsistencia()"
+        (input)="buscarAsistencia($event)"
+      />
+    </label>
+  </div>
+
+  @if (resultadosAsistencia().length > 0) {
+    <ul class="reunion-candidatos">
+      @for (candidato of resultadosAsistencia(); track candidato.actorId) {
+        <li>
+          <button type="button" class="reunion-candidato" (click)="verAsistencia(candidato)">
+            <strong>{{ candidato.nombre }}</strong>
+            @if (candidato.cargo) {
+              <small>{{ candidato.cargo }}</small>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (errorAsistencia(); as fallo) {
+    <p class="form-error" role="alert">{{ fallo }}</p>
+  }
+
+  @if (actorAsistencia(); as actor) {
+    <section class="reunion-bloque" aria-labelledby="titulo-asistencia">
+      <div class="reunion-bloque-cabeza">
+        <h3 id="titulo-asistencia">Historial de asistencia · {{ actor.nombre }}</h3>
+      </div>
+      @if (cargandoAsistencia()) {
+        <p class="reunion-nota" role="status">Cargando historial…</p>
+      } @else if (asistenciaEventos().length === 0) {
+        <p class="reunion-nota">Sin asistencias registradas para este actor.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="reuniones-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Lugar</th>
+                <th scope="col">Tema</th>
+                <th scope="col">Asistió</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (evento of asistenciaEventos(); track evento.eventoCanonicoId) {
+                <tr>
+                  <td>{{ evento.eventoCanonicoId }}</td>
+                  <td>{{ fechaTexto(evento.fecha) }}</td>
+                  <td>{{ evento.lugar || '—' }}</td>
+                  <td>{{ evento.tema || '—' }}</td>
+                  <td>{{ evento.asistio ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="reunion-bloque" aria-labelledby="titulo-eventos">
+    <div class="reunion-bloque-cabeza">
+      <h3 id="titulo-eventos">Eventos</h3>
+      <span class="reunion-contador">{{ eventos().length }}</span>
+    </div>
+    @if (errorEventos(); as fallo) {
+      <p class="form-error" role="alert">{{ fallo.message }}</p>
+    } @else if (eventos().length === 0) {
+      <p class="reunion-nota">Sin eventos registrados.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="reuniones-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Evento</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Lugar</th>
+              <th scope="col">Tema</th>
+              <th scope="col" class="col-num">Asistencias</th>
+              <th scope="col" class="col-num">Actores únicos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (evento of eventos(); track evento.eventoCanonicoId) {
+              <tr>
+                <td>{{ evento.eventoCanonicoId }}</td>
+                <td>{{ fechaTexto(evento.fecha) }}</td>
+                <td>{{ evento.lugar || '—' }}</td>
+                <td>{{ evento.tema || '—' }}</td>
+                <td class="col-num">{{ evento.totalAsistencias ?? '—' }}</td>
+                <td class="col-num">{{ evento.actoresUnicos ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
   }
 </section>
 

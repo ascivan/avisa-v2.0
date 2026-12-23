@@ -1279,6 +1279,46 @@ export class MapaPage {
     this.metricaDistribucion.set(metrica);
   }
 
+  /**
+   * Restaura el encuadre al ámbito vigente (o a la región seleccionada).
+   * Los límites son la unión de todas las regiones del ámbito.
+   */
+  restaurarZoom(): void {
+    const mapa = this.mapa;
+    if (!mapa) return;
+
+    const regiones = this.territorio.regiones();
+    const seleccion = this.filaSeleccionada();
+    if (seleccion) {
+      const clave = normalizarRegion(seleccion.region);
+      const deSeleccion = regiones.filter(
+        (region) =>
+          normalizarRegion(region.region ?? region.nombre) === clave ||
+          normalizarRegion(region.nombre) === clave,
+      );
+      const limites = this.limitesDe(deSeleccion);
+      if (limites) {
+        mapa.fitBounds(limites, { padding: [16, 16] });
+        return;
+      }
+    }
+
+    const alcance = this.alcanceActivo();
+    if (alcance === null) {
+      mapa.fitBounds(LIMITES_PERU, { padding: [12, 12] });
+      this.ultimoEncuadre = null;
+      return;
+    }
+
+    const claveAlcance = normalizarRegion(alcance);
+    const delAlcance = regiones.filter(
+      (region) => normalizarRegion(region.alcance ?? '') === claveAlcance,
+    );
+    const limites = this.limitesDe(delAlcance);
+    mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [16, 16] });
+    this.ultimoEncuadre = null;
+  }
+
   /** Botón rojo: riesgo en alertas del último trimestre. */
   alternarCoropletaAlertas(): void {
     if (this.variableDistribucion() === 'alertas' && this.coropletaVisible()) {

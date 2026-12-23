@@ -149,11 +149,20 @@
           <button
             type="button"
             class="mapa-flotante"
+            aria-label="Restaurar zoom al ámbito seleccionado"
+            title="Restaurar zoom al ámbito seleccionado"
+            (click)="restaurarZoom()"
+          >
+            <app-icono nombre="mapa" [tamano]="17" />
+          </button>
+          <button
+            type="button"
+            class="mapa-flotante"
             [attr.aria-pressed]="panelCapasAbierto()"
             [attr.aria-expanded]="panelCapasAbierto()"
             aria-controls="panel-capas-opcionales"
-            aria-label="Capas opcionales"
-            title="Capas opcionales"
+            aria-label="Capas opcionales (provincias, distritos, ANP y puntos)"
+            title="Capas opcionales (provincias, distritos, ANP y puntos)"
             (click)="alternarPanelCapas()"
           >
             <app-icono nombre="cuadricula" [tamano]="17" />
