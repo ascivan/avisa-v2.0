@@ -44,9 +44,9 @@
 
   @if (errorListado(); as fallo) {
     <div class="empty-state" role="alert">
-di      <strong>No se pudieron cargar las instituciones</strong>
+      <strong>No se pudieron cargar las instituciones</strong>
       <p>{{ fallo.message }}</p>
-      <button</strong> type="button" class="button-secondary" (click)="listado.recargar()">
+      <button type="button" class="button-secondary" (click)="listado.recargar()">
         Reintentar
       </button>
     </div>
