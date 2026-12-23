@@ -249,14 +249,10 @@ export class TablaComponent {
 
   alternarOrden(clave: string): void {
     const actual = this.orden();
-    let siguiente: OrdenColumna | null;
-    if (!actual || actual.clave !== clave) {
-      siguiente = { clave, direccion: 'asc' };
-    } else if (actual.direccion === 'asc') {
-      siguiente = { clave, direccion: 'desc' };
-    } else {
-      siguiente = null;
-    }
+    const siguiente: OrdenColumna =
+      !actual || actual.clave !== clave
+        ? { clave, direccion: 'asc' }
+        : { clave, direccion: actual.direccion === 'asc' ? 'desc' : 'asc' };
     this.ordenCambio.emit(siguiente);
   }
 

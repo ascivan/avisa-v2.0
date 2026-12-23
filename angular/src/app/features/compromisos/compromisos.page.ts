@@ -34,7 +34,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -106,6 +106,8 @@ type FiltrosCompromisos = {
   /** Recorte principal: compromisos de casos o de Espacios de Diálogo. */
   espacio: 'casos' | 'espacios';
   ver: VerRegistros;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort: string;
 };
 
 
@@ -853,36 +855,23 @@ export class CompromisosPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Compromiso>();
-
-  private readonly accesoresCompromiso: Record<string, (compromiso: Compromiso) => unknown> = {
-    codigo: (compromiso) => compromiso.codigo,
-    compromiso: (compromiso) => compromiso.accion,
-    caso: (compromiso) => compromiso.casoCodigo,
-    unidad: (compromiso) => compromiso.unidad,
-    area: (compromiso) => compromiso.unidad,
-    region: (compromiso) => compromiso.region,
-    tipo: (compromiso) => compromiso.tipo,
-    tematica: (compromiso) => compromiso.tematica,
-    puntoFocal: (compromiso) => etiquetaPuntoFocal(compromiso),
-    redaccion: (compromiso) => compromiso.accion,
-    fuente: (compromiso) => compromiso.documentoOrigenId,
-    fecha: (compromiso) => compromiso.fechaInicio,
-    estado: (compromiso) => compromiso.estado,
-    estadoCuatro: (compromiso) => estadoCuatroDe(compromiso),
-    // Ordenar por el mismo valor que pinta la columna «Estado de cumplimiento».
-    cumplimiento: (compromiso) => estadoCumplimientoDe(compromiso),
-    plazo: (compromiso) => resolverVencimiento(compromiso).fecha,
-    vencimiento: (compromiso) => compromiso.fechaVencimiento,
-    anulado: (compromiso) => compromiso.anuladoEn,
-    mesa: (compromiso) => compromiso.mesaCodigo ?? compromiso.mesaTitulo ?? '',
-    avance: (compromiso) => this.avanceTexto(compromiso),
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.compromisos(), this.accesoresCompromiso),
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
   );
+
+  readonly filasVisibles = computed(() => this.compromisos());
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
@@ -947,15 +936,15 @@ export class CompromisosPage {
   ];
 
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
+  /** Orden que pinta `app-tabla` (desde la URL). */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
+    const columna = this.ordenColumna();
+    return columna ? { clave: columna, direccion: this.ordenDireccion() } : null;
   });
 
   alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
+    if (!cambio) return;
+    void this.actualizar({ sort: `${cambio.clave}:${cambio.direccion}`, pagina: 1 });
   }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
@@ -1016,6 +1005,7 @@ export class CompromisosPage {
         vencidos: params.get('vencidos') === '1',
         espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
+        sort: params.get('sort') ?? '',
       })),
     ),
     {
@@ -1036,6 +1026,7 @@ export class CompromisosPage {
         vencidos: false,
         espacio: 'casos',
         ver: 'activos',
+        sort: '',
       } satisfies FiltrosCompromisos,
     },
   );
@@ -1179,6 +1170,7 @@ export class CompromisosPage {
         origen: filtros.origen,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
+        sort: filtros.sort,
         // «Vencidos» es el mismo corte que usa el semáforo de la fila:
         // vencimiento efectivo anterior a hoy (la API compara <= hasta).
         vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
@@ -1904,6 +1896,7 @@ export class CompromisosPage {
         vencidos: siguiente.vencidos ? '1' : null,
         espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
+        sort: siguiente.sort || null,
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,

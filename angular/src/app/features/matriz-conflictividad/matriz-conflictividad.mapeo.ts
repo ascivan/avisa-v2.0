@@ -93,6 +93,8 @@ export type FiltrosMatriz = {
   hasta: string;
   /** `inicio` (defecto), `codigo`, `riesgo` o `prioridad`. */
   orden: string;
+  /** `columna:asc|desc` (cabeceras de la tabla). */
+  sort: string;
 };
 
 /**

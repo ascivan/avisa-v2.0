@@ -17,6 +17,8 @@ import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   TerritorioBuscadorComponent,
   type OpcionTerritorio,
@@ -47,6 +49,7 @@ type Filtros = {
   desde: string;
   hasta: string;
   q: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -60,6 +63,7 @@ const FILTROS_VACIOS: Filtros = {
   desde: '',
   hasta: '',
   q: '',
+  sort: '',
   pagina: 1,
   tamano: 25,
 };
@@ -100,7 +104,12 @@ function tamanoParam(valor: string | null): number {
  */
 @Component({
   selector: 'app-red-radar-page',
-  imports: [IconoComponent, PaginacionComponent, TerritorioBuscadorComponent],
+  imports: [
+    IconoComponent,
+    PaginacionComponent,
+    TerritorioBuscadorComponent,
+    ThOrdenDirective,
+  ],
   templateUrl: './red-radar.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -1058,6 +1067,7 @@ export class RedRadarPage {
           desde: fechaIsoParam(params.get('desde')),
           hasta: fechaIsoParam(params.get('hasta')),
           q: (params.get('q') ?? '').trim(),
+          sort: params.get('sort') ?? '',
           pagina: enteroPositivo(params.get('pagina')) ?? 1,
           tamano: tamanoParam(params.get('tamano')),
         }),
@@ -1067,6 +1077,21 @@ export class RedRadarPage {
   );
 
   readonly filtros = this.parametros;
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.navegar({ sort: `${columna}:${direccion}`, pagina: null });
+    },
+  );
 
   private readonly recursoCola = consulta({
     fuente: () => {
@@ -1078,6 +1103,7 @@ export class RedRadarPage {
         desde: filtros.desde || null,
         hasta: filtros.hasta || null,
         q: filtros.q || null,
+        sort: filtros.sort || null,
         pagina: filtros.pagina,
         tamano: filtros.tamano,
       });

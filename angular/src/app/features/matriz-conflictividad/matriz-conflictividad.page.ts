@@ -18,6 +18,8 @@ import { aErrorApi } from '../../core/http/errores';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 import {
   CATALOGOS_VACIOS,
@@ -51,6 +53,7 @@ const FILTROS_INICIALES: FiltrosMatriz = {
   desde: '',
   hasta: '',
   orden: 'inicio',
+  sort: '',
 };
 
 /**
@@ -64,7 +67,13 @@ const FILTROS_INICIALES: FiltrosMatriz = {
  */
 @Component({
   selector: 'app-matriz-conflictividad-page',
-  imports: [RouterLink, GlosarioComponent, IconoComponent, PaginacionComponent],
+  imports: [
+    RouterLink,
+    GlosarioComponent,
+    IconoComponent,
+    PaginacionComponent,
+    ThOrdenDirective,
+  ],
   templateUrl: './matriz-conflictividad.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -487,6 +496,21 @@ export class MatrizConflictividadPage {
   readonly filtros = signal<FiltrosMatriz>({ ...FILTROS_INICIALES });
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.actualizarFiltros({ sort: `${columna}:${direccion}` });
+    },
+  );
   readonly modo = signal<'lista' | 'imprimible'>('lista');
   readonly codigoDetalle = signal<string | null>(null);
   readonly descargando = signal(false);
@@ -654,7 +678,7 @@ export class MatrizConflictividadPage {
   }
 
   cambiarOrden(evento: Event): void {
-    this.actualizarFiltros({ orden: this.valorDe(evento) });
+    this.actualizarFiltros({ orden: this.valorDe(evento), sort: '' });
   }
 
   limpiar(): void {

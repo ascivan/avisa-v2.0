@@ -176,16 +176,18 @@
         </caption>
         <thead>
           <tr>
-            <th scope="col">Subsector</th>
-            <th scope="col" class="num">Alto</th>
-            <th scope="col" class="num">{{ codigoRiesgoMedio() }}</th>
-            <th scope="col" class="num">Bajo</th>
-            <th scope="col" class="num">Total</th>
-            <th scope="col" class="num">%</th>
+            <th scope="col" [appThOrden]="'subsector'" [orden]="orden">Subsector</th>
+            <th scope="col" class="num" [appThOrden]="'alto'" [orden]="orden">Alto</th>
+            <th scope="col" class="num" [appThOrden]="'medio'" [orden]="orden">
+              {{ codigoRiesgoMedio() }}
+            </th>
+            <th scope="col" class="num" [appThOrden]="'bajo'" [orden]="orden">Bajo</th>
+            <th scope="col" class="num" [appThOrden]="'total'" [orden]="orden">Total</th>
+            <th scope="col" class="num" [appThOrden]="'porcentaje'" [orden]="orden">%</th>
           </tr>
         </thead>
         <tbody>
-          @for (fila of porSubsector(); track fila.subsector) {
+          @for (fila of filasSubsectorOrdenadas(); track fila.subsector) {
           <tr>
             <td>{{ fila.subsector }}</td>
             <td class="num">{{ fila.alto }}</td>

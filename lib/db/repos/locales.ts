@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Locales y sedes de reunión (`core.locales`).
@@ -54,8 +55,21 @@ export type LocalListQuery = {
    * texto y disponibilidad.
    */
   distritoId?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_LOCALES: Record<string, string> = {
+  nombre: ordenTexto("l.nombre"),
+  region: ordenTexto("coalesce(rg.nombre, '')"),
+  distrito: ordenTexto("coalesce(d.nombre, '')"),
+  contacto: ordenTexto("coalesce(l.contacto_nombre, '')"),
+  proyector: "l.tiene_proyector",
+  computo: "l.tiene_equipos_computo",
+  audio: "l.tiene_audio_micro",
+  disponible: "l.activo",
 };
 
 /**
@@ -192,13 +206,14 @@ export async function listLocales(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(query.sort, SORTS_LOCALES, "l.nombre asc, l.id asc");
 
   const sql = `
     select ${LOCAL_SELECT},
            count(*) over()::int as total
     ${LOCAL_FROM}
     ${where.length ? `where ${where.join(" and ")}` : ""}
-    order by l.nombre asc, l.id asc
+    order by ${order}
     limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

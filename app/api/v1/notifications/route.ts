@@ -48,6 +48,8 @@ export async function GET(request: Request) {
       estado = estadoBruto;
     }
 
+    const sort = params.get("sort") ?? undefined;
+
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
       (client) =>
@@ -57,7 +59,7 @@ export async function GET(request: Request) {
             usuarioId: session.uid,
             rolCodigo: session.rol,
           },
-          { page, pageSize, estado },
+          { page, pageSize, estado, sort },
         ),
     );
 

@@ -282,17 +282,17 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">Tipo</th>
-            <th scope="col">Registro</th>
-            <th scope="col">Caso</th>
-            <th scope="col">Riesgo</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Fecha de referencia</th>
+            <th scope="col" [appThOrden]="'tipo'" [orden]="orden">Tipo</th>
+            <th scope="col" [appThOrden]="'registro'" [orden]="orden">Registro</th>
+            <th scope="col" [appThOrden]="'caso'" [orden]="orden">Caso</th>
+            <th scope="col" [appThOrden]="'riesgo'" [orden]="orden">Riesgo</th>
+            <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
+            <th scope="col" [appThOrden]="'fecha'" [orden]="orden">Fecha de referencia</th>
             <th scope="col">Incorporar a</th>
           </tr>
         </thead>
         <tbody>
-          @for (candidato of candidatos(); track candidato.entidadTipo + ':' + candidato.entidadId)
+          @for (candidato of candidatosOrdenados(); track candidato.entidadTipo + ':' + candidato.entidadId)
           {
           <tr>
             <td>

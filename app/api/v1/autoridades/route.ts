@@ -15,7 +15,7 @@ import { withSession } from "@/lib/db/tenant";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "tipo", "institucion", "region"] as const;
+const FILTERS = ["q", "tipo", "institucion", "region", "sort"] as const;
 
 /**
  * Directorio · Autoridades y agentes (solo lectura).

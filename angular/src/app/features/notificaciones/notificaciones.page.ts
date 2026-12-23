@@ -10,7 +10,7 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -41,12 +41,14 @@ type FiltrosNotificaciones = {
   pagina: number;
   tamano: number;
   estado: string;
+  sort: string;
 };
 
 const FILTROS_INICIALES: FiltrosNotificaciones = {
   pagina: 1,
   tamano: TAMANO_PAGINA,
   estado: '',
+  sort: '',
 };
 
 /** Reintento de la acción de lectura: una fila concreta o la bandeja entera. */
@@ -235,6 +237,7 @@ export class NotificacionesPage {
             Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
           ),
           estado: esEstadoFiltro(estado) ? estado : '',
+          sort: params.get('sort') ?? '',
         };
       }),
     ),
@@ -245,10 +248,11 @@ export class NotificacionesPage {
 
   private readonly listado = consulta({
     fuente: () => {
-      const { pagina, tamano, estado } = this.parametros();
+      const { pagina, tamano, estado, sort } = this.parametros();
       return urlConParametros(urlApi('/v1/notifications'), {
         ...paramsDePagina({ pagina, tamano }),
         estado,
+        sort,
       });
     },
     esquema: aColeccionNotificaciones,
@@ -286,8 +290,21 @@ export class NotificacionesPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Notificacion>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
 
   /** Columnas del listado, en el orden de la bandeja. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -312,24 +329,13 @@ export class NotificacionesPage {
     { clave: 'acciones', titulo: 'Acciones', alineacion: 'centro' },
   ];
 
-  /** Orden que pinta `app-tabla`; la página ordena con `OrdenTabla`. */
+  /** Orden que pinta `app-tabla` (desde la URL). */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
+    const clave = this.ordenColumna();
+    return clave ? { clave, direccion: this.ordenDireccion() } : null;
   });
 
-  private readonly accesores: Record<string, (notificacion: Notificacion) => unknown> = {
-    notificacion: (notificacion) => notificacion.titulo,
-    categoria: (notificacion) => notificacion.categoria,
-    lectura: (notificacion) => notificacion.leida,
-    vence: (notificacion) => notificacion.venceEn,
-    registrada: (notificacion) => notificacion.creadaEn,
-    registro: (notificacion) => notificacion.entidadCodigo ?? notificacion.seccion?.etiqueta ?? '',
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.notificaciones(), this.accesores),
-  );
+  readonly filasVisibles = computed(() => this.notificaciones());
 
   /** Filas visibles agrupadas por día de registro, conservando el orden. */
   private readonly grupos = computed(() => agruparPorDia(this.filasVisibles()));
@@ -351,8 +357,8 @@ export class NotificacionesPage {
   );
 
   alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
+    if (!cambio) return;
+    this.orden.alternar(cambio.clave);
   }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
@@ -592,6 +598,7 @@ export class NotificacionesPage {
       relativeTo: this.ruta,
       queryParams: {
         estado: siguiente.estado || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

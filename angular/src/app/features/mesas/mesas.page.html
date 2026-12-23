@@ -95,7 +95,10 @@
     vacio="No hay mesas que coincidan con los filtros."
     [claveFila]="'codigo'"
     [clicable]="true"
+    [orden]="ordenTabla"
+    [ordenServidor]="true"
     resumen="Espacios de Diálogo y su vigencia"
+    (ordenCambio)="alCambiarOrden($event)"
     (filaClic)="alClicFila($event)"
   >
     <ng-template appCeldaTabla="mesa" let-fila>

@@ -39,11 +39,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const session = requireSession(request);
-    const { page, pageSize } = leerPagina(queryParams(request));
+    const params = queryParams(request);
+    const { page, pageSize } = leerPagina(params);
+    const sort = params.get("sort") ?? undefined;
 
     const resultado: EjecucionesResultado = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => listarMigraciones(client, { page, pageSize }),
+      (client) => listarMigraciones(client, { page, pageSize, sort }),
     );
 
     return jsonOk(conAliasDePagina(resultado));

@@ -28,6 +28,8 @@ import {
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 /** Término mínimo para buscar a quién añadir a la reunión. */
 const MIN_BUSQUEDA = 2;
@@ -194,7 +196,13 @@ function leerResumen(bruto: unknown): { vinculados: number; errores: number } | 
  */
 @Component({
   selector: 'app-reuniones',
-  imports: [RouterLink, IconoComponent, PaginacionComponent, MensajePanelComponent],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    PaginacionComponent,
+    MensajePanelComponent,
+    ThOrdenDirective,
+  ],
   templateUrl: './reuniones.page.html',
   styleUrl: './reuniones.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -206,6 +214,24 @@ export class ReunionesPage {
   readonly q = signal('');
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  readonly ordenUrl = signal('');
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.ordenUrl().split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.ordenUrl().split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.ordenUrl.set(`${columna}:${direccion}`);
+      this.pagina.set(1);
+    },
+  );
 
   private readonly listado = consulta<Coleccion<ReunionFila>>({
     fuente: () => this.urlListado(),
@@ -417,6 +443,7 @@ export class ReunionesPage {
   private urlListado(): string {
     return urlConParametros(urlApi('/v1/resultados/reuniones'), {
       q: this.q().trim(),
+      sort: this.ordenUrl(),
       ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
     });
   }

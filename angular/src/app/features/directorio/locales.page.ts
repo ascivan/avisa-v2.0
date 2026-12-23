@@ -40,7 +40,7 @@ import {
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
 import { salirModal } from '../../shared/ui/modal-salida';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -68,6 +68,7 @@ type FiltrosLocales = {
   q: string;
   /** La UI lo llama «disponible»; el backend filtra por la clave `activo`. */
   disponible: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -75,6 +76,7 @@ type FiltrosLocales = {
 const FILTROS_INICIALES: FiltrosLocales = {
   q: '',
   disponible: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -641,6 +643,7 @@ export class LocalesPage {
       map((params) => ({
         q: params.get('q') ?? '',
         disponible: params.get('activo') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -660,6 +663,7 @@ export class LocalesPage {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
         activo: filtros.disponible,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -677,8 +681,21 @@ export class LocalesPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<LocalDirectorio>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
 
   /**
    * Columnas del listado. El nombre va primero porque `app-tabla` reserva
@@ -730,28 +747,17 @@ export class LocalesPage {
     },
   ];
 
-  /** Orden que pinta `app-tabla`; la página ordena con `OrdenTabla`. */
+  /** Orden que pinta `app-tabla` (desde la URL). */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
+    const clave = this.ordenColumna();
+    return clave ? { clave, direccion: this.ordenDireccion() } : null;
   });
 
-  private readonly accesores: Record<string, (fila: LocalDirectorio) => unknown> = {
-    nombre: (fila) => fila.nombre,
-    region: (fila) => fila.region,
-    distrito: (fila) => fila.distrito,
-    contacto: (fila) => contactoDeLocal(fila),
-    proyector: (fila) => fila.tieneProyector,
-    computo: (fila) => fila.tieneEquiposComputo,
-    audio: (fila) => fila.tieneAudioMicro,
-    disponible: (fila) => fila.disponible,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.locales(), this.accesores));
+  readonly filasVisibles = computed(() => this.locales());
 
   alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
+    if (!cambio) return;
+    this.orden.alternar(cambio.clave);
   }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
@@ -1280,6 +1286,7 @@ export class LocalesPage {
       queryParams: {
         q: siguiente.q || null,
         activo: siguiente.disponible || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

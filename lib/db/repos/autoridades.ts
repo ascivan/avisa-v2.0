@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Directorio · «Autoridades y agentes» (solo lectura).
@@ -206,8 +207,19 @@ export type AutoridadListQuery = {
   tipo?: string;
   institucion?: string;
   region?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_AUTORIDADES: Record<string, string> = {
+  nombre: ordenTexto("c.nombre"),
+  contacto: ordenTexto("coalesce(c.email, '')"),
+  institucion: ordenTexto("coalesce(c.institucion, '')"),
+  cargo: ordenTexto("coalesce(c.cargo, '')"),
+  territorio: ordenTexto("coalesce(c.region, c.distrito, '')"),
+  tipo: ordenTexto("c.tipo"),
 };
 
 export type AutoridadListItem = {
@@ -445,15 +457,18 @@ export async function listAutoridades(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(
+    query.sort,
+    SORTS_AUTORIDADES,
+    "case c.tipo when 'autoridad' then 0 else 1 end, c.nombre asc, c.id asc",
+  );
 
   const sql = `${BASE_CTE}
     select ${PROYECCION},
            count(*) over()::int as total
       from clasificado c
       ${where.length ? `where ${where.join(" and ")}` : ""}
-     order by case c.tipo when 'autoridad' then 0 else 1 end,
-              c.nombre asc,
-              c.id asc
+     order by ${order}
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}`;
 
   const result = await client.query(sql, params);

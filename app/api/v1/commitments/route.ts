@@ -30,6 +30,7 @@ const FILTERS = [
   "tematica",
   "tab",
   "origen",
+  "sort",
 ] as const;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

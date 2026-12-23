@@ -13,6 +13,8 @@ import { hoyIso } from '../../core/fecha/zona-horaria';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 import {
   aRespuestaAnexos,
@@ -164,7 +166,7 @@ export const ANEXOS_GUIA: readonly AnexoGuia[] = [
  */
 @Component({
   selector: 'app-exportaciones-page',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ThOrdenDirective],
   templateUrl: './exportaciones.page.html',
   styleUrl: './exportaciones.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -183,6 +185,18 @@ export class ExportacionesPage {
 
   readonly formatos = FORMATOS;
   readonly anexosGuia = ANEXOS_GUIA;
+
+  /** Orden local de la matriz de anexos (es estática y llega completa). */
+  readonly orden = new OrdenTabla<AnexoGuia>();
+  private readonly accesoresAnexo: Record<string, (anexo: AnexoGuia) => unknown> = {
+    anexo: (anexo) => anexo.numero,
+    formato: (anexo) => anexo.titulo,
+    estado: (anexo) => anexo.estado,
+    cobertura: (anexo) => anexo.detalle,
+  };
+  readonly anexosOrdenados = computed(() =>
+    this.orden.ordenar(this.anexosGuia, this.accesoresAnexo),
+  );
 
   readonly anexos = computed(() => this.catalogo.valor()?.anexos ?? []);
   readonly cargando = computed(

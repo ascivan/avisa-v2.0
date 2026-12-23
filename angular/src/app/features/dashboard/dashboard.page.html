@@ -78,13 +78,6 @@
     <div class="segmented" role="group" aria-label="Rangos rápidos">
       <button
         type="button"
-        [attr.aria-pressed]="presetActivo() === 'todo' ? 'true' : 'false'"
-        (click)="aplicarPreset('todo')"
-      >
-        Todo el registro
-      </button>
-      <button
-        type="button"
         [attr.aria-pressed]="presetActivo() === '12m' ? 'true' : 'false'"
         (click)="aplicarPreset('12m')"
       >
@@ -96,6 +89,13 @@
         (click)="aplicarPreset('5a')"
       >
         Últimos 5 años
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="presetActivo() === 'todo' ? 'true' : 'false'"
+        (click)="aplicarPreset('todo')"
+      >
+        Todo el registro
       </button>
     </div>
 
@@ -360,18 +360,24 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">Periodo</th>
-              <th scope="col" class="num">Casos</th>
-              <th scope="col" class="num">Demandas</th>
-              <th scope="col" class="num">Alertas</th>
-              <th scope="col" class="num">Compromisos</th>
-              <th scope="col" class="num">Documentos</th>
-              <th scope="col" class="num">Reuniones</th>
-              <th scope="col" class="num">Total</th>
+              <th scope="col" [appThOrden]="'periodo'" [orden]="orden">Periodo</th>
+              <th scope="col" class="num" [appThOrden]="'casos'" [orden]="orden">Casos</th>
+              <th scope="col" class="num" [appThOrden]="'demandas'" [orden]="orden">Demandas</th>
+              <th scope="col" class="num" [appThOrden]="'alertas'" [orden]="orden">Alertas</th>
+              <th scope="col" class="num" [appThOrden]="'compromisos'" [orden]="orden">
+                Compromisos
+              </th>
+              <th scope="col" class="num" [appThOrden]="'documentos'" [orden]="orden">
+                Documentos
+              </th>
+              <th scope="col" class="num" [appThOrden]="'reuniones'" [orden]="orden">
+                Reuniones
+              </th>
+              <th scope="col" class="num" [appThOrden]="'total'" [orden]="orden">Total</th>
             </tr>
           </thead>
           <tbody>
-            @for (periodo of periodosConDato(); track periodo.inicio) {
+            @for (periodo of periodosOrdenados(); track periodo.inicio) {
             <tr>
               <td>{{ etiquetaPeriodo(periodo) }}</td>
               <td class="num">{{ formatearNumero(periodo.casos) }}</td>

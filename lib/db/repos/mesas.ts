@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Mesas de diálogo (`core.mesas_dialogo`) y su caso espejo.
@@ -82,8 +83,18 @@ export type MesaListQuery = {
   q?: string;
   vigencia?: string;
   naturaleza?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_MESAS: Record<string, string> = {
+  mesa: ordenTexto("m.codigo"),
+  vigencia: ordenTexto("coalesce(m.estado_vigencia, '')"),
+  ambito: ordenTexto("coalesce(m.ambito_departamento, '')"),
+  miembros:
+    "(select count(*)::int from core.mesa_miembros mm where mm.mesa_id = m.id)",
 };
 
 export type MesaResumen = {
@@ -406,6 +417,11 @@ export async function listMesas(
   const esNacionalSql = nacional
     ? `m.es_nacional as "esNacional"`
     : `false as "esNacional"`;
+  const sorts: Record<string, string> = {
+    ...SORTS_MESAS,
+    compromisos: compromisosSql,
+  };
+  const order = parsearOrden(filtros.sort, sorts, "m.codigo asc");
 
   const sql = `
     select m.id,
@@ -428,7 +444,7 @@ export async function listMesas(
            count(*) over()::int as total
       from core.mesas_dialogo m
       ${where.length ? `where ${where.join(" and ")}` : ""}
-     order by m.codigo asc
+     order by ${order}
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

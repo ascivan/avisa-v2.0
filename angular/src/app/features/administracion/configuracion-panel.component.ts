@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   output,
   signal,
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   campoTexto,
   fechaHoraDdMmAaaa,
@@ -27,7 +30,7 @@ const CLAVE_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/;
  */
 @Component({
   selector: 'app-admin-configuracion-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ThOrdenDirective],
   templateUrl: './configuracion-panel.component.html',
   styleUrl: './administracion.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +41,16 @@ export class ConfiguracionPanelComponent {
   readonly cambio = output<void>();
 
   readonly items = signal<ConfiguracionItem[]>([]);
+
+  /** Orden local de la tabla (la configuración llega completa). */
+  readonly orden = new OrdenTabla<ConfiguracionItem>();
+  private readonly accesores: Record<string, (item: ConfiguracionItem) => unknown> = {
+    clave: (item) => item.clave,
+    valor: (item) => valorJson(item.valor),
+    descripcion: (item) => item.descripcion,
+    actualizado: (item) => item.actualizadoEn,
+  };
+  readonly itemsOrdenados = computed(() => this.orden.ordenar(this.items(), this.accesores));
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);

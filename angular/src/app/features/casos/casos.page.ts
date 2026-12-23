@@ -33,7 +33,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -108,6 +108,8 @@ type FiltrosCasos = {
   pagina: number;
   tamano: number;
   orden: string;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort: string;
   /**
    * Espacio del listado: `''` (casos, valor por defecto) o `'mesas'` (sólo los
    * casos espejo de mesas de diálogo). Viaja como `espacio=mesas` y lo resuelve
@@ -131,6 +133,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
   pagina: 1,
   tamano: TAMANO_PAGINA,
   orden: 'risk',
+  sort: '',
   espacio: '',
   ver: 'activos',
 };
@@ -690,6 +693,7 @@ export class CasosPage {
             Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
           ),
           orden: ordenDe(params.get('orden')),
+          sort: params.get('sort') ?? '',
           espacio,
           ver,
         };
@@ -733,7 +737,7 @@ export class CasosPage {
       sectorista: filtros.sectorista,
       sinregion: filtros.sinRegion ? 'true' : '',
       espacio: filtros.espacio,
-      sort: filtros.orden,
+      sort: filtros.sort || filtros.orden,
     });
   });
 
@@ -780,7 +784,7 @@ export class CasosPage {
         sectorista: filtros.sectorista,
         sinregion: filtros.sinRegion ? 'true' : '',
         espacio: filtros.espacio,
-        sort: filtros.orden,
+        sort: filtros.sort || filtros.orden,
         anulados: filtros.ver === 'anulados' ? 'true' : '',
         conteos: 'true',
       });
@@ -835,20 +839,23 @@ export class CasosPage {
    */
   private turnoDuplicados = 0;
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<CasoConSectorista>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
 
-  private readonly accesoresCaso: Record<string, (caso: CasoConSectorista) => unknown> = {
-    codigo: (caso) => caso.codigo,
-    anulado: (caso) => caso.anuladoEn,
-    region: (caso) => caso.region,
-    sectorista: (caso) => caso.sectorista,
-    estado: (caso) => caso.estado,
-    prioridad: (caso) => caso.prioridad,
-    riesgo: (caso) => PESO_RIESGO[caso.riesgo],
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.casos(), this.accesoresCaso));
+  readonly filasVisibles = computed(() => this.casos());
 
   private temporizador?: ReturnType<typeof setTimeout>;
   /** Turno propio del filtro por sectorista: no pisa la búsqueda por palabra. */
@@ -1268,6 +1275,7 @@ export class CasosPage {
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         orden: siguiente.orden !== ORDEN_INICIAL ? siguiente.orden : null,
+        sort: siguiente.sort || null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
       },
       queryParamsHandling: 'merge',

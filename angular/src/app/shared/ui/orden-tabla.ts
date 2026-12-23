@@ -34,12 +34,7 @@ export class OrdenTabla<T> implements ControlOrden {
       this._direccion.set('asc');
       return;
     }
-    if (this._direccion() === 'asc') {
-      this._direccion.set('desc');
-      return;
-    }
-    this._columna.set(null);
-    this._direccion.set('asc');
+    this._direccion.set(this._direccion() === 'asc' ? 'desc' : 'asc');
   }
 
   ordenar(filas: readonly T[], accesores: Record<string, (fila: T) => unknown>): T[] {
@@ -65,6 +60,40 @@ export class OrdenTabla<T> implements ControlOrden {
 
   indicador(columna: string): 'asc' | 'desc' | '' {
     return this._columna() === columna ? this._direccion() : '';
+  }
+}
+
+/**
+ * Orden de una tabla paginada en el servidor.
+ *
+ * El estado vive en la pantalla (URL o señales) y aquí sólo se traduce el clic
+ * en cabecera a un cambio de columna/dirección. Alterna asc ↔ desc sobre la
+ * misma columna; al cambiar de columna empieza en asc.
+ */
+export class OrdenServidor implements ControlOrden {
+  constructor(
+    private readonly leer: () => { columna: string | null; direccion: DireccionOrden },
+    private readonly cambiar: (columna: string, direccion: DireccionOrden) => void,
+  ) {}
+
+  alternar(columna: string): void {
+    const { columna: actual, direccion } = this.leer();
+    if (actual !== columna) {
+      this.cambiar(columna, 'asc');
+      return;
+    }
+    this.cambiar(columna, direccion === 'asc' ? 'desc' : 'asc');
+  }
+
+  ariaSort(columna: string): 'ascending' | 'descending' | 'none' {
+    const { columna: actual, direccion } = this.leer();
+    if (actual !== columna) return 'none';
+    return direccion === 'asc' ? 'ascending' : 'descending';
+  }
+
+  indicador(columna: string): 'asc' | 'desc' | '' {
+    const { columna: actual, direccion } = this.leer();
+    return actual === columna ? direccion : '';
   }
 }
 

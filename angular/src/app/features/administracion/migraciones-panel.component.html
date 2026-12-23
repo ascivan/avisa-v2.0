@@ -34,12 +34,12 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">Clave</th>
-          <th scope="col">Aplicada</th>
+          <th scope="col" [appThOrden]="'clave'" [orden]="orden">Clave</th>
+          <th scope="col" [appThOrden]="'aplicada'" [orden]="orden">Aplicada</th>
         </tr>
       </thead>
       <tbody>
-        @for (item of items(); track item.clave) {
+        @for (item of itemsOrdenados(); track item.clave) {
         <tr>
           <td><span class="admin-mono">{{ item.clave }}</span></td>
           <td>{{ fechaHora(item.aplicadaEn) }}</td>

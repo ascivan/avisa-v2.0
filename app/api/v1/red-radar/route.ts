@@ -38,6 +38,7 @@ export async function GET(request: Request) {
           desde: params.get("desde") ?? undefined,
           hasta: params.get("hasta") ?? undefined,
           q: params.get("q") ?? undefined,
+          sort: params.get("sort") ?? undefined,
           page,
           pageSize,
         }),

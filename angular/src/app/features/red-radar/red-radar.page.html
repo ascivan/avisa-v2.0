@@ -220,14 +220,16 @@
           </caption>
           <thead>
             <tr>
-              <th scope="col">Código / origen</th>
-              <th scope="col">Fecha</th>
-              <th scope="col">Distrito · ubigeo</th>
+              <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Código / origen</th>
+              <th scope="col" [appThOrden]="'fecha'" [orden]="orden">Fecha</th>
+              <th scope="col" [appThOrden]="'distrito'" [orden]="orden">Distrito · ubigeo</th>
               <th scope="col">Tipo de señal</th>
-              <th scope="col">Extracto</th>
-              <th scope="col">Prioridad propuesta</th>
-              <th scope="col">Duplicado de</th>
-              <th scope="col">Estado de triaje</th>
+              <th scope="col" [appThOrden]="'extracto'" [orden]="orden">Extracto</th>
+              <th scope="col" [appThOrden]="'prioridad'" [orden]="orden">
+                Prioridad propuesta
+              </th>
+              <th scope="col" [appThOrden]="'duplicado'" [orden]="orden">Duplicado de</th>
+              <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado de triaje</th>
             </tr>
           </thead>
           <tbody>

@@ -3,6 +3,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 
 /**
@@ -392,13 +393,28 @@ export type AlertDetail = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  recent: "a.fecha_reporte desc nulls last, a.codigo_alerta asc",
-  prioridad:
-    "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc",
-  // «Riesgo (alto primero)»: `orden` 3 es Alto y 1 Bajo; lo desconocido al final.
-  riesgo: `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`,
+const SORTS_ALERTAS: Record<string, string> = {
+  codigo: ordenTexto("a.codigo_alerta"),
+  titulo: ordenTexto("a.titulo"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  fecha: "a.fecha_reporte",
+  estado: ordenTexto(ALERT_STATE),
+  revisor: ordenTexto("coalesce(ar.ultimo_revisor, '')"),
+  riesgo: ALERT_RIESGO_ORDEN,
+  prioridad: "pa.id",
+  anulado: "a.anulado_en",
+  motivo: ordenTexto("coalesce(a.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
 };
+
+function ordenAlertas(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "recent") return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "prioridad") return "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "riesgo") return `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`;
+  return parsearOrden(valor, SORTS_ALERTAS, "a.fecha_reporte desc nulls last, a.codigo_alerta asc");
+}
 
 // Estos cinco estados derivados se pueden filtrar por su valor canónico;
 // cualquier otro texto se ignora. «En revisión» se emite desde `ALERT_STATE`,
@@ -628,7 +644,7 @@ export async function listAlerts(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenAlertas(query.sort);
 
   const sql = `
     select ${ALERT_SELECT},

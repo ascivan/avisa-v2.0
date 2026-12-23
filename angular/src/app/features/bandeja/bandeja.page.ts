@@ -10,6 +10,8 @@ import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   COLUMNAS_TABLERO,
   ETIQUETAS_COLUMNA,
@@ -69,7 +71,7 @@ function formularioVacio(): FormularioTarjeta {
  */
 @Component({
   selector: 'app-bandeja',
-  imports: [IconoComponent, ExportarMenuComponent, RouterLink],
+  imports: [IconoComponent, ExportarMenuComponent, RouterLink, ThOrdenDirective],
   templateUrl: './bandeja.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -514,6 +516,20 @@ export class BandejaPage {
 
   readonly columnas = computed(() => this.tablero()?.columnas ?? []);
   readonly candidatos = computed(() => this.tablero()?.candidatos ?? []);
+
+  /** Orden local de la tabla de candidatos (llegan todos). */
+  readonly orden = new OrdenTabla<CandidatoTablero>();
+  private readonly accesores: Record<string, (candidato: CandidatoTablero) => unknown> = {
+    tipo: (candidato) => candidato.entidadTipo,
+    registro: (candidato) => candidato.codigo ?? candidato.titulo,
+    caso: (candidato) => candidato.casoCodigo,
+    riesgo: (candidato) => candidato.riesgo,
+    estado: (candidato) => candidato.estado,
+    fecha: (candidato) => candidato.fechaReferencia,
+  };
+  readonly candidatosOrdenados = computed(() =>
+    this.orden.ordenar(this.candidatos(), this.accesores),
+  );
   readonly sinTarjetas = computed(() => (this.tablero()?.total ?? 0) === 0);
   readonly sinCandidatos = computed(() => this.candidatos().length === 0);
   readonly incompletas = computed(() => this.completitud()?.total.incompletas ?? 0);

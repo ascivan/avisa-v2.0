@@ -11,7 +11,7 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   aDocumento,
@@ -521,12 +521,15 @@ export class ResultadosPage {
   readonly activa = signal<Pestana>('acta');
   readonly pagina = signal(1);
   private readonly porPagina = signal(this.tamano);
+  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  readonly ordenUrl = signal('');
 
   private readonly listado = consulta<Coleccion<Documento>>({
     fuente: () => {
       return urlConParametros(urlApi('/v1/documents'), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.porPagina() }),
         tipo: this.activa(),
+        sort: this.ordenUrl(),
       });
     },
     esquema: (bruto) => {
@@ -540,19 +543,23 @@ export class ResultadosPage {
   readonly estado = this.listado.estado;
   readonly error = this.listado.error;
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Documento>();
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.ordenUrl().split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.ordenUrl().split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.ordenUrl.set(`${columna}:${direccion}`);
+      this.pagina.set(1);
+    },
+  );
 
-  private readonly accesores: Record<string, (documento: Documento) => unknown> = {
-    codigo: (documento) => documento.codigo,
-    titulo: (documento) => documento.titulo,
-    fecha: (documento) => documento.fecha,
-    caso: (documento) => documento.casoCode,
-    etapa: (documento) => etapaDeProducto(documento)?.paso ?? 0,
-    estado: (documento) => documento.estadoUi,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.documentos(), this.accesores));
+  readonly filasVisibles = computed(() => this.documentos());
 
   readonly etiquetaActiva = computed(
     () => PESTANAS.find((pestana) => pestana.codigo === this.activa())?.etiqueta ?? 'Resultados',

@@ -223,9 +223,13 @@ export class PreferenciasPage {
     };
   });
 
+  /** Alcances por prioridad (de mayor a menor cobertura); «Sesión» al final. */
   readonly opcionesAlcance: readonly { valor: AlcancePreferido; etiqueta: string }[] = [
+    ...(['Nacional', 'Norte', 'Centro', 'Sur', 'Oriente'] as const).map((alcance) => ({
+      valor: alcance,
+      etiqueta: alcance,
+    })),
     { valor: 'auto', etiqueta: 'Sesión' },
-    ...ALCANCES.map((alcance) => ({ valor: alcance, etiqueta: alcance })),
   ];
 
   readonly mensaje = signal<string | null>(null);

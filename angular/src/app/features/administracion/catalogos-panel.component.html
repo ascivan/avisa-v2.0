@@ -62,22 +62,22 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">Valor</th>
-          <th scope="col">Código</th>
+          <th scope="col" [appThOrden]="'etiqueta'" [orden]="orden">Valor</th>
+          <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Código</th>
           @if (muestraOrden()) {
-          <th scope="col">Orden</th>
+          <th scope="col" [appThOrden]="'orden'" [orden]="orden">Orden</th>
           } @if (muestraActivo()) {
-          <th scope="col">Activo</th>
+          <th scope="col" [appThOrden]="'activo'" [orden]="orden">Activo</th>
           } @if (esRoles()) {
-          <th scope="col">Clasificación</th>
-          <th scope="col">Capacidades</th>
+          <th scope="col" [appThOrden]="'clasificacion'" [orden]="orden">Clasificación</th>
+          <th scope="col" [appThOrden]="'capacidades'" [orden]="orden">Capacidades</th>
           }
-          <th scope="col">Uso</th>
+          <th scope="col" [appThOrden]="'uso'" [orden]="orden">Uso</th>
           <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (valor of c.valores; track valor.id) {
+        @for (valor of valoresOrdenados(); track valor.id) {
         <tr [class.row-selected]="editandoId() === valor.id">
           <td>
             <strong>{{ valor.etiqueta }}</strong>

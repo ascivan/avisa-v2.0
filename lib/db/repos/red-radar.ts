@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { WriteSession } from "./alerts";
 
 /* ------------------------------------------------------------------------- *
@@ -45,8 +46,20 @@ export type ColaFiltros = {
   /** `YYYY-MM-DD`, inclusivo. */
   hasta?: string;
   q?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_COLA: Record<string, string> = {
+  codigo: ordenTexto("a.codigo_alerta"),
+  fecha: "a.fecha_reporte",
+  distrito: ordenTexto("coalesce(d.nombre, '')"),
+  extracto: ordenTexto("coalesce(a.titulo, '')"),
+  prioridad: ordenTexto("coalesce(pa.codigo, '')"),
+  duplicado: ordenTexto("coalesce(at.codigo_alerta, '')"),
+  estado: ordenTexto("coalesce(t.estado, 'pendiente')"),
 };
 
 /**
@@ -305,13 +318,18 @@ export async function listarCola(
   );
 
   const { where, params, bind } = filtrosSql(filtros, true);
+  const order = parsearOrden(
+    filtros.sort,
+    SORTS_COLA,
+    "a.fecha_reporte desc nulls last, a.codigo_alerta asc",
+  );
 
   const sql = `
     select ${COLA_SELECT},
            count(*) over()::int as total
     ${COLA_FROM}
     where ${where.join(" and ")}
-    order by a.fecha_reporte desc nulls last, a.codigo_alerta asc
+    order by ${order}
     limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

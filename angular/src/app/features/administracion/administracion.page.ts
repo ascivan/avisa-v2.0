@@ -29,6 +29,10 @@ type PestanaAdmin =
   | 'configuracion'
   | 'migraciones';
 
+/**
+ * Pestañas ordenadas por prioridad (de alta a baja): accesos y seguridad
+ * primero, catálogos y configuración después, migraciones al final.
+ */
 const PESTANAS: readonly {
   valor: PestanaAdmin;
   etiqueta: string;
@@ -36,8 +40,8 @@ const PESTANAS: readonly {
 }[] = [
   { valor: 'usuarios', etiqueta: 'Usuarios y roles', icono: 'actores' },
   { valor: 'sectores', etiqueta: 'Sectores y regiones', icono: 'mapa' },
-  { valor: 'catalogos', etiqueta: 'Catálogos', icono: 'cuadricula' },
   { valor: 'lista-blanca', etiqueta: 'Lista blanca', icono: 'documentos' },
+  { valor: 'catalogos', etiqueta: 'Catálogos', icono: 'cuadricula' },
   { valor: 'configuracion', etiqueta: 'Configuración', icono: 'ajustes' },
   { valor: 'migraciones', etiqueta: 'Migraciones', icono: 'actividad' },
 ];

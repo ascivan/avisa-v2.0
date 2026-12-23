@@ -129,16 +129,16 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">MIME</th>
-          <th scope="col">Extensión</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Uso</th>
-          <th scope="col">Nota</th>
+          <th scope="col" [appThOrden]="'mime'" [orden]="orden">MIME</th>
+          <th scope="col" [appThOrden]="'extension'" [orden]="orden">Extensión</th>
+          <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
+          <th scope="col" [appThOrden]="'uso'" [orden]="orden">Uso</th>
+          <th scope="col" [appThOrden]="'nota'" [orden]="orden">Nota</th>
           <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (item of items(); track item.mime) {
+        @for (item of itemsOrdenados(); track item.mime) {
         <tr>
           <td><span class="admin-mono">{{ item.mime }}</span></td>
           <td>{{ item.extension || '—' }}</td>

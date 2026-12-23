@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { ApiError } from "../errors";
 import { filtroTexto } from "../busqueda";
 import { auditChange } from "../audit";
+import { ordenTexto, parsearOrden } from "../orden";
 import {
   NIVEL_PII,
   SQL_CIFRAR,
@@ -170,10 +171,23 @@ export type ActorListResult = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  name: "a.nombre_actual asc, a.actor_uid asc",
-  recent: "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc",
+const SORTS_ACTORES: Record<string, string> = {
+  nombre: ordenTexto("a.nombre_actual"),
+  tipo: ordenTexto("coalesce(ta.nombre, '')"),
+  region: ordenTexto("coalesce(rg.nombre, '')"),
+  cargo: ordenTexto("coalesce(a.cargo_actual, '')"),
+  organizacion: ordenTexto("coalesce(oa.nombre_actual, om.nombre_actual, '')"),
+  activo: "a.activo",
+  priorizado: "a.priorizado",
 };
+
+function ordenActores(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.nombre_actual asc, a.actor_uid asc";
+  if (valor === "name") return "a.nombre_actual asc, a.actor_uid asc";
+  if (valor === "recent") return "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc";
+  return parsearOrden(valor, SORTS_ACTORES, "a.nombre_actual asc, a.actor_uid asc");
+}
 
 /** `Date`, ISO con hora o `YYYY-MM-DD` → `YYYY-MM-DD`; cualquier otro valor → `null`. */
 function fechaISO(valor: unknown): string | null {
@@ -2116,7 +2130,7 @@ export async function listActors(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "name"] ?? SORTS.name;
+  const order = ordenActores(query.sort);
 
   const sql = `
     select ${ACTOR_SELECT},

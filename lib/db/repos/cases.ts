@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import { normalizarMotivo } from "./anulacion";
 import { excluirCasosMesa, soloCasosMesa } from "./casos-filtro";
 
@@ -229,15 +230,29 @@ export type CaseListResult = {
   conteos?: CaseConteos;
 };
 
-const SORTS: Record<string, string> = {
-  // «Más reciente» ordena por la fecha real del caso. `fecha_ultima_actualizacion`
-  // es el instante de carga del legado (2026-10-31) para casi todas las filas y
-  // dejaba el orden sin efecto.
-  recent: "c.fecha_inicio desc nulls last, c.codigo_caso asc",
-  risk: "nr.orden desc nulls last, c.codigo_caso asc",
-  priority: "pa.orden asc nulls last, c.codigo_caso asc",
-  code: "c.codigo_caso asc",
+const SORTS_CASOS: Record<string, string> = {
+  codigo: ordenTexto("c.codigo_caso"),
+  titulo: ordenTexto("c.nombre_caso"),
+  region: ordenTexto("coalesce(reg.nombre, rp.nombre, '')"),
+  sectorista: ordenTexto("coalesce(sector.nombre, '')"),
+  riesgo: "nr.orden",
+  estado: ordenTexto("coalesce(ec.codigo, '')"),
+  anulado: "c.anulado_en",
+  prioridad: "pa.orden",
+  inicio: "c.fecha_inicio",
+  motivo: ordenTexto("coalesce(c.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
 };
+
+function ordenCasos(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "c.fecha_inicio desc nulls last, c.codigo_caso asc";
+  if (valor === "recent") return "c.fecha_inicio desc nulls last, c.codigo_caso asc";
+  if (valor === "risk") return "nr.orden desc nulls last, c.codigo_caso asc";
+  if (valor === "priority") return "pa.orden asc nulls last, c.codigo_caso asc";
+  if (valor === "code") return "c.codigo_caso asc";
+  return parsearOrden(valor, SORTS_CASOS, "c.fecha_inicio desc nulls last, c.codigo_caso asc");
+}
 
 /**
  * Acepta los valores booleanos de la API (`true`) y también los que reenvía la
@@ -464,7 +479,7 @@ export async function listCases(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const baseOrder = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const baseOrder = ordenCasos(query.sort);
   // Los archivados van al final en todos los órdenes. El prefijo booleano se
   // resuelve por fila y no toca `count(*) over()`, así que la paginación y el
   // `total` no cambian. `coalesce` evita que un estado nulo se cuele como «sí».

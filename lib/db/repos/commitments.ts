@@ -3,6 +3,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 
 /**
@@ -205,6 +206,8 @@ export type CommitmentListQuery = {
    * `mesa` (espacio constituido por norma). Sin valor no se filtra.
    */
   origen?: string;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort?: string;
   /** `YYYY-MM-DD` inclusive; filtra por el vencimiento efectivo. */
   vencimientoDesde?: string;
   /** `YYYY-MM-DD` inclusive; filtra por el vencimiento efectivo. */
@@ -475,6 +478,31 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
   };
 }
 
+const SORTS_COMPROMISOS: Record<string, string> = {
+  codigo: ordenTexto("cmp.codigo_compromiso"),
+  region: ordenTexto("coalesce(reg.nombre, rp.nombre, '')"),
+  compromiso: ordenTexto("cmp.accion_compromiso"),
+  tipo: ordenTexto("coalesce(cmp.tipo_compromiso, '')"),
+  estado: ordenTexto("coalesce(ec.codigo, '')"),
+  area: ordenTexto("coalesce(uo.siglas, '')"),
+  tematica: ordenTexto("coalesce(te.nombre, '')"),
+  puntoFocal: ordenTexto("coalesce(pf.nombre, cmp.punto_focal_texto, '')"),
+  fecha: "cmp.fecha_inicio",
+  vencimiento: VENCIMIENTO_EFECTIVO,
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  anulado: "cmp.anulado_en",
+  motivo: ordenTexto("coalesce(cmp.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
+};
+
+function ordenCompromisos(sort: string | undefined): string {
+  return parsearOrden(
+    sort,
+    SORTS_COMPROMISOS,
+    "cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso",
+  );
+}
+
 export async function listCommitments(
   client: PoolClient,
   query: CommitmentListQuery,
@@ -592,8 +620,9 @@ export async function listCommitments(
   // próximas; sin rango se mantiene el orden histórico del listado.
   // Sin rango, el orden por defecto muestra primero los vencidos (atrasados),
   // después los vigentes pendientes y al final los terminales.
-  const orden =
-    desdeValido || hastaValido
+  const orden = query.sort
+    ? ordenCompromisos(query.sort)
+    : desdeValido || hastaValido
       ? `${VENCIMIENTO_EFECTIVO} asc nulls last, cmp.codigo_compromiso`
       : `case
            when coalesce(ec.es_terminal, false) = false

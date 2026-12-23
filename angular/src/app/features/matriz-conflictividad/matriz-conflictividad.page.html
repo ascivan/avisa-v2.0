@@ -89,13 +89,6 @@
       <span class="chips-label">Estado</span>
       <button
         type="button"
-        [attr.aria-pressed]="filtros().estado === ''"
-        (click)="filtrarEstado('')"
-      >
-        Todos
-      </button>
-      <button
-        type="button"
         [attr.aria-pressed]="filtros().estado === 'Abierto'"
         (click)="filtrarEstado('Abierto')"
       >
@@ -114,6 +107,13 @@
         (click)="filtrarEstado('Archivado')"
       >
         Archivado
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="filtros().estado === ''"
+        (click)="filtrarEstado('')"
+      >
+        Todos
       </button>
     </div>
 
@@ -252,21 +252,33 @@
       <thead>
         <tr>
           <th scope="col" class="col-n">N°</th>
-          <th scope="col" class="col-codigo">Código de caso</th>
-          <th scope="col">Nombre del caso</th>
-          <th scope="col">Región</th>
-          <th scope="col">Alcance</th>
-          <th scope="col">Subsector</th>
-          <th scope="col">Nivel de conflictividad</th>
-          <th scope="col">Nivel de riesgo</th>
-          <th scope="col">Prioridad de atención</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Unidad responsable</th>
-          <th scope="col">Inicio</th>
-          <th scope="col">Último hecho</th>
-          <th scope="col" class="col-num">Compromisos</th>
-          <th scope="col">Tipo de compromiso</th>
-          <th scope="col" class="col-num">Documentos</th>
+          <th scope="col" class="col-codigo" [appThOrden]="'codigoCaso'" [orden]="orden">
+            Código de caso
+          </th>
+          <th scope="col" [appThOrden]="'nombreCaso'" [orden]="orden">Nombre del caso</th>
+          <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
+          <th scope="col" [appThOrden]="'alcance'" [orden]="orden">Alcance</th>
+          <th scope="col" [appThOrden]="'subsector'" [orden]="orden">Subsector</th>
+          <th scope="col" [appThOrden]="'nivelConflictividad'" [orden]="orden">
+            Nivel de conflictividad
+          </th>
+          <th scope="col" [appThOrden]="'nivelRiesgo'" [orden]="orden">Nivel de riesgo</th>
+          <th scope="col" [appThOrden]="'prioridadAtencion'" [orden]="orden">
+            Prioridad de atención
+          </th>
+          <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
+          <th scope="col" [appThOrden]="'unidadResponsable'" [orden]="orden">
+            Unidad responsable
+          </th>
+          <th scope="col" [appThOrden]="'fechaInicio'" [orden]="orden">Inicio</th>
+          <th scope="col" [appThOrden]="'ultimoHecho'" [orden]="orden">Último hecho</th>
+          <th scope="col" class="col-num" [appThOrden]="'compromisos'" [orden]="orden">
+            Compromisos
+          </th>
+          <th scope="col" [appThOrden]="'tipoCompromiso'" [orden]="orden">Tipo de compromiso</th>
+          <th scope="col" class="col-num" [appThOrden]="'documentos'" [orden]="orden">
+            Documentos
+          </th>
           <th scope="col">Ver ficha</th>
         </tr>
       </thead>

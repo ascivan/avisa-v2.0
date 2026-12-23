@@ -212,7 +212,9 @@ export class MatrizImportarComponent {
   };
 
   readonly filasPlanVisibles = computed(() =>
-    this.ordenPlan.ordenar(this.filasPlan().slice(0, LIMITE_VISIBLE), this.accesoresPlan),
+    this.ordenPlan
+      .ordenar(this.filasPlan(), this.accesoresPlan)
+      .slice(0, LIMITE_VISIBLE),
   );
   readonly planRestantes = computed(() => Math.max(0, this.filasPlan().length - LIMITE_VISIBLE));
 

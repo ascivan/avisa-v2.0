@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { DbSession } from "../tenant";
 
 /**
@@ -70,8 +71,20 @@ export type ReunionesResultado = {
 
 export type ReunionesQuery = {
   q?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_REUNIONES: Record<string, string> = {
+  codigo: ordenTexto("coalesce(r.codigo_reunion, '')"),
+  titulo: ordenTexto("coalesce(r.titulo, '')"),
+  fecha: "r.fecha",
+  lugar: ordenTexto("coalesce(r.lugar, '')"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  asistentes:
+    "(select count(*)::int from core.reunion_participantes p where p.reunion_id = r.id and p.asistio)",
 };
 
 type FilaReunion = {
@@ -131,6 +144,7 @@ export async function listarReuniones(
   const total = totalRes.rows[0]?.total ?? 0;
 
   const offset = (page - 1) * pageSize;
+  const order = parsearOrden(query.sort, SORTS_REUNIONES, "r.fecha desc, r.id");
   const { rows } = await client.query<FilaReunion>(
     `select
         r.id::text as id,
@@ -146,7 +160,7 @@ export async function listarReuniones(
        from core.reuniones_dialogo r
        left join core.casos c on c.id = r.caso_id
        ${filtro}
-      order by r.fecha desc, r.id
+      order by ${order}
       limit ${pageSize} offset ${offset}`,
     params,
   );

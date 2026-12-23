@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { DbSession } from "../tenant";
 
 export type NotificationItem = {
@@ -50,6 +51,17 @@ export type NotificationListQuery = {
   page?: number;
   pageSize?: number;
   estado?: NotificationEstado;
+  sort?: string;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_NOTIFICACIONES: Record<string, string> = {
+  notificacion: ordenTexto("n.tipo"),
+  categoria: ordenTexto("n.tipo"),
+  lectura: "(n.estado = 'leida' or n.leido_en is not null)",
+  vence: "n.vence_en",
+  registrada: "n.created_at",
+  registro: ordenTexto("coalesce(c.codigo_caso, n.entidad_tipo, '')"),
 };
 
 export type NotificationListResult = {
@@ -151,6 +163,11 @@ export async function listNotifications(
   const limit = params.push(pageSize);
   const offset = params.push((page - 1) * pageSize);
   const where = conditions.length ? `where ${conditions.join(" and ")}` : "";
+  const order = parsearOrden(
+    query.sort,
+    SORTS_NOTIFICACIONES,
+    "n.created_at desc, n.id",
+  );
 
   // `count(*) over()` cuenta sólo las filas que pasan el filtro.
   const sql = `
@@ -159,7 +176,7 @@ export async function listNotifications(
       from core.notificaciones n
       ${NOTIFICATION_JOIN}
       ${where}
-     order by n.created_at desc, n.id
+     order by ${order}
      limit $${limit} offset $${offset}
   `;
 

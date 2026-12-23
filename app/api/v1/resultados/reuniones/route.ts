@@ -27,10 +27,11 @@ export async function GET(request: Request) {
     const params = queryParams(request);
     const { page, pageSize } = leerPagina(params);
     const q = params.get("q") ?? undefined;
+    const sort = params.get("sort") ?? undefined;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => listarReuniones(client, { q, page, pageSize }),
+      (client) => listarReuniones(client, { q, sort, page, pageSize }),
     );
 
     return jsonOk(conAliasDePagina(result));

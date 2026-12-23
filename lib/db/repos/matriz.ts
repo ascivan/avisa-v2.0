@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import { excluirCasosMesa } from "./casos-filtro";
 
 /**
@@ -168,8 +169,31 @@ export type MatrizListQuery = {
   estado?: string;
   /** Búsqueda libre por código de caso, nombre de caso o código Excel. */
   q?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_MATRIZ: Record<string, string> = {
+  codigoCaso: ordenTexto("coalesce(v15.codigo_caso, '')"),
+  departamento: ordenTexto("coalesce(v15.region, '')"),
+  sectorista: ordenTexto("coalesce(v15.punto_focal, '')"),
+  prioridad: ordenTexto("coalesce(v15.prioridad_atencion, '')"),
+  nombreCaso: ordenTexto("coalesce(v15.nombre_caso, '')"),
+  narracion: ordenTexto("coalesce(v15.narracion_cronologica, '')"),
+  riesgoActual: ordenTexto("coalesce(v15.descripcion_riesgo, '')"),
+  actoresEstado: ordenTexto("coalesce(v15.actores_involucrados, '')"),
+  accion: ordenTexto("coalesce(v14.accion_compromiso, '')"),
+  areaResponsable: ordenTexto("coalesce(v14.area_responsable, '')"),
+  puntoFocal: ordenTexto("coalesce(v15.punto_focal, '')"),
+  documentos: ordenTexto("coalesce(v14.documento_origen, '')"),
+  hito: ordenTexto("coalesce(v14.codigo_hito, '')"),
+  descripcionHito: ordenTexto("coalesce(v14.hito, '')"),
+  responsableHito: ordenTexto("coalesce(h.responsable_texto, u.nombre, '')"),
+  fechaPlanificada: "v14.fecha_planificada",
+  fechaReal: "v14.fecha_real",
+  estado: ordenTexto("coalesce(v14.estado_hito, '')"),
 };
 
 export type MatrizListResult = {
@@ -468,6 +492,11 @@ export async function listarMatriz(
   const where = construirWhere(query, bind);
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(
+    query.sort,
+    SORTS_MATRIZ,
+    "v15.codigo_caso, v14.codigo_compromiso, v14.codigo_hito",
+  );
 
   const sql = `
     select v15.codigo_caso,
@@ -509,7 +538,7 @@ export async function listarMatriz(
          limit 1
       ) mapa on true
       ${where.length ? `where ${where.join(" and ")}` : ""}
-     order by v15.codigo_caso, v14.codigo_compromiso, v14.codigo_hito
+     order by ${order}
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

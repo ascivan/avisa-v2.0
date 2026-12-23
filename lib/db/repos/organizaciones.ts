@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Organizaciones sociales del directorio (`core.organizaciones`).
@@ -107,11 +108,24 @@ export type OrganizacionListResult = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  nombre: "a.nombre_actual asc, o.actor_uid asc",
-  reciente:
-    "o.ultima_sync desc nulls last, a.nombre_actual asc, o.actor_uid asc",
+const SORTS_ORGANIZACIONES: Record<string, string> = {
+  nombre: ordenTexto("a.nombre_actual"),
+  priorizado: "a.priorizado",
+  tipo: ordenTexto("coalesce(t.nombre, '')"),
+  ruc: ordenTexto("coalesce(o.ruc, o.razon_social, '')"),
+  integrantes: "o.numero_integrantes",
+  vigencia: "coalesce(o.vigencia_desde, o.vigencia_hasta)",
+  estadoOspa: ordenTexto("coalesce(o.estado_ospa, '')"),
+  region: ordenTexto("coalesce(r.nombre, '')"),
+  activo: "a.activo",
 };
+
+function ordenOrganizaciones(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.nombre_actual asc, o.actor_uid asc";
+  if (valor === "reciente") return "o.ultima_sync desc nulls last, a.nombre_actual asc, o.actor_uid asc";
+  return parsearOrden(valor, SORTS_ORGANIZACIONES, "a.nombre_actual asc, o.actor_uid asc");
+}
 
 function marcaDeTiempo(valor: unknown): string | null {
   if (valor instanceof Date) return valor.toISOString();
@@ -219,7 +233,7 @@ export async function listOrganizaciones(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "nombre"] ?? SORTS.nombre;
+  const order = ordenOrganizaciones(query.sort);
 
   const sql = `
     select ${ORGANIZACION_SELECT},

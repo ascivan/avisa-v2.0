@@ -35,7 +35,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -71,6 +71,7 @@ type FiltrosActores = {
   porCompletar: string;
   organizacion: string;
   organizacionNombre: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -83,6 +84,7 @@ const FILTROS_INICIALES: FiltrosActores = {
   porCompletar: '',
   organizacion: '',
   organizacionNombre: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -352,6 +354,7 @@ export class ActoresPage {
         porCompletar: params.get('porCompletar') ?? '',
         organizacion: params.get('organizacion') ?? '',
         organizacionNombre: params.get('organizacionNombre') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -392,6 +395,7 @@ export class ActoresPage {
         region: filtros.region,
         porCompletar: filtros.porCompletar,
         organizacion: filtros.organizacion,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -409,17 +413,23 @@ export class ActoresPage {
    */
   readonly lista = inject(ListaAsistenciaService);
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<ActorDirectorio>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
 
-  private readonly accesores: Record<string, (actor: ActorDirectorio) => unknown> = {
-    nombre: (actor) => actor.nombre,
-    region: (actor) => actor.region,
-    organizacion: (actor) =>
-      this.membresiasDe(actor)[0]?.nombre ?? actor.organizacionAncla ?? actor.cargo,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.actores(), this.accesores));
+  readonly filasVisibles = computed(() => this.actores());
 
   idsVisibles(): string[] {
     return this.actores()
@@ -840,6 +850,7 @@ export class ActoresPage {
         tipo: siguiente.tipo || null,
         region: siguiente.region || null,
         porCompletar: siguiente.porCompletar || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

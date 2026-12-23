@@ -75,9 +75,11 @@ export class AdministracionService {
     q: string,
     pagina: number,
     tamano: number,
+    sort?: string,
   ): Promise<UsuariosPagina> {
     const url = urlConParametros(urlApi('/v1/admin/usuarios'), {
       q,
+      sort,
       ...paramsDePagina({ pagina, tamano }),
     });
     const bruto = await this.pedir(url);

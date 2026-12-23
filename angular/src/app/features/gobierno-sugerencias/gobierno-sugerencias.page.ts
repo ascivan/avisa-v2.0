@@ -28,7 +28,7 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
@@ -64,6 +64,7 @@ type FiltrosSugerencias = {
   estado: string;
   prioridad: string;
   tipo: string;
+  sort: string;
 };
 
 const FILTROS_VACIOS: FiltrosSugerencias = {
@@ -75,6 +76,7 @@ const FILTROS_VACIOS: FiltrosSugerencias = {
   estado: '',
   prioridad: '',
   tipo: '',
+  sort: '',
 };
 
 /** Resumen neutro mientras carga: ceros reales y cifras derivadas «sin dato». */
@@ -688,6 +690,7 @@ export class GobiernoSugerenciasPage {
           estado: params.get('estado') ?? '',
           prioridad: params.get('prioridad') ?? '',
           tipo: params.get('tipo') ?? '',
+          sort: params.get('sort') ?? '',
         }),
       ),
     ),
@@ -705,6 +708,7 @@ export class GobiernoSugerenciasPage {
       estado: this.filtros().estado,
       prioridad: this.filtros().prioridad,
       tipo: this.filtros().tipo,
+      sort: this.filtros().sort,
     }),
   );
 
@@ -719,6 +723,7 @@ export class GobiernoSugerenciasPage {
         estado: filtros.estado,
         prioridad: filtros.prioridad,
         tipo: filtros.tipo,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -811,24 +816,23 @@ export class GobiernoSugerenciasPage {
 
   readonly avisoDetalle = signal<string | null>(null);
 
-  /* ── Orden local de la página visible ─────────────────────────── */
-  readonly orden = new OrdenTabla<Sugerencia>();
-
-  private readonly accesoresSugerencia: Record<string, (sugerencia: Sugerencia) => unknown> = {
-    fecha: (sugerencia) => sugerencia.fecha,
-    tipo: (sugerencia) => sugerencia.tipo,
-    entidad: (sugerencia) => sugerencia.entidad,
-    titulo: (sugerencia) => sugerencia.titulo,
-    destinatario: (sugerencia) => sugerencia.destinatario,
-    prioridad: (sugerencia) => [sugerencia.prioridadOrden ?? 999, sugerencia.prioridad ?? ''],
-    estado: (sugerencia) => [sugerencia.estadoCategoria ?? '', sugerencia.estado],
-    atiende: (sugerencia) => sugerencia.responsable,
-    sustento: (sugerencia) => sugerencia.sustento,
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.sugerencias(), this.accesoresSugerencia),
+  /* ── Orden en el servidor: `sort=columna:asc|desc` ─────────────── */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
   );
+
+  readonly filasVisibles = computed(() => this.sugerencias());
 
   readonly rango = computed(() => {
     const valor = this.recurso.valor();
@@ -1165,6 +1169,7 @@ export class GobiernoSugerenciasPage {
         estado: siguiente.estado || null,
         prioridad: siguiente.prioridad || null,
         tipo: siguiente.tipo || null,
+        sort: siguiente.sort || null,
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,

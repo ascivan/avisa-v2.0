@@ -4,6 +4,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 
 /**
@@ -186,6 +187,38 @@ const SORTS: Record<string, string> = {
   code: "d.codigo",
 };
 
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_DOCUMENTOS: Record<string, string> = {
+  codigo: ordenTexto("coalesce(d.codigo, '')"),
+  titulo: ordenTexto("coalesce(d.titulo, '')"),
+  tipo: ordenTexto("coalesce(td.nombre, td.codigo, '')"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  responsable: ordenTexto("coalesce(ur.nombre, '')"),
+  fecha: "d.fecha",
+  anulado: "d.anulado_en",
+  motivo: ordenTexto("coalesce(d.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
+  estado: ordenTexto(ESTADO_UI),
+  etapa: ordenTexto(`case
+    when d.es_validado_humano or lower(btrim(coalesce(d.estado, ''))) = 'validado' then 'Validado'
+    when lower(btrim(coalesce(d.estado, ''))) in ('en análisis', 'en analisis') then 'En análisis'
+    when lower(btrim(coalesce(d.estado, ''))) in ('extraído', 'extraido') then 'Extraído'
+    when lower(btrim(coalesce(d.estado, ''))) = 'rechazado' then 'Rechazado'
+    when btrim(coalesce(d.estado, '')) <> '' then 'Cargado'
+    else 'Sin etapa'
+  end`),
+  paso: `case
+    when lower(btrim(coalesce(d.estado, ''))) = 'remitido' then 4
+    when lower(btrim(coalesce(d.estado, ''))) = 'aprobado' then 3
+    when lower(btrim(coalesce(d.estado, ''))) = 'validado' or d.es_validado_humano then 2
+    else 1
+  end`,
+};
+
+function ordenDocumentos(sort: string | undefined): string {
+  return parsearOrdenLegado(sort, SORTS_DOCUMENTOS, SORTS, SORTS.recent);
+}
+
 function mapDocument(row: Record<string, unknown>): DocumentListItem {
   return {
     id: row.id as string,
@@ -335,7 +368,7 @@ export async function listDocuments(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDocumentos(query.sort);
 
   const sql = `
     select ${DOCUMENT_SELECT},
@@ -374,7 +407,7 @@ export async function listDocumentTree(
   };
 
   const where = filtrosDocumento(query, bind);
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDocumentos(query.sort);
 
   const sql = `
     select ${DOCUMENT_SELECT}

@@ -111,15 +111,15 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">Clave</th>
-            <th scope="col">Valor</th>
-            <th scope="col">Descripción</th>
-            <th scope="col">Actualizado</th>
+            <th scope="col" [appThOrden]="'clave'" [orden]="orden">Clave</th>
+            <th scope="col" [appThOrden]="'valor'" [orden]="orden">Valor</th>
+            <th scope="col" [appThOrden]="'descripcion'" [orden]="orden">Descripción</th>
+            <th scope="col" [appThOrden]="'actualizado'" [orden]="orden">Actualizado</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
-          @for (item of items(); track item.clave) {
+          @for (item of itemsOrdenados(); track item.clave) {
             <tr>
               <td>
                 <span class="admin-mono">{{ item.clave }}</span>

@@ -70,16 +70,20 @@
       <table class="est-tabla">
         <thead>
           <tr>
-            <th scope="col">Área</th>
-            <th scope="col">Nombre</th>
-            <th scope="col" class="num">Total</th>
-            <th scope="col" class="num">Cumplidos</th>
-            <th scope="col" class="num">No cumplidos</th>
-            <th scope="col">% cumplimiento</th>
+            <th scope="col" [appThOrden]="'area'" [orden]="orden">Área</th>
+            <th scope="col" [appThOrden]="'nombre'" [orden]="orden">Nombre</th>
+            <th scope="col" class="num" [appThOrden]="'total'" [orden]="orden">Total</th>
+            <th scope="col" class="num" [appThOrden]="'cumplidos'" [orden]="orden">
+              Cumplidos
+            </th>
+            <th scope="col" class="num" [appThOrden]="'noCumplidos'" [orden]="orden">
+              No cumplidos
+            </th>
+            <th scope="col" [appThOrden]="'porcentaje'" [orden]="orden">% cumplimiento</th>
           </tr>
         </thead>
         <tbody>
-          @for (fila of d.porArea; track fila.area) {
+          @for (fila of filasAreaOrdenadas(); track fila.area) {
           <tr>
             <th scope="row">{{ fila.area }}</th>
             <td class="est-nombre" [attr.title]="fila.nombre">{{ fila.nombre }}</td>

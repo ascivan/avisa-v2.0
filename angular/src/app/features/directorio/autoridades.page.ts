@@ -33,6 +33,8 @@ import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior } from '../../shared/ui/modal-salida';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
 import { ActorPanelComponent } from './actor-panel.component';
@@ -129,6 +131,7 @@ type FiltrosAutoridades = {
   tipo: string;
   institucion: string;
   region: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -138,6 +141,7 @@ const FILTROS_INICIALES: FiltrosAutoridades = {
   tipo: '',
   institucion: '',
   region: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -296,6 +300,7 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
     ActorPanelComponent,
     AnularPanelComponent,
     EnviarMensajeComponent,
+    ThOrdenDirective,
   ],
   templateUrl: './autoridades.page.html',
   styleUrl: './autoridades.page.css',
@@ -325,6 +330,7 @@ export class AutoridadesPage {
           tipo: tipo === 'autoridad' || tipo === 'agente' ? tipo : '',
           institucion: params.get('institucion') ?? '',
           region: params.get('region') ?? '',
+          sort: params.get('sort') ?? '',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
           tamano: Math.min(
             100,
@@ -347,6 +353,7 @@ export class AutoridadesPage {
         tipo: filtros.tipo,
         institucion: filtros.institucion,
         region: filtros.region,
+        sort: filtros.sort,
       });
     },
     esquema: aPagina,
@@ -354,6 +361,21 @@ export class AutoridadesPage {
 
   readonly filas = computed(() => this.listado.valor()?.filas ?? []);
   readonly total = computed(() => this.listado.valor()?.total ?? 0);
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
   readonly estado = this.listado.estado;
   readonly error = this.listado.error;
 
@@ -777,6 +799,7 @@ export class AutoridadesPage {
         tipo: siguiente.tipo || null,
         institucion: siguiente.institucion || null,
         region: siguiente.region || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

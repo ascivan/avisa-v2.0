@@ -13,7 +13,9 @@ import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { RangoFechasComponent, type RangoFechas } from '../../shared/ui/rango-fechas.component';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 
 import {
   ANALITICA_VACIA,
@@ -55,7 +57,7 @@ type Preset = 'todo' | '12m' | '5a';
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [IconoComponent, RangoFechasComponent],
+  imports: [IconoComponent, RangoFechasComponent, ThOrdenDirective],
   templateUrl: './dashboard.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -597,6 +599,22 @@ export class DashboardPage {
 
   readonly periodosConDato = computed(() =>
     this.periodos().filter((periodo) => this.totalPeriodo(periodo) > 0),
+  );
+
+  /** Orden local de la tabla de la serie (llega completa). */
+  readonly orden = new OrdenTabla<PeriodoAnalitica>();
+  private readonly accesores: Record<string, (periodo: PeriodoAnalitica) => unknown> = {
+    periodo: (periodo) => periodo.inicio,
+    casos: (periodo) => periodo.casos,
+    demandas: (periodo) => periodo.demandas,
+    alertas: (periodo) => periodo.alertas,
+    compromisos: (periodo) => periodo.compromisos,
+    documentos: (periodo) => periodo.documentos,
+    reuniones: (periodo) => periodo.reuniones,
+    total: (periodo) => this.totalPeriodo(periodo),
+  };
+  readonly periodosOrdenados = computed(() =>
+    this.orden.ordenar(this.periodosConDato(), this.accesores),
   );
 
   readonly periodosOmitidos = computed(

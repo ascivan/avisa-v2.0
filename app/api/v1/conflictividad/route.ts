@@ -29,6 +29,7 @@ const FILTROS = [
   "hasta",
   "q",
   "orden",
+  "sort",
 ] as const;
 
 /**

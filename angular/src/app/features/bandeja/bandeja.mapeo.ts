@@ -34,11 +34,12 @@ export const ETIQUETAS_TIPO: Record<TipoEntidadTablero, string> = {
   caso: 'Caso',
 };
 
+/** Filtros por prioridad: alertas, compromisos, demandas y «Todas» al final. */
 export const OPCIONES_FILTRO: readonly { valor: FiltroTipoTablero; etiqueta: string }[] = [
-  { valor: 'todas', etiqueta: 'Todas' },
   { valor: 'alerta', etiqueta: 'Alertas' },
   { valor: 'compromiso', etiqueta: 'Compromisos' },
   { valor: 'demanda', etiqueta: 'Demandas' },
+  { valor: 'todas', etiqueta: 'Todas' },
 ];
 
 export type TarjetaTablero = {

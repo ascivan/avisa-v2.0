@@ -49,12 +49,16 @@
       <table class="reuniones-tabla">
         <thead>
           <tr>
-            <th scope="col">Código</th>
-            <th scope="col" class="col-titulo">Título</th>
-            <th scope="col">Fecha</th>
-            <th scope="col">Lugar</th>
-            <th scope="col" class="col-caso">Caso vinculado</th>
-            <th scope="col" class="col-num">Asistentes</th>
+            <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Código</th>
+            <th scope="col" class="col-titulo" [appThOrden]="'titulo'" [orden]="orden">Título</th>
+            <th scope="col" [appThOrden]="'fecha'" [orden]="orden">Fecha</th>
+            <th scope="col" [appThOrden]="'lugar'" [orden]="orden">Lugar</th>
+            <th scope="col" class="col-caso" [appThOrden]="'caso'" [orden]="orden">
+              Caso vinculado
+            </th>
+            <th scope="col" class="col-num" [appThOrden]="'asistentes'" [orden]="orden">
+              Asistentes
+            </th>
             <th scope="col" class="col-abrir"><span class="sr-only">Abrir</span></th>
           </tr>
         </thead>

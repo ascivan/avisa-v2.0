@@ -15,7 +15,7 @@ import { withSession } from "@/lib/db/tenant";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "tipo", "region", "desde", "hasta"] as const;
+const FILTERS = ["q", "tipo", "region", "desde", "hasta", "sort"] as const;
 
 /**
  * Registro de reportes (Anexo N° 17). Sólo lectura: lista la vista

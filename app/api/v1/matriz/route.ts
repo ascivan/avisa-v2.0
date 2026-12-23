@@ -17,7 +17,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Filtros que acepta la matriz; se leen tal cual de la query. */
-const FILTROS = ["region", "caso", "estado", "q"] as const;
+const FILTROS = ["region", "caso", "estado", "q", "sort"] as const;
 
 /**
  * Matriz de conflictos del equipo (Anexo 15 × Anexo 14) en el formato A..W.

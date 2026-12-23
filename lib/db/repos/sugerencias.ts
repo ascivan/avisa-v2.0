@@ -4,6 +4,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto } from "../orden";
 
 /**
  * Sugerencias y recomendaciones de intervención (matriz de sugerencias).
@@ -217,13 +218,18 @@ const ORIGENES: readonly SugerenciaOrigen[] = [
 const ENTIDADES: readonly SugerenciaEntidadTipo[] = ["caso", "territorio"];
 
 const ORDENES: Record<string, string> = {
-  codigo: "s.codigo",
+  codigo: ordenTexto("s.codigo"),
   fecha: "s.created_at",
-  tipo: "ts.etiqueta",
-  entidad: "c.codigo_caso",
+  tipo: ordenTexto("coalesce(ts.etiqueta, '')"),
+  entidad: ordenTexto(
+    "coalesce(c.codigo_caso, r.nombre, p.nombre, d.nombre, s.territorio_texto, '')",
+  ),
+  titulo: ordenTexto("coalesce(s.titulo, '')"),
+  destinatario: ordenTexto("coalesce(s.destinatario, '')"),
   prioridad: "pa.orden",
   estado: "es.orden",
-  atiende: "coalesce(ur.nombre, s.responsable_texto)",
+  atiende: ordenTexto("coalesce(ur.nombre, s.responsable_texto, '')"),
+  sustento: ordenTexto("coalesce(s.sustento, '')"),
   vence: "s.vence_en",
 };
 
@@ -401,10 +407,20 @@ function construirFiltros(
   return where;
 }
 
-/** Orden: `campo` ascendente, `-campo` descendente, siempre con desempate. */
+/**
+ * Orden: `columna:asc|desc` (cabeceras de la tabla) o el formato heredado
+ * `campo` ascendente / `-campo` descendente, siempre con desempate.
+ */
 function ordenDe(sort: string | undefined): string {
   const limpio = sort?.trim();
   if (!limpio) return "s.created_at desc, s.codigo";
+
+  if (limpio.includes(":")) {
+    const [campo, direccion] = limpio.split(":");
+    const expresion = ORDENES[campo];
+    if (!expresion) return "s.created_at desc, s.codigo";
+    return `${expresion} ${direccion === "desc" ? "desc" : "asc"} nulls last, s.codigo`;
+  }
 
   const descendente = limpio.startsWith("-");
   const campo = descendente ? limpio.slice(1) : limpio;

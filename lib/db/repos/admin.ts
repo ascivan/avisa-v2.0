@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import type { SessionPayload } from "../auth";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { DbSession } from "../tenant";
 
 /**
@@ -253,19 +254,30 @@ async function listarRolesDisponibles(
   }));
 }
 
+const SORTS_USUARIOS: Record<string, string> = {
+  nombre: ordenTexto("u.nombre"),
+  dni: ordenTexto("coalesce(u.dni, '')"),
+  email: ordenTexto("coalesce(u.email, '')"),
+  cargo: ordenTexto("coalesce(u.cargo, '')"),
+  activo: "u.activo",
+  ultimoAcceso: "la.ultimo_acceso",
+  rol: ordenTexto("coalesce(ur.rol_principal, '')"),
+};
+
 export async function listarUsuarios(
   client: PoolClient,
-  query: { q?: string; page?: number; pageSize?: number } = {},
+  query: { q?: string; page?: number; pageSize?: number; sort?: string } = {},
 ): Promise<UsuariosAdminResultado> {
   const q = (query.q ?? "").trim();
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
   const offset = (page - 1) * pageSize;
+  const order = parsearOrden(query.sort, SORTS_USUARIOS, "u.activo desc, u.nombre");
 
   const [filas, total, rolesDisponibles] = await Promise.all([
     client.query(
       `select ${USUARIO_COLUMNAS} ${USUARIO_LATERALES} ${USUARIO_FILTRO}
-        order by u.activo desc, u.nombre
+        order by ${order}
         limit $2 offset $3`,
       [q, pageSize, offset],
     ),

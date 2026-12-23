@@ -63,15 +63,6 @@
       role="group"
       aria-label="Filtrar casos por nivel de riesgo"
     >
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="filtros().riesgo === ''"
-        [attr.aria-pressed]="filtros().riesgo === ''"
-        (click)="seleccionarRiesgo('')"
-      >
-        Todos
-      </button>
       @for (opcion of riesgos(); track opcion.valor) {
         <button
           type="button"
@@ -83,6 +74,15 @@
           {{ opcion.etiqueta }}
         </button>
       }
+      <button
+        type="button"
+        class="tab-button"
+        [class.active]="filtros().riesgo === ''"
+        [attr.aria-pressed]="filtros().riesgo === ''"
+        (click)="seleccionarRiesgo('')"
+      >
+        Todos
+      </button>
     </div>
 
     <div

@@ -20,11 +20,13 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
+  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   ESTADOS_VIGENCIA,
@@ -45,6 +47,7 @@ type FiltrosMesas = {
   tamano: number;
   vigencia: string;
   naturaleza: string;
+  sort: string;
 };
 
 /** Cifra de la franja de indicadores; cada una filtra la tabla por vigencia. */
@@ -106,6 +109,7 @@ export class MesasPage {
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
         vigencia: params.get('vigencia') ?? '',
         naturaleza: params.get('naturaleza') ?? '',
+        sort: params.get('sort') ?? '',
       })),
     ),
     {
@@ -115,6 +119,7 @@ export class MesasPage {
         tamano: TAMANO_PAGINA,
         vigencia: '',
         naturaleza: '',
+        sort: '',
       } satisfies FiltrosMesas,
     },
   );
@@ -135,6 +140,7 @@ export class MesasPage {
         q: filtros.q,
         vigencia: filtros.vigencia,
         naturaleza: filtros.naturaleza,
+        sort: filtros.sort,
         pagina,
         tamano,
       });
@@ -169,12 +175,36 @@ export class MesasPage {
   });
 
   readonly columnas: readonly ColumnaTabla[] = [
-    { clave: 'mesa', titulo: 'Mesa' },
-    { clave: 'vigencia', titulo: 'Vigencia' },
-    { clave: 'ambito', titulo: 'Ámbito' },
-    { clave: 'compromisos', titulo: 'Compromisos' },
-    { clave: 'miembros', titulo: 'Integrantes' },
+    { clave: 'mesa', titulo: 'Mesa', ordenable: true },
+    { clave: 'vigencia', titulo: 'Vigencia', ordenable: true },
+    { clave: 'ambito', titulo: 'Ámbito', ordenable: true },
+    { clave: 'compromisos', titulo: 'Compromisos', ordenable: true },
+    { clave: 'miembros', titulo: 'Integrantes', ordenable: true },
   ];
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
+  readonly ordenTabla = computed<OrdenColumna | null>(() => {
+    const clave = this.ordenColumna();
+    return clave ? { clave, direccion: this.ordenDireccion() } : null;
+  });
+
+  alCambiarOrden(cambio: OrdenColumna | null): void {
+    if (!cambio) return;
+    this.orden.alternar(cambio.clave);
+  }
 
   /** Utilidades de `mesa.mapeo` expuestas como miembros para la plantilla. */
   readonly avanceCompromisos = avanceCompromisos;
@@ -272,6 +302,7 @@ export class MesasPage {
         q: siguiente.q || null,
         vigencia: siguiente.vigencia || null,
         naturaleza: siguiente.naturaleza || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

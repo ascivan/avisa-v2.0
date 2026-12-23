@@ -4,7 +4,9 @@ import { urlApi } from '../../core/config/entorno';
 import { TAMANO_PAGINA, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   DESTINOS,
   DESTINOS_PRINCIPALES,
@@ -51,7 +53,7 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
  */
 @Component({
   selector: 'app-etl-page',
-  imports: [IconoComponent, PaginacionComponent],
+  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective],
   templateUrl: './etl.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -638,6 +640,24 @@ export class EtlPage {
   readonly migracionSeleccionada = signal<string | null>(null);
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  readonly ordenUrl = signal('');
+
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.ordenUrl().split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.ordenUrl().split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      this.ordenUrl.set(`${columna}:${direccion}`);
+      this.pagina.set(1);
+    },
+  );
 
   private readonly resumenConsulta = consulta({
     fuente: () => urlApi('/v1/etl/resumen'),
@@ -646,10 +666,10 @@ export class EtlPage {
 
   private readonly ejecucionesConsulta = consulta({
     fuente: () =>
-      urlConParametros(
-        urlApi('/v1/etl/ejecuciones'),
-        paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
-      ),
+      urlConParametros(urlApi('/v1/etl/ejecuciones'), {
+        sort: this.ordenUrl(),
+        ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
+      }),
     esquema: (bruto) => aEjecucionColeccion(bruto),
   });
 

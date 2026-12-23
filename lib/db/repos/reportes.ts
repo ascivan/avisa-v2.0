@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Registro de reportes (Anexo N° 17 de la Guía de Prevención y Gestión de
@@ -29,8 +30,21 @@ export type ReporteListQuery = {
   hasta?: string;
   /** Busca en título, código de reporte y código de caso. */
   q?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_REPORTES: Record<string, string> = {
+  tipo: ordenTexto("coalesce(r.tipo, '')"),
+  codigo: ordenTexto("coalesce(r.codigo_reporte, '')"),
+  caso: ordenTexto("coalesce(r.codigo_caso, '')"),
+  responsable: ordenTexto("coalesce(r.responsable, '')"),
+  fecha: "r.fecha",
+  region: ordenTexto("coalesce(r.region, '')"),
+  ubicacion: ordenTexto("coalesce(r.ubicacion, '')"),
+  titulo: ordenTexto("coalesce(r.titulo, '')"),
 };
 
 export type ReporteListItem = {
@@ -109,6 +123,11 @@ export async function listReportes(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(
+    query.sort,
+    SORTS_REPORTES,
+    "r.fecha desc nulls last, r.codigo_reporte",
+  );
 
   const sql = `
     select r.tipo,
@@ -125,7 +144,7 @@ export async function listReportes(
            count(*) over()::int as total
       from analytics.vw_anexo_17_registro_reportes r
       ${where.length ? `where ${where.join(" and ")}` : ""}
-     order by r.fecha desc nulls last, r.codigo_reporte
+     order by ${order}
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

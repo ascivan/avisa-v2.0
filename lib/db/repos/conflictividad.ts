@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { excluirCasosMesa } from "./casos-filtro";
 
 /**
@@ -86,6 +87,34 @@ export type ConflictividadListQuery = {
   q?: string;
   /** `inicio` (defecto), `codigo`, `riesgo` o `prioridad`. */
   orden?: string;
+  /** `columna:asc|desc` (cabeceras de la tabla). */
+  sort?: string;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_CONFLICTIVIDAD: Record<string, string> = {
+  codigoCaso: ordenTexto("b.codigo_caso"),
+  nombreCaso: ordenTexto("coalesce(b.nombre_caso, '')"),
+  region: ordenTexto("coalesce(b.region, '')"),
+  alcance: ordenTexto("coalesce(b.alcance, '')"),
+  subsector: ordenTexto("coalesce(b.subsector, '')"),
+  nivelConflictividad: ordenTexto("coalesce(b.nivel_conflicto, '')"),
+  nivelRiesgo: `case b.nivel_riesgo
+    when 'Alto' then 0 when 'Moderado' then 1 when 'Bajo' then 2 else 3 end`,
+  prioridadAtencion: `case b.prioridad_atencion
+    when 'Urgente' then 0 when 'Moderado' then 1 when 'Bajo' then 2 else 3 end`,
+  estado: ordenTexto("coalesce(b.estado, '')"),
+  unidadResponsable: ordenTexto("coalesce(b.responsable, '')"),
+  fechaInicio: "b.fecha_inicio",
+  ultimoHecho:
+    "(select max(k.fecha_evento) from core.caso_cronologia k where k.caso_id = b.caso_id and k.anulado_en is null)",
+  compromisos:
+    "(select count(*)::int from core.compromisos co where co.caso_id = b.caso_id and co.anulado_en is null)",
+  tipoCompromiso: ordenTexto(
+    "(select string_agg(t.tipo, ', ') from (select distinct co.tipo_compromiso as tipo from core.compromisos co where co.caso_id = b.caso_id and co.anulado_en is null and co.tipo_compromiso is not null order by 1) t)",
+  ),
+  documentos:
+    "(select count(*)::int from core.documentos d where d.caso_id = b.caso_id and d.anulado_en is null)",
 };
 
 export type ConflictividadListResult = {
@@ -383,7 +412,16 @@ function construirWhere(
   return where;
 }
 
-function construirOrden(orden: string | undefined): string {
+function construirOrden(orden: string | undefined, sort: string | undefined): string {
+  const nuevo = (sort ?? "").trim();
+  if (nuevo) {
+    return parsearOrdenLegado(
+      nuevo,
+      SORTS_CONFLICTIVIDAD,
+      {},
+      "b.fecha_inicio desc nulls last, b.codigo_caso asc",
+    );
+  }
   switch ((orden ?? "").trim().toLowerCase()) {
     case "codigo":
       return "b.codigo_caso asc";
@@ -420,7 +458,7 @@ export async function listarConflictividad(
   };
 
   const where = construirWhere(query, bind);
-  const orden = construirOrden(query.orden);
+  const orden = construirOrden(query.orden, query.sort);
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
 

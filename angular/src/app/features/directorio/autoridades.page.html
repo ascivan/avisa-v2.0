@@ -114,11 +114,13 @@
             />
           </th>
           <th scope="col" class="col-foto">Foto</th>
-          <th scope="col" class="col-nombre">Apellidos y Nombres</th>
-          <th scope="col">Contacto</th>
-          <th scope="col">Institución / Cargo</th>
-          <th scope="col">Territorio</th>
-          <th scope="col">Tipo</th>
+          <th scope="col" class="col-nombre" [appThOrden]="'nombre'" [orden]="orden">
+            Apellidos y Nombres
+          </th>
+          <th scope="col" [appThOrden]="'contacto'" [orden]="orden">Contacto</th>
+          <th scope="col" [appThOrden]="'institucion'" [orden]="orden">Institución / Cargo</th>
+          <th scope="col" [appThOrden]="'territorio'" [orden]="orden">Territorio</th>
+          <th scope="col" [appThOrden]="'tipo'" [orden]="orden">Tipo</th>
           <th scope="col" class="col-acciones">Acciones</th>
         </tr>
       </thead>

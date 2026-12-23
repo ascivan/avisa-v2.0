@@ -178,11 +178,11 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">Usuario</th>
-            <th scope="col">DNI</th>
-            <th scope="col">Roles</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Último acceso</th>
+            <th scope="col" [appThOrden]="'nombre'" [orden]="orden">Usuario</th>
+            <th scope="col" [appThOrden]="'dni'" [orden]="orden">DNI</th>
+            <th scope="col" [appThOrden]="'rol'" [orden]="orden">Roles</th>
+            <th scope="col" [appThOrden]="'activo'" [orden]="orden">Estado</th>
+            <th scope="col" [appThOrden]="'ultimoAcceso'" [orden]="orden">Último acceso</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>

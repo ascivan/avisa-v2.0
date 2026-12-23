@@ -36,7 +36,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -821,8 +821,27 @@ export class AlertasPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Alerta>();
+  /** Orden en el servidor: `orden=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const valor = this.filtros().orden;
+    if (valor.includes(':')) return valor.split(':')[0] || null;
+    if (valor === 'recent') return 'fecha';
+    if (valor === 'riesgo') return 'riesgo';
+    if (valor === 'prioridad') return 'prioridad';
+    return null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const valor = this.filtros().orden;
+    if (valor.includes(':')) return valor.split(':')[1] === 'desc' ? 'desc' : 'asc';
+    if (valor === 'prioridad') return 'asc';
+    return 'desc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ orden: `${columna}:${direccion}`, pagina: 1 });
+    },
+  );
 
   /** Columnas del listado, con el código estrecho y el título como eje. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -843,27 +862,17 @@ export class AlertasPage {
     { clave: 'acciones', titulo: 'Acciones', ancho: '72px', alineacion: 'centro' },
   ];
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
+  /** Orden que pinta `app-tabla` (desde la URL). */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
+    const columna = this.ordenColumna();
+    return columna ? { clave: columna, direccion: this.ordenDireccion() } : null;
   });
 
-  private readonly accesoresAlerta: Record<string, (alerta: Alerta) => unknown> = {
-    codigo: (alerta) => alerta.codigo,
-    titulo: (alerta) => alerta.titulo,
-    caso: (alerta) => alerta.casoCodigo,
-    revisor: (alerta) => alerta.ultimoRevisor,
-    fecha: (alerta) => alerta.fechaReporte,
-    estado: (alerta) => alerta.estado,
-    riesgo: (alerta) => this.pesoRiesgo(alerta.riesgo),
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.alertas(), this.accesoresAlerta));
+  readonly filasVisibles = computed(() => this.alertas());
 
   alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
+    if (!cambio) return;
+    void this.actualizar({ orden: `${cambio.clave}:${cambio.direccion}`, pagina: 1 });
   }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */

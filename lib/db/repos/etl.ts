@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Estado real de la ingesta para la consola ETL.
@@ -92,8 +93,15 @@ export type EjecucionesResultado = {
 };
 
 export type EjecucionesQuery = {
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_MIGRACIONES: Record<string, string> = {
+  clave: ordenTexto("clave"),
+  aplicada: "aplicada_en",
 };
 
 /** Orden fijo de los esquemas del pipeline; cualquier otro va al final. */
@@ -217,6 +225,11 @@ export async function listarMigraciones(
 ): Promise<EjecucionesResultado> {
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(
+    query.sort,
+    SORTS_MIGRACIONES,
+    "aplicada_en desc nulls last, clave",
+  );
 
   const result = await client.query<{
     clave: string;
@@ -227,7 +240,7 @@ export async function listarMigraciones(
             aplicada_en,
             count(*) over()::int as total
        from core.migracion_log
-      order by aplicada_en desc nulls last, clave
+      order by ${order}
       limit $1 offset $2`,
     [pageSize, (page - 1) * pageSize],
   );

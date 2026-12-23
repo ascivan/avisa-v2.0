@@ -15,6 +15,8 @@ import { consulta, type Consulta } from '../../core/http/consulta';
 import { PRIORIDADES, RIESGOS, esRegistro, numero } from '../../dominio/mapeo';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { DesgloseRegionesService, SIN_REGION } from './desglose-regiones.service';
 import { DesgloseSubsectoresService } from './direccion-subsectores.service';
 import {
@@ -84,7 +86,7 @@ function totalDemandas(bruto: unknown): number {
  */
 @Component({
   selector: 'app-direccion',
-  imports: [RouterLink, IconoComponent, ExportarMenuComponent],
+  imports: [RouterLink, IconoComponent, ExportarMenuComponent, ThOrdenDirective],
   templateUrl: './direccion.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DesgloseRegionesService, DesgloseSubsectoresService],
@@ -328,6 +330,20 @@ export class DireccionPage {
       porcentaje: base > 0 ? Math.round((fila.total / base) * 100) : 0,
     }));
   });
+
+  /** Orden local de la tabla por subsector (llega completa). */
+  readonly orden = new OrdenTabla<FilaSubsectorVista>();
+  private readonly accesoresSubsector: Record<string, (fila: FilaSubsectorVista) => unknown> = {
+    subsector: (fila) => fila.subsector,
+    alto: (fila) => fila.alto,
+    medio: (fila) => fila.medio,
+    bajo: (fila) => fila.bajo,
+    total: (fila) => fila.total,
+    porcentaje: (fila) => fila.porcentaje,
+  };
+  readonly filasSubsectorOrdenadas = computed(() =>
+    this.orden.ordenar(this.porSubsector(), this.accesoresSubsector),
+  );
 
   readonly totalesSubsector = computed(() =>
     this.porSubsector().reduce(

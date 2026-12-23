@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   campoMarcado,
   campoTexto,
@@ -27,7 +29,7 @@ import { AdministracionService } from './administracion.service';
  */
 @Component({
   selector: 'app-admin-catalogos-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ThOrdenDirective],
   templateUrl: './catalogos-panel.component.html',
   styleUrl: './administracion.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +59,21 @@ export class CatalogosPanelComponent {
 
   readonly catalogoEditable = computed(
     () => this.catalogoActual()?.editable ?? false,
+  );
+
+  /** Orden local de la tabla (el catálogo llega completo). */
+  readonly orden = new OrdenTabla<ValorCatalogo>();
+  private readonly accesores: Record<string, (valor: ValorCatalogo) => unknown> = {
+    etiqueta: (valor) => valor.etiqueta,
+    codigo: (valor) => valor.codigo,
+    orden: (valor) => valor.orden,
+    activo: (valor) => valor.activo,
+    clasificacion: (valor) => valor.maxClasificacion,
+    capacidades: (valor) => capacidadesTexto(valor),
+    uso: (valor) => valor.uso,
+  };
+  readonly valoresOrdenados = computed(() =>
+    this.orden.ordenar(this.catalogoActual()?.valores ?? [], this.accesores),
   );
 
   readonly valorEditado = computed<ValorCatalogo | null>(() => {

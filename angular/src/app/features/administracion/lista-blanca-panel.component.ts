@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   campoMarcado,
   campoTexto,
@@ -32,7 +34,7 @@ const EXTENSION_RE = /^[a-z0-9]{1,16}$/i;
  */
 @Component({
   selector: 'app-admin-lista-blanca-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ThOrdenDirective],
   templateUrl: './lista-blanca-panel.component.html',
   styleUrl: './administracion.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +46,17 @@ export class ListaBlancaPanelComponent {
 
   readonly items = signal<ListaBlancaItem[]>([]);
   readonly maximoBytes = signal(0);
+
+  /** Orden local de la tabla (la lista blanca llega completa). */
+  readonly orden = new OrdenTabla<ListaBlancaItem>();
+  private readonly accesores: Record<string, (item: ListaBlancaItem) => unknown> = {
+    mime: (item) => item.mime,
+    extension: (item) => item.extension,
+    estado: (item) => item.activo,
+    uso: (item) => item.uso,
+    nota: (item) => item.nota,
+  };
+  readonly itemsOrdenados = computed(() => this.orden.ordenar(this.items(), this.accesores));
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);

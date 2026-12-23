@@ -2,10 +2,13 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
 import { consulta } from '../../core/http/consulta';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   aEstadisticasCompromisos,
   generarCsvEstadisticas,
   nombreArchivoEstadisticas,
+  type EstadisticaArea,
   type EstadisticasCompromisos,
 } from './estadisticas-compromisos';
 
@@ -19,6 +22,7 @@ import {
  */
 @Component({
   selector: 'app-estadisticas-compromisos',
+  imports: [ThOrdenDirective],
   templateUrl: './estadisticas-compromisos.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -218,6 +222,20 @@ export class EstadisticasCompromisosComponent {
   readonly datos = this.recurso.valor;
   readonly estado = this.recurso.estado;
   readonly error = this.recurso.error;
+
+  /** Orden local del ranking por área (llega completo). */
+  readonly orden = new OrdenTabla<EstadisticaArea>();
+  private readonly accesoresArea: Record<string, (fila: EstadisticaArea) => unknown> = {
+    area: (fila) => fila.area,
+    nombre: (fila) => fila.nombre,
+    total: (fila) => fila.total,
+    cumplidos: (fila) => fila.cumplidos,
+    noCumplidos: (fila) => fila.noCumplidos,
+    porcentaje: (fila) => fila.porcentajeCumplimiento,
+  };
+  readonly filasAreaOrdenadas = computed(() =>
+    this.orden.ordenar(this.datos()?.porArea ?? [], this.accesoresArea),
+  );
 
   readonly cargando = computed(
     () => this.estado() === 'inactivo' || this.estado() === 'cargando',

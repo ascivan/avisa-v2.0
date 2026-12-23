@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 
 const DEMANDA_SELECT = `
@@ -120,6 +121,23 @@ const SORTS: Record<string, string> = {
     "ah.fecha_reporte asc nulls last, d.fecha_registro asc nulls last, d.id asc",
 };
 
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_DEMANDAS: Record<string, string> = {
+  descripcion: ordenTexto("coalesce(d.descripcion_demanda, d.problema_3p, '')"),
+  problema: ordenTexto("coalesce(d.problema_3p, '')"),
+  estado: ordenTexto("coalesce(d.estado_atencion, '')"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  fecha: "coalesce(ah.fecha_reporte, d.fecha_registro)",
+  mujeres: "d.afecta_diferenciadamente_mujeres",
+  motivo: ordenTexto("coalesce(d.motivo_anulacion, '')"),
+  anulado: "d.anulado_en",
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
+};
+
+function ordenDemandas(sort: string | undefined): string {
+  return parsearOrdenLegado(sort, SORTS_DEMANDAS, SORTS, SORTS.recent);
+}
+
 function mapDemanda(row: Record<string, unknown>): DemandaListItem {
   return {
     id: row.id as string,
@@ -212,7 +230,7 @@ export async function listDemandas(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDemandas(query.sort);
 
   const sql = `
     select ${DEMANDA_SELECT},

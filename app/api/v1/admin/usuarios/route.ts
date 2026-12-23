@@ -26,9 +26,10 @@ export async function GET(request: Request) {
     const params = queryParams(request);
     const { page, pageSize } = leerPagina(params);
     const q = params.get("q")?.trim() ?? "";
+    const sort = params.get("sort")?.trim() || undefined;
 
     const resultado = await withSession(ctx, (client) =>
-      listarUsuarios(client, { q, page, pageSize }),
+      listarUsuarios(client, { q, page, pageSize, sort }),
     );
 
     return jsonOk(conAliasDePagina(resultado));

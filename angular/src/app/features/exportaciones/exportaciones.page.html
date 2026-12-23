@@ -158,14 +158,14 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">Anexo</th>
-            <th scope="col">Formato</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Cobertura</th>
+            <th scope="col" [appThOrden]="'anexo'" [orden]="orden">Anexo</th>
+            <th scope="col" [appThOrden]="'formato'" [orden]="orden">Formato</th>
+            <th scope="col" [appThOrden]="'estado'" [orden]="orden">Estado</th>
+            <th scope="col" [appThOrden]="'cobertura'" [orden]="orden">Cobertura</th>
           </tr>
         </thead>
         <tbody>
-          @for (anexo of anexosGuia; track anexo.numero) {
+          @for (anexo of anexosOrdenados(); track anexo.numero) {
             <tr>
               <td>
                 <strong>N° {{ anexo.numero }}</strong>

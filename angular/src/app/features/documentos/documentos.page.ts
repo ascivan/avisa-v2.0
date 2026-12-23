@@ -28,7 +28,7 @@ import { esRegistro, lista } from '../../dominio/mapeo';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { OrdenServidor, type DireccionOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -72,6 +72,7 @@ type FiltrosDocumentos = {
   /** Sólo llega por URL; no hay control visible en esta pantalla. */
   caso: string;
   orden: string;
+  sort: string;
   pagina: number;
   tamano: number;
   ver: VerRegistros;
@@ -86,6 +87,7 @@ const FILTROS_INICIALES: FiltrosDocumentos = {
   estado: '',
   caso: '',
   orden: 'recent',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
   ver: 'activos',
@@ -363,6 +365,7 @@ export class DocumentosPage {
         estado: params.get('estado') ?? '',
         caso: params.get('caso') ?? '',
         orden: params.get('orden') ?? 'recent',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
@@ -391,7 +394,7 @@ export class DocumentosPage {
         q: filtros.q,
         tipo: filtros.tipo,
         estado: filtros.estado,
-        sort: filtros.orden,
+        sort: filtros.sort || filtros.orden,
       });
     },
     esquema: (bruto) => {
@@ -421,7 +424,7 @@ export class DocumentosPage {
         q: filtros.q,
         tipo: filtros.tipo,
         estado: filtros.estado,
-        sort: filtros.orden,
+        sort: filtros.sort || filtros.orden,
       });
     },
     esquema: (bruto) => {
@@ -516,7 +519,7 @@ export class DocumentosPage {
           q: filtros.q,
           tipo: filtros.tipo,
           estado: filtros.estado,
-          sort: filtros.orden,
+          sort: filtros.sort || filtros.orden,
           ...extra,
         });
       },
@@ -575,23 +578,23 @@ export class DocumentosPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Documento>();
-
-  private readonly accesoresDocumento: Record<string, (documento: Documento) => unknown> = {
-    codigo: (documento) => documento.codigo,
-    titulo: (documento) => documento.titulo,
-    tipo: (documento) => documento.tipoNombre || documento.tipo,
-    caso: (documento) => documento.casoCode,
-    responsable: (documento) => documento.responsableNombre,
-    fecha: (documento) => documento.fecha,
-    anulado: (documento) => documento.anuladoEn,
-    etapa: (documento) => this.etapa(documento),
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.documentos(), this.accesoresDocumento),
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  private readonly ordenColumna = computed(() => {
+    const [columna] = this.filtros().sort.split(':');
+    return columna || null;
+  });
+  private readonly ordenDireccion = computed<DireccionOrden>(() => {
+    const [, direccion] = this.filtros().sort.split(':');
+    return direccion === 'desc' ? 'desc' : 'asc';
+  });
+  readonly orden = new OrdenServidor(
+    () => ({ columna: this.ordenColumna(), direccion: this.ordenDireccion() }),
+    (columna, direccion) => {
+      void this.actualizar({ sort: `${columna}:${direccion}`, pagina: 1 });
+    },
   );
+
+  readonly filasVisibles = computed(() => this.documentos());
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
@@ -642,15 +645,15 @@ export class DocumentosPage {
     { clave: 'etapa', titulo: 'Etapa', ordenable: true },
   ];
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
+  /** Orden que pinta `app-tabla` (desde la URL). */
   readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
+    const clave = this.ordenColumna();
+    return clave ? { clave, direccion: this.ordenDireccion() } : null;
   });
 
   alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
+    if (!cambio) return;
+    this.orden.alternar(cambio.clave);
   }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
@@ -936,7 +939,7 @@ export class DocumentosPage {
   }
 
   cambiarOrden(evento: Event): void {
-    void this.actualizar({ orden: this.valorDe(evento), pagina: 1 });
+    void this.actualizar({ orden: this.valorDe(evento), sort: '', pagina: 1 });
   }
 
   /** Cambia entre activos y papelera; reinicia a la primera página y cierra el panel. */
@@ -991,6 +994,7 @@ export class DocumentosPage {
         tipo: siguiente.tipo || null,
         estado: siguiente.estado || null,
         orden: siguiente.orden !== 'recent' ? siguiente.orden : null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
