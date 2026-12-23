@@ -61,6 +61,8 @@ const COMMITMENT_COLUMNS = `
   cmp.confidence::float8 as confianza,
   cmp.es_validado_humano as validado,
   cmp.nivel_clasificacion as clasificacion,
+  cmp.priorizado as priorizado,
+  cmp.priorizado_origen as priorizado_origen,
   cmp.anulado_en as anulado_en,
   cmp.motivo_anulacion as motivo_anulacion,
   cmp.anulado_por as anulado_por,
@@ -195,6 +197,8 @@ export type CommitmentListQuery = {
   compromisos?: string[];
   /** Temática del compromiso (`core.cat_tematicas.nombre`). */
   tematica?: string;
+  /** `true`/`false` para filtrar por la marca «Priorizado» (migración 108). */
+  priorizado?: string;
   /**
    * Pestaña del listado: `vigentes` (no terminales), `cumplidos`,
    * `desestimados` o `todos`. Sin valor no se filtra.
@@ -315,6 +319,10 @@ export type CommitmentListItem = {
   confianza: number | null;
   validado: boolean | null;
   clasificacion: number | null;
+  /** Marca «Priorizado» (migración 108). */
+  priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
+  priorizadoOrigen: string | null;
   /** Fecha de anulación en ISO 8601, o `null` si el registro está vigente. */
   anuladoEn: string | null;
   /** Motivo declarado al anular; sólo se puebla en la papelera. */
@@ -467,6 +475,8 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     confianza: row.confianza,
     validado: row.validado,
     clasificacion: row.clasificacion,
+    priorizado: row.priorizado === true,
+    priorizadoOrigen: (row.priorizado_origen as string | null) ?? null,
     anuladoEn: isoOrNull(row.anulado_en),
     motivoAnulacion: row.motivo_anulacion,
     anuladoPor: row.anulado_por,
@@ -494,6 +504,7 @@ const SORTS_COMPROMISOS: Record<string, string> = {
   anulado: "cmp.anulado_en",
   motivo: ordenTexto("coalesce(cmp.motivo_anulacion, '')"),
   anulo: ordenTexto("coalesce(ua.nombre, '')"),
+  priorizado: "cmp.priorizado",
 };
 
 function ordenCompromisos(sort: string | undefined): string {
@@ -562,6 +573,12 @@ export async function listCommitments(
   }
   if (query.tematica) {
     where.push(`lower(te.nombre) = lower(${bind(query.tematica)})`);
+  }
+  if (query.priorizado !== undefined) {
+    const priorizado = parseBool(query.priorizado);
+    if (priorizado !== undefined) {
+      where.push(`cmp.priorizado = ${bind(priorizado)}`);
+    }
   }
   if (query.tab) {
     const tab = query.tab.trim().toLowerCase();
@@ -715,6 +732,17 @@ export type CommitmentWriteContext = {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Roles que pueden marcar manualmente un compromiso como priorizado. Es el
+ * mismo conjunto que `esDireccion` en la SPA y el de `core.casos.priorizado`
+ * (migración 76).
+ */
+const ROLES_PRIORIZADO = new Set([
+  "administrador",
+  "direccion_oaipcs",
+  "alta_direccion",
+]);
 
 const NIVELES_GOBIERNO = [
   "Nacional",
@@ -934,15 +962,36 @@ async function retryUnique<T>(
 async function resolveCaso(
   client: PoolClient,
   ref: string,
-): Promise<{ id: string; codigo: string; unidadId: number }> {
+): Promise<{
+  id: string;
+  codigo: string;
+  unidadId: number;
+  priorizado: boolean;
+  nivelRiesgo: string | null;
+  tematicaId: number | null;
+  regionId: number | null;
+  distritoId: number | null;
+  clasificacion: number;
+}> {
   const result = await client.query<{
     id: string;
     codigo_caso: string;
     unidad_responsable_id: number;
+    priorizado: boolean;
+    nivel_riesgo: string | null;
+    tematica_id: number | null;
+    region_principal_id: number | null;
+    distrito_principal_id: number | null;
+    nivel_clasificacion: number;
   }>(
-    `select id, codigo_caso, unidad_responsable_id
-       from core.casos
-      where id::text = $1 or codigo_caso = $1
+    `select c.id, c.codigo_caso, c.unidad_responsable_id,
+            coalesce(c.priorizado, false) as priorizado,
+            nr.codigo as nivel_riesgo,
+            c.tematica_id, c.region_principal_id, c.distrito_principal_id,
+            c.nivel_clasificacion
+       from core.casos c
+       left join core.cat_niveles_riesgo nr on nr.id = c.nivel_riesgo_id
+      where c.id::text = $1 or c.codigo_caso = $1
       limit 1`,
     [ref],
   );
@@ -952,6 +1001,12 @@ async function resolveCaso(
     id: row.id,
     codigo: row.codigo_caso,
     unidadId: row.unidad_responsable_id,
+    priorizado: row.priorizado === true,
+    nivelRiesgo: row.nivel_riesgo ?? null,
+    tematicaId: row.tematica_id ?? null,
+    regionId: row.region_principal_id ?? null,
+    distritoId: row.distrito_principal_id ?? null,
+    clasificacion: row.nivel_clasificacion ?? 2,
   };
 }
 
