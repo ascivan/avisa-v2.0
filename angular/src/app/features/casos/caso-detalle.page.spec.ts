@@ -12,7 +12,9 @@ import {
   hechoEnVentana,
   hechosCronologia,
   integrantesTexto,
+  normalizarOrdenSecciones,
   referenciaHito,
+  seccionDeAncla,
   textoFechaHito,
   textoFechaRealHito,
   textoTipologias,
@@ -356,5 +358,42 @@ describe('tipologías del actor en la tabla', () => {
     ).toBe('Principal');
     expect(textoTipologias({ tipo: '', funcion: '   ', posicionamiento: '' })).toBe('');
     expect(textoTipologias({ tipo: null, funcion: null, posicionamiento: null })).toBe('');
+  });
+});
+
+describe('secciones plegables y reordenables', () => {
+  it('conserva el orden guardado y completa las secciones que falten', () => {
+    expect(normalizarOrdenSecciones(['posiciones', 'actores'])).toEqual([
+      'posiciones',
+      'actores',
+      'eventos',
+      'demandas',
+      'compromisos',
+      'documentos',
+    ]);
+  });
+
+  it('descarta claves desconocidas y duplicadas', () => {
+    expect(
+      normalizarOrdenSecciones(['demandas', 'inventada', 'demandas', 42, 'eventos']),
+    ).toEqual(['demandas', 'eventos', 'actores', 'compromisos', 'documentos', 'posiciones']);
+  });
+
+  it('usa el orden por defecto si no hay preferencia guardada', () => {
+    expect(normalizarOrdenSecciones(null)).toEqual([
+      'actores',
+      'eventos',
+      'demandas',
+      'compromisos',
+      'documentos',
+      'posiciones',
+    ]);
+  });
+
+  it('resuelve el fragmento de la ruta a su sección', () => {
+    expect(seccionDeAncla('demandas-caso')).toBe('demandas');
+    expect(seccionDeAncla('historial-posiciones-caso')).toBe('posiciones');
+    expect(seccionDeAncla('otra-cosa')).toBeNull();
+    expect(seccionDeAncla(null)).toBeNull();
   });
 });
