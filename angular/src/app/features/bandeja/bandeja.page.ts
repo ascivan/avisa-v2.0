@@ -7,6 +7,13 @@ import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -466,6 +473,7 @@ export class BandejaPage {
   private readonly router = inject(Router);
   private readonly servicio = inject(BandejaService);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
 
   readonly opcionesTipo = OPCIONES_FILTRO;
   readonly etiquetasColumna = ETIQUETAS_COLUMNA;
@@ -485,20 +493,63 @@ export class BandejaPage {
   readonly tarjetaEnEdicion = signal<string | null>(null);
   readonly formulario = signal<FormularioTarjeta>(formularioVacio());
 
-  /** `?tipo=` de la URL; cualquier variante desconocida cae en «todas». */
+  /** `?tipo=` y `?regiones=` de la URL; lo desconocido cae en el valor por defecto. */
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map((params) => ({ tipo: normalizarFiltroTipo(params.get('tipo')) })),
+      map((params) => ({
+        tipo: normalizarFiltroTipo(params.get('tipo')),
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
+      })),
     ),
-    { initialValue: { tipo: 'todas' as FiltroTipoTablero } },
+    {
+      initialValue: {
+        tipo: 'todas' as FiltroTipoTablero,
+        regiones: '',
+        usaAmbito: false,
+      },
+    },
   );
 
-  readonly filtroTipo = computed(() => this.parametros().tipo);
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const regionesEfectivas = seleccion.presente
+      ? seleccion.todas
+        ? []
+        : seleccion.regiones
+      : delSectorista;
+    return {
+      ...raw,
+      regiones: seleccion.presente
+        ? seleccion.todas
+          ? ''
+          : seleccion.regiones.join(',')
+        : (parametroRegiones(regionesEfectivas) ?? ''),
+      usaAmbito: !seleccion.presente && regionesEfectivas.length > 0,
+    };
+  });
+
+  readonly filtroTipo = computed(() => this.filtros().tipo);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.regiones) return filtros.regiones;
+    return '';
+  });
 
   private readonly recursoTablero = consulta({
     fuente: () =>
       urlConParametros(urlApi('/v1/bandeja'), {
         tipo: this.filtroTipo() === 'todas' ? null : this.filtroTipo(),
+        regiones: this.filtros().regiones,
       }),
     esquema: normalizarTablero,
   });
@@ -507,6 +558,7 @@ export class BandejaPage {
     fuente: () =>
       urlConParametros(urlApi('/v1/bandeja/completitud'), {
         tipo: this.filtroTipo() === 'todas' ? null : this.filtroTipo(),
+        regiones: this.filtros().regiones,
       }),
     esquema: normalizarCompletitud,
   });
@@ -700,6 +752,18 @@ export class BandejaPage {
     void this.router.navigate([], {
       relativeTo: this.ruta,
       queryParams: { tipo: tipo === 'todas' ? null : tipo },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: {
+        regiones: valor === '__ambito__' ? null : valor === '' ? 'todos' : valor,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

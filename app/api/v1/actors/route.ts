@@ -12,6 +12,7 @@ import {
   type ActorListQuery,
   type ActorScope,
 } from "@/lib/db/repos/actors";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -39,6 +40,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

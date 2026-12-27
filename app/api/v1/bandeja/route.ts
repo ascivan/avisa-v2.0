@@ -5,6 +5,7 @@ import {
   TIPOS_ENTIDAD_TABLERO,
   type TipoEntidadTablero,
 } from "@/lib/db/repos/bandeja";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -37,9 +38,11 @@ export async function GET(request: Request) {
         ? (bruto as TipoEntidadTablero)
         : undefined;
 
+    const regiones = leerRegionesParam(params.get("regiones"));
+
     const tablero = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => getTablero(client, { tipo }),
+      (client) => getTablero(client, { tipo, regiones }),
     );
 
     return jsonOk(tablero);

@@ -1,0 +1,1501 @@
+{
+  "ejecutado_en": "2026-12-10T17:38:10.990726+00:00",
+  "modo": "DRY_RUN (ROLLBACK)",
+  "resultado_transaccion": "ROLLBACK ejecutado (DRY_RUN=True). Ningún cambio fue persistido en Neon.",
+  "pasos_ejecutados": [
+    {
+      "item": "Ítem 2",
+      "nombre": "Reasignación de huérfanos del merge Fase 5.2",
+      "movimientos": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+          "semilla": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+          "semilla": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+          "semilla": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+          "semilla": "39c091af-b98b-4a38-aa17-8914923560cd",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+          "semilla": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+          "accion": "reasignadas",
+          "filas": 1
+        }
+      ],
+      "filas_movidas_total": 5
+    },
+    {
+      "item": "Ítem 5",
+      "nombre": "Event trigger anti-DROP-COLUMN",
+      "estado": "OMITIDO",
+      "motivo": "HABILITAR_ITEM_5_EVENT_TRIGGER = False"
+    },
+    {
+      "item": "Ítem 8",
+      "nombre": "Renumeración de cat_estados_caso",
+      "estado": "RENUMERADO",
+      "mapeo_old_to_new": {
+        "3": 2,
+        "4": 3
+      },
+      "columnas_actualizadas": [
+        "core.caso_estado_historial.estado_id",
+        "core.casos.estado_id"
+      ]
+    },
+    {
+      "item": "Ítem 9",
+      "nombre": "AT-2026-48-bis / AT-2026-49-bis sin caso asociado",
+      "decision": "Confirmado: sin caso, sin actores.",
+      "detalle": [
+        {
+          "alerta_id": "c9f4ee01-5c7c-4e20-80a3-cb235b93a482",
+          "caso_id": null,
+          "filas_afectadas": 1
+        },
+        {
+          "alerta_id": "7014dccc-5587-4c80-861f-4cbfe6cf02b5",
+          "caso_id": null,
+          "filas_afectadas": 1
+        }
+      ]
+    },
+    {
+      "item": "Ítem 10a",
+      "nombre": "Alta de ACT-003",
+      "estado": "PENDIENTE_DE_DATOS",
+      "motivo": "Confirmaste dar de alta a ACT-003, pero necesito sus datos reales del acta origen para construir el INSERT (nombre_actual, naturaleza, cargo_actual, tipo_actor_id, rol_actor_id, region_id si aplica, codigo_legado='ACT-003'). Rellena ITEM_10A_ACT_003_DATOS con esos valores y vuelve a correr el script."
+    },
+    {
+      "item": "Ítem 10b",
+      "nombre": "Mapeo de 21 casos históricos CS-PA-REG/CS-PA-INF",
+      "estado": "PENDIENTE_DE_DATOS",
+      "motivo": "No encuentro out/historicos_diferidos.csv. Pásame ese CSV (o su contenido) y en la siguiente corrida hago el match determinista (región + fecha + subsector) y te dejo el plan de mapeo en JSON para tu visto bueno antes del UPDATE."
+    },
+    {
+      "item": "Ítem 11",
+      "nombre": "Ampliar chk_adjunto_entidad_tipo",
+      "estado": "AMPLIADO",
+      "definicion_anterior": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY ((ARRAY['alerta'::character varying, 'documento'::character varying])::text[]))))",
+      "definicion_nueva": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY (ARRAY['alerta'::text, 'documento'::text, 'caso'::text, 'compromiso'::text, 'reunion'::text]))))"
+    },
+    {
+      "item": "Ítem 12",
+      "nombre": "Activar FKs de anulacion_id",
+      "detalle": [
+        {
+          "tabla": "casos",
+          "estado": "OMITIDO",
+          "motivo": "1 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "alertas_tempranas",
+          "estado": "OMITIDO",
+          "motivo": "2 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "compromisos",
+          "estado": "OMITIDO",
+          "motivo": "3 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "hitos_compromiso",
+          "estado": "OMITIDO",
+          "motivo": "4 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "demandas",
+          "estado": "OMITIDO",
+          "motivo": "2 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "documentos",
+          "estado": "OMITIDO",
+          "motivo": "12 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "normativas",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_normativas_anulacion_id"
+        },
+        {
+          "tabla": "otros_documentos",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_otros_documentos_anulacion_id"
+        },
+        {
+          "tabla": "medios",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_medios_anulacion_id"
+        },
+        {
+          "tabla": "caso_cronologia",
+          "estado": "OMITIDO",
+          "motivo": "1 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "caso_nudo_critico",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_caso_nudo_critico_anulacion_id"
+        }
+      ]
+    },
+    {
+      "item": "Ítem 15",
+      "nombre": "Fusión determinista de homónimos (1 activo + N inactivos)",
+      "grupos_fusionados": 50,
+      "detalle_fusiones": [
+        {
+          "nombre_norm": "absalon asencio acuna",
+          "master_uid": "ba41e265-09b2-4c1a-92d6-68ee23524682",
+          "absorbidos": [
+            "d7791fc5-03bc-4230-a101-9b516fecd3ad"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "rafael pastor paredes solis",
+          "master_uid": "ffa50b4d-19bb-4e9b-9ecd-73efc4e8490a",
+          "absorbidos": [
+            "11d3976c-fced-4aeb-8c0e-9524e5fb3dd1"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "freddy orlando galan fiestas",
+          "master_uid": "63cdcd35-ec7c-4838-a460-d2d7f0c10fde",
+          "absorbidos": [
+            "ba01f332-a350-4464-a16e-04467e718f51"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jose remigio collazos fiestas",
+          "master_uid": "0034ed04-37bf-47ff-814e-a19ab0d1343a",
+          "absorbidos": [
+            "7d4b3486-aa9d-46fd-b7e8-e098b5e6b9b3"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "juan salcedo fiestas",
+          "master_uid": "8cf9e640-06a2-4719-82cf-e7899f29c156",
+          "absorbidos": [
+            "7ebe7b44-265b-4cbd-ba80-f8e9f8e4f533"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "javier querevalu puscas",
+          "master_uid": "0259fc50-2354-4225-b2a4-31a2ff1f4db0",
+          "absorbidos": [
+            "14270485-d3e8-4e96-b7fb-9aa0d2d955fa"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "cooperativa pesquera de armadores de altura parachique",
+          "master_uid": "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+          "absorbidos": [
+            "c26faa1c-a556-4fa2-ad3d-4b177ba99bf3"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "patricia lacey morales franco",
+          "master_uid": "010997c6-2843-4570-aadf-50874d60cbb1",
+          "absorbidos": [
+            "0c7bf0e1-60ac-4be5-a4f1-e1933d6c2ccb"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "harry jhon hawkins mederos",
+          "master_uid": "35f9d7dc-68af-4a95-a187-93b536845364",
+          "absorbidos": [
+            "7da311d2-fd6a-472c-bd84-08a76e4d7fb2"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "carlos moulet cedillo",
+          "master_uid": "73481c25-0e6c-4c9f-a14e-e69090240902",
+          "absorbidos": [
+            "373275b0-0ddf-4a3d-aeb3-9e93b1dd78f8"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "lourdes del pilar alvarez chavez",
+          "master_uid": "236f4860-78ac-42a4-98d6-ee78eabd541e",
+          "absorbidos": [
+            "a2b7235e-4d27-4450-a1e1-af8874b5aa53"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "harriet jasmine gomez moncada",
+          "master_uid": "5f18a39f-e00a-4715-bdb6-458bdddd3e81",
+          "absorbidos": [
+            "742ac1b0-069c-47d0-9c1e-06cf1915201b"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "renzo jose figueroa palomino",
+          "master_uid": "7f71d8b8-f6fd-48e7-8651-d1f0b6526d25",
+          "absorbidos": [
+            "da2d9116-bab3-41b8-8666-b6bdcbfffc25"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "monica patricia saavedra chumbe",
+          "master_uid": "5ba16dbf-5c75-4813-9e27-4f11e72cc47c",
+          "absorbidos": [
+            "ac991691-5b76-4fbe-b970-48a8322c9799"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "renato guevara carrasco",
+          "master_uid": "7ce20ed8-5dc3-438a-b56c-aef0f896d368",
+          "absorbidos": [
+            "02e605b0-2df9-4fb8-b42b-d6a84cb17362"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jose ernesto montalva de falla",
+          "master_uid": "1e5d8239-430c-4a6a-bcf5-55e6e0718965",
+          "absorbidos": [
+            "5bedc339-63c2-4a47-b90b-c5fcd77a6459"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "cesar jose bernabe perez",
+          "master_uid": "4cb8e943-0bf1-472c-b034-acd5b8c9c1d1",
+          "absorbidos": [
+            "f52b1ee3-20e3-4267-9ead-17a5cd1659b1"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "sergio rodriguez soria",
+          "master_uid": "d9e27297-438a-407b-8700-3269d1c86b2f",
+          "absorbidos": [
+            "edcb640b-8731-4af5-905c-e025622db4b9"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "marybel vidal matos",
+          "master_uid": "656ba756-eea4-448d-adaf-6070a2471f5b",
+          "absorbidos": [
+            "ab02e98a-7dd4-4453-85a6-dc198a256cca"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "hugo vila gomez",
+          "master_uid": "b5977cb9-5c03-413a-a3a1-3cf6b2ad02fc",
+          "absorbidos": [
+            "f4589a33-368c-4e7c-afdc-8e8c798a2469"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "christian antonio flores magino",
+          "master_uid": "223c5262-3be3-4353-bf7d-362c00e53eb7",
+          "absorbidos": [
+            "3e7587f8-e504-4386-b622-5ff33f65f6ba"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "edgar quispe remon",
+          "master_uid": "3c3443c4-8d24-4f10-8653-209bb194466b",
+          "absorbidos": [
+            "69474895-712a-4406-a3ec-e74dd51ee96b"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jorge galan fiestas",
+          "master_uid": "2c790d91-4d66-4529-9041-7b978b9c5250",
+          "absorbidos": [
+            "3eb0c9b5-de5f-429f-a92d-37223a07b520"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jose sixto panta ramirez",
+          "master_uid": "14fcb8ca-737c-45c1-9d63-0b3ea995f835",
+          "absorbidos": [
+            "1b2b7cc7-db63-4fb2-bc89-b77ec22de462"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "juan felix vite fiestas",
+          "master_uid": "986eb016-a5cb-4187-b5f2-2b6d53808de9",
+          "absorbidos": [
+            "db5b7319-3bbc-4b64-892d-681c026caac3"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "walter sipion huamanchumo",
+          "master_uid": "e1fa2f3c-3c36-45cc-af21-2e2426e1e511",
+          "absorbidos": [
+            "3e12df3a-d580-4747-a23d-1c41cce50266"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jose luis alvarez saba",
+          "master_uid": "ba1cb1d4-d529-457a-b0aa-b540b97633b3",
+          "absorbidos": [
+            "29a89642-c40e-43c0-a6ee-2542c8ce950e",
+            "067a3900-e4c9-4eb0-98a9-f950461b5daa"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 2
+          }
+        },
+        {
+          "nombre_norm": "guillermo sheyneider alegre usquiamo",
+          "master_uid": "956dc09e-7829-418d-9246-e6a77b60253e",
+          "absorbidos": [
+            "115e61b3-997a-4b5f-8042-371dc1a72a70"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "nestor sipion bernal",
+          "master_uid": "7f0342b5-709a-45a2-9c24-6436a15e4156",
+          "absorbidos": [
+            "50ff0efc-6557-4dac-9f31-21d765a50535",
+            "257ba48e-67af-4403-b15e-94c56d10c0ba"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 2
+          }
+        },
+        {
+          "nombre_norm": "miguel velasquez pari",
+          "master_uid": "575928ac-be61-44ef-be5e-247a78d8663e",
+          "absorbidos": [
+            "d6549ac7-412f-4784-af4f-60d9f36f7831"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "manuel ramos martinez carrasco",
+          "master_uid": "6f4bb816-fdb3-4974-89a8-ab9da9204b15",
+          "absorbidos": [
+            "c4e87bb5-4147-4753-8ffd-cd00dd6340c5"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "hector rolando flores panta",
+          "master_uid": "530e8d6d-149d-481c-b7b1-5a2638cd062d",
+          "absorbidos": [
+            "ebe04bbb-e82e-463a-ac30-8ebc0d073723"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "aldo panta paiva",
+          "master_uid": "00f1dea4-8d6d-4154-9c2a-965c32b2d44a",
+          "absorbidos": [
+            "e152c6be-57f6-4eea-9825-d4ae39a2026d"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "fernando alarcon diaz",
+          "master_uid": "42accd9a-df36-40d0-a73c-59f8661baff6",
+          "absorbidos": [
+            "b10876e3-dd96-4d6d-bcc3-51b7af1893a1",
+            "d9c2d43b-4d19-4f29-ace1-c191d3e675c7"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 2
+          }
+        },
+        {
+          "nombre_norm": "ricardo gabriel herbozo colque",
+          "master_uid": "6682d11b-1445-4e13-b2ba-670d97f5be2c",
+          "absorbidos": [
+            "3f8e70ed-908f-4e6d-8b31-17418d8a4b2c"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "gilmer marcelo flores",
+          "master_uid": "2685a9b6-8521-41d2-89e0-112046a980fd",
+          "absorbidos": [
+            "059d75ef-636f-4693-8945-ac3a665f3b15"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "hugo castaneda torres",
+          "master_uid": "d80ca18c-7193-4e2c-8951-79d6110bf09e",
+          "absorbidos": [
+            "115067b9-b3eb-416d-83d1-8730bb3de8b2"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "felix fabian puente de la vega chumbe",
+          "master_uid": "ef7af604-eff5-4334-8b51-3c682bc3f00b",
+          "absorbidos": [
+            "dfd57147-e6ed-4299-a087-e6b253a222e4"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "heberton lopez davila",
+          "master_uid": "dfc58f11-443b-4e4d-b284-3005a9a05eec",
+          "absorbidos": [
+            "2e30f3e7-7659-4949-8184-718c8f76ad22"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "angella ivonne guzman alejos",
+          "master_uid": "bd474664-3960-48e0-b620-379f468052a6",
+          "absorbidos": [
+            "bed41dd8-01b8-4d9e-866f-ae674f51cb21"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "jorge federico hurtado llayqui",
+          "master_uid": "2424e568-b869-4d86-941e-65aeeeddaf84",
+          "absorbidos": [
+            "35e6384c-bbab-4ce2-af07-573d8b4819dc"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "sociedad nacional de pesca artesanal del peru",
+          "master_uid": "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+          "absorbidos": [
+            "4a457a8f-feaf-4d07-aab8-53ead7a31ca5"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "elizabeth cristing sucapuca osnayo",
+          "master_uid": "31daf056-beb9-442e-b9f9-04041a47310a",
+          "absorbidos": [
+            "1046c52e-a65c-4975-9976-e77bc8c7d3f3"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "felix antonio ipanaque jimenez",
+          "master_uid": "5a1eba75-4feb-4a28-8775-69223ba0518f",
+          "absorbidos": [
+            "f71b976a-1a19-4008-98fa-4407f27492fd"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "edith bautista leon",
+          "master_uid": "9331fd65-743a-46b3-9544-c47a3b3007bb",
+          "absorbidos": [
+            "f118d323-c90d-4dd7-9478-667dd8d6c55f"
+          ],
+          "fks_reasignadas": {
+            "core.capacitacion_participantes.actor_uid": 1,
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "gore ica",
+          "master_uid": "d7d73d34-a3f0-4d62-8ab2-718170f0898a",
+          "absorbidos": [
+            "345725a3-d1a6-48d8-95c2-238cd2965061"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "gore callao",
+          "master_uid": "4c023522-96f9-4d82-a014-71223e1a571b",
+          "absorbidos": [
+            "629637ab-d039-47d0-9965-244d75dbb6c5"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "daniel hermoza negreiros",
+          "master_uid": "e179b4c6-5502-40a6-9318-af646ea2a4f1",
+          "absorbidos": [
+            "81a11130-2130-49f1-86a6-3cbcb71c4dfe"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "valeria mezarina avia",
+          "master_uid": "ecd2103a-8a0a-4ad4-b5fa-1ec3593cfd8b",
+          "absorbidos": [
+            "d4b8c4ea-2503-4b72-a1a5-8fc4394e556b"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        },
+        {
+          "nombre_norm": "veronica alberca estela",
+          "master_uid": "6c0b67f5-4f07-490a-83e1-69fad041d89b",
+          "absorbidos": [
+            "d968c009-398c-46c3-97ce-761caadc12c8"
+          ],
+          "fks_reasignadas": {
+            "slave_desactivado_por_fk_append_only": 1
+          }
+        }
+      ],
+      "grupos_ambiguos_sin_tocar": [
+        {
+          "nombre_norm": "ospas del litoral nacional",
+          "n_activos": 2,
+          "n_inactivos": 0,
+          "uids": [
+            "03187ea0-fc92-44c4-93fc-6acd648fd832",
+            "4eaf667c-8e5f-41bb-9011-a033d2fdb620"
+          ]
+        },
+        {
+          "nombre_norm": "ospas de la zona",
+          "n_activos": 2,
+          "n_inactivos": 0,
+          "uids": [
+            "b5938cd8-5820-415c-85a3-b846f45b298c",
+            "ffe3f99e-5062-409a-8c37-2d30dc2bd157"
+          ]
+        },
+        {
+          "nombre_norm": "ampa paita",
+          "n_activos": 2,
+          "n_inactivos": 0,
+          "uids": [
+            "cfd17aa4-8532-4109-9474-5964c1998982",
+            "0bd88f88-e6f3-45c4-9652-7868683a226b"
+          ]
+        },
+        {
+          "nombre_norm": "luis diaz",
+          "n_activos": 2,
+          "n_inactivos": 0,
+          "uids": [
+            "3a5d5da1-75d7-4ad5-bc02-1296e9075bf7",
+            "e107d3ba-7534-41ef-bd03-5fa6611e0bdf"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Ítem 15b",
+      "nombre": "Desactivar organizaciones sin representante referenciado",
+      "criterio": "naturaleza='organizacion' AND activo=TRUE AND sin ningún actor con organizacion_ancla_uid = esta org",
+      "total_desactivadas": 176,
+      "organizaciones_desactivadas": [
+        {
+          "actor_uid": "a5a2a708-7c96-4131-8ba8-a315c4d8540e",
+          "nombre_actual": "DIREPRO PIURA"
+        },
+        {
+          "actor_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+          "nombre_actual": "OSPAS DE MARCONA"
+        },
+        {
+          "actor_uid": "53dd0a89-9585-4826-8fa7-b6422037ad18",
+          "nombre_actual": "DIREPRO Callao"
+        },
+        {
+          "actor_uid": "96f573a8-565a-495b-a9ff-3c11f1420e80",
+          "nombre_actual": "Municipalidad de Atico"
+        },
+        {
+          "actor_uid": "23eae1dc-2b69-416f-9c2f-9635639ef700",
+          "nombre_actual": "Civil Desarrolladora Lima National Industrial Park S.A.C"
+        },
+        {
+          "actor_uid": "307a1542-c456-4eba-b71c-3232a735047c",
+          "nombre_actual": "Cooperativa Pesquera JEHOVA Rey de Reyes La Islilla Paita"
+        },
+        {
+          "actor_uid": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+          "nombre_actual": "Prefectura de Piura y Subprefectura de Sechura"
+        },
+        {
+          "actor_uid": "7508c2ca-f8e7-4470-bd44-f31aac519815",
+          "nombre_actual": "OSPA Asociación de Bolichitos de Marcona"
+        },
+        {
+          "actor_uid": "e1d7d5d8-0391-4070-9e60-d936d72fce47",
+          "nombre_actual": "SEMAPA Supe Puerto"
+        },
+        {
+          "actor_uid": "3cf55687-edd7-43ee-ab83-74baf084ef42",
+          "nombre_actual": "DIREPRO de todas las regiones costeras"
+        },
+        {
+          "actor_uid": "143ea28e-bb6d-4b53-b521-55b49dc7d667",
+          "nombre_actual": "AGREPESAR, Máncora (Piura)"
+        },
+        {
+          "actor_uid": "aebc8dd9-cf60-4504-a361-c4166ac0891d",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES DE LA CALETA DE YACILA"
+        },
+        {
+          "actor_uid": "861fb11c-5445-44c0-962c-091360dda370",
+          "nombre_actual": "Empresa ACERO AMERICANO S.A.C"
+        },
+        {
+          "actor_uid": "158c7f62-7869-4896-9866-2d2e1d5b59e1",
+          "nombre_actual": "Municipalidad Distrital de Los Órganos"
+        },
+        {
+          "actor_uid": "f7ce342e-a8ed-410e-b46a-ac387d569905",
+          "nombre_actual": "PCM (SSGD)"
+        },
+        {
+          "actor_uid": "cfd17aa4-8532-4109-9474-5964c1998982",
+          "nombre_actual": "AMPA Paita"
+        },
+        {
+          "actor_uid": "e640e7d0-f4c3-49b2-b75c-d67a82906355",
+          "nombre_actual": "DIREPRO Áncash"
+        },
+        {
+          "actor_uid": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+          "nombre_actual": "Frente Regional de Defensa de Tacna"
+        },
+        {
+          "actor_uid": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+          "nombre_actual": "PNP - DIVOPUS Piura"
+        },
+        {
+          "actor_uid": "02c5aa51-b4fc-438c-bdb7-4b891befa289",
+          "nombre_actual": "Gobiernos Regionales demandantes de compras"
+        },
+        {
+          "actor_uid": "7d52d5eb-77e8-4d30-a13d-bf7502673ad7",
+          "nombre_actual": "otros dirigentes"
+        },
+        {
+          "actor_uid": "5fbdb447-d59c-41b4-a1bd-3d9767c79aab",
+          "nombre_actual": "GORE Arequipa"
+        },
+        {
+          "actor_uid": "136d93b7-66b5-4bc4-8b7c-6a93b29fb956",
+          "nombre_actual": "Servicio Nacional de Certificación Ambiental para las Inversiones Sostenibles (SENACE)"
+        },
+        {
+          "actor_uid": "7043b543-7f5c-4463-8348-d62f3317305e",
+          "nombre_actual": "DIREPRO Tacna"
+        },
+        {
+          "actor_uid": "68b895d7-3651-42f9-a5f6-8b08e57ad81d",
+          "nombre_actual": "Westlawn Perú S.A.C."
+        },
+        {
+          "actor_uid": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea",
+          "nombre_actual": "OSPA de los Organos"
+        },
+        {
+          "actor_uid": "80589038-94af-4e11-90b7-38620a393df9",
+          "nombre_actual": "DIREPRO Ica"
+        },
+        {
+          "actor_uid": "594f6b57-699c-4603-b560-908ae0885989",
+          "nombre_actual": "Asociación de Armadores y Pescadores de San José"
+        },
+        {
+          "actor_uid": "250b9e60-16e7-4295-b31f-be66fb2df452",
+          "nombre_actual": "ANEPAP"
+        },
+        {
+          "actor_uid": "f9f68269-52d6-4fd6-a20e-d199727b5738",
+          "nombre_actual": "OSPA nueva"
+        },
+        {
+          "actor_uid": "bb584e11-d50b-4243-95e8-70effdf1b47c",
+          "nombre_actual": "Municipalidad Provincial de Loreto-Nauta"
+        },
+        {
+          "actor_uid": "649ae83b-3e9b-4089-b2e6-fec1b1c8d1b2",
+          "nombre_actual": "GORE Loreto"
+        },
+        {
+          "actor_uid": "1e59632c-e7d2-4b10-b04d-17c21adc2134",
+          "nombre_actual": "Pdte. del Comité de Recursos Hídricos del Río Yuracyacu"
+        },
+        {
+          "actor_uid": "856a6f6a-68a1-41b1-afe0-4110512bacc8",
+          "nombre_actual": "SENACE"
+        },
+        {
+          "actor_uid": "c762de76-ffed-465a-8019-287b5222ae06",
+          "nombre_actual": "pescadores artesanales de la caleta El Dorado"
+        },
+        {
+          "actor_uid": "3c894781-7538-4483-bc3a-e77bb8026e20",
+          "nombre_actual": "GORE Lambayeque"
+        },
+        {
+          "actor_uid": "73e7cda2-23a2-40b6-8f46-f0ca609c740b",
+          "nombre_actual": "Asociación Anchovy Tortuga"
+        },
+        {
+          "actor_uid": "d7783f90-df48-4509-b5ad-ad122ed5e394",
+          "nombre_actual": "Dirigentes y representantes del Asentamiento Humano 15 de Enero (Chilca)"
+        },
+        {
+          "actor_uid": "b121a60b-6423-4be0-8f2b-84c04127f48e",
+          "nombre_actual": "DIREPRO Lima Provincias"
+        },
+        {
+          "actor_uid": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+          "nombre_actual": "Pobladores del distrito de Mi Perú"
+        },
+        {
+          "actor_uid": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+          "nombre_actual": "Sindicato de Pescadores y Conexos de Pucusana"
+        },
+        {
+          "actor_uid": "44b6e0e1-ac62-4c97-a38b-c05b53ada190",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES ACUICULTORES DE LA CALETA DE CONSTANTE JEHOVA ES MI GUIA"
+        },
+        {
+          "actor_uid": "90dca1c5-bf07-4eb2-84a4-c56d2b8f5f2e",
+          "nombre_actual": "las comunidades campesinas (excandidata a senadora por Alianza Venceremos)"
+        },
+        {
+          "actor_uid": "dcb71640-094d-48f7-a04c-0e6355bab4aa",
+          "nombre_actual": "ASOCIACION GREMIO DE PESCADORES ARTESANALES DE CALETA ACAPULCO"
+        },
+        {
+          "actor_uid": "a44efd18-6137-4612-92c3-e74329769a22",
+          "nombre_actual": "Subprefecto Provincial de Sechura (veedor)"
+        },
+        {
+          "actor_uid": "12ccf5ee-c03e-4f40-a039-305de1267a62",
+          "nombre_actual": "Asociación de José Silverio Olaya Balandra Chorrillos"
+        },
+        {
+          "actor_uid": "4888072d-52ab-4060-a2e3-668f74eca1d0",
+          "nombre_actual": "DICAPI"
+        },
+        {
+          "actor_uid": "654ae314-5e3c-4c4e-9dba-6fa200d00ba4",
+          "nombre_actual": "Vicepres. OSPA Bahía de Casma"
+        },
+        {
+          "actor_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+          "nombre_actual": "OSPAS DEL CALLAO"
+        },
+        {
+          "actor_uid": "33acbc7c-01c9-4695-990c-4f66ff90861e",
+          "nombre_actual": "MININTER"
+        },
+        {
+          "actor_uid": "77ef4d20-8c91-43e5-bee9-8693c678dc16",
+          "nombre_actual": "Asociación Sociedad Marítima Unión de Pescadores"
+        },
+        {
+          "actor_uid": "c7b02451-92bb-41cd-9053-957b118c3676",
+          "nombre_actual": "PRODUCE (DGAAMI)"
+        },
+        {
+          "actor_uid": "411da845-1a64-4056-9865-83133fb41c60",
+          "nombre_actual": "Asociación Única de Pescadores Artesanales de Coishco"
+        },
+        {
+          "actor_uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+          "nombre_actual": "Comerciantes del Mercado Modelo de Chupaca"
+        },
+        {
+          "actor_uid": "886876f0-85f2-40e2-ac8f-e23434d46d93",
+          "nombre_actual": "PRODUCE (DGSF-PA)"
+        },
+        {
+          "actor_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+          "nombre_actual": "OSPAS de Paita y Piura"
+        },
+        {
+          "actor_uid": "33a3bb74-1ced-4915-ad18-6d126666c797",
+          "nombre_actual": "OSPAS de San José"
+        },
+        {
+          "actor_uid": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84",
+          "nombre_actual": "DIREPRO Lima"
+        },
+        {
+          "actor_uid": "46b1579b-5459-4bd5-84c3-5d68b232b652",
+          "nombre_actual": "DIREPRO"
+        },
+        {
+          "actor_uid": "ce3b925e-32eb-45c2-8a15-7486c976eafa",
+          "nombre_actual": "ADARPESCA"
+        },
+        {
+          "actor_uid": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+          "nombre_actual": "Asociación de Pescadores y Armadores Artesanales Pinteros y Cortineros (Chimbote)"
+        },
+        {
+          "actor_uid": "1f4c801c-cbaa-4b4f-a6bd-326a4bc8f704",
+          "nombre_actual": "Cooperativa Pesquera Jehová es mi Pastor Nada me Faltará La Tortuga Paita"
+        },
+        {
+          "actor_uid": "763aae8f-28c6-4dce-96ae-793adfb1857e",
+          "nombre_actual": "Petro Perú"
+        },
+        {
+          "actor_uid": "0b91e621-89a3-4715-91f1-7b03d30acd75",
+          "nombre_actual": "Asociación de Pescadores Artesanales Maricultores (turismo)"
+        },
+        {
+          "actor_uid": "7ac74ce1-b39c-4ff8-ae60-644700d0475c",
+          "nombre_actual": "Federación de Comerciantes Autónomos del Mercado y Afines de Villa Belén (FECAMAVIB)"
+        },
+        {
+          "actor_uid": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f",
+          "nombre_actual": "OSPAS de artes pasivas del litoral centro y sur"
+        },
+        {
+          "actor_uid": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+          "nombre_actual": "Asociación Regional de Armadores Artesanales Regionales del Callao"
+        },
+        {
+          "actor_uid": "00002e1b-a1cf-4822-9473-2d405fe41bad",
+          "nombre_actual": "ASOCIACION DE ESPECIALISTAS EN PESCA ARTESANAL Y MARICULTURA JOSE OLAYA BALANDRA LA BOCANA PARACHIQUE"
+        },
+        {
+          "actor_uid": "1e0b2505-20c6-410b-9e19-968a0a87226d",
+          "nombre_actual": "Organismo de Evaluación y Fiscalización Ambiental (OEFA)"
+        },
+        {
+          "actor_uid": "00e8cd92-1410-49b7-bc56-2dc49f2197e6",
+          "nombre_actual": "pesquero, exige sustento científico actualizado"
+        },
+        {
+          "actor_uid": "acb25911-0bef-4c7e-8bd5-f7a95d791678",
+          "nombre_actual": "Subprefecto Provincial de Talara"
+        },
+        {
+          "actor_uid": "bea1cd8f-4faa-4ab0-95bf-a8a282b680a1",
+          "nombre_actual": "Armadores y Pescadores ASPARPUC"
+        },
+        {
+          "actor_uid": "b9a014b2-dd06-43be-9cfe-251995c8c494",
+          "nombre_actual": "Asociación de Pescadores y Armadores Artesanales Miguel Grau - Puerto Nuevo - Paita"
+        },
+        {
+          "actor_uid": "134603ba-76c1-4baf-94ae-f32e264dfa4a",
+          "nombre_actual": "SERNANP"
+        },
+        {
+          "actor_uid": "75fc8925-788e-4323-8713-e9775a01dcae",
+          "nombre_actual": "AMPA Pto Nuevo"
+        },
+        {
+          "actor_uid": "0f0e1d7b-0f20-47b0-90e5-044972e78586",
+          "nombre_actual": "Asociación de Pescadores Artesanales Dedicados a la Extracción de Pota, Perico y Otros Parachique – La Bocana"
+        },
+        {
+          "actor_uid": "48d270d0-cf77-4225-a3e1-710482d6c679",
+          "nombre_actual": "Asopep"
+        },
+        {
+          "actor_uid": "a923f8cb-932c-490b-be76-f2cea31a11a3",
+          "nombre_actual": "Asociación de Pesca de Altura / vocera de familias de pescadores"
+        },
+        {
+          "actor_uid": "1a1ece0c-4d19-45c5-91fb-02eae6becbd5",
+          "nombre_actual": "Gremio de pescadores artesanales San Lucas de Colan"
+        },
+        {
+          "actor_uid": "3d166ec9-7649-467f-a2cd-d4082108e09f",
+          "nombre_actual": "GORE Junín"
+        },
+        {
+          "actor_uid": "5eebb4ac-7bd8-4959-8983-fa36e21e44bf",
+          "nombre_actual": "PNCMP"
+        },
+        {
+          "actor_uid": "e0109692-d0db-4127-892e-adb34db40e9f",
+          "nombre_actual": "Congreso de la República"
+        },
+        {
+          "actor_uid": "3ef92304-aa97-4f69-b325-179919d4486c",
+          "nombre_actual": "OSPAS DE LOMAS"
+        },
+        {
+          "actor_uid": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+          "nombre_actual": "OSPAS de la zona"
+        },
+        {
+          "actor_uid": "0047335f-70bb-447f-9283-0331685c0b6a",
+          "nombre_actual": "GORE Áncash"
+        },
+        {
+          "actor_uid": "979147fc-f8f3-4494-b07d-3b7ec77a756d",
+          "nombre_actual": "MUNICIPALIDAD DISTRITAL DE MARCONA"
+        },
+        {
+          "actor_uid": "dc561f90-aae5-4c92-9b69-7ad131d75f2a",
+          "nombre_actual": "Humberto Bustamante Huapaya Asesor Técnico"
+        },
+        {
+          "actor_uid": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+          "nombre_actual": "Asociación de Extractores de Mariscos de Pucusana"
+        },
+        {
+          "actor_uid": "56ba3fab-e018-4225-bf58-de461421a8b6",
+          "nombre_actual": "OSPAS"
+        },
+        {
+          "actor_uid": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+          "nombre_actual": "OSPAs de Tumbes"
+        },
+        {
+          "actor_uid": "443f3f0e-d33c-419b-91de-f9fc8026181c",
+          "nombre_actual": "SEPA"
+        },
+        {
+          "actor_uid": "0e08dd92-ad23-40d8-98b1-563fb9c2624e",
+          "nombre_actual": "MINEM (DGAAH)"
+        },
+        {
+          "actor_uid": "29f481d8-b152-4612-b9e0-1b76c688b413",
+          "nombre_actual": "MINDEF"
+        },
+        {
+          "actor_uid": "80bdf4ee-568a-478e-a51a-5370e0155eda",
+          "nombre_actual": "SINDICATO DE PESCADORES DEL PUERTO DE CHIMBOTE JOSE OLAYA BALANDRA"
+        },
+        {
+          "actor_uid": "3bbaeffd-f7c9-44ec-82ca-989116e5c98c",
+          "nombre_actual": "ASOCIACION MUTUALISTA DE PESCADORES ARTESANALES DE PUERTO NUEVO PAITA"
+        },
+        {
+          "actor_uid": "c4476441-2f33-491f-bd57-70da4a4b9e75",
+          "nombre_actual": "Municipalidad distrital"
+        },
+        {
+          "actor_uid": "43d7e1ee-b9e0-4280-a22b-b7b4e8a69208",
+          "nombre_actual": "SSGD-PCM"
+        },
+        {
+          "actor_uid": "62270dfb-38ab-4e73-9dab-48eab238ffa9",
+          "nombre_actual": "MINAM"
+        },
+        {
+          "actor_uid": "88c2da22-ad18-44a2-b627-0e2a9c24e90d",
+          "nombre_actual": "GREMIO DE PESCADORES ARTESANALES DE LA CALETA DE CABO BLANCO"
+        },
+        {
+          "actor_uid": "aa31c717-b275-4e13-a7e7-be261e2f0ee8",
+          "nombre_actual": "Fredemype. Convocante del plantón nacional del 10 de agosto, por supuesta cancelación de contratos adjudicados y multas a MYPEs"
+        },
+        {
+          "actor_uid": "bc13689a-f651-43fa-bbd3-9f779ac2f492",
+          "nombre_actual": "Asociación de Buzos Artesanales Isla Blanca"
+        },
+        {
+          "actor_uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+          "nombre_actual": "Sector Pesquero Artesanal del Norte (Caleta Grau, Colán, Bocapán, Zorritos, Puerto Pizarro, Paita y JOTA)"
+        },
+        {
+          "actor_uid": "f430c6b0-7b96-4f2f-bc9a-48233c7daee9",
+          "nombre_actual": "Asistencia Social"
+        },
+        {
+          "actor_uid": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+          "nombre_actual": "Prefecto Regional de Junín"
+        },
+        {
+          "actor_uid": "a8238bcd-dadd-4f9c-91bb-3cd4e5740438",
+          "nombre_actual": "OSPA José Olaya Balandra"
+        },
+        {
+          "actor_uid": "d7d73d34-a3f0-4d62-8ab2-718170f0898a",
+          "nombre_actual": "GORE ICA"
+        },
+        {
+          "actor_uid": "87704ae8-a75d-4819-9bf5-494f45b34bbb",
+          "nombre_actual": "OSPAS del litoral sur"
+        },
+        {
+          "actor_uid": "d18cd123-d906-4f8d-b9b6-b245f18d78a7",
+          "nombre_actual": "Municipalidad de Lima"
+        },
+        {
+          "actor_uid": "06eff884-9ea7-44d2-8adf-75986523d6e3",
+          "nombre_actual": "DIREPRO La Libertad"
+        },
+        {
+          "actor_uid": "3e9bbde0-0ecd-4e54-b06e-06a8d7a44895",
+          "nombre_actual": "ASOCIACION DEL GREMIO DE PESCADORES ARTESANALES DEL DISTRITO DE MANCORA"
+        },
+        {
+          "actor_uid": "71a5ccf5-5dff-411f-abe5-80dde4f29cd2",
+          "nombre_actual": "Piscicultor"
+        },
+        {
+          "actor_uid": "1ae80b55-b10d-4199-ad08-f38640db8548",
+          "nombre_actual": "Municipalidad de Sechura"
+        },
+        {
+          "actor_uid": "70eccd9f-4b26-4e37-948b-884c081ca759",
+          "nombre_actual": "PCM - Secretaría de Gestión Social y Diálogo"
+        },
+        {
+          "actor_uid": "34c2a1b3-0832-4bac-b4e0-a7e18d8d038d",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES DE CALETA CONSTANTE - SECHURA"
+        },
+        {
+          "actor_uid": "b2a5674f-1595-401b-9246-189ab53f02ea",
+          "nombre_actual": "minera Oro Negro"
+        },
+        {
+          "actor_uid": "611e9694-e93f-4bb3-bdfa-3c12f55ad7f5",
+          "nombre_actual": "Municipalidad de Ventanilla"
+        },
+        {
+          "actor_uid": "52d87d10-ebf2-44e4-9e45-3c87aa818524",
+          "nombre_actual": "Def PA"
+        },
+        {
+          "actor_uid": "a9d4bfa7-ad89-4c2c-bbb4-c832db12fb04",
+          "nombre_actual": "Municipalidad de San José"
+        },
+        {
+          "actor_uid": "fbce0e4e-bacf-4097-a160-fb207fac1a7a",
+          "nombre_actual": "Dirección General de Supervisión, Fiscalización y Sanción (DGSFS-PA)"
+        },
+        {
+          "actor_uid": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+          "nombre_actual": "Gremio de Pescadores, Armadores y Buzos de Sechura"
+        },
+        {
+          "actor_uid": "ede8da54-e864-426c-ab19-8cd965db01cd",
+          "nombre_actual": "DIREPRO Loreto"
+        },
+        {
+          "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+          "nombre_actual": "Armadores artesanales de Piura y Lambayeque no inscritos en DS 006-2016"
+        },
+        {
+          "actor_uid": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+          "nombre_actual": "gremio de pescadores de Pucusana; directiva a cargo de la administración del DPA"
+        },
+        {
+          "actor_uid": "b1e3ed2d-3664-4758-88f3-fdeba543c3fd",
+          "nombre_actual": "GREMIO DE PESCADORES ARTESANALES DEL CENTRO POBLADO DE LA TORTUGA REGION PIURA"
+        },
+        {
+          "actor_uid": "f9ea6373-3ae4-4efc-ab88-6693284ff3de",
+          "nombre_actual": "DIREPRO Lima Metropolitana"
+        },
+        {
+          "actor_uid": "e401aca9-523f-4dfa-bd22-da81f7037974",
+          "nombre_actual": "DIREPRO Arequipa"
+        },
+        {
+          "actor_uid": "172b20e2-3a91-4ead-808c-5c10bcafd836",
+          "nombre_actual": "PN Compras MYPErú"
+        },
+        {
+          "actor_uid": "ad7c8224-b214-4f4d-bf34-ae0656e2950e",
+          "nombre_actual": "Acuicultores afectados de Pariahuanca"
+        },
+        {
+          "actor_uid": "47bbcdda-5c9f-487e-bc62-2aeab299307f",
+          "nombre_actual": "Asociación Agrupación de Micro Empresarios Confraternidad (AAMEC)"
+        },
+        {
+          "actor_uid": "cf2cce2d-ccc1-4e7a-8de8-1560db625446",
+          "nombre_actual": "Procuraduría PRODUCE"
+        },
+        {
+          "actor_uid": "27e22a68-ff54-49d8-8376-37a0fac6b1f7",
+          "nombre_actual": "PROINVERSIÓN"
+        },
+        {
+          "actor_uid": "d9995dce-1d1f-4532-bba4-eec2259609e3",
+          "nombre_actual": "OSPAS DEL CALLAO (ARAEMM, ARUPACC, ARAAPESCA, ENTRE OTRAS)"
+        },
+        {
+          "actor_uid": "3022b264-782d-470c-8947-41aba0dee412",
+          "nombre_actual": "SPAEMIM"
+        },
+        {
+          "actor_uid": "690da846-003a-48f0-9038-48cf32eeac5f",
+          "nombre_actual": "FOSPIBAY"
+        },
+        {
+          "actor_uid": "e81a6511-b226-4ab3-962c-a903508f11d6",
+          "nombre_actual": "Asociación de Armadores y Pescadores de Yacila"
+        },
+        {
+          "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+          "nombre_actual": "OSPAS del litoral nacional"
+        },
+        {
+          "actor_uid": "2c5f2a64-1306-48a7-9ec5-9f0969f37681",
+          "nombre_actual": "ANADARKO"
+        },
+        {
+          "actor_uid": "fa6aa461-d8d9-429d-9a46-ce2fae0600e9",
+          "nombre_actual": "cooperativa de altura de parachoques"
+        },
+        {
+          "actor_uid": "5a4c7ecd-10d8-4407-9ca6-a74cf4708698",
+          "nombre_actual": "PNP"
+        },
+        {
+          "actor_uid": "70ba9960-ef49-4a64-bac3-5c32111c7b56",
+          "nombre_actual": "GORE Lima"
+        },
+        {
+          "actor_uid": "ec125e29-cc90-41c4-8ca7-2ecba0583b45",
+          "nombre_actual": "ASOCIACION DE PESCADORES ACUICULTORES Y MARICULTORES ARTESANALES DE PAITA"
+        },
+        {
+          "actor_uid": "3592026d-12b1-4216-be2a-2e81ac88425f",
+          "nombre_actual": "Asociaciones de productores de concha de abanico de Sechura"
+        },
+        {
+          "actor_uid": "fa0603b7-f5a0-45e7-8ff0-c3785f61879d",
+          "nombre_actual": "Propaganda y Prensa"
+        },
+        {
+          "actor_uid": "0a4f642b-da0c-42d5-8935-c6338199b027",
+          "nombre_actual": "Despacho Viceministerial de MYPE e Industria (DVMYPE-I)"
+        },
+        {
+          "actor_uid": "de268e63-00ae-4a3f-9f7a-0472259f4533",
+          "nombre_actual": "Asociación de Armadores y Pescadores Artesanales Poteros Unidos San José"
+        },
+        {
+          "actor_uid": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+          "nombre_actual": "Asociación Chimbote Pesca – Trabajo, Alimentación y Medio Ambiente \"Isla Blanca\" (cerco)"
+        },
+        {
+          "actor_uid": "96ae9eaa-188c-4a43-969b-413097a57c21",
+          "nombre_actual": "Sindicato de Pescadores de Chimbote José Olaya Balandra"
+        },
+        {
+          "actor_uid": "d60def64-c281-47a5-a8d9-8a6e1875a79a",
+          "nombre_actual": "DIREPRO Moquegua"
+        },
+        {
+          "actor_uid": "126fc6c5-30b5-4242-8168-2870a942fb3e",
+          "nombre_actual": "MINEM"
+        },
+        {
+          "actor_uid": "0f0febe7-1129-41bc-b7dd-7dc7d8b02a81",
+          "nombre_actual": "DGPARP"
+        },
+        {
+          "actor_uid": "4ba7c003-9148-4c43-a90c-0be5fa2723d5",
+          "nombre_actual": "DIREPRO - GORE Ancash"
+        },
+        {
+          "actor_uid": "b5938cd8-5820-415c-85a3-b846f45b298c",
+          "nombre_actual": "OSPAS de la zona"
+        },
+        {
+          "actor_uid": "61195572-5d66-4d66-b7b4-c97718c4c3a0",
+          "nombre_actual": "Municipalidad Distrital de Supe"
+        },
+        {
+          "actor_uid": "d995a105-d967-4834-8bd7-c479ae619a15",
+          "nombre_actual": "Asociación Unificada de Pescadores Artesanales de la Provincia de Sechura"
+        },
+        {
+          "actor_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+          "nombre_actual": "Pescadores del DPA Huacho"
+        },
+        {
+          "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+          "nombre_actual": "OSPAS del litoral nacional"
+        },
+        {
+          "actor_uid": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+          "nombre_actual": "Subprefecto Provincia de Casma"
+        },
+        {
+          "actor_uid": "f0c5387c-cefb-4d61-bc57-f4131abd3274",
+          "nombre_actual": "ASARMAT"
+        },
+        {
+          "actor_uid": "c6009d34-797a-42e6-b8e0-94f2bccfaf43",
+          "nombre_actual": "GORE La Libertad"
+        },
+        {
+          "actor_uid": "4c023522-96f9-4d82-a014-71223e1a571b",
+          "nombre_actual": "GORE Callao"
+        },
+        {
+          "actor_uid": "66295a18-4e9c-4bf0-a832-7192556503c0",
+          "nombre_actual": "PCM-SGSD Junín"
+        },
+        {
+          "actor_uid": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+          "nombre_actual": "Defensoría del Pueblo - Oficina Defensorial de Piura"
+        },
+        {
+          "actor_uid": "5c6aad8b-edf6-4b9f-9793-8292ebef0b38",
+          "nombre_actual": "Ministerio de Defensa (MINDEF)"
+        },
+        {
+          "actor_uid": "68e4d895-efb6-4323-996b-ce1b0538451e",
+          "nombre_actual": "ASOCIACION DE PESCADORES DE CALAMAR GIGANTE DE LA PROVINCIA DE PAITA"
+        },
+        {
+          "actor_uid": "4f28c002-0040-4c1d-8ece-7bd5f335dbe3",
+          "nombre_actual": "Dinámica"
+        },
+        {
+          "actor_uid": "0126b75d-c357-4e5c-9b67-ae36fde4949b",
+          "nombre_actual": "COMPRAS A MYPERÚ"
+        },
+        {
+          "actor_uid": "febefdb7-8aad-42bd-9e24-0ff1948d998d",
+          "nombre_actual": "ASOCIACION DE PESCADORES, EXTRACTORES Y ACUACULTORES ARTESANALES SAN PEDRO Y SAN PABLO DE VICE"
+        },
+        {
+          "actor_uid": "0c8a866a-36b0-460f-b7de-83f45fc255ce",
+          "nombre_actual": "ASOCIACION DE PROPIETARIOS Y PESCADORES ARTESANALES BASE VICE-SECHURA"
+        },
+        {
+          "actor_uid": "b69c87e4-908c-4e48-b64a-82a02e268f7f",
+          "nombre_actual": "DIREPRO Lambayeque"
+        },
+        {
+          "actor_uid": "671b6c16-1161-4514-a485-0ad7910fed90",
+          "nombre_actual": "Municipalidad Distrital de Atico"
+        },
+        {
+          "actor_uid": "0181d529-15d0-4c42-ad5e-43a8d4f6cb8e",
+          "nombre_actual": "Ministerio de Relaciones Exteriores"
+        },
+        {
+          "actor_uid": "2c5a299a-f57d-4555-9b40-0a8c77dae872",
+          "nombre_actual": "ASUPAPS"
+        },
+        {
+          "actor_uid": "7c48f068-0cd6-4bac-85bc-c95a633cf905",
+          "nombre_actual": "un sindicato industrial de Chimbote. Posición moderada; prioriza la atención a los trabajadores afectados por el fenómeno de El Niño antes que promover un cambio ministerial"
+        },
+        {
+          "actor_uid": "69356563-e5e3-4232-9e02-041374ccd869",
+          "nombre_actual": "PCM-SGSD Áncash"
+        },
+        {
+          "actor_uid": "ef6626a7-1b50-4bbe-ae12-dc1199f70aa9",
+          "nombre_actual": "Asociación Gremio de Pescadores Artesanales y Productivos San Cristo - Bernal"
+        },
+        {
+          "actor_uid": "f331d9c0-4419-4415-ad9f-ecdd6dc7903b",
+          "nombre_actual": "Asociación Nacional de Empresas Pesqueras Artesanales del Perú"
+        }
+      ],
+      "advertencia": "Valida que organizacion_ancla_uid sea realmente el campo de 'representante' en tu modelo."
+    },
+    {
+      "item": "Ítem 15c",
+      "nombre": "Diagnóstico completo de los 4 grupos ambiguos",
+      "estado": "GUARDADO_SIN_FUSIONAR",
+      "archivo": "out/diagnostico_item15_grupos_ambiguos.json",
+      "grupos": [
+        "ospas del litoral nacional",
+        "ospas de la zona",
+        "ampa paita",
+        "luis diaz"
+      ]
+    },
+    {
+      "item": "Ítems 19/20/21",
+      "nombre": "Reporte organizado de información humana faltante",
+      "estado": "REPORTE_GENERADO",
+      "archivo": "out/reporte_items_19_20_21.json",
+      "resumen": {
+        "fecha_real_columna_existe": false,
+        "hitos_cumplidos_sin_fecha_real_o_evidencia": 60,
+        "compromisos_sin_responsable": 56,
+        "mesas_con_huecos": 21
+      }
+    },
+    {
+      "item": "Ítem 22",
+      "nombre": "Anulación en cascada de demanda(s) huérfana(s) activa(s)",
+      "total": 1,
+      "detalle": [
+        {
+          "demanda_id": "3f245791-c954-49b2-b611-ee949b02bb59",
+          "codigo_legado": "DEM-2026-0251",
+          "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+          "accion": "anulada_en_cascada"
+        }
+      ]
+    },
+    {
+      "item": "Ítem 23",
+      "nombre": "Trigger de cascada automática de anulación",
+      "estado": "CREADO",
+      "modo": "CASCADA (reemplaza el trigger de bloqueo de la primera entrega)"
+    },
+    {
+      "item": "Ítem 23b",
+      "nombre": "Simulación previa de la cascada",
+      "estado": "OMITIDO",
+      "motivo": "ITEM_23_CASO_PRUEBA no está definido. Pon un caso_id real para probar antes de confiar en el trigger."
+    },
+    {
+      "item": "Ítem 26",
+      "nombre": "Congelar legacy.log_accesos",
+      "estado": "REVOCADO",
+      "permisos_revocados": [
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "DELETE"
+        }
+      ]
+    }
+  ],
+  "errores": []
+}

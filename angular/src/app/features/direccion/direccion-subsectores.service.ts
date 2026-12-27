@@ -3,6 +3,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
+import { urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import { esRegistro, leer, numero, texto } from '../../dominio/mapeo';
 
@@ -44,8 +45,10 @@ export class DesgloseSubsectoresService {
   private readonly _totalCasos = signal(0);
   private readonly _estado = signal<EstadoDesgloseSubsectores>('cargando');
   private readonly _error = signal<ErrorApi | null>(null);
+  private readonly _regiones = signal<readonly string[]>([]);
 
   readonly grupos = this._grupos.asReadonly();
+  readonly regiones = this._regiones.asReadonly();
   readonly codigoMedio = this._codigoMedio.asReadonly();
   readonly totalCasos = this._totalCasos.asReadonly();
   readonly estado = this._estado.asReadonly();
@@ -62,6 +65,19 @@ export class DesgloseSubsectoresService {
     void this.cargar();
   }
 
+  /** Fija las regiones del ámbito (vacío = todas) y recarga si cambiaron. */
+  fijarRegiones(regiones: readonly string[]): void {
+    const actuales = this._regiones();
+    if (
+      actuales.length === regiones.length &&
+      actuales.every((region, indice) => region === regiones[indice])
+    ) {
+      return;
+    }
+    this._regiones.set([...regiones]);
+    void this.cargar();
+  }
+
   private async cargar(): Promise<void> {
     const turno = ++this.turno;
     this._estado.set('cargando');
@@ -69,7 +85,11 @@ export class DesgloseSubsectoresService {
 
     try {
       const bruto = await firstValueFrom(
-        this.http.get<unknown>(urlApi('/v1/search/subsectores')),
+        this.http.get<unknown>(
+          urlConParametros(urlApi('/v1/search/subsectores'), {
+            regiones: this._regiones().join(','),
+          }),
+        ),
       );
 
       if (turno !== this.turno) return;

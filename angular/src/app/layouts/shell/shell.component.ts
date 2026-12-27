@@ -659,7 +659,7 @@ export class ShellComponent {
     return new URLSearchParams(consulta).get('alcance');
   });
 
-  /** Nombre del sectorista seleccionado en el selector «Sector». */
+  /** Nombre del sectorista seleccionado en el selector «Ámbito». */
   readonly sectorEtiqueta = computed(() => this.sector.activo()?.nombre ?? 'Todos');
 
   /** Id del sectorista seleccionado (o `null` = todos). */
@@ -837,21 +837,13 @@ export class ShellComponent {
   }
 
   /**
-   * Fija el sectorista seleccionado y, en la lista de Casos, aplica sus
-   * regiones como filtro territorial sin perder el resto de filtros.
+   * Fija el sectorista seleccionado. Las vistas reaccionan solas al cambio de
+   * `SectorService.regiones()` y aplican sus regiones como filtro por defecto,
+   * sin que el shell tenga que navegar ni tocar la URL de cada pantalla.
    */
   elegirSector(id: string | null): void {
     this.sector.fijar(id);
     this.ambitoAbierto.set(false);
-
-    const camino = (this.urlActual().split('?')[0] ?? '/').replace(/\/+$/, '') || '/';
-    if (camino !== '/casos') return;
-
-    const regiones = this.sector.regiones();
-    void this.router.navigate(camino.split('/').filter(Boolean), {
-      queryParams: { regiones: regiones.length > 0 ? regiones.join(',') : null },
-      queryParamsHandling: 'merge',
-    });
   }
 
   abrirRegistro(tipo: 'caso' | 'alerta' | 'demanda' | 'compromiso' | 'clima'): void {

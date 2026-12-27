@@ -1,0 +1,14 @@
+ID_Relacion,ID_Actor,ID_Caso,es_historico,es_fantasma,caso_uuid,actor_uuid,ID_Actor_Estado
+RA-003,ACT-003,1,False,False,3e04445f-cde6-4f6a-a353-7219079d0f46,,
+RA-021,ACT-021,20,False,False,,51098fca-2d0b-4b34-8787-17a3a53a8324,
+RA-022,ACT-022,23,False,False,,6b05936b-562a-4533-85dd-f3b3936e48f3,
+RA-023,ACT-023,23,False,False,,30668bda-fae3-4ccd-8591-d1892bdabf13,
+RA-028,ACT-028,32,False,False,,91cbadc5-7d67-46f3-9a4c-f5ba7d27e47c,
+RA-029,ACT-029,32,False,False,,76dc5934-926a-48fb-a3ea-da06588bfff3,
+BCA-CS-PRODUCE-2026-020-01,ACT-126,CS-PRODUCE-2026-020,False,False,,99f0a31e-1a97-49ba-9b51-7583800fda68,
+RA-003,,1,False,False,3e04445f-cde6-4f6a-a353-7219079d0f46,,ACT-003
+RA-021,,20,False,False,,51098fca-2d0b-4b34-8787-17a3a53a8324,ACT-021
+RA-022,,23,False,False,,6b05936b-562a-4533-85dd-f3b3936e48f3,ACT-022
+RA-023,,23,False,False,,30668bda-fae3-4ccd-8591-d1892bdabf13,ACT-023
+RA-028,,32,False,False,,91cbadc5-7d67-46f3-9a4c-f5ba7d27e47c,ACT-028
+RA-029,,32,False,False,,76dc5934-926a-48fb-a3ea-da06588bfff3,ACT-029

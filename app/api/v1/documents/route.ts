@@ -11,12 +11,13 @@ import {
   listDocuments,
   type DocumentListQuery,
 } from "@/lib/db/repos/documents";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "caso", "tipo", "estado", "sort"] as const;
+const FILTERS = ["q", "caso", "tipo", "estado", "region", "sort"] as const;
 
 /**
  * Booleano tolerante para la query: acepta `true/1/si/sí/on` y
@@ -51,6 +52,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const anulados = leerBooleano(params.get("anulados"));
     if (anulados) {

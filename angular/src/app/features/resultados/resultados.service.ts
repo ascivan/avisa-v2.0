@@ -39,9 +39,14 @@ export type NaturalezaActor = 'persona' | 'organizacion';
 export class ResultadosService {
   private readonly http = inject(HttpClient);
 
-  listarReuniones(q: string, limite = 20): Observable<ReunionResumen[]> {
+  listarReuniones(
+    q: string,
+    limite = 20,
+    regiones: readonly string[] = [],
+  ): Observable<ReunionResumen[]> {
     const url = urlConParametros(urlApi('/v1/resultados/reuniones'), {
       q: q.trim() || undefined,
+      regiones: regiones.join(','),
       tamano: limite,
       pageSize: limite,
     });

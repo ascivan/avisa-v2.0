@@ -1,0 +1,87 @@
+{
+  "ejecutado_en": "2026-12-10T00:03:35.436604+00:00",
+  "modo": "DRY_RUN",
+  "items": {
+    "item_9_desambiguacion_at_48_49": {
+      "registros": [
+        {
+          "id": "8486c922-cd25-4b83-9e88-c09f4969be5d",
+          "codigo_alerta": "AT-2026-48",
+          "codigo_legado": "AT-2026-48",
+          "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+          "fecha_reporte": "2026-03-10",
+          "titulo": "CAMBIO DE FECHA DE PLANTÓN NACIONAL DE MYPES COMO PROTESTA ANTE PRESUNTOS ACTOS DE CORRUPCIÓN EN NEC TEXTIL",
+          "region_id": 15,
+          "provincia_id": 37,
+          "distrito_id": 424,
+          "estado_legado": "Archivado",
+          "n_actores": 3
+        },
+        {
+          "id": "c9f4ee01-5c7c-4e20-80a3-cb235b93a482",
+          "codigo_alerta": "AT-2026-48-bis",
+          "codigo_legado": "AT-2026-48-bis",
+          "caso_id": null,
+          "fecha_reporte": "2026-04-11",
+          "titulo": "ESCALAMIENTO DE CONFLICTO EN DPA MORRO SAMA (TACNA) ASOCIADO A LA GESTIÓN DE DIREPRO TACNA",
+          "region_id": 23,
+          "provincia_id": 49,
+          "distrito_id": 545,
+          "estado_legado": "Archivado",
+          "n_actores": 0
+        },
+        {
+          "id": "68b939ef-3332-4c59-8025-3a6b5448e184",
+          "codigo_alerta": "AT-2026-49",
+          "codigo_legado": "AT-2026-49",
+          "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+          "fecha_reporte": "2025-11-28",
+          "titulo": "PARQUE INDUSTRIAL ANCÓN",
+          "region_id": 15,
+          "provincia_id": 37,
+          "distrito_id": 425,
+          "estado_legado": "Archivado",
+          "n_actores": 3
+        },
+        {
+          "id": "7014dccc-5587-4c80-861f-4cbfe6cf02b5",
+          "codigo_alerta": "AT-2026-49-bis",
+          "codigo_legado": "AT-2026-49-bis",
+          "caso_id": null,
+          "fecha_reporte": "2026-12-05",
+          "titulo": "Paro pescadores artesanales Los Órganos — posible bloqueo Panamericana",
+          "region_id": 20,
+          "provincia_id": 57,
+          "distrito_id": 618,
+          "estado_legado": null,
+          "n_actores": 0
+        }
+      ],
+      "codigo_legado_normalizado": 0
+    },
+    "item_10_reconciliacion_diferidos": {
+      "alertas_actores_insertados": 0,
+      "casos_actores_insertados": 0,
+      "demandas_enlazadas_a_caso": 0,
+      "cuarentena_actores_inexistentes": []
+    },
+    "item_11_backfill_jsonb_alertas": {
+      "detectadas": 7,
+      "actualizadas": 7,
+      "codigos": [
+        "AT-2026-38",
+        "AT-2026-49-bis",
+        "AT-2026-91",
+        "AT-2026-92",
+        "AT-2026-93",
+        "AT-2026-95",
+        "AT-2026-96"
+      ]
+    },
+    "item_12_territorio_y_ddl_anulaciones": {
+      "alertas_territorio_actualizadas": 40,
+      "tabla_core_anulaciones": "VERIFICADA / CREADA"
+    }
+  },
+  "resultado_transaccion": "COMMIT ejecutado (DRY_RUN=False)."
+}

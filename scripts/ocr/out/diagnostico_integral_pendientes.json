@@ -1,0 +1,5386 @@
+{
+  "meta": {
+    "ejecutado_en": "2026-12-10T18:57:46.570516+00:00",
+    "database": "avisa",
+    "usuario": "neondb_owner",
+    "postgres_version": "PostgreSQL 18.7 (1a43115) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "driver": "psycopg2",
+    "modo": "READ_ONLY"
+  },
+  "insumos_locales": {
+    "casos_actores_perdidos.csv": {
+      "existe": false
+    },
+    "historicos_diferidos.csv": {
+      "existe": false
+    },
+    "alertas_diferidas.csv": {
+      "existe": false
+    },
+    "caso_demandas_diferidas.csv": {
+      "existe": false
+    },
+    "fk_requieren_unique.csv": {
+      "existe": false
+    },
+    "fk_sql/activate_fks.sql": {
+      "existe": false
+    },
+    "acta_dry_run.json": {
+      "existe": true,
+      "bytes": 52675,
+      "modificado": "2026-12-10T12:38:10.993619"
+    },
+    "diagnostico_item15_grupos_ambiguos.json": {
+      "existe": true,
+      "bytes": 2492,
+      "modificado": "2026-12-10T12:38:07.386647"
+    },
+    "reporte_items_19_20_21.json": {
+      "existe": true,
+      "bytes": 33477,
+      "modificado": "2026-12-10T12:38:08.456676"
+    }
+  },
+  "fase_1_y_2": {
+    "item_2_duplicados_fase_5_2": {
+      "casos_sin_codigo_legado": 9,
+      "historial_por_caso_sospechoso": [
+        {
+          "id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+          "codigo_caso": "CS-2025-0011",
+          "codigo_legado": "CS-PRODUCE-2026-006",
+          "nombre_caso": "Implementación de la Ley N.° 31749 de pesca artesanal y tradicional",
+          "anulado_en": "2026-11-30T19:13:57.772311+00:00",
+          "filas_historial": 1
+        },
+        {
+          "id": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+          "codigo_caso": "CS-PRODUCE-2026-021",
+          "codigo_legado": null,
+          "nombre_caso": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+          "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+          "filas_historial": 1
+        },
+        {
+          "id": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+          "codigo_caso": "CS-PRODUCE-2026-026",
+          "codigo_legado": null,
+          "nombre_caso": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+          "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+          "filas_historial": 1
+        },
+        {
+          "id": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+          "codigo_caso": "CS-PRODUCE-2026-030",
+          "codigo_legado": null,
+          "nombre_caso": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+          "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+          "filas_historial": 1
+        },
+        {
+          "id": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+          "codigo_caso": "CS-PRODUCE-2026-033",
+          "codigo_legado": null,
+          "nombre_caso": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+          "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+          "filas_historial": 1
+        },
+        {
+          "id": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+          "codigo_caso": "CS-PRODUCE-2026-035",
+          "codigo_legado": null,
+          "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+          "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+          "filas_historial": 1
+        }
+      ]
+    },
+    "item_3_casos_semilla": [
+      {
+        "id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+        "codigo_caso": "CS-2025-0010",
+        "nombre_caso": "Culminación de infraestructura del Desembarcadero Pesquero Artesanal de Atico",
+        "fecha_inicio": "2025-11-01",
+        "descripcion_riesgo": "Falta de habilitación presupuestal 2026 para ejecutar el saldo de obra del rompeolas y el emisor submarino.",
+        "resumen_ejecutivo": "Pescadores artesanales del DPA Atico (Arequipa) demandan la culminación y habilitación de la infraestructura conforme a la Norma Sanitaria vigente. FONDEPES aprobó los expedientes técnicos para la reparación del emisor submarino (Resolución N.° 035-2025-FONDEPES/DIGENIPAA) y la rehabilitación del rompeolas (Resolución N.° 038-2025-FONDEPES/DIGENIPAA), pero ambos componentes permanecieron pendientes de ejecución en 2026 por falta de habilitación presupuestal. Se continúan las gestiones para el permiso de servidumbre de electrificación ante el MINEM. No se registraron protestas ni conflictividad social durante el periodo."
+      },
+      {
+        "id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+        "codigo_caso": "CS-2026-0013",
+        "nombre_caso": "Medidas de ordenamiento del recurso bonito y demandas de pescadores artesanales",
+        "fecha_inicio": "2026-02-25",
+        "descripcion_riesgo": "Riesgo de nuevas movilizaciones de la FIUPAP, que ya se manifestó los días 10 y 15.06.2026 al considerar que la R.M. N.° 169-2026-PRODUCE no atendió sus demandas de ampliación de captura y mayor participación.",
+        "resumen_ejecutivo": "Organizaciones de pescadores artesanales muestran disconformidad con las medidas de ordenamiento del recurso bonito y demandan ampliar las posibilidades de captura, actualizar la información científica de IMARPE y fortalecer la fiscalización de la pesca ilegal. La DGPA sostuvo sucesivas reuniones descentralizadas con OSPAS y la FIUPAP entre febrero y junio de 2026, que derivaron en la R.M. N.° 053-2026-PRODUCE, la R.M. N.° 070-2026-PRODUCE y, finalmente, la R.M. N.° 169-2026-PRODUCE (13.06.2026) sobre distribución del saldo remanente y control. La FIUPAP cuestionó esta última al considerar que no atendía sus demandas, y realizó movilizaciones el 10 y 15.06.2026."
+      },
+      {
+        "id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+        "codigo_caso": "CS-2026-0014",
+        "nombre_caso": "Continuidad de la pesquería de tiburón y emisión de DENP y permisos CITES",
+        "fecha_inicio": "2026-04-25",
+        "descripcion_riesgo": "Riesgo de nuevas protestas de gremios pesqueros y exportadores por la incorporación de cinco especies de tiburón al Apéndice I de la CMS y por las demoras, en algunos casos superiores a un año, en la emisión de DENP y permisos CITES.",
+        "resumen_ejecutivo": "Gremios pesqueros y exportadores demandan medidas para garantizar la continuidad de la pesquería de tiburón y la emisión oportuna de los DENP y permisos CITES. Tras la COP15 de la CMS (marzo 2026), que incorporó cinco especies de tiburón al Apéndice I con vigencia desde el 27.06.2026, se registraron una protesta en Máncora (25.04.2026) y una asamblea macrorregional en Santa Rosa (04.05.2026). PRODUCE oficializó su posición mediante comunicado del 27.06.2026, informando que el Perú formuló una reserva sobre las cinco especies, manteniendo el ordenamiento nacional vigente. En paralelo, se estableció un cronograma de emisión de DENP para las especies afectadas, socializado el 03.06.2026 en Ilo con la Federación Macro Sur."
+      }
+    ],
+    "item_4_act720_vs_act827": [
+      {
+        "actor_uid": "0549e64e-7329-4e0f-9bc5-fc0daba0748c",
+        "codigo_legado": "ACT-720",
+        "nombre_actual": "Marcos Salazar Vega",
+        "activo": true,
+        "region_id": 11,
+        "n_casos": 0,
+        "n_alertas": 0
+      },
+      {
+        "actor_uid": "a9d25434-154a-4073-9f3d-52e3cb144a2a",
+        "codigo_legado": "ACT-827",
+        "nombre_actual": "José Fiestas Loconi",
+        "activo": true,
+        "region_id": 20,
+        "n_casos": 0,
+        "n_alertas": 0
+      }
+    ],
+    "item_5_event_trigger": {
+      "existe_trigger": false,
+      "vistas_criticas": [
+        {
+          "schemaname": "analytics",
+          "viewname": "vw_anexo_14_seguimiento_compromisos"
+        },
+        {
+          "schemaname": "analytics",
+          "viewname": "vw_eravisa_survival"
+        },
+        {
+          "schemaname": "core",
+          "viewname": "vw_actor_territorio"
+        },
+        {
+          "schemaname": "core",
+          "viewname": "vw_alerta_estado"
+        }
+      ]
+    },
+    "item_6_actores_region_faltante": [
+      {
+        "categoria": "2_multiples_candidatas_llm",
+        "total_actores": 28,
+        "activos": 28
+      },
+      {
+        "categoria": "3_sin_candidatas_en_puentes",
+        "total_actores": 855,
+        "activos": 786
+      }
+    ],
+    "item_7_demandas_heredables_de_alerta": {
+      "total_propagables": 2,
+      "muestra": [
+        {
+          "demanda_id": "3e009abe-a1ef-4d57-a5ad-b0f480ed7ccd",
+          "codigo_legado": "historico_sectorista_iaes-AT-011-D01",
+          "alerta_id": "0b1d7666-e099-48a3-8de6-c243a8e7e909",
+          "codigo_alerta": "AT-2026-42",
+          "caso_destino_id": "1156293b-8158-42f8-b804-5c607cf6527e"
+        },
+        {
+          "demanda_id": "06543ffb-2ce0-4bc7-a6a3-98534efacc00",
+          "codigo_legado": "historico_sectorista_iaes-AT-011-D02",
+          "alerta_id": "0b1d7666-e099-48a3-8de6-c243a8e7e909",
+          "codigo_alerta": "AT-2026-42",
+          "caso_destino_id": "1156293b-8158-42f8-b804-5c607cf6527e"
+        }
+      ]
+    },
+    "item_8_cat_estados_caso": [
+      {
+        "id": 1,
+        "codigo": "Abierto",
+        "total_casos": 58,
+        "total_historial": 95
+      },
+      {
+        "id": 3,
+        "codigo": "Resuelto",
+        "total_casos": 0,
+        "total_historial": 0
+      },
+      {
+        "id": 4,
+        "codigo": "Archivado",
+        "total_casos": 34,
+        "total_historial": 34
+      }
+    ],
+    "item_9_alertas_bis": [
+      {
+        "id": "c9f4ee01-5c7c-4e20-80a3-cb235b93a482",
+        "codigo_alerta": "AT-2026-48-bis",
+        "caso_id": null,
+        "n_actores": 0
+      },
+      {
+        "id": "7014dccc-5587-4c80-861f-4cbfe6cf02b5",
+        "codigo_alerta": "AT-2026-49-bis",
+        "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+        "n_actores": 0
+      }
+    ],
+    "item_10_act003_y_casos_historicos": {
+      "existe_act_003": [],
+      "casos_cs_pa_sin_actores": [
+        {
+          "id": "b1264cef-59e7-4205-bd50-021374491f1e",
+          "codigo_caso": "CS-PA-INF-2017-26",
+          "nombre_caso": "Caso histórico CS-PA-INF-2017-26 (Arequipa)",
+          "region_principal_id": 4,
+          "subsector_id": 1,
+          "fecha_inicio": "2017-01-01"
+        },
+        {
+          "id": "41574ebd-39a0-425a-825e-4ef64cfdc0f7",
+          "codigo_caso": "CS-PA-INF-2020-03",
+          "nombre_caso": "Caso histórico CS-PA-INF-2020-03 (Callao)",
+          "region_principal_id": 7,
+          "subsector_id": 1,
+          "fecha_inicio": "2020-01-01"
+        },
+        {
+          "id": "a17f39b3-22af-4b7c-8500-6eaeb29f6d93",
+          "codigo_caso": "CS-PA-INF-2025-02",
+          "nombre_caso": "Caso histórico CS-PA-INF-2025-02 (Piura)",
+          "region_principal_id": 20,
+          "subsector_id": 1,
+          "fecha_inicio": "2025-03-17"
+        },
+        {
+          "id": "b95facdc-d0ba-4e40-bfe3-5aa5aaf1c076",
+          "codigo_caso": "CS-PA-INF-2025-05",
+          "nombre_caso": "Caso histórico CS-PA-INF-2025-05 (Lima)",
+          "region_principal_id": 15,
+          "subsector_id": 1,
+          "fecha_inicio": "2024-12-31"
+        },
+        {
+          "id": "f4200ef6-37d5-47d1-b4e0-071aae22fb51",
+          "codigo_caso": "CS-PA-REG-2019-13",
+          "nombre_caso": "Caso histórico CS-PA-REG-2019-13 (Lambayeque)",
+          "region_principal_id": 14,
+          "subsector_id": 1,
+          "fecha_inicio": "2019-01-01"
+        },
+        {
+          "id": "b8da751e-8dff-4113-a1a7-5e07450b7563",
+          "codigo_caso": "CS-PA-REG-2019-17",
+          "nombre_caso": "Caso histórico CS-PA-REG-2019-17 (Ancash)",
+          "region_principal_id": 2,
+          "subsector_id": 1,
+          "fecha_inicio": "2019-01-01"
+        },
+        {
+          "id": "4fdfb917-10eb-4883-b25d-e61a7c6efd9c",
+          "codigo_caso": "CS-PA-REG-2019-23",
+          "nombre_caso": "Caso histórico CS-PA-REG-2019-23 (Ica)",
+          "region_principal_id": 11,
+          "subsector_id": 1,
+          "fecha_inicio": "2019-01-01"
+        },
+        {
+          "id": "c04b7e9d-92e0-447d-8ac4-6f91843fa7e4",
+          "codigo_caso": "CS-PA-REG-2019-24",
+          "nombre_caso": "Caso histórico CS-PA-REG-2019-24 (Nacional)",
+          "region_principal_id": null,
+          "subsector_id": 1,
+          "fecha_inicio": "2019-01-01"
+        },
+        {
+          "id": "154a903b-b387-4be8-98cd-cdf16c7f562c",
+          "codigo_caso": "CS-PA-REG-2019-25",
+          "nombre_caso": "Caso histórico CS-PA-REG-2019-25 (Nacional)",
+          "region_principal_id": null,
+          "subsector_id": 1,
+          "fecha_inicio": "2019-01-01"
+        },
+        {
+          "id": "aa033fae-d888-45c5-843b-e26979de9eaa",
+          "codigo_caso": "CS-PA-REG-2020-06",
+          "nombre_caso": "Caso histórico CS-PA-REG-2020-06 (Arequipa)",
+          "region_principal_id": 4,
+          "subsector_id": 1,
+          "fecha_inicio": "2020-01-01"
+        },
+        {
+          "id": "8ea5453b-c487-45cf-99af-6a815c9ba15f",
+          "codigo_caso": "CS-PA-REG-2020-31",
+          "nombre_caso": "Caso histórico CS-PA-REG-2020-31 (Callao)",
+          "region_principal_id": 7,
+          "subsector_id": 1,
+          "fecha_inicio": "2020-01-01"
+        },
+        {
+          "id": "ce473211-b0ab-470f-8d05-2d3f5c06c92c",
+          "codigo_caso": "CS-PA-REG-2021-11",
+          "nombre_caso": "Caso histórico CS-PA-REG-2021-11 (Piura)",
+          "region_principal_id": 20,
+          "subsector_id": 1,
+          "fecha_inicio": "2021-01-01"
+        },
+        {
+          "id": "aa602251-d8af-43a9-be27-41a1975d0f5f",
+          "codigo_caso": "CS-PA-REG-2022-15",
+          "nombre_caso": "Caso histórico CS-PA-REG-2022-15 (Nacional)",
+          "region_principal_id": null,
+          "subsector_id": 1,
+          "fecha_inicio": "2022-01-01"
+        },
+        {
+          "id": "5dadaf3b-3c45-4d3f-94ad-deacfa58b6f7",
+          "codigo_caso": "CS-PA-REG-2024-16",
+          "nombre_caso": "Caso histórico CS-PA-REG-2024-16 (Nacional)",
+          "region_principal_id": null,
+          "subsector_id": 1,
+          "fecha_inicio": "2024-01-01"
+        },
+        {
+          "id": "b685ab37-9170-421c-9f89-5d62294723cf",
+          "codigo_caso": "CS-PA-REG-2025-04",
+          "nombre_caso": "Caso histórico CS-PA-REG-2025-04 (Callao)",
+          "region_principal_id": 7,
+          "subsector_id": 1,
+          "fecha_inicio": "2024-12-31"
+        },
+        {
+          "id": "78c3daee-cf03-47c5-8c01-81d99e6097bc",
+          "codigo_caso": "CS-PA-REG-2025-10",
+          "nombre_caso": "Caso histórico CS-PA-REG-2025-10 (Tumbes)",
+          "region_principal_id": 24,
+          "subsector_id": 1,
+          "fecha_inicio": "2020-01-01"
+        },
+        {
+          "id": "75e2e17e-3eec-40ed-aa4b-4bfa076076f2",
+          "codigo_caso": "CS-PA-REG-2026-09",
+          "nombre_caso": "Caso histórico CS-PA-REG-2026-09 (Callao)",
+          "region_principal_id": 7,
+          "subsector_id": 1,
+          "fecha_inicio": "2025-12-31"
+        }
+      ]
+    },
+    "item_11_adjuntos_check": {
+      "definicion_constraint": [
+        {
+          "conname": "chk_adjunto_entidad_tipo",
+          "definicion": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY (ARRAY['alerta'::text, 'caso'::text, 'compromiso'::text, 'demanda'::text, 'documento'::text, 'hito'::text, 'reunion'::text]))))"
+        }
+      ],
+      "entidad_tipos_en_datos": []
+    },
+    "item_12_integridad_referencial": {
+      "filas_en_core_anulaciones": 0,
+      "resumen_11_tablas_anulacion": [
+        {
+          "tabla": "core.casos",
+          "fk_activa": null,
+          "con_anulacion_id": 1,
+          "huerfanos_sin_padre": 1
+        },
+        {
+          "tabla": "core.alertas_tempranas",
+          "fk_activa": null,
+          "con_anulacion_id": 2,
+          "huerfanos_sin_padre": 2
+        },
+        {
+          "tabla": "core.demandas",
+          "fk_activa": null,
+          "con_anulacion_id": 2,
+          "huerfanos_sin_padre": 2
+        },
+        {
+          "tabla": "core.compromisos",
+          "fk_activa": null,
+          "con_anulacion_id": 3,
+          "huerfanos_sin_padre": 3
+        },
+        {
+          "tabla": "core.hitos_compromiso",
+          "fk_activa": null,
+          "con_anulacion_id": 4,
+          "huerfanos_sin_padre": 4
+        },
+        {
+          "tabla": "core.documentos",
+          "fk_activa": null,
+          "con_anulacion_id": 12,
+          "huerfanos_sin_padre": 12
+        },
+        {
+          "tabla": "core.caso_cronologia",
+          "fk_activa": null,
+          "con_anulacion_id": 1,
+          "huerfanos_sin_padre": 1
+        },
+        {
+          "tabla": "core.normativas",
+          "fk_activa": null,
+          "con_anulacion_id": 0,
+          "huerfanos_sin_padre": 0
+        },
+        {
+          "tabla": "core.otros_documentos",
+          "fk_activa": null,
+          "con_anulacion_id": 0,
+          "huerfanos_sin_padre": 0
+        },
+        {
+          "tabla": "core.medios",
+          "fk_activa": null,
+          "con_anulacion_id": 0,
+          "huerfanos_sin_padre": 0
+        },
+        {
+          "tabla": "core.caso_nudo_critico",
+          "fk_activa": null,
+          "con_anulacion_id": 0,
+          "huerfanos_sin_padre": 0
+        }
+      ],
+      "registros_huerfanos_detalle": [
+        {
+          "tabla": "core.casos",
+          "registro_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+          "codigo": "CS-2025-0011",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.alertas_tempranas",
+          "registro_id": "7e18f7a4-590e-4a81-bdee-8bb31c4381d2",
+          "codigo": "AT-2026-09",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.alertas_tempranas",
+          "registro_id": "0b1d7666-e099-48a3-8de6-c243a8e7e909",
+          "codigo": "AT-2026-42",
+          "anulacion_id_huerfano": "f378f42e-4e18-4ae5-9f71-8f495a69b8fb"
+        },
+        {
+          "tabla": "core.demandas",
+          "registro_id": "ef75b925-8894-4092-afcd-348ab8283f4e",
+          "codigo": null,
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.demandas",
+          "registro_id": "048a80fd-9713-4242-bd92-0159e43ac210",
+          "codigo": null,
+          "anulacion_id_huerfano": "b9403aba-9741-4030-a166-10f4065d2925"
+        },
+        {
+          "tabla": "core.compromisos",
+          "registro_id": "59eac296-31db-4620-8b65-8d009a09fece",
+          "codigo": "CS-2025-0011_COMP001",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.compromisos",
+          "registro_id": "85184126-456b-4363-b117-6dc609f3d80a",
+          "codigo": "CS-2025-0011_COMP002",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.compromisos",
+          "registro_id": "b59f8c7b-fe20-4d70-b69a-9da8be5d9ef8",
+          "codigo": "CS-2025-0011_COMP003",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.hitos_compromiso",
+          "registro_id": "477d7a87-583c-4388-b2d8-824985dbbcc6",
+          "codigo": "CS-2025-0011_C001_H001",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.hitos_compromiso",
+          "registro_id": "1494144a-c7ef-4b98-b271-46430a567d6a",
+          "codigo": "CS-2025-0011_C002_H001",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.hitos_compromiso",
+          "registro_id": "540ddebc-33f7-4e6c-ac31-b8daedfc00f7",
+          "codigo": "CS-2025-0011_C002_H002",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.hitos_compromiso",
+          "registro_id": "e425227b-7933-43a3-ad45-6fd3b12fda65",
+          "codigo": "CS-2025-0011_C003_H001",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "00831ccf-6ff2-49c7-be29-25d0535cae58",
+          "codigo": "00831ccf-6ff2-49c7-be29-25d0535cae58",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "045d8a8e-46f4-49a5-9b18-ceb92d0a4f7c",
+          "codigo": "045d8a8e-46f4-49a5-9b18-ceb92d0a4f7c",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "1321e89b-d7fe-4c30-9431-e3e3548cfd4e",
+          "codigo": "1321e89b-d7fe-4c30-9431-e3e3548cfd4e",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "17a8faa2-e9ca-400c-810f-441375fccdad",
+          "codigo": "17a8faa2-e9ca-400c-810f-441375fccdad",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "1971ccbc-1f82-4b90-896d-37c64e03cf6f",
+          "codigo": "1971ccbc-1f82-4b90-896d-37c64e03cf6f",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "4de2b713-d617-43f2-86d3-fe54eb16659a",
+          "codigo": "4de2b713-d617-43f2-86d3-fe54eb16659a",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "735ad349-77bf-4f8e-903c-bd6b7af4ba37",
+          "codigo": "735ad349-77bf-4f8e-903c-bd6b7af4ba37",
+          "anulacion_id_huerfano": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "9b38b354-28bf-4266-a625-7f8f6deeeed0",
+          "codigo": "9b38b354-28bf-4266-a625-7f8f6deeeed0",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "a4e225d1-23d8-46d5-9196-2661cea2169b",
+          "codigo": "a4e225d1-23d8-46d5-9196-2661cea2169b",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "aa3096be-cfaf-45a3-b837-621ffee93d1e",
+          "codigo": "aa3096be-cfaf-45a3-b837-621ffee93d1e",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "d5921ed7-6ba4-4328-ac55-a452721bdf5e",
+          "codigo": "d5921ed7-6ba4-4328-ac55-a452721bdf5e",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.documentos",
+          "registro_id": "daedf69f-0f83-4d0a-a62d-145c53e8a5b5",
+          "codigo": "daedf69f-0f83-4d0a-a62d-145c53e8a5b5",
+          "anulacion_id_huerfano": "35f6ccf9-649d-4275-915c-8051293c5b37"
+        },
+        {
+          "tabla": "core.caso_cronologia",
+          "registro_id": "2db175ea-ce14-4617-bdc7-aa8ca0362216",
+          "codigo": "2db175ea-ce14-4617-bdc7-aa8ca0362216",
+          "anulacion_id_huerfano": "af8b80c7-9734-4b1a-9cdf-f33c8ee79089"
+        }
+      ],
+      "total_fks_en_core": 315
+    }
+  },
+  "fase_3_y_entidades": {
+    "item_13_alertas_json_incompletas": {
+      "resumen": {
+        "total_alertas": 91,
+        "sin_situacion_actual": 3,
+        "sin_riesgos_json": 3,
+        "sin_acciones_json": 5
+      },
+      "detalle_incompletas": [
+        {
+          "id": "f6d34a16-afde-459f-bc60-7b942d6471cc",
+          "codigo_alerta": "AT-2026-25",
+          "titulo": "Intentos de invasión de la Asociación AAMEC en terrenos del Parque Industrial de Ancón (PIA)",
+          "falta_situacion": false,
+          "falta_riesgos": false,
+          "falta_acciones": true
+        },
+        {
+          "id": "8d8a042c-6e50-44ef-84ea-d0288af49958",
+          "codigo_alerta": "AT-2026-38",
+          "titulo": "Movilización de pobladores del AA. HH. 15 de Enero a PRODUCE por proceso de audiencia de EIA (Proyecto Aceros Americanos)",
+          "falta_situacion": false,
+          "falta_riesgos": false,
+          "falta_acciones": true
+        },
+        {
+          "id": "c888de67-d18e-4300-9baf-2db75d0e8a8d",
+          "codigo_alerta": "AT-2026-91",
+          "titulo": "Sindicatos de la pesca industrial anuncian paro para el 05SET2026 en Chimbote (Áncash)",
+          "falta_situacion": true,
+          "falta_riesgos": true,
+          "falta_acciones": true
+        },
+        {
+          "id": "f6568f0f-e333-4409-ac88-5d56cd2b4bb6",
+          "codigo_alerta": "AT-2026-92",
+          "titulo": "AAMEC solicita reunión con funcionario responsable del PIA, de no darse, amenaza con protesta en el frontis de la sede central de PRODUCE en próximos días",
+          "falta_situacion": true,
+          "falta_riesgos": true,
+          "falta_acciones": true
+        },
+        {
+          "id": "e48a502d-67f8-488e-8169-634870849269",
+          "codigo_alerta": "AT-2026-93",
+          "titulo": "SUPNEP solicita información sobre el Plan de Emergencia y advierte eventuales medidas de fuerza (Lima – alcance nacional)",
+          "falta_situacion": true,
+          "falta_riesgos": true,
+          "falta_acciones": true
+        }
+      ]
+    },
+    "item_14_territorio_alertas": {
+      "resumen": {
+        "total_alertas": 91,
+        "sin_region_id": 2,
+        "sin_provincia_id": 41,
+        "sin_distrito_id": 44,
+        "alguna_incompleta": 44
+      },
+      "alertas_sin_region": []
+    },
+    "item_15_entity_resolution": {
+      "grupos_1_activo_n_inactivos_total": 50,
+      "grupos_1_activo_n_inactivos_muestra": [
+        {
+          "nombre_normalizado": "absalon asencio acuna",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "d7791fc5-03bc-4230-a101-9b516fecd3ad",
+              "codigo_legado": "ACT-653",
+              "nombre_actual": "Absalon Asencio Acuña",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": 15,
+              "organizacion_ancla_uid": "785e4b70-0764-45fd-b7c1-d46fb93bef29",
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "ba41e265-09b2-4c1a-92d6-68ee23524682",
+              "codigo_legado": "ACT-654",
+              "nombre_actual": "Absalon Asencio Acuña",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": 15,
+              "organizacion_ancla_uid": "785e4b70-0764-45fd-b7c1-d46fb93bef29",
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "aldo panta paiva",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "00f1dea4-8d6d-4154-9c2a-965c32b2d44a",
+              "codigo_legado": "ACT-672",
+              "nombre_actual": "Aldo Panta Paiva",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "e152c6be-57f6-4eea-9825-d4ae39a2026d",
+              "codigo_legado": "ACT-731",
+              "nombre_actual": "Aldo Panta Paiva",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "angella ivonne guzman alejos",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "bd474664-3960-48e0-b620-379f468052a6",
+              "codigo_legado": "ACT-EST-064",
+              "nombre_actual": "Angella Ivonne Guzmán Alejos",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "bed41dd8-01b8-4d9e-866f-ae674f51cb21",
+              "codigo_legado": "ACT-EST-086",
+              "nombre_actual": "Angella Ivonne Guzmán Alejos",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "carlos moulet cedillo",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "73481c25-0e6c-4c9f-a14e-e69090240902",
+              "codigo_legado": "ACT-EST-068",
+              "nombre_actual": "Carlos Moulet Cedillo",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "373275b0-0ddf-4a3d-aeb3-9e93b1dd78f8",
+              "codigo_legado": "ACT-EST-090",
+              "nombre_actual": "Carlos Moulet Cedillo",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "cesar jose bernabe perez",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "4cb8e943-0bf1-472c-b034-acd5b8c9c1d1",
+              "codigo_legado": "ACT-EST-076",
+              "nombre_actual": "César José Bernabé Pérez",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "f52b1ee3-20e3-4267-9ead-17a5cd1659b1",
+              "codigo_legado": "ACT-EST-103",
+              "nombre_actual": "César José Bernabé Pérez",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "christian antonio flores magino",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "223c5262-3be3-4353-bf7d-362c00e53eb7",
+              "codigo_legado": "ACT-EST-080",
+              "nombre_actual": "Christian Antonio Flores Magino",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "3e7587f8-e504-4386-b622-5ff33f65f6ba",
+              "codigo_legado": "ACT-EST-107",
+              "nombre_actual": "Christian Antonio Flores Magino",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "cooperativa pesquera de armadores de altura parachique",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+              "codigo_legado": "ORG-159",
+              "nombre_actual": "Cooperativa Pesquera de Armadores de Altura Parachique",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": 4,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "c26faa1c-a556-4fa2-ad3d-4b177ba99bf3",
+              "codigo_legado": "ORG-171",
+              "nombre_actual": "Cooperativa Pesquera de Armadores de Altura Parachique",
+              "naturaleza": "organizacion",
+              "activo": false,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "daniel hermoza negreiros",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "81a11130-2130-49f1-86a6-3cbcb71c4dfe",
+              "codigo_legado": "ACT-648",
+              "nombre_actual": "Daniel Hermoza Negreiros",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": 15,
+              "organizacion_ancla_uid": "55b36124-0790-4a29-92c2-1d3fe9334588",
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "e179b4c6-5502-40a6-9318-af646ea2a4f1",
+              "codigo_legado": "ACT-649",
+              "nombre_actual": "Daniel Hermoza Negreiros",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": 15,
+              "organizacion_ancla_uid": "55b36124-0790-4a29-92c2-1d3fe9334588",
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 1,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "edgar quispe remon",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "3c3443c4-8d24-4f10-8653-209bb194466b",
+              "codigo_legado": "ACT-EST-081",
+              "nombre_actual": "Edgar Quispe Remon",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "69474895-712a-4406-a3ec-e74dd51ee96b",
+              "codigo_legado": "ACT-EST-108",
+              "nombre_actual": "Edgar Quispe Remon",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "edith bautista leon",
+          "total": 2,
+          "activos": 1,
+          "inactivos": 1,
+          "registros": [
+            {
+              "actor_uid": "f118d323-c90d-4dd7-9478-667dd8d6c55f",
+              "codigo_legado": "ACT-EST-067",
+              "nombre_actual": "Edith Bautista Leon",
+              "naturaleza": "persona",
+              "activo": false,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 1
+            },
+            {
+              "actor_uid": "9331fd65-743a-46b3-9544-c47a3b3007bb",
+              "codigo_legado": "ACT-EST-089",
+              "nombre_actual": "Edith Bautista Leon",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac",
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        }
+      ],
+      "grupos_ambiguos_total": 4,
+      "grupos_ambiguos_detalle_completo": [
+        {
+          "nombre_normalizado": "ampa paita",
+          "total": 2,
+          "activos": 2,
+          "inactivos": 0,
+          "registros": [
+            {
+              "actor_uid": "0bd88f88-e6f3-45c4-9652-7868683a226b",
+              "codigo_legado": "ORG-043",
+              "nombre_actual": "AMPA PAITA",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": 1,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "cfd17aa4-8532-4109-9474-5964c1998982",
+              "codigo_legado": "ORG-044",
+              "nombre_actual": "AMPA Paita",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": 20,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": 1,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "luis diaz",
+          "total": 2,
+          "activos": 2,
+          "inactivos": 0,
+          "registros": [
+            {
+              "actor_uid": "e107d3ba-7534-41ef-bd03-5fa6611e0bdf",
+              "codigo_legado": "ACT-010",
+              "nombre_actual": "Luis Díaz",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": 11,
+              "organizacion_ancla_uid": "6ad3c773-4d63-4b7c-9941-a89ff5ac67d4",
+              "tipo_organizacion_id": null,
+              "n_casos": 4,
+              "n_alertas": 1,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "3a5d5da1-75d7-4ad5-bc02-1296e9075bf7",
+              "codigo_legado": "ACT-715",
+              "nombre_actual": "Luis Díaz",
+              "naturaleza": "persona",
+              "activo": true,
+              "region_id": 15,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "ospas de la zona",
+          "total": 2,
+          "activos": 2,
+          "inactivos": 0,
+          "registros": [
+            {
+              "actor_uid": "b5938cd8-5820-415c-85a3-b846f45b298c",
+              "codigo_legado": null,
+              "nombre_actual": "OSPAS de la zona",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+              "codigo_legado": null,
+              "nombre_actual": "OSPAS de la zona",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 2,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        },
+        {
+          "nombre_normalizado": "ospas del litoral nacional",
+          "total": 2,
+          "activos": 2,
+          "inactivos": 0,
+          "registros": [
+            {
+              "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+              "codigo_legado": null,
+              "nombre_actual": "OSPAS del litoral nacional",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            },
+            {
+              "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+              "codigo_legado": null,
+              "nombre_actual": "OSPAS del litoral nacional",
+              "naturaleza": "organizacion",
+              "activo": true,
+              "region_id": null,
+              "organizacion_ancla_uid": null,
+              "tipo_organizacion_id": null,
+              "n_casos": 0,
+              "n_alertas": 0,
+              "n_capacitaciones": 0
+            }
+          ]
+        }
+      ],
+      "item_15b_orgs_activas_sin_ancla_total": 183,
+      "item_15b_orgs_sin_ancla_y_sin_vinculos_total": 96,
+      "item_15b_orgs_sin_ancla_detalle": [
+        {
+          "actor_uid": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+          "codigo_legado": "ACT-013",
+          "nombre_actual": "OSPAs de Tumbes",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 24,
+          "organizacion_ancla_uid": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3022b264-782d-470c-8947-41aba0dee412",
+          "codigo_legado": "ACT-016",
+          "nombre_actual": "SPAEMIM",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 2,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "34c2a1b3-0832-4bac-b4e0-a7e18d8d038d",
+          "codigo_legado": "ORG-002",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES DE CALETA CONSTANTE - SECHURA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3bbaeffd-f7c9-44ec-82ca-989116e5c98c",
+          "codigo_legado": "ORG-003",
+          "nombre_actual": "ASOCIACION MUTUALISTA DE PESCADORES ARTESANALES DE PUERTO NUEVO PAITA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "dcb71640-094d-48f7-a04c-0e6355bab4aa",
+          "codigo_legado": "ORG-004",
+          "nombre_actual": "ASOCIACION GREMIO DE PESCADORES ARTESANALES DE CALETA ACAPULCO",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 24,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "00002e1b-a1cf-4822-9473-2d405fe41bad",
+          "codigo_legado": "ORG-005",
+          "nombre_actual": "ASOCIACION DE ESPECIALISTAS EN PESCA ARTESANAL Y MARICULTURA JOSE OLAYA BALANDRA LA BOCANA PARACHIQUE",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "aebc8dd9-cf60-4504-a361-c4166ac0891d",
+          "codigo_legado": "ORG-006",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES DE LA CALETA DE YACILA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "44b6e0e1-ac62-4c97-a38b-c05b53ada190",
+          "codigo_legado": "ORG-012",
+          "nombre_actual": "ASOCIACION DE PESCADORES ARTESANALES ACUICULTORES DE LA CALETA DE CONSTANTE JEHOVA ES MI GUIA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "ec125e29-cc90-41c4-8ca7-2ecba0583b45",
+          "codigo_legado": "ORG-013",
+          "nombre_actual": "ASOCIACION DE PESCADORES ACUICULTORES Y MARICULTORES ARTESANALES DE PAITA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "68e4d895-efb6-4323-996b-ce1b0538451e",
+          "codigo_legado": "ORG-014",
+          "nombre_actual": "ASOCIACION DE PESCADORES DE CALAMAR GIGANTE DE LA PROVINCIA DE PAITA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0c8a866a-36b0-460f-b7de-83f45fc255ce",
+          "codigo_legado": "ORG-015",
+          "nombre_actual": "ASOCIACION DE PROPIETARIOS Y PESCADORES ARTESANALES BASE VICE-SECHURA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "febefdb7-8aad-42bd-9e24-0ff1948d998d",
+          "codigo_legado": "ORG-016",
+          "nombre_actual": "ASOCIACION DE PESCADORES, EXTRACTORES Y ACUACULTORES ARTESANALES SAN PEDRO Y SAN PABLO DE VICE",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b1e3ed2d-3664-4758-88f3-fdeba543c3fd",
+          "codigo_legado": "ORG-017",
+          "nombre_actual": "GREMIO DE PESCADORES ARTESANALES DEL CENTRO POBLADO DE LA TORTUGA REGION PIURA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "88c2da22-ad18-44a2-b627-0e2a9c24e90d",
+          "codigo_legado": "ORG-018",
+          "nombre_actual": "GREMIO DE PESCADORES ARTESANALES DE LA CALETA DE CABO BLANCO",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3e9bbde0-0ecd-4e54-b06e-06a8d7a44895",
+          "codigo_legado": "ORG-022",
+          "nombre_actual": "ASOCIACION DEL GREMIO DE PESCADORES ARTESANALES DEL DISTRITO DE MANCORA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "88f9c3d7-39f8-4585-ab65-24214b768962",
+          "codigo_legado": "ORG-033",
+          "nombre_actual": "AASPAC",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "cfd17aa4-8532-4109-9474-5964c1998982",
+          "codigo_legado": "ORG-044",
+          "nombre_actual": "AMPA Paita",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "75fc8925-788e-4323-8713-e9775a01dcae",
+          "codigo_legado": "ORG-045",
+          "nombre_actual": "AMPA Pto Nuevo",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3f9c3ec9-2fa5-48ae-9e9e-48ccbfd51cbf",
+          "codigo_legado": "ORG-061",
+          "nombre_actual": "ASPADSMA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "ef6626a7-1b50-4bbe-ae12-dc1199f70aa9",
+          "codigo_legado": "ORG-073",
+          "nombre_actual": "Asociación Gremio de Pescadores Artesanales y Productivos San Cristo - Bernal",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 5,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "GREMIO (no formalizado)",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4fb00cef-012f-4c2a-8c5d-4402fcb0365e",
+          "codigo_legado": "ORG-085",
+          "nombre_actual": "Asoc. de Armadores y Pescadores de Boliche Artesanales",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "73e7cda2-23a2-40b6-8f46-f0ca609c740b",
+          "codigo_legado": "ORG-096",
+          "nombre_actual": "Asociación Anchovy Tortuga",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "77ef4d20-8c91-43e5-bee9-8693c678dc16",
+          "codigo_legado": "ORG-120",
+          "nombre_actual": "Asociación Sociedad Marítima Unión de Pescadores",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d995a105-d967-4834-8bd7-c479ae619a15",
+          "codigo_legado": "ORG-121",
+          "nombre_actual": "Asociación Unificada de Pescadores Artesanales de la Provincia de Sechura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+          "codigo_legado": "ORG-125",
+          "nombre_actual": "Asociación de Armadores Artesanales y Pescadores Morro Sama",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "de268e63-00ae-4a3f-9f7a-0472259f4533",
+          "codigo_legado": "ORG-133",
+          "nombre_actual": "Asociación de Armadores y Pescadores Artesanales Poteros Unidos San José",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e81a6511-b226-4ab3-962c-a903508f11d6",
+          "codigo_legado": "ORG-134",
+          "nombre_actual": "Asociación de Armadores y Pescadores de Yacila",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0f0e1d7b-0f20-47b0-90e5-044972e78586",
+          "codigo_legado": "ORG-146",
+          "nombre_actual": "Asociación de Pescadores Artesanales Dedicados a la Extracción de Pota, Perico y Otros Parachique – La Bocana",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b9a014b2-dd06-43be-9cfe-251995c8c494",
+          "codigo_legado": "ORG-153",
+          "nombre_actual": "Asociación de Pescadores y Armadores Artesanales Miguel Grau - Puerto Nuevo - Paita",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1f4c801c-cbaa-4b4f-a6bd-326a4bc8f704",
+          "codigo_legado": "ORG-168",
+          "nombre_actual": "Cooperativa Pesquera Jehová es mi Pastor Nada me Faltará La Tortuga Paita",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1159a3be-5d33-4816-a0fb-c5e1e44e0239",
+          "codigo_legado": "ORG-187",
+          "nombre_actual": "Gredepejorpa",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "80bdf4ee-568a-478e-a51a-5370e0155eda",
+          "codigo_legado": "ORG-204",
+          "nombre_actual": "SINDICATO DE PESCADORES DEL PUERTO DE CHIMBOTE JOSE OLAYA BALANDRA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f331d9c0-4419-4415-ad9f-ecdd6dc7903b",
+          "codigo_legado": "ORG-219",
+          "nombre_actual": "Asociación Nacional de Empresas Pesqueras Artesanales del Perú",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1a1ece0c-4d19-45c5-91fb-02eae6becbd5",
+          "codigo_legado": "ORG-220",
+          "nombre_actual": "Gremio de pescadores artesanales San Lucas de Colan",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "594f6b57-699c-4603-b560-908ae0885989",
+          "codigo_legado": "ORG-221",
+          "nombre_actual": "Asociación de Armadores y Pescadores de San José",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": 1,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": "ASOCIACIÓN",
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+          "codigo_legado": null,
+          "nombre_actual": "Prefectura de Piura y Subprefectura de Sechura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "70eccd9f-4b26-4e37-948b-884c081ca759",
+          "codigo_legado": null,
+          "nombre_actual": "PCM - Secretaría de Gestión Social y Diálogo",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 8,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "33acbc7c-01c9-4695-990c-4f66ff90861e",
+          "codigo_legado": null,
+          "nombre_actual": "MININTER",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+          "codigo_legado": null,
+          "nombre_actual": "Comerciantes del Mercado Modelo de Chupaca",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "dc561f90-aae5-4c92-9b69-7ad131d75f2a",
+          "codigo_legado": null,
+          "nombre_actual": "Humberto Bustamante Huapaya Asesor Técnico",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+          "codigo_legado": null,
+          "nombre_actual": "Sector Pesquero Artesanal del Norte (Caleta Grau, Colán, Bocapán, Zorritos, Puerto Pizarro, Paita y JOTA)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7d52d5eb-77e8-4d30-a13d-bf7502673ad7",
+          "codigo_legado": null,
+          "nombre_actual": "otros dirigentes",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 1,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "5c6aad8b-edf6-4b9f-9793-8292ebef0b38",
+          "codigo_legado": null,
+          "nombre_actual": "Ministerio de Defensa (MINDEF)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 1,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "134603ba-76c1-4baf-94ae-f32e264dfa4a",
+          "codigo_legado": null,
+          "nombre_actual": "SERNANP",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0f0febe7-1129-41bc-b7dd-7dc7d8b02a81",
+          "codigo_legado": null,
+          "nombre_actual": "DGPARP",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "46b1579b-5459-4bd5-84c3-5d68b232b652",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a5a2a708-7c96-4131-8ba8-a315c4d8540e",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO PIURA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 7,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "fbce0e4e-bacf-4097-a160-fb207fac1a7a",
+          "codigo_legado": null,
+          "nombre_actual": "Dirección General de Supervisión, Fiscalización y Sanción (DGSFS-PA)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "56ba3fab-e018-4225-bf58-de461421a8b6",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 16,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d7d73d34-a3f0-4d62-8ab2-718170f0898a",
+          "codigo_legado": null,
+          "nombre_actual": "GORE ICA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "70ba9960-ef49-4a64-bac3-5c32111c7b56",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Lima",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 5,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "158c7f62-7869-4896-9866-2d2e1d5b59e1",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad Distrital de Los Órganos",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4888072d-52ab-4060-a2e3-668f74eca1d0",
+          "codigo_legado": null,
+          "nombre_actual": "DICAPI",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 7,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4c023522-96f9-4d82-a014-71223e1a571b",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Callao",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "2c5f2a64-1306-48a7-9ec5-9f0969f37681",
+          "codigo_legado": null,
+          "nombre_actual": "ANADARKO",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3592026d-12b1-4216-be2a-2e81ac88425f",
+          "codigo_legado": null,
+          "nombre_actual": "Asociaciones de productores de concha de abanico de Sechura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1ae80b55-b10d-4199-ad08-f38640db8548",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad de Sechura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c4476441-2f33-491f-bd57-70da4a4b9e75",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad distrital",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "68b895d7-3651-42f9-a5f6-8b08e57ad81d",
+          "codigo_legado": null,
+          "nombre_actual": "Westlawn Perú S.A.C.",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+          "codigo_legado": null,
+          "nombre_actual": "Armadores artesanales de Piura y Lambayeque no inscritos en DS 006-2016",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d9995dce-1d1f-4532-bba4-eec2259609e3",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DEL CALLAO (ARAEMM, ARUPACC, ARAAPESCA, ENTRE OTRAS)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "856a6f6a-68a1-41b1-afe0-4110512bacc8",
+          "codigo_legado": null,
+          "nombre_actual": "SENACE",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "886876f0-85f2-40e2-ac8f-e23434d46d93",
+          "codigo_legado": null,
+          "nombre_actual": "PRODUCE (DGSF-PA)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 24,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "136d93b7-66b5-4bc4-8b7c-6a93b29fb956",
+          "codigo_legado": null,
+          "nombre_actual": "Servicio Nacional de Certificación Ambiental para las Inversiones Sostenibles (SENACE)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c6009d34-797a-42e6-b8e0-94f2bccfaf43",
+          "codigo_legado": null,
+          "nombre_actual": "GORE La Libertad",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3c894781-7538-4483-bc3a-e77bb8026e20",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Lambayeque",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 3,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "62270dfb-38ab-4e73-9dab-48eab238ffa9",
+          "codigo_legado": null,
+          "nombre_actual": "MINAM",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "29f481d8-b152-4612-b9e0-1b76c688b413",
+          "codigo_legado": null,
+          "nombre_actual": "MINDEF",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "47bbcdda-5c9f-487e-bc62-2aeab299307f",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación Agrupación de Micro Empresarios Confraternidad (AAMEC)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "126fc6c5-30b5-4242-8168-2870a942fb3e",
+          "codigo_legado": null,
+          "nombre_actual": "MINEM",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0047335f-70bb-447f-9283-0331685c0b6a",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Áncash",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0181d529-15d0-4c42-ad5e-43a8d4f6cb8e",
+          "codigo_legado": null,
+          "nombre_actual": "Ministerio de Relaciones Exteriores",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d18cd123-d906-4f8d-b9b6-b245f18d78a7",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad de Lima",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0a4f642b-da0c-42d5-8935-c6338199b027",
+          "codigo_legado": null,
+          "nombre_actual": "Despacho Viceministerial de MYPE e Industria (DVMYPE-I)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4ba7c003-9148-4c43-a90c-0be5fa2723d5",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO - GORE Ancash",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3cf55687-edd7-43ee-ab83-74baf084ef42",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO de todas las regiones costeras",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c6b44b96-d9cc-4fdd-884f-cb8148385fa7",
+          "codigo_legado": null,
+          "nombre_actual": "FREDEMYPE",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "5eebb4ac-7bd8-4959-8983-fa36e21e44bf",
+          "codigo_legado": null,
+          "nombre_actual": "PNCMP",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0126b75d-c357-4e5c-9b67-ae36fde4949b",
+          "codigo_legado": null,
+          "nombre_actual": "COMPRAS A MYPERÚ",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "172b20e2-3a91-4ead-808c-5c10bcafd836",
+          "codigo_legado": null,
+          "nombre_actual": "PN Compras MYPErú",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "5fbdb447-d59c-41b4-a1bd-3d9767c79aab",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Arequipa",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 4,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "649ae83b-3e9b-4089-b2e6-fec1b1c8d1b2",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Loreto",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 16,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "979147fc-f8f3-4494-b07d-3b7ec77a756d",
+          "codigo_legado": null,
+          "nombre_actual": "MUNICIPALIDAD DISTRITAL DE MARCONA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de artes pasivas del litoral centro y sur",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "671b6c16-1161-4514-a485-0ad7910fed90",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad Distrital de Atico",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 4,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "61195572-5d66-4d66-b7b4-c97718c4c3a0",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad Distrital de Supe",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "96f573a8-565a-495b-a9ff-3c11f1420e80",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad de Atico",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 4,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1e0b2505-20c6-410b-9e19-968a0a87226d",
+          "codigo_legado": null,
+          "nombre_actual": "Organismo de Evaluación y Fiscalización Ambiental (OEFA)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 4,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7ac74ce1-b39c-4ff8-ae60-644700d0475c",
+          "codigo_legado": null,
+          "nombre_actual": "Federación de Comerciantes Autónomos del Mercado y Afines de Villa Belén (FECAMAVIB)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 16,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3d166ec9-7649-467f-a2cd-d4082108e09f",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Junín",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "5d922466-ac81-4887-af64-5c62b8dce993",
+          "codigo_legado": null,
+          "nombre_actual": "GORE Moquegua",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 18,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": true
+        },
+        {
+          "actor_uid": "bb584e11-d50b-4243-95e8-70effdf1b47c",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad Provincial de Loreto-Nauta",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 16,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "611e9694-e93f-4bb3-bdfa-3c12f55ad7f5",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad de Ventanilla",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c7b02451-92bb-41cd-9053-957b118c3676",
+          "codigo_legado": null,
+          "nombre_actual": "PRODUCE (DGAAMI)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+          "codigo_legado": null,
+          "nombre_actual": "Defensoría del Pueblo - Oficina Defensorial de Piura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d7783f90-df48-4509-b5ad-ad122ed5e394",
+          "codigo_legado": null,
+          "nombre_actual": "Dirigentes y representantes del Asentamiento Humano 15 de Enero (Chilca)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 1,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "96ae9eaa-188c-4a43-969b-413097a57c21",
+          "codigo_legado": null,
+          "nombre_actual": "Sindicato de Pescadores de Chimbote José Olaya Balandra",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 1,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "861fb11c-5445-44c0-962c-091360dda370",
+          "codigo_legado": null,
+          "nombre_actual": "Empresa ACERO AMERICANO S.A.C",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 1,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a9d4bfa7-ad89-4c2c-bbb4-c832db12fb04",
+          "codigo_legado": null,
+          "nombre_actual": "Municipalidad de San José",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7508c2ca-f8e7-4470-bd44-f31aac519815",
+          "codigo_legado": null,
+          "nombre_actual": "OSPA Asociación de Bolichitos de Marcona",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "ce3b925e-32eb-45c2-8a15-7486c976eafa",
+          "codigo_legado": null,
+          "nombre_actual": "ADARPESCA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "cf2cce2d-ccc1-4e7a-8de8-1560db625446",
+          "codigo_legado": null,
+          "nombre_actual": "Procuraduría PRODUCE",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "bc13689a-f651-43fa-bbd3-9f779ac2f492",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de Buzos Artesanales Isla Blanca",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "48d270d0-cf77-4225-a3e1-710482d6c679",
+          "codigo_legado": null,
+          "nombre_actual": "Asopep",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4f28c002-0040-4c1d-8ece-7bd5f335dbe3",
+          "codigo_legado": null,
+          "nombre_actual": "Dinámica",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "690da846-003a-48f0-9038-48cf32eeac5f",
+          "codigo_legado": null,
+          "nombre_actual": "FOSPIBAY",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "69356563-e5e3-4232-9e02-041374ccd869",
+          "codigo_legado": null,
+          "nombre_actual": "PCM-SGSD Áncash",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f0c5387c-cefb-4d61-bc57-f4131abd3274",
+          "codigo_legado": null,
+          "nombre_actual": "ASARMAT",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "443f3f0e-d33c-419b-91de-f9fc8026181c",
+          "codigo_legado": null,
+          "nombre_actual": "SEPA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 25,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "2c5a299a-f57d-4555-9b40-0a8c77dae872",
+          "codigo_legado": null,
+          "nombre_actual": "ASUPAPS",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b2a5674f-1595-401b-9246-189ab53f02ea",
+          "codigo_legado": null,
+          "nombre_actual": "minera Oro Negro",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7c48f068-0cd6-4bac-85bc-c95a633cf905",
+          "codigo_legado": null,
+          "nombre_actual": "un sindicato industrial de Chimbote. Posición moderada; prioriza la atención a los trabajadores afectados por el fenómeno de El Niño antes que promover un cambio ministerial",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "87704ae8-a75d-4819-9bf5-494f45b34bbb",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral sur",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 4,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f7ce342e-a8ed-410e-b46a-ac387d569905",
+          "codigo_legado": null,
+          "nombre_actual": "PCM (SSGD)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "ede8da54-e864-426c-ab19-8cd965db01cd",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Loreto",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 16,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e1d7d5d8-0391-4070-9e60-d936d72fce47",
+          "codigo_legado": null,
+          "nombre_actual": "SEMAPA Supe Puerto",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b121a60b-6423-4be0-8f2b-84c04127f48e",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Lima Provincias",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "02c5aa51-b4fc-438c-bdb7-4b891befa289",
+          "codigo_legado": null,
+          "nombre_actual": "Gobiernos Regionales demandantes de compras",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "27e22a68-ff54-49d8-8376-37a0fac6b1f7",
+          "codigo_legado": null,
+          "nombre_actual": "PROINVERSIÓN",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0e08dd92-ad23-40d8-98b1-563fb9c2624e",
+          "codigo_legado": null,
+          "nombre_actual": "MINEM (DGAAH)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e640e7d0-f4c3-49b2-b75c-d67a82906355",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Áncash",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f9ea6373-3ae4-4efc-ab88-6693284ff3de",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Lima Metropolitana",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "53dd0a89-9585-4826-8fa7-b6422037ad18",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Callao",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "250b9e60-16e7-4295-b31f-be66fb2df452",
+          "codigo_legado": null,
+          "nombre_actual": "ANEPAP",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "71a5ccf5-5dff-411f-abe5-80dde4f29cd2",
+          "codigo_legado": null,
+          "nombre_actual": "Piscicultor",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "52d87d10-ebf2-44e4-9e45-3c87aa818524",
+          "codigo_legado": null,
+          "nombre_actual": "Def PA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f430c6b0-7b96-4f2f-bc9a-48233c7daee9",
+          "codigo_legado": null,
+          "nombre_actual": "Asistencia Social",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 18,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "fa0603b7-f5a0-45e7-8ff0-c3785f61879d",
+          "codigo_legado": null,
+          "nombre_actual": "Propaganda y Prensa",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 23,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "00e8cd92-1410-49b7-bc56-2dc49f2197e6",
+          "codigo_legado": null,
+          "nombre_actual": "pesquero, exige sustento científico actualizado",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "acb25911-0bef-4c7e-8bd5-f7a95d791678",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincial de Talara",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+          "codigo_legado": null,
+          "nombre_actual": "Frente Regional de Defensa de Tacna",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "66295a18-4e9c-4bf0-a832-7192556503c0",
+          "codigo_legado": null,
+          "nombre_actual": "PCM-SGSD Junín",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+          "codigo_legado": null,
+          "nombre_actual": "Prefecto Regional de Junín",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación Regional de Armadores Artesanales Regionales del Callao",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+          "codigo_legado": null,
+          "nombre_actual": "Pescadores del DPA Huacho",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación Chimbote Pesca – Trabajo, Alimentación y Medio Ambiente \"Isla Blanca\" (cerco)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de Pescadores y Armadores Artesanales Pinteros y Cortineros (Chimbote)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "411da845-1a64-4056-9865-83133fb41c60",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación Única de Pescadores Artesanales de Coishco",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0b91e621-89a3-4715-91f1-7b03d30acd75",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de Pescadores Artesanales Maricultores (turismo)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c762de76-ffed-465a-8019-287b5222ae06",
+          "codigo_legado": null,
+          "nombre_actual": "pescadores artesanales de la caleta El Dorado",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a923f8cb-932c-490b-be76-f2cea31a11a3",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de Pesca de Altura / vocera de familias de pescadores",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3ef92304-aa97-4f69-b325-179919d4486c",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DE LOMAS",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+          "codigo_legado": null,
+          "nombre_actual": "gremio de pescadores de Pucusana; directiva a cargo de la administración del DPA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+          "codigo_legado": null,
+          "nombre_actual": "Sindicato de Pescadores y Conexos de Pucusana",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de Extractores de Mariscos de Pucusana",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a44efd18-6137-4612-92c3-e74329769a22",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincial de Sechura (veedor)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+          "codigo_legado": null,
+          "nombre_actual": "Gremio de Pescadores, Armadores y Buzos de Sechura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "bea1cd8f-4faa-4ab0-95bf-a8a282b680a1",
+          "codigo_legado": null,
+          "nombre_actual": "Armadores y Pescadores ASPARPUC",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "ad7c8224-b214-4f4d-bf34-ae0656e2950e",
+          "codigo_legado": null,
+          "nombre_actual": "Acuicultores afectados de Pariahuanca",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "23eae1dc-2b69-416f-9c2f-9635639ef700",
+          "codigo_legado": null,
+          "nombre_actual": "Civil Desarrolladora Lima National Industrial Park S.A.C",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "307a1542-c456-4eba-b71c-3232a735047c",
+          "codigo_legado": null,
+          "nombre_actual": "Cooperativa Pesquera JEHOVA Rey de Reyes La Islilla Paita",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "90dca1c5-bf07-4eb2-84a4-c56d2b8f5f2e",
+          "codigo_legado": null,
+          "nombre_actual": "las comunidades campesinas (excandidata a senadora por Alianza Venceremos)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "1e59632c-e7d2-4b10-b04d-17c21adc2134",
+          "codigo_legado": null,
+          "nombre_actual": "Pdte. del Comité de Recursos Hídricos del Río Yuracyacu",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 12,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f9f68269-52d6-4fd6-a20e-d199727b5738",
+          "codigo_legado": null,
+          "nombre_actual": "OSPA nueva",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 23,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "143ea28e-bb6d-4b53-b521-55b49dc7d667",
+          "codigo_legado": null,
+          "nombre_actual": "AGREPESAR, Máncora (Piura)",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de Paita y Piura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DE MARCONA",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 11,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DEL CALLAO",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "fa6aa461-d8d9-429d-9a46-ce2fae0600e9",
+          "codigo_legado": null,
+          "nombre_actual": "cooperativa de altura de parachoques",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "aa31c717-b275-4e13-a7e7-be261e2f0ee8",
+          "codigo_legado": null,
+          "nombre_actual": "Fredemype. Convocante del plantón nacional del 10 de agosto, por supuesta cancelación de contratos adjudicados y multas a MYPEs",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b5938cd8-5820-415c-85a3-b846f45b298c",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de la zona",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral nacional",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "80589038-94af-4e11-90b7-38620a393df9",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Ica",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 4,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e401aca9-523f-4dfa-bd22-da81f7037974",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Arequipa",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 6,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "06eff884-9ea7-44d2-8adf-75986523d6e3",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO La Libertad",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 3,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "763aae8f-28c6-4dce-96ae-793adfb1857e",
+          "codigo_legado": null,
+          "nombre_actual": "Petro Perú",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "7043b543-7f5c-4463-8348-d62f3317305e",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Tacna",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 3,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Lima",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 3,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "b69c87e4-908c-4e48-b64a-82a02e268f7f",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Lambayeque",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 4,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "43d7e1ee-b9e0-4280-a22b-b7b4e8a69208",
+          "codigo_legado": null,
+          "nombre_actual": "SSGD-PCM",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral nacional",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de la zona",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "d60def64-c281-47a5-a8d9-8a6e1875a79a",
+          "codigo_legado": null,
+          "nombre_actual": "DIREPRO Moquegua",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 3,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "e0109692-d0db-4127-892e-adb34db40e9f",
+          "codigo_legado": null,
+          "nombre_actual": "Congreso de la República",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 2,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "a8238bcd-dadd-4f9c-91bb-3cd4e5740438",
+          "codigo_legado": null,
+          "nombre_actual": "OSPA José Olaya Balandra",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 15,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "33a3bb74-1ced-4915-ad18-6d126666c797",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de San José",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 14,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea",
+          "codigo_legado": null,
+          "nombre_actual": "OSPA de los Organos",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 20,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+          "codigo_legado": null,
+          "nombre_actual": "Pobladores del distrito de Mi Perú",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 7,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 1,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincia de Casma",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "654ae314-5e3c-4c4e-9dba-6fa200d00ba4",
+          "codigo_legado": null,
+          "nombre_actual": "Vicepres. OSPA Bahía de Casma",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": 2,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+          "codigo_legado": null,
+          "nombre_actual": "PNP - DIVOPUS Piura",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "5a4c7ecd-10d8-4407-9ca6-a74cf4708698",
+          "codigo_legado": null,
+          "nombre_actual": "PNP",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        },
+        {
+          "actor_uid": "12ccf5ee-c03e-4f40-a039-305de1267a62",
+          "codigo_legado": null,
+          "nombre_actual": "Asociación de José Silverio Olaya Balandra Chorrillos",
+          "naturaleza": "organizacion",
+          "activo": true,
+          "region_id": null,
+          "organizacion_ancla_uid": null,
+          "tipo_organizacion_id": null,
+          "n_casos": 0,
+          "n_alertas": 0,
+          "n_capacitaciones": 0,
+          "tipo_organizacion_nombre": null,
+          "tiene_ancla_inactiva": false
+        }
+      ],
+      "posibles_personas_tipificadas_como_organizacion_total": 164,
+      "posibles_personas_tipificadas_como_organizacion": [
+        {
+          "actor_uid": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+          "codigo_legado": "ACT-013",
+          "nombre_actual": "OSPAs de Tumbes",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "3022b264-782d-470c-8947-41aba0dee412",
+          "codigo_legado": "ACT-016",
+          "nombre_actual": "SPAEMIM",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 2
+        },
+        {
+          "actor_uid": "939142d9-823a-4e98-9c35-885b2d0542b7",
+          "codigo_legado": "ORG-025",
+          "nombre_actual": "A.O.S. O.B. Chorrillos",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "6daa79b4-4ac9-4cf1-97aa-ad7a8d59d644",
+          "codigo_legado": "ORG-026",
+          "nombre_actual": "A.P.A.M.B.P.",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "eb3b72e5-559e-4cac-b41c-78fa37a7db02",
+          "codigo_legado": "ORG-027",
+          "nombre_actual": "A.S.D.",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "6ec75eaf-7466-450d-b44c-eb9012b8b017",
+          "codigo_legado": "ORG-028",
+          "nombre_actual": "AAARCUDIPA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "b4ff87d8-65ea-409a-af20-1e70f297cb94",
+          "codigo_legado": "ORG-029",
+          "nombre_actual": "AAHH Márquez",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "5a5cd27c-c374-4b54-905c-1f5c2e1240be",
+          "codigo_legado": "ORG-030",
+          "nombre_actual": "AAMEC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "063ac749-0a90-490c-b267-c4a568d44f44",
+          "codigo_legado": "ORG-031",
+          "nombre_actual": "AAPASR",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "bc7d6add-0df6-4f69-9c95-583d28766c44",
+          "codigo_legado": "ORG-032",
+          "nombre_actual": "AAPASUR",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "88f9c3d7-39f8-4585-ab65-24214b768962",
+          "codigo_legado": "ORG-033",
+          "nombre_actual": "AASPAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "2706ac8a-d04c-44ba-b9cc-7f267f728cb6",
+          "codigo_legado": "ORG-034",
+          "nombre_actual": "ABBAIA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d0f32c14-7d1c-40f1-b0df-8cc2695aadcc",
+          "codigo_legado": "ORG-035",
+          "nombre_actual": "ABPAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "e2a5e081-f22c-44f3-9899-073b84f0afd2",
+          "codigo_legado": "ORG-036",
+          "nombre_actual": "ABPASA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c7cb94ea-5cdd-466c-ade9-b9b8751be3c5",
+          "codigo_legado": "ORG-037",
+          "nombre_actual": "ABPUSA Pisco",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "980d6e92-0ae7-40cc-b4c9-e7b294c978f9",
+          "codigo_legado": "ORG-038",
+          "nombre_actual": "ABPUSP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+          "codigo_legado": "ORG-039",
+          "nombre_actual": "ACOPE Parachique",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c8808928-677a-4761-b261-2f054dc27b0a",
+          "codigo_legado": "ORG-040",
+          "nombre_actual": "ADPASA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "7c0fa901-5e59-47d4-8a31-f299a52a1a49",
+          "codigo_legado": "ORG-041",
+          "nombre_actual": "AGREMAR M",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "99e8199e-b47f-4ea6-910f-d62c30845bc5",
+          "codigo_legado": "ORG-042",
+          "nombre_actual": "AGREMAR Tumbes",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "42a519d9-f2de-4cd2-8ec5-6d4f1a46f411",
+          "codigo_legado": "ORG-046",
+          "nombre_actual": "AMPASA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d4d43c75-64f2-4578-bd2a-d91593ed757d",
+          "codigo_legado": "ORG-047",
+          "nombre_actual": "APAPAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "37e19abc-f8bc-4a8f-a68b-b21f5acdd080",
+          "codigo_legado": "ORG-049",
+          "nombre_actual": "APEPAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f896de14-5b11-4beb-b762-89c10b6ab83e",
+          "codigo_legado": "ORG-050",
+          "nombre_actual": "APEPAMARPA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ba966b1b-b4c4-45ca-9375-b8ab8999de37",
+          "codigo_legado": "ORG-052",
+          "nombre_actual": "APESCAA Directiva",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "97c245e6-1006-4505-b546-72b231d347e5",
+          "codigo_legado": "ORG-053",
+          "nombre_actual": "APESCAN",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "2a479130-73b8-4089-84de-33d5310f82c0",
+          "codigo_legado": "ORG-054",
+          "nombre_actual": "APROBENTO",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d9daa921-6916-4be0-85ae-493eabf09bed",
+          "codigo_legado": "ORG-055",
+          "nombre_actual": "ARAEN",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ea9ff081-9e1a-4329-aa1f-d5f62ef99429",
+          "codigo_legado": "ORG-056",
+          "nombre_actual": "ARAENN",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "1c51f29d-80c4-4342-8ba8-d4995f96f0d1",
+          "codigo_legado": "ORG-057",
+          "nombre_actual": "ASAPECH",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "98a3b5eb-bf52-4a04-8a6c-db1e57d26258",
+          "codigo_legado": "ORG-058",
+          "nombre_actual": "ASEI LIMA NORTE",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "5976b4dd-0e61-4aad-82c2-07e6c2c677b2",
+          "codigo_legado": "ORG-059",
+          "nombre_actual": "ASPABSA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "254d398a-6ed5-49ca-90fd-7894eedeadd6",
+          "codigo_legado": "ORG-060",
+          "nombre_actual": "ASPADSM",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "3f9c3ec9-2fa5-48ae-9e9e-48ccbfd51cbf",
+          "codigo_legado": "ORG-061",
+          "nombre_actual": "ASPADSMA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a673d843-b9f3-4c14-a3e4-56c1234cabd7",
+          "codigo_legado": "ORG-062",
+          "nombre_actual": "ASPAQA QUILCA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "6ab5ae85-6e40-4792-99f0-2a2c59943978",
+          "codigo_legado": "ORG-064",
+          "nombre_actual": "ASPARTPU",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d01cb57b-a873-4d5c-ad7f-0d28373999cb",
+          "codigo_legado": "ORG-065",
+          "nombre_actual": "ASUPRCA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "978c4ec7-60cd-45c3-a0bc-87c60f36c48e",
+          "codigo_legado": "ORG-066",
+          "nombre_actual": "As. Pescadores",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "b22d684f-f805-4eb9-98f6-0674d09e7773",
+          "codigo_legado": "ORG-067",
+          "nombre_actual": "Asoc. Armadores Artesanales Consumo Humano del Sur",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d5f013e7-deb1-46b1-bcf6-5a9745d2eb2d",
+          "codigo_legado": "ORG-068",
+          "nombre_actual": "Asoc. Bolichitos Morro Sama",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "6f4ee724-fe75-4aee-bf2a-247aa265bc24",
+          "codigo_legado": "ORG-069",
+          "nombre_actual": "Asoc. Cortinero",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "6c99ee4a-dad9-4d1e-9b90-253fb578d219",
+          "codigo_legado": "ORG-070",
+          "nombre_actual": "Asoc. Cortineros Artesanales",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "95ab13d0-d312-46b7-a269-5a8cfe2eea73",
+          "codigo_legado": "ORG-071",
+          "nombre_actual": "Asoc. Cortineros de San Andrés",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a41498c9-6f41-484f-991b-7590ba2e8d7d",
+          "codigo_legado": "ORG-072",
+          "nombre_actual": "Asoc. Empresarial Gamarra",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ccd998fd-1c25-40fb-b1e8-8f2da0639198",
+          "codigo_legado": "ORG-074",
+          "nombre_actual": "Asoc. José Silverio",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a8d958a4-dba2-48ce-9b12-51b1b2bd0802",
+          "codigo_legado": "ORG-075",
+          "nombre_actual": "Asoc. Manipuleo OPA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "fc93edd1-4909-44e6-bc4c-5d677c59d83f",
+          "codigo_legado": "ORG-076",
+          "nombre_actual": "Asoc. Nac. de Armadores Artesanales",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c4e07dad-89cd-40ec-b4b3-a6f4ee6dd37b",
+          "codigo_legado": "ORG-077",
+          "nombre_actual": "Asoc. Nacional Pescadores Artesanales",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "af74c5a4-cad7-4ae8-be36-69b54684c5ec",
+          "codigo_legado": "ORG-078",
+          "nombre_actual": "Asoc. Pesca Artesanal Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "392713d5-700f-421f-827e-a9c61a4b7170",
+          "codigo_legado": "ORG-079",
+          "nombre_actual": "Asoc. Pescadores Artesanales Cortineros",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+          "codigo_legado": "ORG-080",
+          "nombre_actual": "Asoc. Pescadores Artesanales y Cortineros Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c1b947a7-6839-430d-b1fe-996b72bc5269",
+          "codigo_legado": "ORG-081",
+          "nombre_actual": "Asoc. Pescadores de Redes Cortineras",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "016a352b-10b2-4f83-98a8-299b6e216959",
+          "codigo_legado": "ORG-082",
+          "nombre_actual": "Asoc. Red Cortineros",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f926f439-ed8a-4268-bfdc-77025710e671",
+          "codigo_legado": "ORG-083",
+          "nombre_actual": "Asoc. de Armadores Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a3e214d4-bdda-4a7e-9ccd-913a89107261",
+          "codigo_legado": "ORG-084",
+          "nombre_actual": "Asoc. de Armadores de la Pesca Artesanal del Sur",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4fb00cef-012f-4c2a-8c5d-4402fcb0365e",
+          "codigo_legado": "ORG-085",
+          "nombre_actual": "Asoc. de Armadores y Pescadores de Boliche Artesanales",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4fa2e4d6-8ce1-4c0a-a92e-54c63804070c",
+          "codigo_legado": "ORG-086",
+          "nombre_actual": "Asoc. de Buzos del Puerto de Pisco",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "23e3f9f7-56d9-4fdc-9568-7485dbd981eb",
+          "codigo_legado": "ORG-087",
+          "nombre_actual": "Asoc. de Consumo Humano del Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "8204f78b-6f09-4f91-b30e-74038f90a9ed",
+          "codigo_legado": "ORG-088",
+          "nombre_actual": "Asoc. de Pescadores Art. de Belén Chincha",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "70a98060-5fc9-406d-8795-1f1ca6e2cfda",
+          "codigo_legado": "ORG-089",
+          "nombre_actual": "Asoc. de Pescadores Artesanales San Pedro Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "17dce7ee-9b73-4726-852a-29e1374ee534",
+          "codigo_legado": "ORG-090",
+          "nombre_actual": "Asoc. de Pescadores Damas de Chorrillos",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d5dec53e-c95c-4247-8dad-85bfb8d1c245",
+          "codigo_legado": "ORG-091",
+          "nombre_actual": "Asoc. de Pescadores José Olaya Balandra",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "78fdf61f-5ca1-45fc-92bc-0ab01053c1f2",
+          "codigo_legado": "ORG-092",
+          "nombre_actual": "Asoc. por el litoral del Puerto",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "cc422858-347e-48ad-9b86-593ac4503721",
+          "codigo_legado": "ORG-093",
+          "nombre_actual": "Asocarpechi",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "2ae65f1e-eb4d-4966-8228-e30cce2973e3",
+          "codigo_legado": "ORG-160",
+          "nombre_actual": "Comisión Multisectorial de Defensa de la Bahía de Sechura.",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "69a0146e-4013-4853-9c64-da83b20ebd9d",
+          "codigo_legado": "ORG-163",
+          "nombre_actual": "Confecciones e Innovación Textiles del Cono Norte y Gamarra Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "777b1867-3671-430a-aa7d-a80853a45aea",
+          "codigo_legado": "ORG-164",
+          "nombre_actual": "Confederación Nacional de Industriales Gráficos de MYPE del Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "23647f5c-4770-423d-b95a-45ae876986a6",
+          "codigo_legado": "ORG-165",
+          "nombre_actual": "Coop. Pescadores Paita",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "264df84b-eb2e-461d-a616-473a69e0a7e9",
+          "codigo_legado": "ORG-166",
+          "nombre_actual": "Coop. Pesquera San José",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "bec30f7e-c56b-4e23-a0d3-0221e3fb632b",
+          "codigo_legado": "ORG-172",
+          "nombre_actual": "Cortineras San Andrés",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a7d16e00-6bd3-4e25-88e1-6d46accfeac6",
+          "codigo_legado": "ORG-173",
+          "nombre_actual": "Cámara Peruana del Cuero, Calzado y Afines",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "341ae539-fe86-4f6a-8944-0b01f79605bb",
+          "codigo_legado": "ORG-174",
+          "nombre_actual": "Cámara de Calzado y afines a La Libertad",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "8a2e9b14-e7e5-4a50-9b9a-1844023c7f62",
+          "codigo_legado": "ORG-175",
+          "nombre_actual": "DAP - Morro Sama",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "25edc73b-f1ed-4ed8-97ea-aa3e805c0be8",
+          "codigo_legado": "ORG-176",
+          "nombre_actual": "Elamar Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "23232170-ec27-48d5-820c-5074750172ce",
+          "codigo_legado": "ORG-177",
+          "nombre_actual": "FIMEPAP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "e5deb401-be07-4164-ac75-1adc85b64218",
+          "codigo_legado": "ORG-178",
+          "nombre_actual": "Fed. Integr. Unitaria de los Pesc. Art. FIUPAP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "1159a3be-5d33-4816-a0fb-c5e1e44e0239",
+          "codigo_legado": "ORG-187",
+          "nombre_actual": "Gredepejorpa",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "55b36124-0790-4a29-92c2-1d3fe9334588",
+          "codigo_legado": "ORG-196",
+          "nombre_actual": "MUP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "97df8948-db11-484b-a375-03e0d961538f",
+          "codigo_legado": "ORG-197",
+          "nombre_actual": "Mypes Unidas del Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+          "codigo_legado": "ORG-201",
+          "nombre_actual": "OSPAs Tumbes",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "de0f5af3-c4e9-46eb-8a19-6562a39f3b69",
+          "codigo_legado": "ORG-203",
+          "nombre_actual": "Red Nacional de Industrias Manufactureras",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4a457a8f-feaf-4d07-aab8-53ead7a31ca5",
+          "codigo_legado": "ORG-205",
+          "nombre_actual": "Sociedad Nacional de Pesca Artesanal del Perú",
+          "activo": false,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "dd7ea8ca-cdfc-43f1-af2f-d24ec551d1a0",
+          "codigo_legado": "ORG-207",
+          "nombre_actual": "SPAEMPA Atico",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "cfcc90f0-cd43-4ab4-9223-88eb45e7edfa",
+          "codigo_legado": "ORG-215",
+          "nombre_actual": "Sociedad Nacional de Micro y Pequeños Empresarios",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+          "codigo_legado": "ORG-216",
+          "nombre_actual": "Sociedad Nacional de Pesca Artesanal del Perú",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+          "codigo_legado": null,
+          "nombre_actual": "Prefectura de Piura y Subprefectura de Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+          "codigo_legado": null,
+          "nombre_actual": "Comerciantes del Mercado Modelo de Chupaca",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "dc561f90-aae5-4c92-9b69-7ad131d75f2a",
+          "codigo_legado": null,
+          "nombre_actual": "Humberto Bustamante Huapaya Asesor Técnico",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+          "codigo_legado": null,
+          "nombre_actual": "Sector Pesquero Artesanal del Norte (Caleta Grau, Colán, Bocapán, Zorritos, Puerto Pizarro, Paita y JOTA)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "7d52d5eb-77e8-4d30-a13d-bf7502673ad7",
+          "codigo_legado": null,
+          "nombre_actual": "otros dirigentes",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 1
+        },
+        {
+          "actor_uid": "78f6426e-827f-4e9a-8e28-86593195ce7a",
+          "codigo_legado": null,
+          "nombre_actual": "DGSFS-PA",
+          "activo": false,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "0f0febe7-1129-41bc-b7dd-7dc7d8b02a81",
+          "codigo_legado": null,
+          "nombre_actual": "DGPARP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "fbce0e4e-bacf-4097-a160-fb207fac1a7a",
+          "codigo_legado": null,
+          "nombre_actual": "Dirección General de Supervisión, Fiscalización y Sanción (DGSFS-PA)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "56ba3fab-e018-4225-bf58-de461421a8b6",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "2c5f2a64-1306-48a7-9ec5-9f0969f37681",
+          "codigo_legado": null,
+          "nombre_actual": "ANADARKO",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "3592026d-12b1-4216-be2a-2e81ac88425f",
+          "codigo_legado": null,
+          "nombre_actual": "Asociaciones de productores de concha de abanico de Sechura",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+          "codigo_legado": null,
+          "nombre_actual": "Armadores artesanales de Piura y Lambayeque no inscritos en DS 006-2016",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d9995dce-1d1f-4532-bba4-eec2259609e3",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DEL CALLAO (ARAEMM, ARUPACC, ARAAPESCA, ENTRE OTRAS)",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "0a4f642b-da0c-42d5-8935-c6338199b027",
+          "codigo_legado": null,
+          "nombre_actual": "Despacho Viceministerial de MYPE e Industria (DVMYPE-I)",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c6b44b96-d9cc-4fdd-884f-cb8148385fa7",
+          "codigo_legado": null,
+          "nombre_actual": "FREDEMYPE",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "5eebb4ac-7bd8-4959-8983-fa36e21e44bf",
+          "codigo_legado": null,
+          "nombre_actual": "PNCMP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "0126b75d-c357-4e5c-9b67-ae36fde4949b",
+          "codigo_legado": null,
+          "nombre_actual": "COMPRAS A MYPERÚ",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "172b20e2-3a91-4ead-808c-5c10bcafd836",
+          "codigo_legado": null,
+          "nombre_actual": "PN Compras MYPErú",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de artes pasivas del litoral centro y sur",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4753c4b7-d83c-4f1e-9b12-a7f892c2c76f",
+          "codigo_legado": null,
+          "nombre_actual": "Comunidads campesinas de la margen derecha del Río Yuracyacu.",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "28b30d75-e675-4422-b989-bc2b0515b5e1",
+          "codigo_legado": null,
+          "nombre_actual": "DGAAMI",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "9b1f0ebf-6a2c-4b2b-8ac8-24bed0961e9b",
+          "codigo_legado": null,
+          "nombre_actual": "Pescadores del DPA Ilo (SUPABCPI), actores portuarios, órgano de control interno",
+          "activo": false,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "d7783f90-df48-4509-b5ad-ad122ed5e394",
+          "codigo_legado": null,
+          "nombre_actual": "Dirigentes y representantes del Asentamiento Humano 15 de Enero (Chilca)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 1
+        },
+        {
+          "actor_uid": "7cced37c-fddd-4343-b86b-ff964c818b71",
+          "codigo_legado": null,
+          "nombre_actual": "Dirección General de Asuntos Ambientales Pesqueros y Acuícolas (DGAAMPA)",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 1
+        },
+        {
+          "actor_uid": "ce3b925e-32eb-45c2-8a15-7486c976eafa",
+          "codigo_legado": null,
+          "nombre_actual": "ADARPESCA",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "48d270d0-cf77-4225-a3e1-710482d6c679",
+          "codigo_legado": null,
+          "nombre_actual": "Asopep",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "62df3e55-5d9a-48ce-b64c-4d19efad8d9b",
+          "codigo_legado": null,
+          "nombre_actual": "COPMAR",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "cb1c3a33-ec9e-45f4-904b-17a08fb00709",
+          "codigo_legado": null,
+          "nombre_actual": "GTP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "98af1f1d-bd45-4a16-aadf-456b4f083178",
+          "codigo_legado": null,
+          "nombre_actual": "Gredepapespa",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ed24172c-2365-45fc-8858-0c05d002df66",
+          "codigo_legado": null,
+          "nombre_actual": "PAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "1b8c9629-3b83-41be-b70c-f9a3990797e9",
+          "codigo_legado": null,
+          "nombre_actual": "ARENA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "112bb5ff-ca1b-452a-b511-d339a8037b4a",
+          "codigo_legado": null,
+          "nombre_actual": "ASPRAC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c73d9110-e517-4759-847e-66574cfb4ed0",
+          "codigo_legado": null,
+          "nombre_actual": "APBASA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "bebc2843-c6ec-4561-b1e4-921d8082c82c",
+          "codigo_legado": null,
+          "nombre_actual": "ASPADSO",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "101bdb05-f1d0-4a44-979b-57b9876e7423",
+          "codigo_legado": null,
+          "nombre_actual": "Consejo de Maricultores de la Bahía de Sechura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "abf2a8c3-de3b-462b-9cba-e648bdd6577f",
+          "codigo_legado": null,
+          "nombre_actual": "Organización Mujeres de Fuego y Manos Libres Tacna",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "79a71c74-ba0a-439a-9f29-76e218d0dcf8",
+          "codigo_legado": null,
+          "nombre_actual": "Latinsier",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4f28c002-0040-4c1d-8ece-7bd5f335dbe3",
+          "codigo_legado": null,
+          "nombre_actual": "Dinámica",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "690da846-003a-48f0-9038-48cf32eeac5f",
+          "codigo_legado": null,
+          "nombre_actual": "FOSPIBAY",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f0c5387c-cefb-4d61-bc57-f4131abd3274",
+          "codigo_legado": null,
+          "nombre_actual": "ASARMAT",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "443f3f0e-d33c-419b-91de-f9fc8026181c",
+          "codigo_legado": null,
+          "nombre_actual": "SEPA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "2c5a299a-f57d-4555-9b40-0a8c77dae872",
+          "codigo_legado": null,
+          "nombre_actual": "ASUPAPS",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "b2a5674f-1595-401b-9246-189ab53f02ea",
+          "codigo_legado": null,
+          "nombre_actual": "minera Oro Negro",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "87704ae8-a75d-4819-9bf5-494f45b34bbb",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral sur",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "e1d7d5d8-0391-4070-9e60-d936d72fce47",
+          "codigo_legado": null,
+          "nombre_actual": "SEMAPA Supe Puerto",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "02c5aa51-b4fc-438c-bdb7-4b891befa289",
+          "codigo_legado": null,
+          "nombre_actual": "Gobiernos Regionales demandantes de compras",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "27e22a68-ff54-49d8-8376-37a0fac6b1f7",
+          "codigo_legado": null,
+          "nombre_actual": "PROINVERSIÓN",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "250b9e60-16e7-4295-b31f-be66fb2df452",
+          "codigo_legado": null,
+          "nombre_actual": "ANEPAP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "71a5ccf5-5dff-411f-abe5-80dde4f29cd2",
+          "codigo_legado": null,
+          "nombre_actual": "Piscicultor",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "52d87d10-ebf2-44e4-9e45-3c87aa818524",
+          "codigo_legado": null,
+          "nombre_actual": "Def PA",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f430c6b0-7b96-4f2f-bc9a-48233c7daee9",
+          "codigo_legado": null,
+          "nombre_actual": "Asistencia Social",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "fa0603b7-f5a0-45e7-8ff0-c3785f61879d",
+          "codigo_legado": null,
+          "nombre_actual": "Propaganda y Prensa",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "00e8cd92-1410-49b7-bc56-2dc49f2197e6",
+          "codigo_legado": null,
+          "nombre_actual": "pesquero, exige sustento científico actualizado",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "acb25911-0bef-4c7e-8bd5-f7a95d791678",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincial de Talara",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+          "codigo_legado": null,
+          "nombre_actual": "Prefecto Regional de Junín",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+          "codigo_legado": null,
+          "nombre_actual": "Pescadores del DPA Huacho",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c762de76-ffed-465a-8019-287b5222ae06",
+          "codigo_legado": null,
+          "nombre_actual": "pescadores artesanales de la caleta El Dorado",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "3ef92304-aa97-4f69-b325-179919d4486c",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DE LOMAS",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a44efd18-6137-4612-92c3-e74329769a22",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincial de Sechura (veedor)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "bea1cd8f-4faa-4ab0-95bf-a8a282b680a1",
+          "codigo_legado": null,
+          "nombre_actual": "Armadores y Pescadores ASPARPUC",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ad7c8224-b214-4f4d-bf34-ae0656e2950e",
+          "codigo_legado": null,
+          "nombre_actual": "Acuicultores afectados de Pariahuanca",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "90dca1c5-bf07-4eb2-84a4-c56d2b8f5f2e",
+          "codigo_legado": null,
+          "nombre_actual": "las comunidades campesinas (excandidata a senadora por Alianza Venceremos)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "143ea28e-bb6d-4b53-b521-55b49dc7d667",
+          "codigo_legado": null,
+          "nombre_actual": "AGREPESAR, Máncora (Piura)",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de Paita y Piura",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DE MARCONA",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS DEL CALLAO",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "a3c45ea0-1743-41c4-a1b5-c385ae945070",
+          "codigo_legado": null,
+          "nombre_actual": "Armadores de la Industria",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "aa31c717-b275-4e13-a7e7-be261e2f0ee8",
+          "codigo_legado": null,
+          "nombre_actual": "Fredemype. Convocante del plantón nacional del 10 de agosto, por supuesta cancelación de contratos adjudicados y multas a MYPEs",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "b5938cd8-5820-415c-85a3-b846f45b298c",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de la zona",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral nacional",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "763aae8f-28c6-4dce-96ae-793adfb1857e",
+          "codigo_legado": null,
+          "nombre_actual": "Petro Perú",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS del litoral nacional",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de la zona",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "e0109692-d0db-4127-892e-adb34db40e9f",
+          "codigo_legado": null,
+          "nombre_actual": "Congreso de la República",
+          "activo": true,
+          "n_casos": 2,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "33a3bb74-1ced-4915-ad18-6d126666c797",
+          "codigo_legado": null,
+          "nombre_actual": "OSPAS de San José",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+          "codigo_legado": null,
+          "nombre_actual": "Pobladores del distrito de Mi Perú",
+          "activo": true,
+          "n_casos": 1,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+          "codigo_legado": null,
+          "nombre_actual": "Subprefecto Provincia de Casma",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+          "codigo_legado": null,
+          "nombre_actual": "PNP - DIVOPUS Piura",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        },
+        {
+          "actor_uid": "5a4c7ecd-10d8-4407-9ca6-a74cf4708698",
+          "codigo_legado": null,
+          "nombre_actual": "PNP",
+          "activo": true,
+          "n_casos": 0,
+          "n_alertas": 0
+        }
+      ]
+    },
+    "item_16_reconciliacion_semantica": {
+      "demandas_huerfanas_sin_caso_ni_alerta": 72,
+      "demandas_sin_caso_total": 172,
+      "compromisos_sin_demanda_total": 46,
+      "compromisos_activos_sin_demanda": 43,
+      "columnas_embedding_disponibles": []
+    },
+    "item_17_metadatos_faltantes": {
+      "casos": {
+        "total_casos": 92,
+        "sin_nivel_conflicto_id": 54,
+        "sin_fecha_inicio": 15,
+        "sin_region_principal_id": 16,
+        "sin_tematica_id": 5
+      },
+      "alertas": {
+        "total_alertas": 91,
+        "sin_nivel_alerta_id": 11,
+        "sin_nivel_riesgo_id": 6
+      },
+      "organizaciones": {
+        "total_organizaciones": 421,
+        "sin_tipo_organizacion_id": 211,
+        "sin_region_id": 191,
+        "sin_estado_ospa": 421,
+        "sin_fuente_sync": 421
+      }
+    },
+    "item_18_hitos_calidad_textual": [
+      {
+        "id": "7c06c330-085f-4ece-a87d-92b84d3fb499",
+        "codigo_hito": "CS-2022-0002_C002_H001",
+        "estado_id": 3,
+        "longitud_texto": 875,
+        "extracto": "\"En el mes de enero de 2026, se alcanzó el hito de fortalecimiento de capacidades de 96 agentes de la pesca artesanal pertenecientes a las comunidades de Ancón y Ventanilla, median"
+      },
+      {
+        "id": "950619db-f997-42f4-acb3-1774731dccba",
+        "codigo_hito": "CS-2024-0003_C001_H001",
+        "estado_id": 1,
+        "longitud_texto": 6,
+        "extracto": "Hito 1"
+      },
+      {
+        "id": "f40bd0b1-427f-4862-a2f0-5258ec166772",
+        "codigo_hito": "CS-2025-0004_C002_H001",
+        "estado_id": 2,
+        "longitud_texto": 1593,
+        "extracto": "1. Mediante Carta Múltiple N.º 006-2025-PRODUCE/DGA del 10.12.2025, la DGA cursó la invitación a los representantes del Gremio de Buzos de la Bahía de Sechura y del Gremio de Extra"
+      },
+      {
+        "id": "85729a91-5c25-4aea-a2d5-e1829f2857dd",
+        "codigo_hito": "CS-2026-0018_C001_H001",
+        "estado_id": 1,
+        "longitud_texto": 6,
+        "extracto": "Hito 1"
+      }
+    ]
+  },
+  "fase_4_y_5": {
+    "item_19_hitos_validacion_humana": {
+      "conteo_por_estado": [
+        {
+          "estado_id": 1,
+          "total": 14
+        },
+        {
+          "estado_id": 2,
+          "total": 43
+        },
+        {
+          "estado_id": 3,
+          "total": 60
+        },
+        {
+          "estado_id": 4,
+          "total": 1
+        }
+      ],
+      "hito_financiamiento_mef": [
+        {
+          "id": "9acd5352-7c00-453d-8fc3-400358b4bbd9",
+          "codigo_hito": "CS-2025-0002_C001_H001",
+          "estado_id": 1
+        }
+      ]
+    },
+    "item_20_responsables_compromisos_hitos": {
+      "compromisos": {
+        "total_compromisos": 56,
+        "activos": 53,
+        "con_unidad_generica_1": 56,
+        "sin_punto_focal": 56
+      },
+      "hitos": {
+        "total_hitos": 118,
+        "sin_responsable": 118
+      }
+    },
+    "item_21_mesas_y_enlaces": {
+      "mesas_dialogo": {
+        "total_mesas": 21,
+        "sin_link_evidencia": 19,
+        "sin_fecha_instalacion": 18,
+        "sin_prorrogas_modificatorias": 12,
+        "sin_doc_designacion": 11,
+        "sin_fecha_fin_vigencia": 8,
+        "sin_fecha_norma": 6,
+        "sin_sectorista_usuario_id": 5
+      },
+      "enlaces_casos_y_compromisos": {
+        "total_casos": 92,
+        "casos_sin_link_reporte_pdf": 92,
+        "casos_sin_link_analisis_caso": 88,
+        "total_compromisos": 56,
+        "compromisos_sin_evidencia_uri": 56
+      }
+    },
+    "items_22_23_cascada_y_checks": {
+      "hijos_activos_en_casos_anulados": {
+        "alertas": [],
+        "demandas": [
+          {
+            "id": "3f245791-c954-49b2-b611-ee949b02bb59",
+            "codigo_legado": "DEM-2026-0251",
+            "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+            "codigo_caso": "CS-2025-0011",
+            "anulado_en": "2026-11-30T19:13:57.772311+00:00",
+            "anulacion_id": "ab604c6f-6ceb-4a46-813f-a4b02e0102d1"
+          }
+        ],
+        "compromisos": []
+      },
+      "trigger_cascada_existe": false,
+      "check_constraints_visibilidad": [
+        {
+          "tabla": "core.alertas_tempranas",
+          "conname": "alertas_visibilidad_valida",
+          "definicion": "CHECK (((visibilidad)::text = ANY (ARRAY[('interna'::character varying)::text, ('ejecutiva'::character varying)::text, ('sectorial'::character varying)::text])))"
+        }
+      ]
+    },
+    "items_24_25_gobernanza_pii": {
+      "columnas_pii_detectadas_en_actores": [
+        "telefono_contacto"
+      ],
+      "actores_con_telefono_contacto_no_nulo": 3,
+      "filas_en_actor_datos_personales": 803,
+      "vistas_referenciando_datos_personales": [
+        {
+          "schemaname": "core",
+          "viewname": "v_actor_datos_personales_seguro"
+        }
+      ]
+    },
+    "item_26_auditoria_y_logs": {
+      "privilegios_usuario_actual_en_legacy_log_accesos": [
+        "DELETE",
+        "INSERT",
+        "REFERENCES",
+        "SELECT",
+        "TRIGGER",
+        "TRUNCATE",
+        "UPDATE"
+      ],
+      "filas_legacy_log_accesos": 857,
+      "filas_core_log_accesos": 857,
+      "filas_audit_datos_personales_acceso": 5058,
+      "filas_audit_descargas": 17
+    }
+  }
+}

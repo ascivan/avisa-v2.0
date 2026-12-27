@@ -12,12 +12,13 @@ import {
   listDemandas,
   type DemandaListQuery,
 } from "@/lib/db/repos/demandas";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "caso", "sinCaso", "estado", "sort"] as const;
+const FILTERS = ["q", "caso", "sinCaso", "estado", "region", "sort"] as const;
 
 /**
  * Demandas (3P).
@@ -41,6 +42,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const anulados = leerBooleano(params.get("anulados"));
     if (anulados) {

@@ -5,6 +5,7 @@ import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * El estado no existe como columna: el legado sólo guarda `paso_actual`, así que
@@ -203,6 +204,11 @@ export type AlertListQuery = {
    * alcance nacional en lugar de por una región concreta.
    */
   region?: string;
+  /**
+   * Varias regiones (regiones del sectorista elegido en la cabecera). La
+   * alerta entra si su región declarada o derivada es alguna de ellas.
+   */
+  regiones?: string[];
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -619,6 +625,12 @@ export async function listAlerts(
       );
     }
   }
+  const porRegiones = filtroRegionesSql(
+    "coalesce(rr.nombre, rd.nombre)",
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
   const estado = query.estado?.trim();
   if (estado === "Pendiente") {
     // Filtro binario: «Pendiente» es todo lo que no está atendida, no sólo

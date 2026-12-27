@@ -1,0 +1,118 @@
+{
+  "name": "ola2_enriquecimiento_produce",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "actores": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "actor_uid": {
+              "type": "string"
+            },
+            "region_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 25
+            },
+            "cargo_normalizado": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "organizacion_ancla_uid": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confianza": {
+              "type": "string",
+              "enum": [
+                "alta",
+                "media",
+                "baja"
+              ]
+            },
+            "evidencia": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "actor_uid",
+            "region_id",
+            "cargo_normalizado",
+            "organizacion_ancla_uid",
+            "confianza",
+            "evidencia"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "organizaciones": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "actor_uid": {
+              "type": "string"
+            },
+            "tipo_organizacion_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            },
+            "region_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 25
+            },
+            "abreviatura": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confianza": {
+              "type": "string",
+              "enum": [
+                "alta",
+                "media",
+                "baja"
+              ]
+            },
+            "evidencia": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "actor_uid",
+            "tipo_organizacion_id",
+            "region_id",
+            "abreviatura",
+            "confianza",
+            "evidencia"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "actores",
+      "organizaciones"
+    ],
+    "additionalProperties": false
+  }
+}

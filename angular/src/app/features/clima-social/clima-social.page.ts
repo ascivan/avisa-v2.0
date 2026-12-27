@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+
+import { SectorService } from '../../core/sector/sector.service';
+import { ayudaAmbitoSectorista } from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -53,6 +64,22 @@ type Indicador = {
           <h1 id="titulo-clima-social">Clima social <span aria-hidden="true">☁️</span></h1>
         </div>
         <div class="view-actions">
+          <label class="select-filter">
+            Región
+            <select
+              aria-label="Filtrar clima social por región"
+              [value]="valorRegion()"
+              (change)="cambiarRegion($event)"
+            >
+              <option value="">Todas</option>
+              @if (ambitoSectorista().length > 0) {
+                <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+              }
+              @for (region of regiones; track region) {
+                <option [value]="region">{{ region }}</option>
+              }
+            </select>
+          </label>
           <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
         </div>
       </header>
@@ -537,8 +564,40 @@ type Indicador = {
 export class ClimaSocialPage {
   readonly servicio = inject(ClimaReporteService);
   readonly panorama = inject(PanoramaService);
+  private readonly sector = inject(SectorService);
 
   readonly avisoExportacion = signal<string | null>(null);
+
+  /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
+  readonly region = signal<string | null>(null);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly regionesEfectivas = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista();
+    return region === '' ? [] : [region];
+  });
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista().length > 0 ? '__ambito__' : '';
+    return region;
+  });
+
+  constructor() {
+    effect(() => {
+      const regiones = this.regionesEfectivas();
+      this.servicio.fijarRegiones(regiones);
+      this.panorama.fijarRegiones(regiones);
+    });
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor === '__ambito__' ? null : valor);
+  }
 
   // Helpers expuestos a la plantilla.
   readonly formatearFecha = formatearFecha;

@@ -1,0 +1,1598 @@
+{
+  "ejecutado_en": "2026-12-10T04:48:15.879819+00:00",
+  "modo": "DRY_RUN",
+  "resumen": {
+    "actores_resueltos_precommit": 95,
+    "homonimos_identicos_podados": 3,
+    "compromisos_vinculados_1a1": 2,
+    "compromisos_bloqueados_sin_demanda": 34,
+    "casos_podados_solo_registrales": 4,
+    "organizaciones_podadas_completas": 3,
+    "total_eventos_auditoria": 142
+  },
+  "eventos": [
+    {
+      "fase": "ola1",
+      "tarea": "item_13_alertas_iaes_sin_texto",
+      "id": "8d8a042c-6e50-44ef-84ea-d0288af49958",
+      "accion": "enriquecer_json_http",
+      "detalle": "HTTP OK (4000 chars)"
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "9a0af5e0-0a9a-480f-9143-e822c55ec05f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chala']",
+      "valor_nuevo": {
+        "actor_uid": "9a0af5e0-0a9a-480f-9143-e822c55ec05f",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 850
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "4533a692-e14c-4b4a-aa11-9732dbcb92e9",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['atico']",
+      "valor_nuevo": {
+        "actor_uid": "4533a692-e14c-4b4a-aa11-9732dbcb92e9",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 846
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a319fc50-39dd-42e1-8301-f7f90a6cd2f1",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['atico']",
+      "valor_nuevo": {
+        "actor_uid": "a319fc50-39dd-42e1-8301-f7f90a6cd2f1",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 846
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "f19e3907-95cb-4b62-bc18-fa1dd638f7f3",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "f19e3907-95cb-4b62-bc18-fa1dd638f7f3",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "776dff36-7a02-45bb-a71c-e70abbe3321a",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['lomas']",
+      "valor_nuevo": {
+        "actor_uid": "776dff36-7a02-45bb-a71c-e70abbe3321a",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 854
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "3ab04823-decc-4b34-a9eb-9dc16f8b7585",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tumbes']",
+      "valor_nuevo": {
+        "actor_uid": "3ab04823-decc-4b34-a9eb-9dc16f8b7585",
+        "region_id": 24,
+        "provincia_id": 64,
+        "distrito_id": 669
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "eeb740cb-bccb-48e1-9881-fd820c489cd2",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['puno']",
+      "valor_nuevo": {
+        "actor_uid": "eeb740cb-bccb-48e1-9881-fd820c489cd2",
+        "region_id": 21,
+        "provincia_id": 59,
+        "distrito_id": 625
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "ed3dd1db-99b7-462e-ba21-aae0c12a8eed",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['melgar']",
+      "valor_nuevo": {
+        "actor_uid": "ed3dd1db-99b7-462e-ba21-aae0c12a8eed",
+        "region_id": 21,
+        "provincia_id": 181,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "d5dea9d7-94dd-4472-9a5b-49b4a854c378",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pisco']",
+      "valor_nuevo": {
+        "actor_uid": "d5dea9d7-94dd-4472-9a5b-49b4a854c378",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1400
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a77b62d3-f2cb-490c-991a-f9a90fc13b1e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "a77b62d3-f2cb-490c-991a-f9a90fc13b1e",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "14eaa0a5-9dcb-466a-9df9-704bcccf10e9",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "14eaa0a5-9dcb-466a-9df9-704bcccf10e9",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "dfbba5c5-4ea5-4659-9d5c-8d1e10a5c020",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "dfbba5c5-4ea5-4659-9d5c-8d1e10a5c020",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "ef9fec81-1e9b-48db-a266-29a50b6debc2",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chincha']",
+      "valor_nuevo": {
+        "actor_uid": "ef9fec81-1e9b-48db-a266-29a50b6debc2",
+        "region_id": 11,
+        "provincia_id": 31,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e92636e7-e7c2-43f0-9f10-7a89fbc3db7f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "e92636e7-e7c2-43f0-9f10-7a89fbc3db7f",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "758db452-d25c-4dc0-946a-91c8edf155ab",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "758db452-d25c-4dc0-946a-91c8edf155ab",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "8eb2d9aa-922f-481c-afe7-1401ac7ce6da",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "8eb2d9aa-922f-481c-afe7-1401ac7ce6da",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "73fd12b5-1f8c-424d-b6ab-c394c2b0ea9e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "73fd12b5-1f8c-424d-b6ab-c394c2b0ea9e",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "d8816200-b31e-4598-9f1f-e3df03685778",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pisco']",
+      "valor_nuevo": {
+        "actor_uid": "d8816200-b31e-4598-9f1f-e3df03685778",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1400
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "abdcdec4-ebe2-483f-b3e8-1305cf06e1ed",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "abdcdec4-ebe2-483f-b3e8-1305cf06e1ed",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "70bd22c7-5d52-4add-b31a-d6ef3f93c927",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['paita']",
+      "valor_nuevo": {
+        "actor_uid": "70bd22c7-5d52-4add-b31a-d6ef3f93c927",
+        "region_id": 20,
+        "provincia_id": 55,
+        "distrito_id": 599
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "d31520ce-22f9-477c-ab1a-272a6cc64ba8",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "d31520ce-22f9-477c-ab1a-272a6cc64ba8",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "7a5dd3d6-d0ff-460b-abe0-7e1a8b96db4c",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "7a5dd3d6-d0ff-460b-abe0-7e1a8b96db4c",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "49c4c064-7b1a-4343-93bb-336216aa3f30",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "49c4c064-7b1a-4343-93bb-336216aa3f30",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "4b406c20-7d2e-4ba0-891b-687c0b4b3054",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "4b406c20-7d2e-4ba0-891b-687c0b4b3054",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a8852053-7bfb-4a0d-8c87-c6582e3ba8dd",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "a8852053-7bfb-4a0d-8c87-c6582e3ba8dd",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a9f4636c-4eee-451e-aa53-0f0b8f06fbaa",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "a9f4636c-4eee-451e-aa53-0f0b8f06fbaa",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "fd50855a-0e7f-4cf0-938b-43f52195a605",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['paita']",
+      "valor_nuevo": {
+        "actor_uid": "fd50855a-0e7f-4cf0-938b-43f52195a605",
+        "region_id": 20,
+        "provincia_id": 55,
+        "distrito_id": 599
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "2de712ea-4178-4b46-8e6e-8676cb2e7a12",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "2de712ea-4178-4b46-8e6e-8676cb2e7a12",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "fece0d31-8014-40a3-a42e-0d48b1ee262f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "fece0d31-8014-40a3-a42e-0d48b1ee262f",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "31daf056-beb9-442e-b9f9-04041a47310a",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tacna']",
+      "valor_nuevo": {
+        "actor_uid": "31daf056-beb9-442e-b9f9-04041a47310a",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 652
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "70647898-50e7-4bc3-aa79-5aa3d7037c64",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['trujillo']",
+      "valor_nuevo": {
+        "actor_uid": "70647898-50e7-4bc3-aa79-5aa3d7037c64",
+        "region_id": 13,
+        "provincia_id": 33,
+        "distrito_id": 374
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "c7cb94ea-5cdd-466c-ade9-b9b8751be3c5",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pisco']",
+      "valor_nuevo": {
+        "actor_uid": "c7cb94ea-5cdd-466c-ade9-b9b8751be3c5",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1400
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "99e8199e-b47f-4ea6-910f-d62c30845bc5",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tumbes']",
+      "valor_nuevo": {
+        "actor_uid": "99e8199e-b47f-4ea6-910f-d62c30845bc5",
+        "region_id": 24,
+        "provincia_id": 64,
+        "distrito_id": 669
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "19080f0f-7f27-4f4a-8882-a795729e4794",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chala']",
+      "valor_nuevo": {
+        "actor_uid": "19080f0f-7f27-4f4a-8882-a795729e4794",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 850
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "d5f013e7-deb1-46b1-bcf6-5a9745d2eb2d",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "d5f013e7-deb1-46b1-bcf6-5a9745d2eb2d",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "95ab13d0-d312-46b7-a269-5a8cfe2eea73",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "95ab13d0-d312-46b7-a269-5a8cfe2eea73",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "f926f439-ed8a-4268-bfdc-77025710e671",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "f926f439-ed8a-4268-bfdc-77025710e671",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "4fa2e4d6-8ce1-4c0a-a92e-54c63804070c",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pisco']",
+      "valor_nuevo": {
+        "actor_uid": "4fa2e4d6-8ce1-4c0a-a92e-54c63804070c",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1400
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "8204f78b-6f09-4f91-b30e-74038f90a9ed",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chincha']",
+      "valor_nuevo": {
+        "actor_uid": "8204f78b-6f09-4f91-b30e-74038f90a9ed",
+        "region_id": 11,
+        "provincia_id": 31,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "70a98060-5fc9-406d-8795-1f1ca6e2cfda",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "70a98060-5fc9-406d-8795-1f1ca6e2cfda",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "31bb771c-768c-4361-9249-d4f2540f76f2",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "31bb771c-768c-4361-9249-d4f2540f76f2",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "0c8b221e-c52a-4a84-89cc-51b0d03b90fe",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['lomas']",
+      "valor_nuevo": {
+        "actor_uid": "0c8b221e-c52a-4a84-89cc-51b0d03b90fe",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 854
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "42270b44-099a-4fc1-a6e9-94d9044cb7bc",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['paita']",
+      "valor_nuevo": {
+        "actor_uid": "42270b44-099a-4fc1-a6e9-94d9044cb7bc",
+        "region_id": 20,
+        "provincia_id": 55,
+        "distrito_id": 599
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "1b5f1743-b5c2-42c4-a6cd-f2111fb84081",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "1b5f1743-b5c2-42c4-a6cd-f2111fb84081",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "bbdc9130-6ae1-4185-a883-9a7b63681138",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "bbdc9130-6ae1-4185-a883-9a7b63681138",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "23647f5c-4770-423d-b95a-45ae876986a6",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['paita']",
+      "valor_nuevo": {
+        "actor_uid": "23647f5c-4770-423d-b95a-45ae876986a6",
+        "region_id": 20,
+        "provincia_id": 55,
+        "distrito_id": 599
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "bec30f7e-c56b-4e23-a0d3-0221e3fb632b",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['san andres']",
+      "valor_nuevo": {
+        "actor_uid": "bec30f7e-c56b-4e23-a0d3-0221e3fb632b",
+        "region_id": 11,
+        "provincia_id": 142,
+        "distrito_id": 1405
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "8a2e9b14-e7e5-4a50-9b9a-1844023c7f62",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['morro sama']",
+      "valor_nuevo": {
+        "actor_uid": "8a2e9b14-e7e5-4a50-9b9a-1844023c7f62",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 660
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e98a3c2c-7cf3-4854-91ee-088235c58bee",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "e98a3c2c-7cf3-4854-91ee-088235c58bee",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "8dea4c79-625f-496d-abb4-9c2984e4a1c8",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['parachique']",
+      "valor_nuevo": {
+        "actor_uid": "8dea4c79-625f-496d-abb4-9c2984e4a1c8",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['lomas']",
+      "valor_nuevo": {
+        "actor_uid": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 854
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tumbes']",
+      "valor_nuevo": {
+        "actor_uid": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+        "region_id": 24,
+        "provincia_id": 64,
+        "distrito_id": 669
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "dd7ea8ca-cdfc-43f1-af2f-d24ec551d1a0",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['atico']",
+      "valor_nuevo": {
+        "actor_uid": "dd7ea8ca-cdfc-43f1-af2f-d24ec551d1a0",
+        "region_id": 4,
+        "provincia_id": 86,
+        "distrito_id": 846
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chimbote']",
+      "valor_nuevo": {
+        "actor_uid": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+        "region_id": 2,
+        "provincia_id": 78,
+        "distrito_id": 761
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "dab8b2a9-1908-4584-aa17-23caba9cdd0b",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['ilo']",
+      "valor_nuevo": {
+        "actor_uid": "dab8b2a9-1908-4584-aa17-23caba9cdd0b",
+        "region_id": 18,
+        "provincia_id": 49,
+        "distrito_id": 545
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "b69c87e4-908c-4e48-b64a-82a02e268f7f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['lambayeque']",
+      "valor_nuevo": {
+        "actor_uid": "b69c87e4-908c-4e48-b64a-82a02e268f7f",
+        "region_id": 14,
+        "provincia_id": 36,
+        "distrito_id": 412
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pucusana']",
+      "valor_nuevo": {
+        "actor_uid": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+        "region_id": 15,
+        "provincia_id": 37,
+        "distrito_id": 446
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "deaede79-a1d9-45c7-8f51-3947308d1262",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['paita']",
+      "valor_nuevo": {
+        "actor_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+        "region_id": 20,
+        "provincia_id": 55,
+        "distrito_id": 599
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "654b5b9a-71ed-487c-8cac-367ec84f4065",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['piura']",
+      "valor_nuevo": {
+        "actor_uid": "654b5b9a-71ed-487c-8cac-367ec84f4065",
+        "region_id": 20,
+        "provincia_id": 51,
+        "distrito_id": 561
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "66295a18-4e9c-4bf0-a832-7192556503c0",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['junin']",
+      "valor_nuevo": {
+        "actor_uid": "66295a18-4e9c-4bf0-a832-7192556503c0",
+        "region_id": 12,
+        "provincia_id": 146,
+        "distrito_id": 1463
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['piura']",
+      "valor_nuevo": {
+        "actor_uid": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+        "region_id": 20,
+        "provincia_id": 51,
+        "distrito_id": 561
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e401aca9-523f-4dfa-bd22-da81f7037974",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['arequipa']",
+      "valor_nuevo": {
+        "actor_uid": "e401aca9-523f-4dfa-bd22-da81f7037974",
+        "region_id": 4,
+        "provincia_id": 20,
+        "distrito_id": 198
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "69356563-e5e3-4232-9e02-041374ccd869",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['ancash']",
+      "valor_nuevo": {
+        "actor_uid": "69356563-e5e3-4232-9e02-041374ccd869",
+        "region_id": 2,
+        "provincia_id": null,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['zorritos']",
+      "valor_nuevo": {
+        "actor_uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+        "region_id": 24,
+        "provincia_id": 65,
+        "distrito_id": 675
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "e6a20c47-2131-48a8-ad65-a90a067bcc3e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "e6a20c47-2131-48a8-ad65-a90a067bcc3e",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "abf2a8c3-de3b-462b-9cba-e648bdd6577f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tacna']",
+      "valor_nuevo": {
+        "actor_uid": "abf2a8c3-de3b-462b-9cba-e648bdd6577f",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 652
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "6ca24073-407f-4623-a84e-c29e81dd6c6e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['ilo']",
+      "valor_nuevo": {
+        "actor_uid": "6ca24073-407f-4623-a84e-c29e81dd6c6e",
+        "region_id": 18,
+        "provincia_id": 49,
+        "distrito_id": 545
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['marcona']",
+      "valor_nuevo": {
+        "actor_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+        "region_id": 11,
+        "provincia_id": 140,
+        "distrito_id": 1393
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "7043b543-7f5c-4463-8348-d62f3317305e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tacna']",
+      "valor_nuevo": {
+        "actor_uid": "7043b543-7f5c-4463-8348-d62f3317305e",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 652
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['junin']",
+      "valor_nuevo": {
+        "actor_uid": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+        "region_id": 12,
+        "provincia_id": 146,
+        "distrito_id": 1463
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['callao']",
+      "valor_nuevo": {
+        "actor_uid": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+        "region_id": 7,
+        "provincia_id": 25,
+        "distrito_id": 267
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "101bdb05-f1d0-4a44-979b-57b9876e7423",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "101bdb05-f1d0-4a44-979b-57b9876e7423",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['piura']",
+      "valor_nuevo": {
+        "actor_uid": "a5a2a708-7c96-4131-8ba8-a315c4d8540e",
+        "region_id": 20,
+        "provincia_id": 51,
+        "distrito_id": 561
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "0047335f-70bb-447f-9283-0331685c0b6a",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['ancash']",
+      "valor_nuevo": {
+        "actor_uid": "0047335f-70bb-447f-9283-0331685c0b6a",
+        "region_id": 2,
+        "provincia_id": null,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a44efd18-6137-4612-92c3-e74329769a22",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "a44efd18-6137-4612-92c3-e74329769a22",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chimbote']",
+      "valor_nuevo": {
+        "actor_uid": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+        "region_id": 2,
+        "provincia_id": 78,
+        "distrito_id": 761
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['tacna']",
+      "valor_nuevo": {
+        "actor_uid": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+        "region_id": 23,
+        "provincia_id": 62,
+        "distrito_id": 652
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['casma']",
+      "valor_nuevo": {
+        "actor_uid": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+        "region_id": 2,
+        "provincia_id": 15,
+        "distrito_id": 142
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pucusana']",
+      "valor_nuevo": {
+        "actor_uid": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+        "region_id": 15,
+        "provincia_id": 37,
+        "distrito_id": 446
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['callao']",
+      "valor_nuevo": {
+        "actor_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+        "region_id": 7,
+        "provincia_id": 25,
+        "distrito_id": 267
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['lima']",
+      "valor_nuevo": {
+        "actor_uid": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84",
+        "region_id": 15,
+        "provincia_id": 37,
+        "distrito_id": 424
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['pucusana']",
+      "valor_nuevo": {
+        "actor_uid": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+        "region_id": 15,
+        "provincia_id": 37,
+        "distrito_id": 446
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "33bc9af3-2b17-444f-9b30-028db8777002",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['sechura']",
+      "valor_nuevo": {
+        "actor_uid": "33bc9af3-2b17-444f-9b30-028db8777002",
+        "region_id": 20,
+        "provincia_id": 58,
+        "distrito_id": 620
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "4ba7c003-9148-4c43-a90c-0be5fa2723d5",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['ancash']",
+      "valor_nuevo": {
+        "actor_uid": "4ba7c003-9148-4c43-a90c-0be5fa2723d5",
+        "region_id": 2,
+        "provincia_id": null,
+        "distrito_id": null
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "4c023522-96f9-4d82-a014-71223e1a571b",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['callao']",
+      "valor_nuevo": {
+        "actor_uid": "4c023522-96f9-4d82-a014-71223e1a571b",
+        "region_id": 7,
+        "provincia_id": 25,
+        "distrito_id": 267
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['huacho']",
+      "valor_nuevo": {
+        "actor_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+        "region_id": 15,
+        "provincia_id": 164,
+        "distrito_id": 1621
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "d60def64-c281-47a5-a8d9-8a6e1875a79a",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['moquegua']",
+      "valor_nuevo": {
+        "actor_uid": "d60def64-c281-47a5-a8d9-8a6e1875a79a",
+        "region_id": 18,
+        "provincia_id": 47,
+        "distrito_id": 528
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['piura']",
+      "valor_nuevo": {
+        "actor_uid": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+        "region_id": 20,
+        "provincia_id": 51,
+        "distrito_id": 561
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['piura']",
+      "valor_nuevo": {
+        "actor_uid": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+        "region_id": 20,
+        "provincia_id": 51,
+        "distrito_id": 561
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_14_actores_territorio",
+      "id": "59099f31-88f6-4edb-a78c-cf546d43275f",
+      "accion": "resolver_territorio_precommit",
+      "regla": "toponimo_exacto:['chupaca']",
+      "valor_nuevo": {
+        "actor_uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+        "region_id": 12,
+        "provincia_id": 150,
+        "distrito_id": 1495
+      }
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_15_grupos_homonimos",
+      "nombre_norm": "ampa paita",
+      "accion": "podar_grupo_atributos_identicos",
+      "master_uid_sugerido": "cfd17aa4-8532-4109-9474-5964c1998982",
+      "duplicados_uids": [
+        "0bd88f88-e6f3-45c4-9652-7868683a226b"
+      ]
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_15_grupos_homonimos",
+      "nombre_norm": "ospas de la zona",
+      "accion": "podar_grupo_atributos_identicos",
+      "master_uid_sugerido": "b5938cd8-5820-415c-85a3-b846f45b298c",
+      "duplicados_uids": [
+        "ffe3f99e-5062-409a-8c37-2d30dc2bd157"
+      ]
+    },
+    {
+      "fase": "ola1",
+      "tarea": "item_15_grupos_homonimos",
+      "nombre_norm": "ospas del litoral nacional",
+      "accion": "podar_grupo_atributos_identicos",
+      "master_uid_sugerido": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+      "duplicados_uids": [
+        "4eaf667c-8e5f-41bb-9011-a033d2fdb620"
+      ]
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_casos_incompletos",
+      "id": "88431141-f918-4f78-9775-11555aef32ec",
+      "codigo_caso": "CS-2026-0004",
+      "accion": "podar_del_batch_llm",
+      "regla": "solo_nulos_registrales_no_inferibles"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_casos_incompletos",
+      "id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "codigo_caso": "CS-2026-0005",
+      "accion": "podar_del_batch_llm",
+      "regla": "solo_nulos_registrales_no_inferibles"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_casos_incompletos",
+      "id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "codigo_caso": "CS-2026-0011",
+      "accion": "podar_del_batch_llm",
+      "regla": "solo_nulos_registrales_no_inferibles"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_casos_incompletos",
+      "id": "4011eff5-dce8-4cdb-82da-d50d4fb31266",
+      "codigo_caso": "CS-2026-0016",
+      "accion": "podar_del_batch_llm",
+      "regla": "solo_nulos_registrales_no_inferibles"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_organizaciones_incompletas",
+      "id": null,
+      "accion": "podar_del_batch_llm",
+      "regla": "campos_core_ya_completos"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_organizaciones_incompletas",
+      "id": null,
+      "accion": "podar_del_batch_llm",
+      "regla": "campos_core_ya_completos"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_17_organizaciones_incompletas",
+      "id": null,
+      "accion": "podar_del_batch_llm",
+      "regla": "campos_core_ya_completos"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "d8515ed8-4dd3-4ac2-9d08-7f04e853b109",
+      "accion": "vincular_1a1_precommit",
+      "valor_nuevo": {
+        "compromiso_id": "d8515ed8-4dd3-4ac2-9d08-7f04e853b109",
+        "demanda_id": "f5408346-f785-4eff-85c1-793ac5c2375b"
+      }
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+      "accion": "vincular_1a1_precommit",
+      "valor_nuevo": {
+        "compromiso_id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+        "demanda_id": "7cf2ee53-8814-4025-9b95-98320b255eb0"
+      }
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "469a79af-7da0-4df9-a886-a0f5a0f0ab07",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "dc93e968-5fae-43b6-a8db-84fe9ec0e41b",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "278d886c-7476-47c7-8d59-75c52f849f98",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "0f83c960-fc4f-4f09-b2af-0ec82e872adc",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "0eb1387b-712a-4c16-9e48-80b9783f7f9c",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "f5337d28-cb19-40ed-99ea-f3d30eb11958",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "bc097a8a-18a3-49f6-b442-b5826879cc9f",
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "25d4deda-a2ef-4fb0-bf9c-479703fdb305",
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "427a9370-14fc-4b96-8319-75d2dae0cd3b",
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "d2a1e97e-1ad2-4a94-9363-563b622271b2",
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "f7fae4cf-6baf-415f-b5b4-64ba2156a5e2",
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "8b41ada3-c103-43a7-a64f-734accb24fa6",
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "f2dedc7e-98b6-48f9-810c-18f13f4bb966",
+      "caso_id": "0875694e-68e8-4bb2-a972-dd101e3543cc",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "fea9c129-21c3-4145-b4cf-1627b8b4d239",
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "719a3801-6506-4571-80da-fc1d4a5572a9",
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "2ee2104a-b211-4269-a66b-95a1dfaabb92",
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "b9b63a1a-083e-4411-b5be-f917478e19e2",
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "9edf07fb-d350-47d9-a321-381c755b25c9",
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "586b6b41-6c5e-439c-8bde-b0ff771ef8ef",
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "c9423bf8-d3ac-4728-bcef-e917278b4de8",
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "9ff5108f-1024-41b1-81a0-88bc1170b97b",
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "1986b7ee-a911-4906-bbc2-7b91ed8aa776",
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "7098c0ca-ef75-407f-a2a3-d6337a3f389b",
+      "caso_id": "3e04445f-cde6-4f6a-a353-7219079d0f46",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "e852da41-ad64-4d1b-9fcc-6e63cc8f2b7a",
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "a7510e3e-618e-4151-9896-21eff3cfe0d7",
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "84edf8ba-5bd9-4bd4-9d08-818cae018edd",
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "abfdd54c-e9c6-4a4d-9446-2b27a4843ee0",
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "3a2a47ef-7146-4292-a018-1b1e79cf3c8c",
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "a003321a-8016-498d-bd23-ce77a60e83c7",
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "a55bec78-1ac6-4cac-9807-78dd2e9ea1c2",
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "47b21d73-40df-4cda-94e8-55dc91de3eb8",
+      "caso_id": "4011eff5-dce8-4cdb-82da-d50d4fb31266",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "6b4be065-4fa9-4b43-ae75-bc7624212700",
+      "caso_id": "b1743eed-7cb5-4c00-b2fb-e1e51834adaa",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    },
+    {
+      "fase": "ola2",
+      "tarea": "item_16_compromisos_sin_demanda",
+      "id": "e41aaa6e-39a8-4472-a476-48b06088d34d",
+      "caso_id": "2d6e5a7b-c1d4-438d-ba23-5a6b79a2b0a9",
+      "accion": "bloquear_caso_sin_demandas_activas"
+    }
+  ]
+}

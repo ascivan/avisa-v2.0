@@ -5,6 +5,7 @@ import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import type { WriteSession } from "./alerts";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /* ------------------------------------------------------------------------- *
  * Tipos del contrato
@@ -40,6 +41,8 @@ export function esEstadoTriaje(valor: unknown): valor is EstadoTriaje {
 export type ColaFiltros = {
   estado?: string;
   regionId?: string;
+  /** Varias regiones (ids o nombres) del sectorista elegido en la cabecera. */
+  regiones?: string[];
   distritoId?: string;
   /** `YYYY-MM-DD`, inclusivo. */
   desde?: string;
@@ -196,6 +199,25 @@ function filtrosSql(filtros: ColaFiltros, conEstado: boolean) {
 
   const regionId = idPositivo(filtros.regionId);
   if (regionId !== null) where.push(`rd.id = ${bind(regionId)}`);
+
+  const regiones = (filtros.regiones ?? [])
+    .map((region) => region.trim())
+    .filter(Boolean);
+  if (regiones.length > 0) {
+    const ids = regiones
+      .map((region) => Number(region))
+      .filter((id) => Number.isInteger(id) && id > 0);
+    const nombres = regiones.filter((region) => !/^\d+$/.test(region));
+    const condiciones: string[] = [];
+    if (ids.length > 0) {
+      condiciones.push(`rd.id = any(${bind(ids)}::int[])`);
+    }
+    const porNombre = filtroRegionesSql("rd.nombre", nombres, bind);
+    if (porNombre) condiciones.push(porNombre);
+    if (condiciones.length > 0) {
+      where.push(`(${condiciones.join(" or ")})`);
+    }
+  }
 
   const distritoId = idPositivo(filtros.distritoId);
   if (distritoId !== null) where.push(`a.distrito_id = ${bind(distritoId)}`);

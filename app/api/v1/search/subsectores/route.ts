@@ -1,6 +1,7 @@
 import { jsonError } from "@/lib/db/errors";
-import { jsonOk, requireSession } from "@/lib/db/http";
+import { jsonOk, queryParams, requireSession } from "@/lib/db/http";
 import { resumenCasosPorSubsector } from "@/lib/db/repos/search";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -25,10 +26,12 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const session = requireSession(request);
+    const params = queryParams(request);
+    const regiones = leerRegionesParam(params.get("regiones"));
     const scope = { usuarioId: session.uid, rolCodigo: session.rol };
 
     const result = await withSession(scope, (client) =>
-      resumenCasosPorSubsector(client),
+      resumenCasosPorSubsector(client, regiones),
     );
 
     return jsonOk(result);

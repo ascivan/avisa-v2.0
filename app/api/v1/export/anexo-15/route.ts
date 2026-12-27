@@ -12,6 +12,7 @@ import {
   verificarEsquemaConflictividad,
   type ConflictividadListQuery,
 } from "@/lib/db/repos/conflictividad";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 
 import { construirAnexo15, describirFiltros } from "../lib/anexos";
 import {
@@ -45,6 +46,7 @@ const FORMATOS = [
 
 const ETIQUETAS_FILTRO: Readonly<Record<string, string>> = {
   region: "Región",
+  regiones: "Regiones",
   alcance: "Alcance",
   subsector: "Subsector",
   estado: "Estado",
@@ -65,6 +67,8 @@ function leerFiltros(params: URLSearchParams): ConflictividadListQuery {
 
   const region = get("region");
   if (region) filtros.region = region;
+  const regiones = leerRegionesParam(params.get("regiones"));
+  if (regiones) filtros.regiones = regiones;
   const alcance = get("alcance");
   if (alcance) filtros.alcance = alcance;
   const subsector = get("subsector");

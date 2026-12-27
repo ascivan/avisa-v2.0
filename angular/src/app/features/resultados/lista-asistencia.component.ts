@@ -6,6 +6,7 @@ import {
   afterNextRender,
   computed,
   inject,
+  input,
   output,
   signal,
   viewChild,
@@ -1101,6 +1102,8 @@ export class ListaAsistenciaComponent {
   private readonly destruir = inject(DestroyRef);
 
   readonly cerrar = output<void>();
+  /** Regiones del ámbito vigente para acotar las reuniones ofrecidas. */
+  readonly regiones = input<readonly string[]>([]);
 
   private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
   private readonly inputFoto = viewChild<ElementRef<HTMLInputElement>>('inputFoto');
@@ -1178,7 +1181,7 @@ export class ListaAsistenciaComponent {
   private cargarReuniones(q: string): void {
     this.cargandoReuniones.set(true);
     this.errorReunion.set(null);
-    this.servicio.listarReuniones(q).subscribe({
+    this.servicio.listarReuniones(q, 20, this.regiones()).subscribe({
       next: (reuniones) => {
         this.reuniones.set(reuniones);
         this.cargandoReuniones.set(false);

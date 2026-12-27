@@ -1,0 +1,5920 @@
+{
+  "archivo": "out/cierre_fase3/batch_llm_fase3.json",
+  "claves_raiz": {
+    "generado_en": "str",
+    "catalogos": "dict(keys=9)",
+    "tareas": "dict(keys=10)"
+  },
+  "catalogos_detectados": {},
+  "conteos_items_detectados": {
+    "casos_vigentes": 85,
+    "item_13_alertas_iaes_sin_texto": 4,
+    "item_14_alertas_territorio": 44,
+    "item_14_actores_territorio": 821,
+    "item_15_grupos_homonimos": 13,
+    "item_15_anomalias_naturaleza": 13,
+    "item_16_demandas_huerfanas": 166,
+    "item_16_compromisos_sin_demanda": 43,
+    "item_17_casos_incompletos": 55,
+    "item_17_organizaciones_incompletas": 231,
+    "item_18_hitos_redaccion": 3
+  },
+  "diferencias_conteo_vs_resumen": {},
+  "nans_no_estandar_en_texto": [
+    {
+      "linea": 12780,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13142,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13277,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13286,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13322,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13331,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13403,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13412,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13421,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13430,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13439,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13502,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13511,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13529,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13583,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13627,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13628,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13629,
+      "token": "NaN",
+      "extracto": "\"\": NaN"
+    },
+    {
+      "linea": 13639,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13651,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13663,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13675,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13687,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13699,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13711,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13735,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13747,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13759,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13771,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13783,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13795,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13807,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13819,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13831,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13843,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13855,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13867,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13879,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13891,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13903,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13915,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13927,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13939,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13951,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13963,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13975,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 13987,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14011,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14023,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14034,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14035,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14047,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14059,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14071,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14083,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14095,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14119,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14131,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14142,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14143,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 14155,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24140,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24159,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24184,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24277,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24323,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24342,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24370,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24416,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24462,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24508,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24554,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24573,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24598,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24644,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24686,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24695,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24704,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24713,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24767,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24785,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24937,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24949,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24961,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24973,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24985,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 24997,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25009,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25021,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25033,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25045,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25057,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25069,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25081,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25093,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25105,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25117,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25129,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25141,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25153,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25165,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25177,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25189,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25201,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25286,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25298,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25310,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25322,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25334,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25346,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25358,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25370,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25382,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25394,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 25813,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26006,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26018,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26030,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26042,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26054,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26066,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26078,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26090,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26102,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26114,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26126,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26138,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26150,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26162,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26174,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26186,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26198,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26210,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26222,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26233,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26234,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26245,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26246,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26257,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26258,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26269,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26270,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26281,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26282,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26293,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26294,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26305,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26306,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26317,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26318,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26329,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26330,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26341,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26342,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26353,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26354,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26365,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26366,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26377,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26378,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26389,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26390,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26401,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26402,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26413,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26414,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26425,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26426,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26437,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26438,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26449,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26450,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26461,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26462,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26473,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26474,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26485,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26486,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26497,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26498,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26509,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26510,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26521,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26522,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26533,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26534,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26545,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26546,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26557,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26558,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26569,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26570,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26581,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26582,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26593,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26594,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26605,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26606,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26617,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26618,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26629,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26630,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26641,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26642,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26653,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26654,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26665,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26666,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26677,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26678,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26689,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26690,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26701,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26702,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26713,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26714,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26725,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26726,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26737,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26738,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26749,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26750,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26761,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26762,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26773,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26774,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26785,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 26786,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27145,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27226,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27236,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27249,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27262,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27275,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27288,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27301,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27314,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27327,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27340,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27353,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27366,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27379,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27392,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27405,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27408,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27418,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27421,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27431,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27444,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27457,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27470,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27473,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27483,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27486,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27496,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27509,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27522,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27535,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27548,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27561,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27574,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27587,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27590,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27600,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27603,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27613,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27616,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27626,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27629,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27639,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27642,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27652,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27665,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27678,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27691,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27704,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27717,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27730,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27733,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27743,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27746,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27756,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27769,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27772,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27782,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27795,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27808,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27821,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27834,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27847,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27850,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27863,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27879,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27880,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27893,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27894,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27907,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27918,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27929,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27941,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27952,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27963,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27974,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27985,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 27996,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28007,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28018,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28029,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28040,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28051,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28062,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28073,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28084,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28095,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28106,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28117,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28128,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28139,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28150,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28161,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28172,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28183,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28194,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28205,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28216,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28227,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28238,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28249,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28260,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28271,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28282,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28293,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28304,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28315,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28326,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28337,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28348,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28359,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28370,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28381,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28392,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28403,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28414,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28425,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28436,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28447,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28458,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28469,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28480,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28491,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28502,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28513,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28524,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28535,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28546,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28557,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28568,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28579,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28590,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28601,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28611,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28623,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28634,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28645,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28656,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28667,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28678,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28689,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28700,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28711,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28721,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28733,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28744,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28755,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28766,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28777,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28788,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28799,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28809,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28821,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28832,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28843,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28854,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28865,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28876,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28887,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28898,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28909,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28920,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28931,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28942,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28953,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28964,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28975,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28985,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 28997,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29008,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29019,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29030,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29041,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29052,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29062,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29063,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29073,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29084,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29085,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29095,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29096,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29106,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29107,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29117,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29118,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29128,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29129,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29139,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29140,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29150,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29151,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29161,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29162,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29172,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29173,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29183,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29184,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29194,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29195,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29205,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29206,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29216,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29217,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29227,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29228,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29238,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29239,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29251,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29252,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29262,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29263,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29273,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29274,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29284,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29285,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29295,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29296,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29306,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29307,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29319,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29320,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29330,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29331,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29341,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29342,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29354,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29365,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29366,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29378,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29379,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29389,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29390,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29402,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29403,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29413,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29414,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29424,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29425,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29437,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29438,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29448,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29449,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29461,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29462,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29472,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29473,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29483,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29484,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29494,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29495,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29505,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29506,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29518,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29519,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29531,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29532,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29542,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29543,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29555,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29556,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29566,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29567,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29577,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29578,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29588,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29589,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29601,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29602,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29612,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29613,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29623,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29624,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29634,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29635,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29645,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29646,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29656,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29657,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29667,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29668,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29680,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29681,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29691,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29692,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29702,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29703,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29713,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29714,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29724,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29725,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29735,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29736,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29748,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29749,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29761,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29762,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29772,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29773,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29785,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29796,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29797,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29807,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29808,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29818,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29819,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29829,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29830,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29840,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29841,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29853,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29854,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29864,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29865,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29877,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29878,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29888,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29889,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29899,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29900,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29910,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29911,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29923,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29924,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29934,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29935,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29947,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29948,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29958,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29959,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29969,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29970,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29980,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29981,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29991,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 29992,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30002,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30003,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30013,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30014,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30024,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30025,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30035,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30036,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30046,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30047,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30057,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30058,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30068,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30069,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30079,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30080,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30090,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30091,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30101,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30102,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30112,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30113,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30123,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30124,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30136,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30147,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30148,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30158,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30159,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30169,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30180,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30181,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30191,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30192,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30202,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30203,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30215,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30216,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30226,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30227,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30239,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30240,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30250,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30251,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30261,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30262,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30274,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30275,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30285,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30286,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30296,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30297,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30307,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30308,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30318,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30319,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30329,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30330,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30340,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30341,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30351,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30352,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30362,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30363,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30373,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30374,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30384,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30385,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30395,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30396,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30408,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30409,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30419,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30420,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30430,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30431,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30441,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30442,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30454,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    },
+    {
+      "linea": 30455,
+      "token": "NaN",
+      "extracto": "\"\": NaN,"
+    }
+  ],
+  "nans_en_objetos": [
+    {
+      "ruta": "$.catalogos.cat_niveles_alerta[3].sla_horas",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[35].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[50].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[51].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[55].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[56].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[64].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[65].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[66].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[67].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[68].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[75].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[76].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[78].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.catalogos.casos_vigentes[84].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_13_alertas_iaes_sin_texto[3].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_13_alertas_iaes_sin_texto[3].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_13_alertas_iaes_sin_texto[3].distrito_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[0].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[1].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[2].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[3].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[4].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[5].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[6].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[8].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[9].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[10].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[11].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[12].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[13].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[14].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[15].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[16].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[17].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[18].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[19].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[20].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[21].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[22].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[23].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[24].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[25].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[26].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[27].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[28].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[29].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[31].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[32].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[33].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[33].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[34].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[35].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[36].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[37].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[38].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[40].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[41].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[42].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[42].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_14_alertas_territorio[43].provincia_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[1].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[1].candidatos[1].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[2].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[4].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[5].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[5].candidatos[1].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[6].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[7].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[8].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[9].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[10].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[10].candidatos[1].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[11].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_grupos_homonimos[12].candidatos[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[0].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[1].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[2].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[3].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[9].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_15_anomalias_naturaleza[11].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[11].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[12].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[13].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[14].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[15].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[16].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[17].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[18].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[19].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[20].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[21].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[22].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[23].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[24].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[25].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[26].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[27].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[28].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[29].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[30].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[31].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[32].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[33].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[40].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[41].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[42].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[43].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[44].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[45].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[46].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[47].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[48].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[49].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[84].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[100].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[101].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[102].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[103].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[104].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[105].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[106].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[107].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[108].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[109].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[110].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[111].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[112].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[113].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[114].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[115].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[116].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[117].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[118].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[119].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[119].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[120].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[120].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[121].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[121].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[122].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[122].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[123].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[123].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[124].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[124].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[125].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[125].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[126].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[126].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[127].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[127].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[128].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[128].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[129].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[129].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[130].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[130].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[131].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[131].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[132].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[132].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[133].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[133].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[134].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[134].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[135].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[135].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[136].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[136].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[137].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[137].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[138].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[138].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[139].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[139].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[140].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[140].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[141].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[141].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[142].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[142].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[143].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[143].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[144].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[144].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[145].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[145].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[146].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[146].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[147].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[147].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[148].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[148].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[149].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[149].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[150].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[150].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[151].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[151].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[152].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[152].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[153].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[153].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[154].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[154].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[155].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[155].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[156].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[156].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[157].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[157].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[158].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[158].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[159].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[159].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[160].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[160].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[161].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[161].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[162].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[162].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[163].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[163].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[164].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[164].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[165].alerta_region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_16_demandas_huerfanas[165].tematica_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[0].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[6].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[7].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[8].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[9].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[10].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[11].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[12].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[13].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[14].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[15].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[16].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[17].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[18].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[19].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[20].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[20].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[21].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[21].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[22].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[23].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[24].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[25].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[25].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[26].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[26].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[27].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[28].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[29].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[30].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[31].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[32].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[33].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[34].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[34].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[35].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[35].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[36].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[36].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[37].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[37].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[38].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[38].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[39].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[40].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[41].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[42].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[43].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[44].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[45].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[45].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[46].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[46].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[47].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[48].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[48].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[49].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[50].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[51].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[52].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[53].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[54].nivel_conflicto_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_casos_incompletos[54].region_principal_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[0].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[1].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[1].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[2].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[2].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[3].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[4].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[5].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[6].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[7].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[8].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[9].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[10].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[11].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[12].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[13].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[14].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[15].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[16].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[17].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[18].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[19].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[20].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[21].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[22].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[23].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[24].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[25].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[26].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[27].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[28].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[29].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[30].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[31].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[32].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[33].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[34].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[35].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[36].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[37].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[38].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[39].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[40].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[41].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[42].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[43].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[44].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[45].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[46].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[47].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[48].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[49].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[50].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[51].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[52].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[53].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[54].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[55].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[56].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[57].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[58].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[59].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[60].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[61].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[62].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[63].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[64].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[65].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[66].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[67].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[68].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[69].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[70].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[71].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[72].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[73].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[74].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[75].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[76].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[77].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[78].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[79].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[80].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[81].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[82].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[83].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[84].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[85].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[86].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[87].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[88].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[89].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[90].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[91].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[92].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[93].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[94].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[95].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[96].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[97].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[98].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[99].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[100].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[101].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[102].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[103].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[104].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[105].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[106].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[107].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[108].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[108].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[109].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[110].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[110].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[111].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[111].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[112].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[112].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[113].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[113].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[114].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[114].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[115].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[115].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[116].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[116].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[117].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[117].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[118].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[118].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[119].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[119].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[120].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[120].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[121].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[121].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[122].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[122].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[123].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[123].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[124].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[124].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[125].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[125].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[126].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[126].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[127].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[127].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[128].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[128].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[129].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[129].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[130].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[130].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[131].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[131].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[132].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[132].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[133].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[133].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[134].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[135].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[135].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[136].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[136].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[137].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[137].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[138].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[138].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[139].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[139].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[140].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[140].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[141].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[141].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[142].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[142].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[143].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[143].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[144].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[144].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[145].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[145].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[146].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[146].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[147].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[147].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[148].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[148].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[149].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[149].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[150].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[150].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[151].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[151].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[152].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[152].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[153].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[153].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[154].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[154].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[155].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[155].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[156].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[156].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[157].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[157].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[158].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[158].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[159].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[159].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[160].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[160].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[161].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[161].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[162].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[162].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[163].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[163].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[164].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[164].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[165].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[165].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[166].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[166].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[167].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[167].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[168].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[168].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[169].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[169].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[170].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[170].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[171].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[172].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[172].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[173].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[173].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[174].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[174].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[175].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[175].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[176].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[176].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[177].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[177].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[178].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[178].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[179].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[179].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[180].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[180].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[181].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[181].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[182].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[182].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[183].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[183].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[184].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[184].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[185].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[185].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[186].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[186].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[187].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[187].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[188].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[188].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[189].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[189].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[190].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[190].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[191].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[191].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[192].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[192].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[193].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[193].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[194].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[194].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[195].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[195].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[196].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[196].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[197].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[197].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[198].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[198].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[199].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[199].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[200].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[200].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[201].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[201].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[202].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[203].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[203].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[204].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[204].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[205].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[206].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[206].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[207].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[207].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[208].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[208].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[209].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[209].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[210].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[210].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[211].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[211].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[212].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[212].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[213].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[213].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[214].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[214].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[215].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[215].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[216].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[216].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[217].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[217].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[218].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[218].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[219].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[219].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[220].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[220].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[221].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[221].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[222].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[222].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[223].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[223].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[224].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[224].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[225].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[225].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[226].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[226].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[227].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[227].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[228].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[228].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[229].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[229].region_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[230].tipo_organizacion_id",
+      "valor": "nan"
+    },
+    {
+      "ruta": "$.tareas.item_17_organizaciones_incompletas[230].region_id",
+      "valor": "nan"
+    }
+  ],
+  "campos_id_como_float": {
+    "total_ocurrencias": 487,
+    "por_campo": {
+      "region_principal_id": 112,
+      "region_id": 77,
+      "provincia_id": 6,
+      "distrito_id": 3,
+      "alerta_region_id": 95,
+      "tematica_id": 90,
+      "nivel_conflicto_id": 6,
+      "tipo_organizacion_id": 98
+    },
+    "muestra": [
+      {
+        "ruta": "$.catalogos.casos_vigentes[0].region_principal_id",
+        "valor_actual": 7.0,
+        "sugerido_int": 7
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[1].region_principal_id",
+        "valor_actual": 15.0,
+        "sugerido_int": 15
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[2].region_principal_id",
+        "valor_actual": 20.0,
+        "sugerido_int": 20
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[3].region_principal_id",
+        "valor_actual": 15.0,
+        "sugerido_int": 15
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[4].region_principal_id",
+        "valor_actual": 20.0,
+        "sugerido_int": 20
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[5].region_principal_id",
+        "valor_actual": 15.0,
+        "sugerido_int": 15
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[6].region_principal_id",
+        "valor_actual": 14.0,
+        "sugerido_int": 14
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[7].region_principal_id",
+        "valor_actual": 20.0,
+        "sugerido_int": 20
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[8].region_principal_id",
+        "valor_actual": 11.0,
+        "sugerido_int": 11
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[9].region_principal_id",
+        "valor_actual": 15.0,
+        "sugerido_int": 15
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[10].region_principal_id",
+        "valor_actual": 16.0,
+        "sugerido_int": 16
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[11].region_principal_id",
+        "valor_actual": 7.0,
+        "sugerido_int": 7
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[12].region_principal_id",
+        "valor_actual": 20.0,
+        "sugerido_int": 20
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[13].region_principal_id",
+        "valor_actual": 16.0,
+        "sugerido_int": 16
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[14].region_principal_id",
+        "valor_actual": 2.0,
+        "sugerido_int": 2
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[15].region_principal_id",
+        "valor_actual": 4.0,
+        "sugerido_int": 4
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[16].region_principal_id",
+        "valor_actual": 15.0,
+        "sugerido_int": 15
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[17].region_principal_id",
+        "valor_actual": 11.0,
+        "sugerido_int": 11
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[18].region_principal_id",
+        "valor_actual": 4.0,
+        "sugerido_int": 4
+      },
+      {
+        "ruta": "$.catalogos.casos_vigentes[19].region_principal_id",
+        "valor_actual": 7.0,
+        "sugerido_int": 7
+      }
+    ]
+  }
+}

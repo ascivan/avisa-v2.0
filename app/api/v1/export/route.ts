@@ -76,6 +76,7 @@ const FILTROS_CASOS = [
   "tematica",
   "unidad",
   "region",
+  "regiones",
   "sinregion",
   "abiertos",
   "espacio",
@@ -91,6 +92,8 @@ const FILTROS_ALERTAS = [
   "nivel",
   "estado",
   "distritoId",
+  "region",
+  "regiones",
   "archivados",
   "sort",
 ] as const;
@@ -103,11 +106,21 @@ const FILTROS_COMPROMISOS = [
   "tipo",
   "nivelGobierno",
   "atiendeGenero",
+  "region",
+  "regiones",
   "vencimiento_desde",
   "vencimiento_hasta",
 ] as const;
 
-const FILTROS_DEMANDAS = ["q", "caso", "sinCaso", "estado", "sort"] as const;
+const FILTROS_DEMANDAS = [
+  "q",
+  "caso",
+  "sinCaso",
+  "estado",
+  "region",
+  "regiones",
+  "sort",
+] as const;
 
 /** Parámetros de control: nunca viajan como filtros del listado. */
 const PARAMETROS_CONTROL = new Set([
@@ -219,13 +232,21 @@ function registro(sesion: {
         vencimiento_hasta: "vencimientoHasta",
       },
     },
-    documentos: { titulo: "Documentos", listar: lector(listDocuments) },
+    documentos: {
+      titulo: "Documentos",
+      listar: lector(listDocuments),
+      filtros: ["q", "caso", "tipo", "estado", "region", "regiones", "sort"],
+    },
     demandas: {
       titulo: "Demandas",
       listar: lector(listDemandas),
       filtros: FILTROS_DEMANDAS,
     },
-    actores: { titulo: "Actores", listar: lector(listActors) },
+    actores: {
+      titulo: "Actores",
+      listar: lector(listActors),
+      filtros: ["q", "naturaleza", "tipo", "region", "regiones", "sort"],
+    },
     organizaciones: {
       titulo: "Organizaciones",
       listar: lector(listOrganizaciones),
@@ -344,9 +365,18 @@ async function leerTodas(
   let total = Number.POSITIVE_INFINITY;
 
   while (pagina <= MAX_PAGINAS && filas.length < total) {
+    const filtrosLista: Record<string, unknown> = { ...filtros };
+    if (typeof filtrosLista["regiones"] === "string") {
+      const regiones = (filtrosLista["regiones"] as string)
+        .split(",")
+        .map((valor) => valor.trim())
+        .filter((valor) => valor && valor.toLowerCase() !== "todos");
+      if (regiones.length > 0) filtrosLista["regiones"] = regiones;
+      else delete filtrosLista["regiones"];
+    }
     const resultado = await listar(client, {
       ...extra,
-      ...filtros,
+      ...filtrosLista,
       page: pagina,
       pageSize: TAMANO_LECTURA,
     });
@@ -784,6 +814,7 @@ export async function GET(request: Request) {
     const scope = resolveDataScope(sesion);
     const pidioTerritorio =
       Boolean(params.get("region")) ||
+      Boolean(params.get("regiones")) ||
       Boolean(params.get("sinregion")) ||
       params.get("alcance") === "todos";
     const recorteTerritorial: Record<string, readonly string[]> =

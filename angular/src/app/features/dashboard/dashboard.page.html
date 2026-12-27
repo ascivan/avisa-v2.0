@@ -78,6 +78,13 @@
     <div class="segmented" role="group" aria-label="Rangos rápidos">
       <button
         type="button"
+        [attr.aria-pressed]="presetActivo() === '3m' ? 'true' : 'false'"
+        (click)="aplicarPreset('3m')"
+      >
+        Últimos 3 meses
+      </button>
+      <button
+        type="button"
         [attr.aria-pressed]="presetActivo() === '12m' ? 'true' : 'false'"
         (click)="aplicarPreset('12m')"
       >
@@ -110,19 +117,29 @@
   </div>
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="select-filter">
-      <span>Región</span>
-      <select
-        [value]="filtros().region"
-        (change)="filtrarRegion($event)"
-        aria-label="Filtrar por región"
-      >
-        <option value="">Todas las regiones</option>
+    <details class="multi-select">
+      <summary aria-label="Filtrar por regiones">
+        Regiones: {{ regionesSeleccionadas().length > 0 ? regionesSeleccionadas().length : 'todas' }}
+      </summary>
+      <div class="multi-select-panel">
+        <div class="multi-select-acciones">
+          <button type="button" (click)="seleccionarRegionesSectorista()">
+            Sectorista
+          </button>
+          <button type="button" (click)="seleccionarTodasRegiones()">Todas</button>
+        </div>
         @for (opcion of regiones(); track opcion.valor) {
-        <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+        <label>
+          <input
+            type="checkbox"
+            [checked]="esRegionSeleccionada(opcion.valor)"
+            (change)="alternarRegion(opcion.valor, $event)"
+          />
+          {{ opcion.etiqueta }}
+        </label>
         }
-      </select>
-    </label>
+      </div>
+    </details>
 
     <label class="select-filter">
       <span>Subsector</span>
@@ -867,6 +884,308 @@
       sea visible por RLS; por eso no se suma en el pie.
     </p>
   </article>
+
+  <!-- ───────────────────── Pesca mayorista ───────────────────── -->
+  <section class="sec-head" aria-labelledby="sec-pesca">
+    <h2 class="sec-h2" id="sec-pesca">Precios de pesca mayorista</h2>
+    <p class="sec-sub">
+      Precios mayoristas por especie, región y mercado. La especie es la protagonista: las
+      píldoras muestran las especies estratégicas de las regiones del sectorista y el histórico
+      dibuja una línea nacional y una por región para cada especie.
+    </p>
+  </section>
+
+  @if (errorPesca(); as falloPesca) {
+  <div class="empty-state" role="alert">
+    <strong>No se pudo cargar la pesca mayorista</strong>
+    <p>{{ falloPesca.message }}</p>
+    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+  </div>
+  } @else if (cargandoPesca()) {
+  <div class="empty-state" role="status">Cargando precios de pesca…</div>
+  } @else {
+  <div class="grid">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="chart-h3">Precios del último mes por región</h3>
+          <p class="card-sub">
+            {{ periodoPescaTexto() }} · {{ origenPescaTexto() }} · especies estratégicas de cada
+            región; si no hay declaradas, se usa el ranking de volumen como respaldo.
+          </p>
+        </div>
+        <span class="flag">{{ pillsPesca().length }} región(es)</span>
+      </div>
+
+      @if (pillsPesca().length === 0) {
+      <div class="chart-empty">
+        <strong>«—» Sin regiones para mostrar</strong>
+        El sectorista no tiene regiones asignadas y la ventana no devolvió datos de pesca.
+      </div>
+      } @else {
+      <div class="pesca-pills">
+        @for (pill of pillsPesca(); track pill.region) {
+        <article class="card pesca-pill">
+          <div class="card-head">
+            <div>
+              <h3 class="chart-h3">{{ pill.region }}</h3>
+              <p class="card-sub">{{ pill.periodoTexto }}</p>
+            </div>
+            @if (pill.sinDato) {
+            <span class="flag flag-off">sin dato</span>
+            } @else if (pill.respaldo) {
+            <span class="flag">respaldo por volumen</span>
+            } @else {
+            <span class="flag flag-ok">estratégicas</span>
+            }
+          </div>
+
+          @if (pill.sinDato) {
+          <p class="footnote">
+            Sin registros de pesca mayorista para esta región en el último mes de la ventana.
+          </p>
+          } @else {
+          <ul class="pesca-lista">
+            @for (item of pill.especies; track item.especie) {
+            <li>
+              <span class="pesca-especie">{{ item.especie }}</span>
+              <span class="pesca-precio">{{ formatearPrecio(item.precioProm) }}</span>
+              <span class="pesca-rango">
+                mín {{ formatearPrecio(item.precioMin) }} · máx {{ formatearPrecio(item.precioMax) }}
+              </span>
+            </li>
+            }
+          </ul>
+          }
+        </article>
+        }
+      </div>
+      }
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="chart-h3">Histórico de precios por especie</h3>
+          <p class="card-sub">
+            Una línea nacional y una por región en la ventana {{ ventanaTexto() }}. Los meses sin
+            precio quedan como huecos, no como ceros.
+          </p>
+        </div>
+        <span class="flag">{{ graficosHistoricos().length }} especie(s)</span>
+      </div>
+
+      <div class="pesca-controles">
+        <div class="pesca-tipos" role="group" aria-label="Tipos de producto">
+          @for (tipo of tiposProducto; track tipo) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="tipoSeleccionado(tipo) ? 'true' : 'false'"
+            (click)="alternarTipo(tipo)"
+          >
+            {{ tipo }}
+          </button>
+          }
+        </div>
+
+        <details class="multi-select">
+          <summary>Especies: {{ resumenEspecies() }}</summary>
+          <div class="multi-select-panel">
+            <div class="multi-select-acciones">
+              <button type="button" (click)="seleccionarTodasEspecies()">Todas</button>
+              <button type="button" (click)="limpiarEspecies()">Ninguna</button>
+            </div>
+            @for (especie of catalogoPesca().especies; track especie.nombre) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="especieSeleccionada(especie.nombre)"
+                (change)="alternarEspecie(especie.nombre, $event)"
+              />
+              {{ especie.nombre }}
+            </label>
+            }
+          </div>
+        </details>
+      </div>
+
+      @if (graficosHistoricos().length > 0) {
+      <div class="legend">
+        <span><i style="background: var(--ink)"></i>Nacional</span>
+        @for (region of regionesHistoricas(); track region.region) {
+        <span><i [style.background]="region.color"></i>{{ region.region }}</span>
+        }
+      </div>
+      }
+
+      @if (pescaSinSeleccion()) {
+      <div class="chart-empty">
+        <strong>«—» Selección vacía</strong>
+        Elige al menos un tipo de producto y una especie para dibujar el histórico.
+      </div>
+      } @else if (graficosHistoricos().length === 0) {
+      <div class="chart-empty">
+        <strong>«—» Sin series de precio en la ventana</strong>
+        No hay precios para los tipos y especies seleccionados en las regiones del filtro.
+      </div>
+      } @else {
+      @if (especiesTruncadas(); as truncadas) {
+      <p class="footnote">
+        Se muestran las <b>{{ truncadas.mostradas }}</b> especies de mayor volumen de
+        <b>{{ truncadas.total }}</b>; usa el multiselect para elegir otras.
+      </p>
+      }
+      <div class="pesca-grid">
+        @for (item of graficosHistoricos(); track item.especie) {
+        <article class="card pesca-chart">
+          <div class="card-head">
+            <div>
+              <h3 class="chart-h3">{{ item.especie }}</h3>
+              <p class="card-sub">{{ item.clasificacion ?? 'sin clasificación' }}</p>
+            </div>
+          </div>
+          <svg
+            class="series"
+            [attr.viewBox]="viewBox(item.grafico)"
+            role="img"
+            [attr.aria-label]="'Precio de ' + item.especie"
+          >
+            @for (linea of item.grafico.lineas; track $index) {
+            <line
+              class="rejilla"
+              [attr.x1]="item.grafico.x0"
+              [attr.y1]="linea.y"
+              [attr.x2]="item.grafico.x1"
+              [attr.y2]="linea.y"
+            />
+            <text
+              class="eje-valor"
+              [attr.x]="item.grafico.x0 - 6"
+              [attr.y]="linea.y + 3"
+              text-anchor="end"
+            >
+              {{ formatearPrecioEje(linea.valor) }}
+            </text>
+            } @for (marca of item.grafico.marcasX; track $index) {
+            <text
+              class="eje-marca"
+              [attr.x]="marca.x"
+              [attr.y]="item.grafico.y0 + 16"
+              text-anchor="middle"
+            >
+              {{ marca.etiqueta }}
+            </text>
+            } @for (serie of item.grafico.series; track serie.clave) {
+            @for (segmento of serie.segmentos; track $index) {
+            <polyline
+              fill="none"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              [attr.points]="segmento"
+              [style.stroke]="serie.color"
+            />
+            } @for (punto of serie.circulos; track $index) {
+            <circle [attr.cx]="punto.x" [attr.cy]="punto.y" r="2" [style.fill]="serie.color" />
+            } }
+          </svg>
+        </article>
+        }
+      </div>
+      }
+
+      <dl class="meta">
+        <dt>Definición</dt>
+        <dd>
+          Precio promedio ponderado por volumen de cada especie, por mes; línea nacional y una por
+          región.
+        </dd>
+        <dt>Filtros</dt>
+        <dd>{{ filtrosPescaTexto() }}</dd>
+        <dt>Fuente</dt>
+        <dd>
+          <code>pesca.mayorista_mensual</code> · <code>pesca.mayorista_mercado_mensual</code>
+        </dd>
+        <dt>Corte</dt>
+        <dd>{{ origenPescaTexto() }}</dd>
+      </dl>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="chart-h3">Precios por mercado</h3>
+          <p class="card-sub">
+            Último mes de la ventana ({{ periodoPescaTexto() }}) · mercado, región, especie y
+            precio promedio, mínimo y máximo.
+          </p>
+        </div>
+        <label class="select-filter">
+          <span>Mercado</span>
+          <select
+            [value]="mercadoFiltro()"
+            (change)="cambiarMercado($event)"
+            aria-label="Filtrar por mercado"
+          >
+            <option value="">Todos los mercados</option>
+            @for (mercado of mercadosCatalogo(); track mercado) {
+            <option [value]="mercado">{{ mercado }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (!datosPesca().mercadoDisponible) {
+      <div class="chart-empty">
+        <strong>«—» Sin tabla de mercados</strong>
+        La migración <code>112_pesca_mayorista_mercado</code> todavía no está aplicada en la base;
+        el resto del bloque de pesca sigue disponible.
+      </div>
+      } @else if (mercadosVisibles().length === 0) {
+      <div class="chart-empty">
+        <strong>«—» Sin precios por mercado</strong>
+        No hay filas de mercado para la ventana, las regiones y las especies seleccionadas.
+      </div>
+      } @else {
+      <div class="table-wrap pesca-tabla">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Mercado</th>
+              <th scope="col">Región</th>
+              <th scope="col">Especie</th>
+              <th scope="col" class="num">Precio prom</th>
+              <th scope="col" class="num">Mín</th>
+              <th scope="col" class="num">Máx</th>
+              <th scope="col">Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of mercadosVisibles(); track $index) {
+            <tr>
+              <td>{{ fila.mercado }}</td>
+              <td>{{ fila.departamento }}</td>
+              <td>{{ fila.especie }}</td>
+              <td class="num">{{ formatearPrecio(fila.precioProm) }}</td>
+              <td class="num">{{ formatearPrecio(fila.precioMin) }}</td>
+              <td class="num">{{ formatearPrecio(fila.precioMax) }}</td>
+              <td>{{ formatearFecha(fila.ultimoDia) }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (mercadosOmitidos() > 0) {
+      <p class="footnote">
+        Se muestran las primeras 500 filas; hay {{ mercadosOmitidos() }} más. Acota el filtro de
+        especies o de mercado para verlas.
+      </p>
+      }
+      }
+    </article>
+  </div>
+  }
 
   <p class="meta-line">
     Endpoint <code>GET /api/v1/analitica</code> · exportación

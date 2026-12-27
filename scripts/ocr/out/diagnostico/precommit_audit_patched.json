@@ -1,0 +1,1971 @@
+{
+  "modo_ejecucion": "COMMITTED",
+  "resumen": {
+    "total_actores_post_patch": 1643,
+    "operaciones_ejecutadas": 24,
+    "alertas_contradiccion_region": 2,
+    "organizaciones_incompletas": 336,
+    "items_batch_ola1": 191,
+    "items_batch_ola2": 942
+  },
+  "alertas_territorio": [
+    {
+      "actor_uid": "53dd0a89-9585-4826-8fa7-b6422037ad18",
+      "nombre_actual": "DIREPRO Callao",
+      "toponimo_detectado": "callao",
+      "region_id_actual": 2,
+      "region_id_esperada": 7
+    },
+    {
+      "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+      "nombre_actual": "Armadores artesanales de Piura y Lambayeque no inscritos en DS 006-2016",
+      "toponimo_detectado": "piura",
+      "region_id_actual": 14,
+      "region_id_esperada": 20
+    }
+  ],
+  "organizaciones_incompletas": [
+    {
+      "id": "0bd88f88-e6f3-45c4-9652-7868683a226b",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "102fa7d8-c551-4b36-b8d1-149554c3b4f0",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "08041e23-5f3a-48dc-b7f4-2dc5382cbbb1",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "939142d9-823a-4e98-9c35-885b2d0542b7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6daa79b4-4ac9-4cf1-97aa-ad7a8d59d644",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "eb3b72e5-559e-4cac-b41c-78fa37a7db02",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b4ff87d8-65ea-409a-af20-1e70f297cb94",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "5a5cd27c-c374-4b54-905c-1f5c2e1240be",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "063ac749-0a90-490c-b267-c4a568d44f44",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "2706ac8a-d04c-44ba-b9cc-7f267f728cb6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d0f32c14-7d1c-40f1-b0df-8cc2695aadcc",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "e2a5e081-f22c-44f3-9899-073b84f0afd2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c7cb94ea-5cdd-466c-ade9-b9b8751be3c5",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "980d6e92-0ae7-40cc-b4c9-e7b294c978f9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c8808928-677a-4761-b261-2f054dc27b0a",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7c0fa901-5e59-47d4-8a31-f299a52a1a49",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "99e8199e-b47f-4ea6-910f-d62c30845bc5",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "42a519d9-f2de-4cd2-8ec5-6d4f1a46f411",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "19080f0f-7f27-4f4a-8882-a795729e4794",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "88f9c3d7-39f8-4585-ab65-24214b768962",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bc7d6add-0df6-4f69-9c95-583d28766c44",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "34c2a1b3-0832-4bac-b4e0-a7e18d8d038d",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "3bbaeffd-f7c9-44ec-82ca-989116e5c98c",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "dcb71640-094d-48f7-a04c-0e6355bab4aa",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "f896de14-5b11-4beb-b762-89c10b6ab83e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ba966b1b-b4c4-45ca-9375-b8ab8999de37",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "97c245e6-1006-4505-b546-72b231d347e5",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "2a479130-73b8-4089-84de-33d5310f82c0",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d9daa921-6916-4be0-85ae-493eabf09bed",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ea9ff081-9e1a-4329-aa1f-d5f62ef99429",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "20ad1b00-421d-4fe2-b09f-7c4733c82038",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "5976b4dd-0e61-4aad-82c2-07e6c2c677b2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "254d398a-6ed5-49ca-90fd-7894eedeadd6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a673d843-b9f3-4c14-a3e4-56c1234cabd7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6ab5ae85-6e40-4792-99f0-2a2c59943978",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d01cb57b-a873-4d5c-ad7f-0d28373999cb",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "978c4ec7-60cd-45c3-a0bc-87c60f36c48e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d5f013e7-deb1-46b1-bcf6-5a9745d2eb2d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6f4ee724-fe75-4aee-bf2a-247aa265bc24",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6c99ee4a-dad9-4d1e-9b90-253fb578d219",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "95ab13d0-d312-46b7-a269-5a8cfe2eea73",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a41498c9-6f41-484f-991b-7590ba2e8d7d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ccd998fd-1c25-40fb-b1e8-8f2da0639198",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a8d958a4-dba2-48ce-9b12-51b1b2bd0802",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "fc93edd1-4909-44e6-bc4c-5d677c59d83f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c4e07dad-89cd-40ec-b4b3-a6f4ee6dd37b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "392713d5-700f-421f-827e-a9c61a4b7170",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c1b947a7-6839-430d-b1fe-996b72bc5269",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "016a352b-10b2-4f83-98a8-299b6e216959",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f926f439-ed8a-4268-bfdc-77025710e671",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a3e214d4-bdda-4a7e-9ccd-913a89107261",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "4fa2e4d6-8ce1-4c0a-a92e-54c63804070c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "23e3f9f7-56d9-4fdc-9568-7485dbd981eb",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8204f78b-6f09-4f91-b30e-74038f90a9ed",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "70a98060-5fc9-406d-8795-1f1ca6e2cfda",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "17dce7ee-9b73-4726-852a-29e1374ee534",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d5dec53e-c95c-4247-8dad-85bfb8d1c245",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "78fdf61f-5ca1-45fc-92bc-0ab01053c1f2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "cc422858-347e-48ad-9b86-593ac4503721",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "31bb771c-768c-4361-9249-d4f2540f76f2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "679ffc79-1fb3-4e4f-a468-ddd0e8b708c6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0c8b221e-c52a-4a84-89cc-51b0d03b90fe",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "951c2720-82d9-48c2-8d29-1b82c9f9ab05",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "5787d7a6-2462-4867-980e-d26cabf4b2a1",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "42270b44-099a-4fc1-a6e9-94d9044cb7bc",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1b5f1743-b5c2-42c4-a6cd-f2111fb84081",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a7d38f15-d454-4cc5-a5b3-88b27f8b5e8d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "37e19abc-f8bc-4a8f-a68b-b21f5acdd080",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1c51f29d-80c4-4342-8ba8-d4995f96f0d1",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d90e4b91-7871-473d-abfa-2756306f2890",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "af74c5a4-cad7-4ae8-be36-69b54684c5ec",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "9aa1776a-86b3-4949-bca4-3d3e5fcb3660",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "4bd216d4-ac5e-4559-a1ed-d94603afb405",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d995a105-d967-4834-8bd7-c479ae619a15",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "a6237ceb-a1a8-46fe-991b-8e7c9ed73d00",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6e835c74-ce02-4b6b-bf6f-8a754a816cf4",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "20ffa832-2ff5-4e77-8dd6-ef0055ba6c75",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "ff78fcd6-64c4-480c-b158-50a0744e70c3",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "cb206565-68d4-46f8-a93c-77bf286d071b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bbdc9130-6ae1-4185-a883-9a7b63681138",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3b74805b-f31f-413b-a549-967635af6830",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "23647f5c-4770-423d-b95a-45ae876986a6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "264df84b-eb2e-461d-a616-473a69e0a7e9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "786e8449-10fb-4768-afb2-18627f67efc4",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a1f6f6e7-54e8-428a-ad98-655f83e5d769",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bec30f7e-c56b-4e23-a0d3-0221e3fb632b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8a2e9b14-e7e5-4a50-9b9a-1844023c7f62",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "23232170-ec27-48d5-820c-5074750172ce",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f430c6b0-7b96-4f2f-bc9a-48233c7daee9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0f0e1d7b-0f20-47b0-90e5-044972e78586",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "5c4c2305-94bf-462e-9e27-4abe24ddae1c",
+      "nombre_actual": null,
+      "region_id": 7
+    },
+    {
+      "id": "26137791-56ee-4595-a9b4-b67508626c4f",
+      "nombre_actual": null,
+      "region_id": 14
+    },
+    {
+      "id": "316ca75a-935f-4515-a9d0-1cb35041e454",
+      "nombre_actual": null,
+      "region_id": 14
+    },
+    {
+      "id": "6ad3c773-4d63-4b7c-9941-a89ff5ac67d4",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8254e5e2-68ad-411e-88b1-821aa842f377",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7282d9bc-3667-4bf5-89cb-0a6da589733f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "e98a3c2c-7cf3-4854-91ee-088235c58bee",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7bdd046c-ef94-48f0-a18d-d8b7fee48278",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7000ad29-850c-45f1-8f1a-3e82c05509de",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7f056b60-73a8-4ee8-a8fc-2bb543549d63",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8dea4c79-625f-496d-abb4-9c2984e4a1c8",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "433634b1-d92d-4769-b716-026114dc23d8",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c86ec2db-69ee-4495-83b3-98962af1968a",
+      "nombre_actual": null,
+      "region_id": 14
+    },
+    {
+      "id": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "318f7260-ced2-4b0d-bbb9-a0e7f0480f93",
+      "nombre_actual": null,
+      "region_id": 2
+    },
+    {
+      "id": "030ae355-72d3-4ab2-97e0-5c9fc94dd8fe",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "11fad437-62bb-4009-b6f1-4181e8b292c5",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "dd7ea8ca-cdfc-43f1-af2f-d24ec551d1a0",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "fd3fd390-a282-4942-b895-4bc1c512a240",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "cef709e1-cb08-4818-a2ef-d54f69b53745",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "12ccf5ee-c03e-4f40-a039-305de1267a62",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "cfcc90f0-cd43-4ab4-9223-88eb45e7edfa",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bf746ddb-e7bc-4323-ae97-4db88fc54609",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f331d9c0-4419-4415-ad9f-ecdd6dc7903b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "5a4c7ecd-10d8-4407-9ca6-a74cf4708698",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "654ae314-5e3c-4c4e-9dba-6fa200d00ba4",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "79a71c74-ba0a-439a-9f29-76e218d0dcf8",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1e44a62a-1d4c-4f9d-9017-d3afe9315a42",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "abf2a8c3-de3b-462b-9cba-e648bdd6577f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ac9a3a12-d454-466d-9cfb-0a48745874e9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "04de8d8f-cc14-47c0-a35c-205df2fff83f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "6ca24073-407f-4623-a84e-c29e81dd6c6e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "dab8b2a9-1908-4584-aa17-23caba9cdd0b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "101bdb05-f1d0-4a44-979b-57b9876e7423",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "e6a20c47-2131-48a8-ad65-a90a067bcc3e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "39190fae-5f8e-4727-90d5-a1be2d5e3074",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f4668280-978e-402f-be2e-26e62c8fd676",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a0ec7011-a0d5-480b-88e4-2749a31df5a7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ea76aadf-38f8-4720-a83e-6adc9f93a534",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bebc2843-c6ec-4561-b1e4-921d8082c82c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c73d9110-e517-4759-847e-66574cfb4ed0",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "112bb5ff-ca1b-452a-b511-d339a8037b4a",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1b8c9629-3b83-41be-b70c-f9a3990797e9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ed24172c-2365-45fc-8858-0c05d002df66",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "98af1f1d-bd45-4a16-aadf-456b4f083178",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1159a3be-5d33-4816-a0fb-c5e1e44e0239",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "aebd9c98-2d15-4268-b399-e7cb2a2876ce",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "9e734f87-bdef-41e5-ac85-7dfbf1542d31",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "fe757087-33fb-40d6-92c2-ecec44043907",
+      "nombre_actual": null,
+      "region_id": 23
+    },
+    {
+      "id": "34874664-ee5a-44be-9d0d-d1aefad42694",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "cb1c3a33-ec9e-45f4-904b-17a08fb00709",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "62df3e55-5d9a-48ce-b64c-4d19efad8d9b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "48d270d0-cf77-4225-a3e1-710482d6c679",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7508c2ca-f8e7-4470-bd44-f31aac519815",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "96ae9eaa-188c-4a43-969b-413097a57c21",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "861fb11c-5445-44c0-962c-091360dda370",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "33bc9af3-2b17-444f-9b30-028db8777002",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "68b895d7-3651-42f9-a5f6-8b08e57ad81d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "47bbcdda-5c9f-487e-bc62-2aeab299307f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7594b854-4029-46fa-af0c-80bc324e10f9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3592026d-12b1-4216-be2a-2e81ac88425f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "59099f31-88f6-4edb-a78c-cf546d43275f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d7783f90-df48-4509-b5ad-ad122ed5e394",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ce3b925e-32eb-45c2-8a15-7486c976eafa",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "2c5f2a64-1306-48a7-9ec5-9f0969f37681",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bc13689a-f651-43fa-bbd3-9f779ac2f492",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0126b75d-c357-4e5c-9b67-ae36fde4949b",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7ac74ce1-b39c-4ff8-ae60-644700d0475c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "23c0e87a-d482-44f2-8792-41a1232b2ac6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "dc561f90-aae5-4c92-9b69-7ad131d75f2a",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "86c57660-a5f7-486b-8b8f-f25f17ce69d1",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "29f481d8-b152-4612-b9e0-1b76c688b413",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "33acbc7c-01c9-4695-990c-4f66ff90861e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "43d8ee54-88d3-468e-b1ff-ef7830996b66",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "56ba3fab-e018-4225-bf58-de461421a8b6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3ef92304-aa97-4f69-b325-179919d4486c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d9995dce-1d1f-4532-bba4-eec2259609e3",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "5eebb4ac-7bd8-4959-8983-fa36e21e44bf",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "134603ba-76c1-4baf-94ae-f32e264dfa4a",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "aa3fb0b3-bc59-4938-81de-77ec40cdc256",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7d52d5eb-77e8-4d30-a13d-bf7502673ad7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "deaede79-a1d9-45c7-8f51-3947308d1262",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b5938cd8-5820-415c-85a3-b846f45b298c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "143ea28e-bb6d-4b53-b521-55b49dc7d667",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f9f68269-52d6-4fd6-a20e-d199727b5738",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "aa31c717-b275-4e13-a7e7-be261e2f0ee8",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "1e59632c-e7d2-4b10-b04d-17c21adc2134",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "90dca1c5-bf07-4eb2-84a4-c56d2b8f5f2e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "307a1542-c456-4eba-b71c-3232a735047c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "fa6aa461-d8d9-429d-9a46-ce2fae0600e9",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "23eae1dc-2b69-416f-9c2f-9635639ef700",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a3c45ea0-1743-41c4-a1b5-c385ae945070",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ad7c8224-b214-4f4d-bf34-ae0656e2950e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a44efd18-6137-4612-92c3-e74329769a22",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "0b91e621-89a3-4715-91f1-7b03d30acd75",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "411da845-1a64-4056-9865-83133fb41c60",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a923f8cb-932c-490b-be76-f2cea31a11a3",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c762de76-ffed-465a-8019-287b5222ae06",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "66295a18-4e9c-4bf0-a832-7192556503c0",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "acb25911-0bef-4c7e-8bd5-f7a95d791678",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "00e8cd92-1410-49b7-bc56-2dc49f2197e6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "fa0603b7-f5a0-45e7-8ff0-c3785f61879d",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "bea1cd8f-4faa-4ab0-95bf-a8a282b680a1",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "aabf04c2-5e2e-4e11-919a-e612342fb412",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "52d87d10-ebf2-44e4-9e45-3c87aa818524",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "71a5ccf5-5dff-411f-abe5-80dde4f29cd2",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "250b9e60-16e7-4295-b31f-be66fb2df452",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b2a5674f-1595-401b-9246-189ab53f02ea",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "f0c5387c-cefb-4d61-bc57-f4131abd3274",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "69356563-e5e3-4232-9e02-041374ccd869",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "690da846-003a-48f0-9038-48cf32eeac5f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "4f28c002-0040-4c1d-8ece-7bd5f335dbe3",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "d1f4a5b2-f8b8-4313-81e1-b2b1a38182bd",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "4753c4b7-d83c-4f1e-9b12-a7f892c2c76f",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "55b36124-0790-4a29-92c2-1d3fe9334588",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "5fb915e7-a5f8-40b1-800f-68d6040853ca",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "4fb00cef-012f-4c2a-8c5d-4402fcb0365e",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "060ce2e9-a21f-4081-9d8d-de8930ac65b5",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3022b264-782d-470c-8947-41aba0dee412",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "3e9bbde0-0ecd-4e54-b06e-06a8d7a44895",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "443f3f0e-d33c-419b-91de-f9fc8026181c",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "33a3bb74-1ced-4915-ad18-6d126666c797",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "87704ae8-a75d-4819-9bf5-494f45b34bbb",
+      "nombre_actual": null,
+      "region_id": null
+    },
+    {
+      "id": "c5abd175-cee5-41b7-816c-b721e41a02d7",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "2c5a299a-f57d-4555-9b40-0a8c77dae872",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "cdcbe0cc-41bf-423d-932c-d657087ad3ac",
+      "nombre_actual": null,
+      "region_id": 18
+    },
+    {
+      "id": "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "6813ea8b-7a42-4a4d-870e-8266758e91f3",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "e5deb401-be07-4164-ac75-1adc85b64218",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "c6b44b96-d9cc-4fdd-884f-cb8148385fa7",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "7c48f068-0cd6-4bac-85bc-c95a633cf905",
+      "nombre_actual": null,
+      "region_id": 2
+    },
+    {
+      "id": "00002e1b-a1cf-4822-9473-2d405fe41bad",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "aebc8dd9-cf60-4504-a361-c4166ac0891d",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "d14fb187-2f8d-48b9-9a09-4a0f5bfa7e7a",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "28774c6d-1684-46e7-9ee8-dffdfad1f76a",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "e06cc224-2b05-4e23-bf47-c9674a5b9375",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "906667e1-e75b-4ae6-8874-b22cdabc09ef",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "799e9f3b-88d9-4203-b82f-114766981954",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "44b6e0e1-ac62-4c97-a38b-c05b53ada190",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "ec125e29-cc90-41c4-8ca7-2ecba0583b45",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "68e4d895-efb6-4323-996b-ce1b0538451e",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "0c8a866a-36b0-460f-b7de-83f45fc255ce",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "febefdb7-8aad-42bd-9e24-0ff1948d998d",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "b1e3ed2d-3664-4758-88f3-fdeba543c3fd",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "88c2da22-ad18-44a2-b627-0e2a9c24e90d",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "7ee78026-2502-4dc0-a2d3-97f581fd4e71",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "c6f24914-5b96-4b73-9a81-8f96eb68fcb3",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "6ec75eaf-7466-450d-b44c-eb9012b8b017",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "cfd17aa4-8532-4109-9474-5964c1998982",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "75fc8925-788e-4323-8713-e9775a01dcae",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "d4d43c75-64f2-4578-bd2a-d91593ed757d",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "af19d388-0c48-4354-8172-3d04b8bb1f18",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "98a3b5eb-bf52-4a04-8a6c-db1e57d26258",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "22a31936-5550-4ae9-bd13-0627291c0cb8",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "b22d684f-f805-4eb9-98f6-0674d09e7773",
+      "nombre_actual": null,
+      "region_id": 23
+    },
+    {
+      "id": "ef6626a7-1b50-4bbe-ae12-dc1199f70aa9",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "adf7542d-4707-4cbf-beaa-7c3fe2df9b52",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "e153597d-f2a3-4b5d-ae75-6e17f20b5039",
+      "nombre_actual": null,
+      "region_id": 18
+    },
+    {
+      "id": "73e7cda2-23a2-40b6-8f46-f0ca609c740b",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "71998830-5b74-482d-b53b-d8bea4d20b85",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "89519c00-c155-40d3-adc9-785627bdf42d",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "724507a3-6c0e-44ec-8501-77fa8f4fe8cd",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "75382e6f-9b6e-48e1-9a83-fa40900381d5",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "3c3f4ab7-71ed-4049-98c8-7dd287f95374",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "14641b9e-c6ac-4556-8d25-11a921a1bddf",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "785e4b70-0764-45fd-b7c1-d46fb93bef29",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "9f347764-3ab1-4f86-9ace-15909d4d565b",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "13a21503-e0ff-4ada-b2e7-5ab29768c67b",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "c1abe465-05f9-45f7-964b-7057cac9e952",
+      "nombre_actual": null,
+      "region_id": 7
+    },
+    {
+      "id": "de9201fa-23f3-42ff-aefa-d10a1c3fbdb3",
+      "nombre_actual": null,
+      "region_id": 7
+    },
+    {
+      "id": "3f9c3ec9-2fa5-48ae-9e9e-48ccbfd51cbf",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "77ef4d20-8c91-43e5-bee9-8693c678dc16",
+      "nombre_actual": null,
+      "region_id": 14
+    },
+    {
+      "id": "300742a1-d9c1-4a9c-a707-0a520802411c",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "4bab9459-10a5-4f9d-bc4a-494c422cdeb7",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "de268e63-00ae-4a3f-9f7a-0472259f4533",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "e81a6511-b226-4ab3-962c-a903508f11d6",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "80a7dbca-7eac-4741-a909-20e9ef04820d",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "1dbb6277-ee08-44bc-a2b9-e04fd46264e5",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "02458aa4-d02f-4e32-bd0b-befa85c6f848",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "4bb8bef7-cf96-4caa-b13a-7eab8279c9f6",
+      "nombre_actual": null,
+      "region_id": 18
+    },
+    {
+      "id": "1d1a0168-c483-4486-8ecd-edf5c79a34a1",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "65e1a470-02a1-4029-85a9-cb1205b5334c",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "f4c84f57-ffce-4e89-9439-fac7ac10035a",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "e6e369dd-02fe-4598-8397-4393d81e2ffa",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "ad491cec-c656-417d-b84d-200a9e65ae40",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "0d750576-d1f9-47f1-b04f-3ba2c78b9eda",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "69c23e48-cc0b-43fc-94a9-7c61fb0b0937",
+      "nombre_actual": null,
+      "region_id": 11
+    },
+    {
+      "id": "ed536831-84dc-463c-83b5-6e2c36e73a27",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "b9a014b2-dd06-43be-9cfe-251995c8c494",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "7cd27ce7-8bed-45cb-9914-4f3d7ad17d7a",
+      "nombre_actual": null,
+      "region_id": 24
+    },
+    {
+      "id": "9415b3b3-bf23-45ae-b6a0-95c77bb81900",
+      "nombre_actual": null,
+      "region_id": 7
+    },
+    {
+      "id": "a8ecd915-2faf-4927-b19a-dac11160ce63",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "12845589-c961-4ba6-b086-5761e6ec522c",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "2ae65f1e-eb4d-4966-8228-e30cce2973e3",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "ca1d33f7-a096-4173-b90a-ac3a2daedf32",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "f86b14e9-7786-4f2c-945e-b9c2bee09864",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "69a0146e-4013-4853-9c64-da83b20ebd9d",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "777b1867-3671-430a-aa7d-a80853a45aea",
+      "nombre_actual": null,
+      "region_id": 23
+    },
+    {
+      "id": "1f4c801c-cbaa-4b4f-a6bd-326a4bc8f704",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "1b325b4a-9523-44a4-822c-ecc4bcbcfce9",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "a7d16e00-6bd3-4e25-88e1-6d46accfeac6",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "341ae539-fe86-4f6a-8944-0b01f79605bb",
+      "nombre_actual": null,
+      "region_id": 13
+    },
+    {
+      "id": "25edc73b-f1ed-4ed8-97ea-aa3e805c0be8",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "602029f4-23e5-42a3-be6a-9685138720f8",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "e0245e72-afc7-496a-9e71-77b4c02c19cb",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "97df8948-db11-484b-a375-03e0d961538f",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "4a1881cf-3d53-4d7d-9d76-2bea18facbe1",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "81b8e418-6d54-40f4-bbc1-25b4b1ecf158",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "594f6b57-699c-4603-b560-908ae0885989",
+      "nombre_actual": null,
+      "region_id": 14
+    },
+    {
+      "id": "de0f5af3-c4e9-46eb-8a19-6562a39f3b69",
+      "nombre_actual": null,
+      "region_id": 15
+    },
+    {
+      "id": "80bdf4ee-568a-478e-a51a-5370e0155eda",
+      "nombre_actual": null,
+      "region_id": 2
+    },
+    {
+      "id": "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "8d3e019d-6df9-4cd4-a862-594610d8567f",
+      "nombre_actual": null,
+      "region_id": 4
+    },
+    {
+      "id": "f585bd09-97f2-4cd4-a51e-f96063f48227",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "40002f8a-215a-4c09-81ac-fd0bd2a93274",
+      "nombre_actual": null,
+      "region_id": 2
+    },
+    {
+      "id": "785f7421-59f2-43fc-a442-f59a35e61956",
+      "nombre_actual": null,
+      "region_id": 18
+    },
+    {
+      "id": "1a1ece0c-4d19-45c5-91fb-02eae6becbd5",
+      "nombre_actual": null,
+      "region_id": 20
+    },
+    {
+      "id": "ace909c7-f8c1-4d7d-9e78-71d4a30d5646",
+      "nombre_actual": null,
+      "region_id": 23
+    }
+  ],
+  "log_operaciones": [
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 0,
+      "uid": "060ce2e9-a21f-4081-9d8d-de8930ac65b5",
+      "tipo": "persona_campos_invertidos",
+      "estado": "parchado",
+      "referencias_fk": 3
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 1,
+      "uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+      "tipo": "org_con_nota_editorial_en_cargo",
+      "estado": "parchado",
+      "referencias_fk": 3,
+      "cargo_editorial_preservado": "Sin vocero identificado en las fuentes; en controversia con la municipalidad por el padrón y la reubicación"
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 2,
+      "uid": "33bc9af3-2b17-444f-9b30-028db8777002",
+      "tipo": "org_con_vocero_en_cargo",
+      "estado": "parchado",
+      "referencias_fk": 4,
+      "vocero_extraido": {
+        "vocero_uid": "e83b20ef-3420-576d-867d-768fddb7c5a5",
+        "nombre_actual": "Marino Panta",
+        "tipo_actor_id": 2
+      }
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 3,
+      "uid": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+      "tipo": "entidad_con_oficina_desconcentrada",
+      "estado": "parchado",
+      "referencias_fk": 2
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 4,
+      "uid": "89af6e89-e28d-4a6c-ad05-0d54ca082a94",
+      "tipo": "persona_tipificada_como_org",
+      "estado": "parchado",
+      "referencias_fk": 3
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 5,
+      "uid": "86c57660-a5f7-486b-8b8f-f25f17ce69d1",
+      "tipo": "persona_tipificada_como_org",
+      "estado": "parchado",
+      "referencias_fk": 5
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 6,
+      "uid": "43d8ee54-88d3-468e-b1ff-ef7830996b66",
+      "tipo": "persona_placeholder_tipificada_como_org",
+      "estado": "parchado",
+      "referencias_fk": 3,
+      "nota_revision": "Verificar si region_id=12 (Junín) debe ser 22 (San Martín / Rioja)"
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 7,
+      "uid": "5c6aad8b-edf6-4b9f-9793-8292ebef0b38",
+      "tipo": "entidad_estatal_con_glosa_en_cargo",
+      "estado": "parchado",
+      "referencias_fk": 2,
+      "cargo_editorial_preservado": "Procuraduría del Ejército — titular del predio colindante, responsable de la ejecución del desalojo"
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 8,
+      "uid": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+      "tipo": "artifact_colectivo_y_region_erronea",
+      "estado": "parchado",
+      "referencias_fk": 6,
+      "campos_omitidos_por_esquema": {
+        "provincia_id": 64
+      }
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 9,
+      "uid": "70eccd9f-4b26-4e37-948b-884c081ca759",
+      "tipo": "entidad_estatal_con_secretaria",
+      "estado": "parchado",
+      "referencias_fk": 10
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 10,
+      "uid": "3022b264-782d-470c-8947-41aba0dee412",
+      "tipo": "artifact_colectivo",
+      "estado": "parchado",
+      "referencias_fk": 7
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 11,
+      "uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+      "tipo": "cadena_partida_y_resumen_caso",
+      "estado": "parchado",
+      "referencias_fk": 3,
+      "cargo_editorial_preservado": "Colán, Bocapán, Zorritos, Puerto Pizarro, Paita y JOTA). Posicionamiento crítico frente a la designación ministerial. Solicitan evaluar la incorporación de profesionales con reconocida trayectoria en el sector pesquero y acuícola, proponiendo al Alfonso Miranda Eyzaguirre (Exministro de la Producción (2020), exviceministro de Pesquería (2004–2009) y presidente de CALAMASUR) y Roberto Vieira Portugal (Excongresista (2016–2019); investigado por presunto tráfico de influencias vinculado al sector pesquero)",
+      "nota_revision": "Posicionamiento sobre menciones a Alfonso Miranda Eyzaguirre y Roberto Vieira Portugal."
+    },
+    {
+      "paso": "anomalias_naturaleza",
+      "indice": 12,
+      "uid": "aa3fb0b3-bc59-4938-81de-77ec40cdc256",
+      "tipo": "placeholder_partido",
+      "estado": "parchado",
+      "referencias_fk": 3
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#2",
+      "nombre_norm": "edgar h.o. jimenez caipa",
+      "master_uid": "89af6e89-e28d-4a6c-ad05-0d54ca082a94",
+      "absorbidos": [
+        "db0117f8-00b2-4bbf-b9e1-1c3f9bec7700"
+      ],
+      "fks_reasignadas": {
+        "core.actor_fusion.actor_origen_id": 1,
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 4,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#4",
+      "nombre_norm": "ospa de los organos",
+      "master_uid": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea",
+      "absorbidos": [
+        "02507efa-4a93-4609-a883-e30de0f5d16f"
+      ],
+      "fks_reasignadas": {
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#6",
+      "nombre_norm": "ospas de marcona",
+      "master_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+      "absorbidos": [
+        "98499d1e-fc59-4f6f-85e8-1eb8457a45a2"
+      ],
+      "fks_reasignadas": {
+        "core.casos_actores.actor_id": 1,
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#7",
+      "nombre_norm": "ospas de paita y piura",
+      "master_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+      "absorbidos": [
+        "9e7e9326-fc8a-48c5-8171-5191b3b88505"
+      ],
+      "fks_reasignadas": {
+        "core.casos_actores.actor_id": 1,
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#8",
+      "nombre_norm": "ospas de san jose",
+      "master_uid": "33a3bb74-1ced-4915-ad18-6d126666c797",
+      "absorbidos": [
+        "08f5c45b-231b-4116-8e9d-0a5aaa2890bd"
+      ],
+      "fks_reasignadas": {
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#9",
+      "nombre_norm": "ospas del callao",
+      "master_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+      "absorbidos": [
+        "fb1bf6de-2603-4ec8-94d3-5a3408168d8f"
+      ],
+      "fks_reasignadas": {
+        "core.casos_actores.actor_id": 1,
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#11",
+      "nombre_norm": "pescadores del dpa huacho",
+      "master_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+      "absorbidos": [
+        "4e631509-820a-4d36-a55c-65f930b24ac3"
+      ],
+      "fks_reasignadas": {
+        "core.casos_actores.actor_id": 1,
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "fusiones_homonimos",
+      "grupo": "#12",
+      "nombre_norm": "pobladores del distrito de mi peru",
+      "master_uid": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+      "absorbidos": [
+        "d0814227-33dc-486d-92b1-cea09d865cf3"
+      ],
+      "fks_reasignadas": {
+        "core.consulta_reniec.actor_uid (omitido_append_only)": 0
+      },
+      "referencias_post_merge": 3,
+      "estado": "fusionado"
+    },
+    {
+      "paso": "homonimos_reales_no_fusionar",
+      "grupo": "#3",
+      "nombre_norm": "luis diaz",
+      "reclasificados_a_persona": [
+        "3a5d5da1-75d7-4ad5-bc02-1296e9075bf7",
+        "e107d3ba-7534-41ef-bd03-5fa6611e0bdf"
+      ],
+      "estado": "separados_preservados"
+    },
+    {
+      "paso": "guardia_contradiccion_region",
+      "actor_uid": "53dd0a89-9585-4826-8fa7-b6422037ad18",
+      "nombre_actual": "DIREPRO Callao",
+      "toponimo_detectado": "callao",
+      "region_id_actual": 2,
+      "region_id_esperada": 7
+    },
+    {
+      "paso": "guardia_contradiccion_region",
+      "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+      "nombre_actual": "Armadores artesanales de Piura y Lambayeque no inscritos en DS 006-2016",
+      "toponimo_detectado": "piura",
+      "region_id_actual": 14,
+      "region_id_esperada": 20
+    }
+  ]
+}

@@ -4,6 +4,12 @@ import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../config/entorno';
 import { esRegistro, lista, texto } from '../../dominio/mapeo';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  regionesEfectivas,
+  usaAmbitoSectorista,
+} from './sector-filtro';
 
 export type Sectorista = {
   id: string;
@@ -14,10 +20,11 @@ export type Sectorista = {
 const CLAVE = 'avisa-sector';
 
 /**
- * Selector «Sector» de la cabecera.
+ * Selector «Ámbito» de la cabecera (clave histórica `avisa-sector`).
  *
  * Las opciones son los sectoristas vigentes (`GET /api/v1/sectoristas`) y sus
- * regiones asignadas. Al elegir uno, las listas filtran por esas regiones.
+ * regiones asignadas. Al elegir uno, las vistas usan esas regiones como filtro
+ * territorial por defecto, salvo que la propia vista tenga un filtro explícito.
  */
 @Injectable({ providedIn: 'root' })
 export class SectorService {
@@ -34,6 +41,33 @@ export class SectorService {
   });
 
   readonly regiones = computed(() => this.activo()?.regiones ?? []);
+
+  /** Nombre del sectorista activo, o `null` si no hay ninguno elegido. */
+  readonly nombreActivo = computed(() => this.activo()?.nombre ?? null);
+
+  /** `true` cuando hay un sectorista con regiones asignadas. */
+  readonly haySeleccion = computed(() => this.regiones().length > 0);
+
+  /**
+   * Regiones efectivas para una vista: si la vista trae una selección explícita
+   * (`regiones` en URL/estado), manda la vista; si no, las del sectorista.
+   * Se lee dentro de un `computed` para reaccionar al cambio de cabecera.
+   */
+  resolverRegiones(explicitas: string | null | undefined): readonly string[] {
+    return regionesEfectivas(this.regiones(), leerRegiones(explicitas));
+  }
+
+  /** `true` si el filtro vigente proviene del sectorista y no de la vista. */
+  usaAmbito(explicitas: string | null | undefined): boolean {
+    return usaAmbitoSectorista(this.regiones(), leerRegiones(explicitas));
+  }
+
+  /** Texto de ayuda para la barra de filtros cuando el ámbito está activo. */
+  ayudaAmbito(explicitas: string | null | undefined): string | null {
+    const seleccion = leerRegiones(explicitas);
+    if (!usaAmbitoSectorista(this.regiones(), seleccion)) return null;
+    return ayudaAmbitoSectorista(this.nombreActivo(), this.regiones());
+  }
 
   async cargar(): Promise<void> {
     try {

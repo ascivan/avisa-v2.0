@@ -6,6 +6,7 @@ import {
   type AlertItem,
   type AlertListQuery,
 } from "@/lib/db/repos/alerts";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 import { BOM, generarCsv } from "@/lib/export/csv";
 import { escribirXlsx } from "@/lib/export/xlsx";
@@ -64,6 +65,7 @@ const FILTROS = [
   "estado",
   "distritoId",
   "region",
+  "regiones",
   "sort",
 ] as const;
 
@@ -190,9 +192,12 @@ export async function GET(request: Request) {
 
     const query: AlertListQuery = {};
     for (const clave of FILTROS) {
+      if (clave === "regiones") continue;
       const valor = params.get(clave)?.trim();
       if (valor) query[clave] = valor;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
     if (leerBooleano(params.get("archivados"))) {
       query.incluirArchivados = true;
     }

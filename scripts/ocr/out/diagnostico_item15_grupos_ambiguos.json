@@ -1,0 +1,18 @@
+[
+  {
+    "clave_normalizada": "ospas del litoral nacional",
+    "total": 2,
+    "n_activos": 0,
+    "n_inactivos": 2,
+    "miembros": [
+      {
+        "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+        "casos_vinculados": []
+      },
+      {
+        "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+        "casos_vinculados": []
+      }
+    ]
+  }
+]

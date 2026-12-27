@@ -25,6 +25,12 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -61,6 +67,12 @@ type FiltrosSugerencias = {
   tamano: number;
   caso: string;
   territorio: string;
+  /** Región de la sugerencia; vacío = todas. */
+  region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
   estado: string;
   prioridad: string;
   tipo: string;
@@ -73,6 +85,9 @@ const FILTROS_VACIOS: FiltrosSugerencias = {
   tamano: TAMANO_PAGINA,
   caso: '',
   territorio: '',
+  region: '',
+  regiones: '',
+  usaAmbito: false,
   estado: '',
   prioridad: '',
   tipo: '',
@@ -671,33 +686,71 @@ export class GobiernoSugerenciasPage {
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
   private readonly destruccion = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
 
   /** La escritura (alta, edición, estado y asignación) sigue la matriz de roles. */
   readonly puedeEditar = this.capacidades.puedeEditar;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map(
-        (params): FiltrosSugerencias => ({
-          q: params.get('q') ?? '',
-          pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
-          tamano: Math.max(
-            1,
-            Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
-          ),
-          caso: params.get('caso') ?? '',
-          territorio: params.get('territorio') ?? '',
-          estado: params.get('estado') ?? '',
-          prioridad: params.get('prioridad') ?? '',
-          tipo: params.get('tipo') ?? '',
-          sort: params.get('sort') ?? '',
-        }),
-      ),
+      map((params): FiltrosSugerencias => ({
+        q: params.get('q') ?? '',
+        pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
+        tamano: Math.max(
+          1,
+          Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
+        ),
+        caso: params.get('caso') ?? '',
+        territorio: params.get('territorio') ?? '',
+        region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
+        estado: params.get('estado') ?? '',
+        prioridad: params.get('prioridad') ?? '',
+        tipo: params.get('tipo') ?? '',
+        sort: params.get('sort') ?? '',
+      })),
     ),
     { initialValue: FILTROS_VACIOS },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosSugerencias>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   /** Filtros activos para la exportación (sin paginación). */
   readonly filtrosExportacion = computed(() =>
@@ -705,6 +758,8 @@ export class GobiernoSugerenciasPage {
       q: this.filtros().q,
       caso: this.filtros().caso,
       territorio: this.filtros().territorio,
+      region: this.filtros().region,
+      regiones: this.filtros().regiones,
       estado: this.filtros().estado,
       prioridad: this.filtros().prioridad,
       tipo: this.filtros().tipo,
@@ -714,12 +769,14 @@ export class GobiernoSugerenciasPage {
 
   private readonly recurso = consulta<Coleccion<Sugerencia>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/sugerencias'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
         caso: filtros.caso,
         territorio: filtros.territorio,
+        region: filtros.region,
+        regiones: filtros.regiones,
         estado: filtros.estado,
         prioridad: filtros.prioridad,
         tipo: filtros.tipo,
@@ -737,11 +794,13 @@ export class GobiernoSugerenciasPage {
 
   private readonly recursoResumen = consulta<SugerenciaResumen>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/sugerencias/resumen'), {
         q: filtros.q,
         caso: filtros.caso,
         territorio: filtros.territorio,
+        region: filtros.region,
+        regiones: filtros.regiones,
         estado: filtros.estado,
         prioridad: filtros.prioridad,
         tipo: filtros.tipo,
@@ -873,6 +932,20 @@ export class GobiernoSugerenciasPage {
   buscarTerritorio(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.demorar('territorio', () => void this.actualizar({ territorio: valor, pagina: 1 }));
+  }
+
+  filtrarRegion(evento: Event): void {
+    const valor = this.valorDe(evento);
+    if (valor === '__multi__') return;
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      void this.actualizar({ region: '', regiones: 'todos', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', pagina: 1 });
   }
 
   filtrarEstado(evento: Event): void {
@@ -1146,7 +1219,9 @@ export class GobiernoSugerenciasPage {
   }
 
   private actualizar(cambios: Partial<FiltrosSugerencias>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -1156,6 +1231,10 @@ export class GobiernoSugerenciasPage {
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         caso: siguiente.caso || null,
         territorio: siguiente.territorio || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
         estado: siguiente.estado || null,
         prioridad: siguiente.prioridad || null,
         tipo: siguiente.tipo || null,

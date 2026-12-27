@@ -15,6 +15,11 @@ import { hoyIso } from '../../core/fecha/zona-horaria';
 import { TAMANO_PAGINA, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -45,6 +50,7 @@ import { MatrizConflictividadService } from './matriz-conflictividad.service';
 const FILTROS_INICIALES: FiltrosMatriz = {
   q: '',
   region: '',
+  regiones: '',
   alcance: '',
   subsector: '',
   estado: '',
@@ -492,8 +498,40 @@ export class MatrizConflictividadPage {
   private readonly plataforma = inject(PLATFORM_ID);
   private readonly servicio = inject(MatrizConflictividadService);
   private readonly destruccion = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
 
   readonly filtros = signal<FiltrosMatriz>({ ...FILTROS_INICIALES });
+
+  /** Regiones efectivas: la vista explícita manda; si no, el ámbito de cabecera. */
+  readonly regionesEfectivas = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.region) return [filtros.region];
+    if (filtros.regiones === 'todos') return [];
+    if (filtros.regiones) {
+      return filtros.regiones
+        .split(',')
+        .map((region) => region.trim())
+        .filter(Boolean);
+    }
+    return this.sector.regiones();
+  });
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly usaAmbito = computed(
+    () =>
+      !this.filtros().region &&
+      !this.filtros().regiones &&
+      this.ambitoSectorista().length > 0,
+  );
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.sector.regiones()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (this.usaAmbito()) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones && filtros.regiones !== 'todos') return '__multi__';
+    return '';
+  });
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
 
@@ -524,12 +562,17 @@ export class MatrizConflictividadPage {
   });
 
   private readonly listado = consulta<ListaConflictividad>({
-    fuente: () =>
-      urlConParametros(urlApi('/v1/conflictividad'), {
+    fuente: () => {
+      const filtros = this.filtros();
+      return urlConParametros(urlApi('/v1/conflictividad'), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
-        ...this.filtros(),
+        ...filtros,
+        regiones: filtros.region
+          ? ''
+          : (parametroRegiones(this.regionesEfectivas()) ?? ''),
         ...(this.modo() === 'imprimible' ? { todas: '1' } : {}),
-      }),
+      });
+    },
     esquema: aLista,
   });
 
@@ -584,6 +627,11 @@ export class MatrizConflictividadPage {
     const partes: string[] = [];
     if (filtros.q) partes.push(`Búsqueda: «${filtros.q}»`);
     if (filtros.region) partes.push(`Región: ${filtros.region}`);
+    if (this.usaAmbito()) {
+      partes.push(`Ámbito: ${this.regionesEfectivas().join(', ')}`);
+    } else if (filtros.regiones && filtros.regiones !== 'todos') {
+      partes.push(`Regiones: ${filtros.regiones}`);
+    }
     if (filtros.alcance) partes.push(`Alcance: ${filtros.alcance}`);
     if (filtros.subsector) partes.push(`Subsector: ${filtros.subsector}`);
     if (filtros.estado) partes.push(`Estado: ${filtros.estado}`);
@@ -646,7 +694,17 @@ export class MatrizConflictividadPage {
   }
 
   filtrarRegion(evento: Event): void {
-    this.actualizarFiltros({ region: this.valorDe(evento) });
+    const valor = this.valorDe(evento);
+    if (valor === '__multi__') return;
+    if (valor === '__ambito__') {
+      this.actualizarFiltros({ region: '', regiones: '' });
+      return;
+    }
+    if (valor === '') {
+      this.actualizarFiltros({ region: '', regiones: 'todos' });
+      return;
+    }
+    this.actualizarFiltros({ region: valor, regiones: '' });
   }
 
   filtrarAlcance(evento: Event): void {
@@ -715,7 +773,13 @@ export class MatrizConflictividadPage {
     this.descargando.set(true);
     this.errorDescarga.set(null);
     try {
-      await this.servicio.descargarCsv({ ...this.filtros() });
+      const filtros = this.filtros();
+      await this.servicio.descargarCsv({
+        ...filtros,
+        regiones: filtros.region
+          ? ''
+          : (parametroRegiones(this.regionesEfectivas()) ?? ''),
+      });
     } catch (fallo) {
       this.errorDescarga.set(aErrorApi(fallo, 'No se pudo descargar la matriz.').message);
     } finally {

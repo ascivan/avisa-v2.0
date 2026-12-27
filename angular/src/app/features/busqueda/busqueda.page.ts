@@ -13,6 +13,12 @@ import { map } from 'rxjs';
 import { urlApi } from '../../core/config/entorno';
 import { paramsDePagina, urlConParametros, type Coleccion } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { BusquedaFichaComponent } from './busqueda-ficha.component';
 import {
@@ -297,8 +303,27 @@ export class BusquedaPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
 
   readonly topePorGrupo = TOPE_POR_GRUPO;
+
+  /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
+  readonly region = signal<string | null>(null);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly regionesEfectivas = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista();
+    return region === '' ? [] : [region];
+  });
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista().length > 0 ? '__ambito__' : '';
+    return region;
+  });
 
   /** Resultado cuya ficha está abierta; `null` cuando el drawer está cerrado. */
   readonly ficha = signal<ResultadoEnlazado | null>(null);
@@ -331,6 +356,7 @@ export class BusquedaPage {
         return urlConParametros(urlApi(definicion.recurso), {
           ...paramsDePagina({ pagina: 1, tamano: TOPE_POR_GRUPO }),
           q: termino,
+          regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
         });
       },
       esquema: (bruto) => aColeccionGrupo(bruto, definicion),
@@ -376,7 +402,17 @@ export class BusquedaPage {
         total,
         omitidos: Math.max(0, total - resultados.length),
         resultados,
-        enlaceListado: { ruta: definicion.listado, parametros: { q: termino } },
+        enlaceListado: {
+          ruta: definicion.listado,
+          parametros: {
+            q: termino,
+            ...(this.region() === ''
+              ? { regiones: 'todos' }
+              : this.region()
+                ? { regiones: this.region() as string }
+                : {}),
+          },
+        },
       };
     });
   });
@@ -416,6 +452,12 @@ export class BusquedaPage {
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor });
     }, 300);
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor === '__ambito__' ? null : valor);
+    for (const { fuente } of this.consultas) fuente.recargar();
   }
 
   limpiar(): void {

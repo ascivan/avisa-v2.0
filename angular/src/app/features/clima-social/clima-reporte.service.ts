@@ -57,8 +57,10 @@ export class ClimaReporteService {
   private readonly _detalle = signal<DetalleReporte | null>(null);
   private readonly _estadoDetalle = signal<EstadoDetalle>('inactivo');
   private readonly _errorDetalle = signal<ErrorApi | null>(null);
+  private readonly _regiones = signal<readonly string[]>([]);
 
   readonly documentos = this._documentos.asReadonly();
+  readonly regiones = this._regiones.asReadonly();
   readonly estado = this._estado.asReadonly();
   readonly error = this._error.asReadonly();
   readonly mes = this._mes.asReadonly();
@@ -87,6 +89,19 @@ export class ClimaReporteService {
   }
 
   recargar(): void {
+    void this.cargar();
+  }
+
+  /** Fija las regiones del filtro (vacío = todas) y recarga si cambiaron. */
+  fijarRegiones(regiones: readonly string[]): void {
+    const actuales = this._regiones();
+    if (
+      actuales.length === regiones.length &&
+      actuales.every((region, indice) => region === regiones[indice])
+    ) {
+      return;
+    }
+    this._regiones.set([...regiones]);
     void this.cargar();
   }
 
@@ -173,6 +188,7 @@ export class ClimaReporteService {
           urlConParametros(urlApi('/v1/documents'), {
             ...paramsDePagina({ pagina, tamano: LOTE }),
             tipo,
+            regiones: this._regiones().join(','),
             sort: 'recent',
           }),
         ),

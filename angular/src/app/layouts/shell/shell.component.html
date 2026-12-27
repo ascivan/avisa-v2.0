@@ -32,13 +32,13 @@
           [attr.aria-expanded]="ambitoAbierto()"
           aria-haspopup="menu"
           aria-controls="menu-ambito"
-          [attr.aria-label]="'Sector vigente: ' + sectorEtiqueta() + '. Abrir selector de sector'"
-          [attr.title]="'Sector vigente: ' + sectorEtiqueta() + '. Abrir selector de sector'"
+          [attr.aria-label]="'Ámbito vigente: ' + sectorEtiqueta() + '. Abrir selector de ámbito'"
+          [attr.title]="'Ámbito vigente: ' + sectorEtiqueta() + '. Abrir selector de ámbito'"
           (click)="alternarAmbito()"
         >
           <app-icono nombre="mapa" [tamano]="13" />
           <span class="ambito-etiqueta"
-            >Sector: <strong>{{ sectorEtiqueta() }}</strong></span
+            >Ámbito: <strong>{{ sectorEtiqueta() }}</strong></span
           >
           <app-icono class="ambito-flecha" nombre="chevron-abajo" [tamano]="13" />
         </button>
@@ -50,10 +50,10 @@
             id="menu-ambito"
             role="menu"
             tabindex="-1"
-            aria-label="Sector"
+            aria-label="Ámbito"
             (keydown)="navegarAmbito($event)"
           >
-            <p class="registrar-titulo">Sector</p>
+            <p class="registrar-titulo">Ámbito</p>
             <button
               type="button"
               role="menuitemradio"
@@ -65,7 +65,7 @@
               @if (sectorSeleccionado() === null) {
                 <app-icono nombre="check" [tamano]="13" />
               } @else {
-                <span class="registrar-ayuda">sin filtro de sector</span>
+                <span class="registrar-ayuda">sin filtro de ámbito</span>
               }
             </button>
             @for (sectorista of sectoristas(); track sectorista.id) {

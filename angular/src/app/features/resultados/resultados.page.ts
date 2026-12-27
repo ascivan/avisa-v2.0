@@ -9,6 +9,12 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
@@ -79,6 +85,22 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
           <h1 id="titulo-resultados">Resultados</h1>
         </div>
         <div class="view-actions">
+          <label class="select-filter">
+            Región
+            <select
+              aria-label="Filtrar resultados por región"
+              [value]="valorRegion()"
+              (change)="cambiarRegion($event)"
+            >
+              <option value="">Todas</option>
+              @if (ambitoSectorista().length > 0) {
+                <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+              }
+              @for (region of regiones; track region) {
+                <option [value]="region">{{ region }}</option>
+              }
+            </select>
+          </label>
           <button
             type="button"
             class="button-primary"
@@ -294,7 +316,10 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
       }
 
       @if (mostrarLista()) {
-        <app-lista-asistencia (cerrar)="cerrarLista()" />
+        <app-lista-asistencia
+          [regiones]="regionesEfectivas()"
+          (cerrar)="cerrarLista()"
+        />
       }
 
       @if (productoPanel(); as producto) {
@@ -511,9 +536,28 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
 })
 export class ResultadosPage {
   private readonly resultados = inject(ResultadosService);
+  private readonly sector = inject(SectorService);
 
   readonly pestanas = PESTANAS;
   readonly tamano = 25;
+
+  /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
+  readonly region = signal<string | null>(null);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly regionesEfectivas = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista();
+    return region === '' ? [] : [region];
+  });
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista().length > 0 ? '__ambito__' : '';
+    return region;
+  });
 
   readonly etapasFlujo = etapasProducto;
   readonly etapaDelProducto = etapaDeProducto;
@@ -529,6 +573,7 @@ export class ResultadosPage {
       return urlConParametros(urlApi('/v1/documents'), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.porPagina() }),
         tipo: this.activa(),
+        regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
         sort: this.ordenUrl(),
       });
     },
@@ -567,6 +612,13 @@ export class ResultadosPage {
     this.activa.set(pestana);
     // La ficha abierta pertenece a la pestaña anterior; no se reutiliza.
     this.productoPanel.set(null);
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor === '__ambito__' ? null : valor);
+    this.pagina.set(1);
+    this.listado.recargar();
   }
 
   cambiarPagina(pagina: number): void {

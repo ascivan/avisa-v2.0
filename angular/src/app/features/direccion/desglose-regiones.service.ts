@@ -15,6 +15,15 @@ export type EstadoDesglose = 'cargando' | 'listo' | 'error';
 /** Fila que agrupa los casos sin región principal (no es una región del catálogo). */
 export const SIN_REGION = 'Sin región';
 
+function normalizar(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
  * Desglose de casos por región para «Resumen de Dirección».
  *
@@ -38,8 +47,10 @@ export class DesgloseRegionesService {
   private readonly _grupos = signal<GrupoRegion[]>([]);
   private readonly _estado = signal<EstadoDesglose>('cargando');
   private readonly _error = signal<ErrorApi | null>(null);
+  private readonly _regiones = signal<readonly string[]>([]);
 
   readonly grupos = this._grupos.asReadonly();
+  readonly regiones = this._regiones.asReadonly();
   readonly estado = this._estado.asReadonly();
   readonly error = this._error.asReadonly();
 
@@ -54,18 +65,43 @@ export class DesgloseRegionesService {
     void this.cargar();
   }
 
+  /** Fija las regiones del ámbito (vacío = todas) y recarga si cambiaron. */
+  fijarRegiones(regiones: readonly string[]): void {
+    const actuales = this._regiones();
+    if (
+      actuales.length === regiones.length &&
+      actuales.every((region, indice) => region === regiones[indice])
+    ) {
+      return;
+    }
+    this._regiones.set([...regiones]);
+    void this.cargar();
+  }
+
   private async cargar(): Promise<void> {
     const turno = ++this.turno;
     this._estado.set('cargando');
     this._error.set(null);
 
     try {
-      const regiones = await this.leerRegiones();
+      const todas = await this.leerRegiones();
+      const ambito = this._regiones();
+      const regiones =
+        ambito.length > 0
+          ? todas.filter((region) =>
+              ambito.some(
+                (permitida) =>
+                  normalizar(permitida) === normalizar(region),
+              ),
+            )
+          : todas;
 
       // En paralelo: una petición por región, todas de una sola fila.
       const [totales, sinRegion] = await Promise.all([
         Promise.all(regiones.map((region) => this.contarCasos({ region }))),
-        this.contarCasos({ sinregion: 'true' }),
+        ambito.length > 0
+          ? Promise.resolve(0)
+          : this.contarCasos({ sinregion: 'true' }),
       ]);
 
       if (turno !== this.turno) return;

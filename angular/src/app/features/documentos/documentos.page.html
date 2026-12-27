@@ -98,6 +98,26 @@
     </label>
 
     <label class="select-filter">
+      Región
+      <select
+        aria-label="Filtrar documentos por región"
+        [value]="valorRegion()"
+        (change)="cambiarRegion($event)"
+      >
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @if (filtros().regiones && !filtros().usaAmbito) {
+        <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
+        }
+        @for (region of regiones; track region) {
+        <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
       Orden
       <select aria-label="Ordenar los documentos" (change)="cambiarOrden($event)">
         @for (orden of ordenes; track orden.valor) {

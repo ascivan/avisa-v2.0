@@ -1,0 +1,328 @@
+{
+  "ejecutado_en": "2026-12-10T00:13:10.469611+00:00",
+  "modo": "PRODUCCION_COMMIT",
+  "at_49_bis_vinculada_a_caso": 1,
+  "alertas_actores_insertados": 0,
+  "casos_actores_insertados": 1,
+  "demandas_enlazadas_a_caso": 1,
+  "cuarentena_actores_n": 43,
+  "demandas_diferidas_f3_n": 11,
+  "cuarentena_actores": [
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-001",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-002",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-003",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-004",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-005",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-006",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "1",
+      "ID_Caso_Norm": "1",
+      "ID_Actor": "ACT-031",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "10",
+      "ID_Caso_Norm": "10",
+      "ID_Actor": "ACT-016",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "11",
+      "ID_Caso_Norm": "11",
+      "ID_Actor": "ACT-017",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "18",
+      "ID_Caso_Norm": "18",
+      "ID_Actor": "ACT-018",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "18",
+      "ID_Caso_Norm": "18",
+      "ID_Actor": "ACT-019",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "19",
+      "ID_Caso_Norm": "19",
+      "ID_Actor": "ACT-020",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "2",
+      "ID_Caso_Norm": "2",
+      "ID_Actor": "ACT-007",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "2",
+      "ID_Caso_Norm": "2",
+      "ID_Actor": "ACT-032",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "20",
+      "ID_Caso_Norm": "20",
+      "ID_Actor": "ACT-021",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "23",
+      "ID_Caso_Norm": "23",
+      "ID_Actor": "ACT-022",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "23",
+      "ID_Caso_Norm": "23",
+      "ID_Actor": "ACT-023",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "24",
+      "ID_Caso_Norm": "24",
+      "ID_Actor": "ACT-024",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "24",
+      "ID_Caso_Norm": "24",
+      "ID_Actor": "ACT-025",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "25",
+      "ID_Caso_Norm": "25",
+      "ID_Actor": "ACT-026",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "26",
+      "ID_Caso_Norm": "26",
+      "ID_Actor": "ACT-027",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "3",
+      "ID_Caso_Norm": "3",
+      "ID_Actor": "ACT-033",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "32",
+      "ID_Caso_Norm": "32",
+      "ID_Actor": "ACT-028",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "32",
+      "ID_Caso_Norm": "32",
+      "ID_Actor": "ACT-029",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "33",
+      "ID_Caso_Norm": "33",
+      "ID_Actor": "ACT-030",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "4",
+      "ID_Caso_Norm": "4",
+      "ID_Actor": "ACT-008",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "5",
+      "ID_Caso_Norm": "5",
+      "ID_Actor": "ACT-009",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "5",
+      "ID_Caso_Norm": "5",
+      "ID_Actor": "ACT-010",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "5",
+      "ID_Caso_Norm": "5",
+      "ID_Actor": "ACT-034",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "6",
+      "ID_Caso_Norm": "6",
+      "ID_Actor": "ACT-011",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "8",
+      "ID_Caso_Norm": "8",
+      "ID_Actor": "ACT-012",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "8",
+      "ID_Caso_Norm": "8",
+      "ID_Actor": "ACT-013",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "8",
+      "ID_Caso_Norm": "8",
+      "ID_Actor": "ACT-014",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "8",
+      "ID_Caso_Norm": "8",
+      "ID_Actor": "ACT-015",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-003",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-006",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-007",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-008",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-010",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-011",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-01",
+      "ID_Caso_Norm": "CS-PA-REG-2026-01",
+      "ID_Actor": "ACT-013",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-04",
+      "ID_Caso_Norm": "CS-PA-REG-2026-04",
+      "ID_Actor": "ACT-009",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    },
+    {
+      "ID_Caso_Excel": "CS-PA-REG-2026-04",
+      "ID_Caso_Norm": "CS-PA-REG-2026-04",
+      "ID_Actor": "ACT-012",
+      "motivo": "Actor inexistente (ACT-003) o caso histórico/numérico sin UUID directo (Fase III)"
+    }
+  ],
+  "demandas_diferidas_f3": [
+    {
+      "ID_DEMANDA": "DEM-2026-0052",
+      "ref_excel": "RR-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0053",
+      "ref_excel": "RR-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0054",
+      "ref_excel": "RR-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0055",
+      "ref_excel": "RR-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0056",
+      "ref_excel": "RR-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0057",
+      "ref_excel": "CS-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0058",
+      "ref_excel": "CS-2026-01",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0059",
+      "ref_excel": "CS-2026-02",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0060",
+      "ref_excel": "CS-2026-02",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0061",
+      "ref_excel": "CS-2026-02",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    },
+    {
+      "ID_DEMANDA": "DEM-2026-0062",
+      "ref_excel": "CS-2026-02",
+      "motivo": "Referencia a Clima/RR sin caso vinculado en Excel (Fase III)"
+    }
+  ],
+  "resultado_transaccion": "COMMIT ejecutado (DRY_RUN=False)."
+}

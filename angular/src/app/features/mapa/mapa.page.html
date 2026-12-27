@@ -4,6 +4,18 @@
       <h1 id="titulo-panorama">Panorama territorial</h1>
     </div>
     <div class="view-actions">
+      @if (ayudaAmbito(); as ayuda) {
+      <span class="region-chip">
+        {{ ayuda }}
+        <button type="button" class="quitar-seleccion" (click)="verTodasRegiones()">
+          Ver todas
+        </button>
+      </span>
+      } @else if (regionesSectorista().length > 0) {
+      <button type="button" class="button-secondary" (click)="aplicarAmbito()">
+        Aplicar ámbito
+      </button>
+      }
       <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
     </div>
   </header>
@@ -17,9 +29,9 @@
   </div>
   } @else if (sinCoincidenciasRol()) {
   <div class="surface panel vacio">
-    <h3>No hay casos en las regiones asignadas</h3>
+    <h3>No hay casos en las regiones del ámbito</h3>
     <p>
-      La sesión está acotada a {{ regionesSesion().join(' · ') }}. Los casos sin región no se
+      El ámbito vigente está acotado a {{ regionesSesion().join(' · ') }}. Los casos sin región no se
       incluyen porque no se puede confirmar su pertenencia, y la vista no cae a «Todo el Perú».
     </p>
   </div>
@@ -148,6 +160,16 @@
           </button>
           <button
             type="button"
+            class="mapa-flotante mapa-flotante-pesca"
+            [attr.aria-pressed]="capasOpcionales()['pesca']"
+            aria-label="Capa de pesca mayorista"
+            title="Capa de pesca mayorista"
+            (click)="alternarPescaRapido()"
+          >
+            <app-icono nombre="pesca" [tamano]="17" />
+          </button>
+          <button
+            type="button"
             class="mapa-flotante"
             aria-label="Restaurar zoom al ámbito seleccionado"
             title="Restaurar zoom al ámbito seleccionado"
@@ -195,6 +217,157 @@
           </div>
 
           <div class="mapa-panel-lista">
+            <label class="capa-fila">
+              <input
+                type="checkbox"
+                [checked]="capasOpcionales()['pesca']"
+                (change)="alternarCapa('pesca')"
+              />
+              <span class="capa-texto">
+                <span class="capa-nombre">Pesca mayorista</span>
+                <span class="capa-sub">
+                  Volumen y precio medio por departamento (fuente: mercados mayoristas).
+                </span>
+              </span>
+              <span class="capa-conteo">
+                @if (pescaConteo() > 0) { {{ formatearNumero(pescaConteo()) }} } @else { — }
+              </span>
+            </label>
+            @if (capasOpcionales()['pesca']) {
+            <div class="pesca-panel">
+              <p class="pesca-origen" role="status">{{ pescaOrigenTexto() }}</p>
+
+              <div class="segmented" role="group" aria-label="Modo de la capa de pesca">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="pescaModo() === 'distribucion'"
+                  (click)="cambiarModoPesca('distribucion')"
+                >
+                  Distribución
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="pescaModo() === 'precios'"
+                  (click)="cambiarModoPesca('precios')"
+                >
+                  Precio medio
+                </button>
+              </div>
+
+              @if (pescaModo() === 'distribucion') {
+              <div class="segmented" role="group" aria-label="Métrica de la distribución">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="pescaMetrica() === 'volumen'"
+                  (click)="cambiarMetricaPesca('volumen')"
+                >
+                  Volumen
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="pescaMetrica() === 'variacion'"
+                  (click)="cambiarMetricaPesca('variacion')"
+                >
+                  Variación vs mes anterior
+                </button>
+              </div>
+              }
+
+              <label class="pesca-campo">
+                <span>Mes</span>
+                <select
+                  [value]="pescaPeriodoClave()"
+                  (change)="cambiarPeriodoPesca($any($event.target).value)"
+                >
+                  @for (opcion of pescaPeriodosOpciones(); track opcion.clave) {
+                  <option
+                    [value]="opcion.clave"
+                    [selected]="opcion.clave === pescaPeriodoClave()"
+                  >
+                    {{ opcion.etiqueta }}
+                  </option>
+                  }
+                </select>
+              </label>
+
+              @if (pescaModo() === 'precios') {
+              <div class="pesca-especies">
+                <div class="pesca-especies-cabeza">
+                  <span>Especies ({{ pescaEspecies().length }})</span>
+                  @if (pescaEspecies().length > 0) {
+                  <button type="button" class="quitar-seleccion" (click)="limpiarEspeciesPesca()">
+                    Limpiar
+                  </button>
+                  }
+                </div>
+                <input
+                  type="search"
+                  class="pesca-buscar"
+                  placeholder="Buscar especie…"
+                  [value]="pescaBusquedaEspecie()"
+                  (input)="pescaBusquedaEspecie.set($any($event.target).value)"
+                />
+                <div class="pesca-especies-lista">
+                  @for (especie of pescaEspeciesFiltradas(); track especie.nombre) {
+                  <label class="pesca-especie">
+                    <input
+                      type="checkbox"
+                      [checked]="pescaEspecies().includes(especie.nombre)"
+                      (change)="alternarEspeciePesca(especie.nombre)"
+                    />
+                    <span class="pesca-especie-nombre">{{ especie.nombre }}</span>
+                    <small>{{ formatearVolumenCorto(especie.volumenKg) }}</small>
+                  </label>
+                  } @empty {
+                  <p class="mapa-estado-capas">No hay especies para esa búsqueda.</p>
+                  }
+                </div>
+              </div>
+              }
+
+              @if (estadoPesca() === 'cargando') {
+              <p class="mapa-estado-capas" role="status">Cargando la capa de pesca…</p>
+              } @else if (errorPesca(); as fallo) {
+              <p class="mapa-estado-capas" role="alert">
+                No se pudo cargar la capa ({{ fallo.estado === 0 ? 'sin conexión' : 'error ' +
+                fallo.estado }}).
+                <button type="button" class="button-secondary" (click)="reintentarPesca()">
+                  Reintentar
+                </button>
+              </p>
+              } @else if (pescaConteo() > 0) {
+              <div class="pesca-leyenda">
+                <span class="pesca-leyenda-titulo">{{ pescaLeyenda().titulo }}</span>
+                <div class="pesca-leyenda-colores">
+                  @for (color of pescaLeyenda().colores; track $index) {
+                  <span
+                    class="pesca-leyenda-color"
+                    [style.background]="color"
+                    [attr.title]="pescaLeyenda().etiquetas[$index]"
+                  ></span>
+                  }
+                </div>
+                <div class="pesca-leyenda-etiquetas">
+                  @for (etiqueta of pescaLeyenda().etiquetas; track $index) {
+                  <span>{{ etiqueta }}</span>
+                  }
+                </div>
+              </div>
+              <ul class="pesca-resultados">
+                @for (item of pescaItemsOrdenados(); track item.departamento) {
+                <li>
+                  <span class="pesca-resultado-nombre">{{ item.departamento }}</span>
+                  <strong>{{ pescaValorItem(item) }}</strong>
+                  <small>{{ pescaVariacionItem(item) }}</small>
+                </li>
+                }
+              </ul>
+              } @else if (estadoPesca() === 'listo') {
+              <p class="mapa-estado-capas">{{ pescaMensajeVacio() }}</p>
+              }
+            </div>
+            }
+
             <label class="capa-fila">
               <input
                 type="checkbox"

@@ -1,0 +1,159 @@
+{
+  "ejecutado_en": "2026-12-10T08:57:27.947379+00:00",
+  "modo": "DRY_RUN (ROLLBACK)",
+  "resultado_transaccion": "ROLLBACK ejecutado (DRY_RUN=True). Ningún cambio fue persistido en Neon.",
+  "pasos_ejecutados": [
+    {
+      "item": "Ítem 2",
+      "nombre": "Reasignación de huérfanos del merge Fase 5.2",
+      "movimientos": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+          "semilla": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+          "semilla": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+          "semilla": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+          "semilla": "39c091af-b98b-4a38-aa17-8914923560cd",
+          "accion": "reasignadas",
+          "filas": 1
+        },
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna": "caso_id",
+          "duplicado": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+          "semilla": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+          "accion": "reasignadas",
+          "filas": 1
+        }
+      ],
+      "filas_movidas_total": 5
+    },
+    {
+      "item": "Ítem 5",
+      "nombre": "Event trigger anti-DROP-COLUMN",
+      "estado": "OMITIDO",
+      "motivo": "HABILITAR_ITEM_5_EVENT_TRIGGER = False"
+    },
+    {
+      "item": "Ítem 11",
+      "nombre": "Ampliar chk_adjunto_entidad_tipo",
+      "estado": "AMPLIADO",
+      "definicion_anterior": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY ((ARRAY['alerta'::character varying, 'documento'::character varying])::text[]))))",
+      "definicion_nueva": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY (ARRAY['alerta'::text, 'documento'::text, 'caso'::text, 'compromiso'::text, 'reunion'::text]))))"
+    },
+    {
+      "item": "Ítem 12",
+      "nombre": "Activar FKs de anulacion_id",
+      "detalle": [
+        {
+          "tabla": "casos",
+          "estado": "OMITIDO",
+          "motivo": "1 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "alertas_tempranas",
+          "estado": "OMITIDO",
+          "motivo": "2 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "compromisos",
+          "estado": "OMITIDO",
+          "motivo": "3 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "hitos_compromiso",
+          "estado": "OMITIDO",
+          "motivo": "4 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "demandas",
+          "estado": "OMITIDO",
+          "motivo": "2 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "documentos",
+          "estado": "OMITIDO",
+          "motivo": "12 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "normativas",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_normativas_anulacion_id"
+        },
+        {
+          "tabla": "otros_documentos",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_otros_documentos_anulacion_id"
+        },
+        {
+          "tabla": "medios",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_medios_anulacion_id"
+        },
+        {
+          "tabla": "caso_cronologia",
+          "estado": "OMITIDO",
+          "motivo": "1 fila(s) con anulacion_id que no existe en core.anulaciones."
+        },
+        {
+          "tabla": "caso_nudo_critico",
+          "estado": "FK_CREADA_Y_VALIDADA",
+          "constraint": "fk_caso_nudo_critico_anulacion_id"
+        }
+      ]
+    },
+    {
+      "item": "Ítem 23",
+      "nombre": "Trigger de bloqueo de anulación con hijos activos",
+      "estado": "CREADO",
+      "modo": "BLOQUEAR (no cascada automática)"
+    },
+    {
+      "item": "Ítem 26",
+      "nombre": "Congelar legacy.log_accesos",
+      "estado": "REVOCADO",
+      "permisos_revocados": [
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "grantee": "neondb_owner",
+          "privilege_type": "DELETE"
+        }
+      ]
+    }
+  ],
+  "errores": [
+    {
+      "paso": "item_15_fusionar_homonimos_deterministico",
+      "error": "CheckViolation: new row for relation \"actor_fusion\" violates check constraint \"actor_fusion_check\"\nDETAIL:  Failing row contains (a3f008f4-a197-4a84-bc15-c73957a89515, ba41e265-09b2-4c1a-92d6-68ee23524682, ba41e265-09b2-4c1a-92d6-68ee23524682, {\"motivo\": \"dedup_prioridad_foto_valida_v2\", \"ganador_uid\": \"ba4..., null, 2026-12-05 05:24:38.317955+00).\n"
+    }
+  ]
+}

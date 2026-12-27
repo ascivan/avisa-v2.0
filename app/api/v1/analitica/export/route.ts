@@ -18,6 +18,7 @@ const FILTROS = [
   "hasta",
   "granularidad",
   "region",
+  "regiones",
   "subsector",
 ] as const;
 
@@ -89,7 +90,11 @@ export async function GET(request: Request) {
 
 function construirCsv(datos: AnaliticaPayload): string {
   const filtros: string[] = [];
-  if (datos.filtros.region) filtros.push(`Región: ${datos.filtros.region}`);
+  if (datos.filtros.regiones.length > 0) {
+    filtros.push(`Regiones: ${datos.filtros.regiones.join(", ")}`);
+  } else if (datos.filtros.region) {
+    filtros.push(`Región: ${datos.filtros.region}`);
+  }
   if (datos.filtros.subsector) {
     filtros.push(`Subsector: ${datos.filtros.subsector}`);
   }

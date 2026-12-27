@@ -81,6 +81,8 @@ export type CatalogosConflictividad = {
 export type FiltrosMatriz = {
   q: string;
   region: string;
+  /** `''` = ámbito del sectorista; `todos` = sin filtro; lista = explícita. */
+  regiones: string;
   alcance: string;
   subsector: string;
   estado: string;

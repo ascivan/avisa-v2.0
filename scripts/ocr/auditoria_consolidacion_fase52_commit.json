@@ -1,0 +1,1198 @@
+{
+  "ejecutado_en": "2026-12-09T23:48:51.076766+00:00",
+  "modo": "COMMIT (PRODUCCION)",
+  "driver_pg": "psycopg2",
+  "regla_territorial_dep20": "Corregida: DEP-20 ('Más de Uno') resuelto vía BRIDGE_Caso_Depto (Es_Principal='Sí'), bloqueando mapeo erróneo DEP-20 -> region_id=20 (Piura).",
+  "pares_consolidados": [
+    {
+      "par": 1,
+      "codigo_legado": "CS-PRODUCE-2026-021",
+      "semilla_codigo_caso": "CS-2024-0005",
+      "semilla_uuid": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "nuevo_codigo_caso": "CS-PRODUCE-2026-021",
+      "nuevo_uuid": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+      "regla_territorio": "DEP-20_BRIDGE_ES_PRINCIPAL",
+      "regiones_bridge_sincronizadas": 5,
+      "registro_duplicado_descartado_id": "140bff9f-bfbd-4540-aafa-e76c6961fd18",
+      "movimientos_tablas_hijas": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        },
+        {
+          "tabla": "core.caso_regiones",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 5,
+          "deduplicadas_por_unique": 5,
+          "filas_retargeteadas": 0
+        }
+      ],
+      "semilla_antes": {
+        "id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+        "codigo_caso": "CS-2024-0005",
+        "codigo_legado": "CS-PRODUCE-2026-021",
+        "nombre_caso": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 2,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "90.00",
+        "fecha_inicio": "2024-12-30",
+        "region_principal_id": 4,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Si se reinstalan cuotas de jurel y caballa sin suficientes mecanismos de participación y diferenciación de las OSPAS de artes pasivas, existe un riesgo elevado ",
+        "descripcion_riesgo_len": 331,
+        "resumen_ejecutivo_preview": "Los OSPAS de artes pasivas de la Macro Sur muestran disconformidad por la asignación de cuotas de jurel y caballa a favor de la flota de cerco de boliche. Tras ",
+        "resumen_ejecutivo_len": 732,
+        "caso_regiones": [
+          {
+            "region_id": 4,
+            "es_principal": true
+          },
+          {
+            "region_id": 11,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 2,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 5
+        }
+      },
+      "semilla_despues": {
+        "id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+        "codigo_caso": "CS-2024-0005",
+        "codigo_legado": "CS-PRODUCE-2026-021",
+        "nombre_caso": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 2,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "90.00",
+        "fecha_inicio": "2024-12-30",
+        "region_principal_id": 11,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Si se reinstalan cuotas de jurel y caballa sin suficientes mecanismos de participación y diferenciación de las OSPAS de artes pasivas, existe un riesgo elevado ",
+        "descripcion_riesgo_len": 331,
+        "resumen_ejecutivo_preview": "Los OSPAS de artes pasivas de la Macro Sur muestran disconformidad por la asignación de cuotas de jurel y caballa a favor de la flota de cerco de boliche. Tras ",
+        "resumen_ejecutivo_len": 732,
+        "caso_regiones": [
+          {
+            "region_id": 11,
+            "es_principal": true
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 2,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 5
+        }
+      },
+      "duplicado_antes": {
+        "id": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+        "codigo_caso": "CS-PRODUCE-2026-021",
+        "codigo_legado": null,
+        "nombre_caso": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 25,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 16,
+            "es_principal": false
+          },
+          {
+            "region_id": 19,
+            "es_principal": false
+          },
+          {
+            "region_id": 25,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      },
+      "duplicado_despues": {
+        "id": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+        "codigo_caso": "CS-PRODUCE-2026-021",
+        "codigo_legado": null,
+        "nombre_caso": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+        "estado_id": 4,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 25,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+        "motivo_anulacion": "Duplicado de carga Fase 5.2 consolidado en caso maestro CS-2024-0005 (7d30cb36-46aa-4b78-90ac-0ac79b013f9e).",
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      }
+    },
+    {
+      "par": 2,
+      "codigo_legado": "CS-PRODUCE-2026-026",
+      "semilla_codigo_caso": "CS-2026-0006",
+      "semilla_uuid": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "nuevo_codigo_caso": "CS-PRODUCE-2026-026",
+      "nuevo_uuid": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+      "regla_territorio": "DEP_DIRECT_MAP_WITH_BRIDGE",
+      "regiones_bridge_sincronizadas": 1,
+      "registro_duplicado_descartado_id": "4e636388-cef0-4884-9158-5b24c00c660f",
+      "movimientos_tablas_hijas": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        },
+        {
+          "tabla": "core.casos_actores",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 1,
+          "filas_retargeteadas": 0
+        },
+        {
+          "tabla": "kag.aristas",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        }
+      ],
+      "semilla_antes": {
+        "id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+        "codigo_caso": "CS-2026-0006",
+        "codigo_legado": "CS-PRODUCE-2026-026",
+        "nombre_caso": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 1,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 1,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "90.00",
+        "fecha_inicio": "2026-01-01",
+        "region_principal_id": 14,
+        "provincia_principal_id": 36,
+        "distrito_principal_id": 422,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de nueva conflictividad si no se define oportunamente el cronograma de selección del nuevo administrador, tras la solicitud de ASARPAR de dar por conclui",
+        "descripcion_riesgo_len": 183,
+        "resumen_ejecutivo_preview": "La Asociación de Armadores y Pescadores Artesanales de San José (ASARPAR) demanda la convocatoria de un nuevo administrador para el DPA San José, tras solicitar",
+        "resumen_ejecutivo_len": 682,
+        "caso_regiones": [
+          {
+            "region_id": 14,
+            "es_principal": true
+          },
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 16,
+            "es_principal": false
+          },
+          {
+            "region_id": 19,
+            "es_principal": false
+          },
+          {
+            "region_id": 25,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 1,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 8
+        }
+      },
+      "semilla_despues": {
+        "id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+        "codigo_caso": "CS-2026-0006",
+        "codigo_legado": "CS-PRODUCE-2026-026",
+        "nombre_caso": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 1,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 1,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "90.00",
+        "fecha_inicio": "2026-01-01",
+        "region_principal_id": 14,
+        "provincia_principal_id": 36,
+        "distrito_principal_id": 422,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de nueva conflictividad si no se define oportunamente el cronograma de selección del nuevo administrador, tras la solicitud de ASARPAR de dar por conclui",
+        "descripcion_riesgo_len": 183,
+        "resumen_ejecutivo_preview": "La Asociación de Armadores y Pescadores Artesanales de San José (ASARPAR) demanda la convocatoria de un nuevo administrador para el DPA San José, tras solicitar",
+        "resumen_ejecutivo_len": 682,
+        "caso_regiones": [
+          {
+            "region_id": 14,
+            "es_principal": true
+          },
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 16,
+            "es_principal": false
+          },
+          {
+            "region_id": 19,
+            "es_principal": false
+          },
+          {
+            "region_id": 25,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 1,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 8
+        }
+      },
+      "duplicado_antes": {
+        "id": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+        "codigo_caso": "CS-PRODUCE-2026-026",
+        "codigo_legado": null,
+        "nombre_caso": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": null,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 1
+        }
+      },
+      "duplicado_despues": {
+        "id": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+        "codigo_caso": "CS-PRODUCE-2026-026",
+        "codigo_legado": null,
+        "nombre_caso": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+        "estado_id": 4,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": null,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+        "motivo_anulacion": "Duplicado de carga Fase 5.2 consolidado en caso maestro CS-2026-0006 (0abe46a6-1402-4f38-8e0a-6e25ed5437a7).",
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      }
+    },
+    {
+      "par": 3,
+      "codigo_legado": "CS-PRODUCE-2026-030",
+      "semilla_codigo_caso": "CS-2026-0015",
+      "semilla_uuid": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "nuevo_codigo_caso": "CS-PRODUCE-2026-030",
+      "nuevo_uuid": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+      "regla_territorio": "DEP-20_BRIDGE_ES_PRINCIPAL",
+      "regiones_bridge_sincronizadas": 7,
+      "registro_duplicado_descartado_id": "4184e58a-a8f2-4d31-b2bc-dbd9e7534509",
+      "movimientos_tablas_hijas": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        },
+        {
+          "tabla": "core.caso_regiones",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 6,
+          "deduplicadas_por_unique": 6,
+          "filas_retargeteadas": 0
+        }
+      ],
+      "semilla_antes": {
+        "id": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+        "codigo_caso": "CS-2026-0015",
+        "codigo_legado": "CS-PRODUCE-2026-030",
+        "nombre_caso": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 2,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "80.00",
+        "fecha_inicio": "2026-04-28",
+        "region_principal_id": 2,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de movilizaciones gremiales y alteración del orden público en el litoral norte-centro (Chimbote, Coishco y Lima), incluyendo posible bloqueo de la Paname",
+        "descripcion_riesgo_len": 348,
+        "resumen_ejecutivo_preview": "Diversos gremios del sector pesquero (SUMOPP, SUPNEP) exigen la cancelación inmediata de la temporada de pesca de anchoveta ante la presunta depredación del rec",
+        "resumen_ejecutivo_len": 753,
+        "caso_regiones": [
+          {
+            "region_id": 2,
+            "es_principal": true
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 20,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 2,
+          "hitos": 4,
+          "alertas": 3,
+          "demandas": 0,
+          "casos_actores": 2
+        }
+      },
+      "semilla_despues": {
+        "id": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+        "codigo_caso": "CS-2026-0015",
+        "codigo_legado": "CS-PRODUCE-2026-030",
+        "nombre_caso": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 2,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "80.00",
+        "fecha_inicio": "2026-04-28",
+        "region_principal_id": 20,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de movilizaciones gremiales y alteración del orden público en el litoral norte-centro (Chimbote, Coishco y Lima), incluyendo posible bloqueo de la Paname",
+        "descripcion_riesgo_len": 348,
+        "resumen_ejecutivo_preview": "Diversos gremios del sector pesquero (SUMOPP, SUPNEP) exigen la cancelación inmediata de la temporada de pesca de anchoveta ante la presunta depredación del rec",
+        "resumen_ejecutivo_len": 753,
+        "caso_regiones": [
+          {
+            "region_id": 20,
+            "es_principal": true
+          },
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 2,
+          "hitos": 4,
+          "alertas": 3,
+          "demandas": 4,
+          "casos_actores": 2
+        }
+      },
+      "duplicado_antes": {
+        "id": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+        "codigo_caso": "CS-PRODUCE-2026-030",
+        "codigo_legado": null,
+        "nombre_caso": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 14,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 19,
+            "es_principal": false
+          },
+          {
+            "region_id": 25,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      },
+      "duplicado_despues": {
+        "id": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+        "codigo_caso": "CS-PRODUCE-2026-030",
+        "codigo_legado": null,
+        "nombre_caso": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+        "estado_id": 4,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 14,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+        "motivo_anulacion": "Duplicado de carga Fase 5.2 consolidado en caso maestro CS-2026-0015 (5230ec2a-debf-4dab-a856-a3a0e0a9281d).",
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      }
+    },
+    {
+      "par": 4,
+      "codigo_legado": "CS-PRODUCE-2026-033",
+      "semilla_codigo_caso": "CS-2026-0010",
+      "semilla_uuid": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "nuevo_codigo_caso": "CS-PRODUCE-2026-033",
+      "nuevo_uuid": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+      "regla_territorio": "DEP_DIRECT_MAP_WITH_BRIDGE",
+      "regiones_bridge_sincronizadas": 1,
+      "registro_duplicado_descartado_id": "b9750c6a-8ff2-47f0-8adf-38cbb363326b",
+      "movimientos_tablas_hijas": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        },
+        {
+          "tabla": "core.casos_actores",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 1,
+          "filas_retargeteadas": 0
+        },
+        {
+          "tabla": "kag.aristas",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        }
+      ],
+      "semilla_antes": {
+        "id": "39c091af-b98b-4a38-aa17-8914923560cd",
+        "codigo_caso": "CS-2026-0010",
+        "codigo_legado": "CS-PRODUCE-2026-033",
+        "nombre_caso": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 6,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "0.00",
+        "fecha_inicio": "2026-04-27",
+        "region_principal_id": 12,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de afectación económica sostenida a los productores acuícolas ante la pérdida de sus piscigranjas, con productores aún pendientes de regularizar créditos",
+        "descripcion_riesgo_len": 194,
+        "resumen_ejecutivo_preview": "Productores acuícolas de Pariahuanca (Junín) resultan afectados por la mortandad masiva y súbita de alrededor de 2 millones de truchas en sus piscigranjas del r",
+        "resumen_ejecutivo_len": 735,
+        "caso_regiones": [
+          {
+            "region_id": 12,
+            "es_principal": true
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 0,
+          "alertas": 1,
+          "demandas": 0,
+          "casos_actores": 5
+        }
+      },
+      "semilla_despues": {
+        "id": "39c091af-b98b-4a38-aa17-8914923560cd",
+        "codigo_caso": "CS-2026-0010",
+        "codigo_legado": "CS-PRODUCE-2026-033",
+        "nombre_caso": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 6,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 3,
+        "pct_avance": "0.00",
+        "fecha_inicio": "2026-04-27",
+        "region_principal_id": 12,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo de afectación económica sostenida a los productores acuícolas ante la pérdida de sus piscigranjas, con productores aún pendientes de regularizar créditos",
+        "descripcion_riesgo_len": 194,
+        "resumen_ejecutivo_preview": "Productores acuícolas de Pariahuanca (Junín) resultan afectados por la mortandad masiva y súbita de alrededor de 2 millones de truchas en sus piscigranjas del r",
+        "resumen_ejecutivo_len": 735,
+        "caso_regiones": [
+          {
+            "region_id": 12,
+            "es_principal": true
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 1,
+          "hitos": 0,
+          "alertas": 1,
+          "demandas": 4,
+          "casos_actores": 5
+        }
+      },
+      "duplicado_antes": {
+        "id": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+        "codigo_caso": "CS-PRODUCE-2026-033",
+        "codigo_legado": null,
+        "nombre_caso": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": null,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 1
+        }
+      },
+      "duplicado_despues": {
+        "id": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+        "codigo_caso": "CS-PRODUCE-2026-033",
+        "codigo_legado": null,
+        "nombre_caso": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+        "estado_id": 4,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": null,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+        "motivo_anulacion": "Duplicado de carga Fase 5.2 consolidado en caso maestro CS-2026-0010 (39c091af-b98b-4a38-aa17-8914923560cd).",
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      }
+    },
+    {
+      "par": 5,
+      "codigo_legado": "CS-PRODUCE-2026-035",
+      "semilla_codigo_caso": "CS-2026-0009",
+      "semilla_uuid": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+      "nuevo_codigo_caso": "CS-PRODUCE-2026-035",
+      "nuevo_uuid": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+      "regla_territorio": "DEP-20_BRIDGE_ES_PRINCIPAL",
+      "regiones_bridge_sincronizadas": 11,
+      "registro_duplicado_descartado_id": "10c16ade-193c-427e-b7ac-f78ca615c9ea",
+      "movimientos_tablas_hijas": [
+        {
+          "tabla": "core.caso_estado_historial",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 1,
+          "deduplicadas_por_unique": 0,
+          "filas_retargeteadas": 1
+        },
+        {
+          "tabla": "core.caso_regiones",
+          "columna_fk": "caso_id",
+          "filas_en_nuevo_antes": 11,
+          "deduplicadas_por_unique": 11,
+          "filas_retargeteadas": 0
+        }
+      ],
+      "semilla_antes": {
+        "id": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+        "codigo_caso": "CS-2026-0009",
+        "codigo_legado": "CS-PRODUCE-2026-035",
+        "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 6,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 2,
+        "pct_avance": "70.00",
+        "fecha_inicio": "2026-02-01",
+        "region_principal_id": 2,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo en la coyuntura radica en el escalamiento de la presión socio-gremial por parte de las OSPAs, motivado por las altas expectativas en torno a las definici",
+        "descripcion_riesgo_len": 444,
+        "resumen_ejecutivo_preview": "Frente al impacto del evento El Niño Costero —cuya alerta se mantendrá vigente hasta febrero de 2027 con intensidades de fuerte a muy fuerte según el ENFEN (Com",
+        "resumen_ejecutivo_len": 1405,
+        "caso_regiones": [
+          {
+            "region_id": 20,
+            "es_principal": true
+          },
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 7,
+            "es_principal": false
+          },
+          {
+            "region_id": 11,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          },
+          {
+            "region_id": 24,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      },
+      "semilla_despues": {
+        "id": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+        "codigo_caso": "CS-2026-0009",
+        "codigo_legado": "CS-PRODUCE-2026-035",
+        "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": 6,
+        "nivel_conflicto_id": 2,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": 2,
+        "pct_avance": "70.00",
+        "fecha_inicio": "2026-02-01",
+        "region_principal_id": 20,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "Riesgo en la coyuntura radica en el escalamiento de la presión socio-gremial por parte de las OSPAs, motivado por las altas expectativas en torno a las definici",
+        "descripcion_riesgo_len": 444,
+        "resumen_ejecutivo_preview": "Frente al impacto del evento El Niño Costero —cuya alerta se mantendrá vigente hasta febrero de 2027 con intensidades de fuerte a muy fuerte según el ENFEN (Com",
+        "resumen_ejecutivo_len": 1405,
+        "caso_regiones": [
+          {
+            "region_id": 20,
+            "es_principal": true
+          },
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 7,
+            "es_principal": false
+          },
+          {
+            "region_id": 11,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 18,
+            "es_principal": false
+          },
+          {
+            "region_id": 23,
+            "es_principal": false
+          },
+          {
+            "region_id": 24,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      },
+      "duplicado_antes": {
+        "id": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+        "codigo_caso": "CS-PRODUCE-2026-035",
+        "codigo_legado": null,
+        "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+        "estado_id": 1,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 2,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": null,
+        "motivo_anulacion": null,
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [
+          {
+            "region_id": 2,
+            "es_principal": false
+          },
+          {
+            "region_id": 4,
+            "es_principal": false
+          },
+          {
+            "region_id": 7,
+            "es_principal": false
+          },
+          {
+            "region_id": 11,
+            "es_principal": false
+          },
+          {
+            "region_id": 13,
+            "es_principal": false
+          },
+          {
+            "region_id": 14,
+            "es_principal": false
+          },
+          {
+            "region_id": 15,
+            "es_principal": false
+          },
+          {
+            "region_id": 16,
+            "es_principal": false
+          },
+          {
+            "region_id": 19,
+            "es_principal": false
+          },
+          {
+            "region_id": 24,
+            "es_principal": false
+          },
+          {
+            "region_id": 25,
+            "es_principal": false
+          }
+        ],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      },
+      "duplicado_despues": {
+        "id": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+        "codigo_caso": "CS-PRODUCE-2026-035",
+        "codigo_legado": null,
+        "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+        "estado_id": 4,
+        "subsector_id": 1,
+        "tematica_id": null,
+        "nivel_conflicto_id": null,
+        "nivel_riesgo_id": 2,
+        "ciclo_intervencion_id": null,
+        "pct_avance": null,
+        "fecha_inicio": null,
+        "region_principal_id": 2,
+        "provincia_principal_id": null,
+        "distrito_principal_id": null,
+        "anulado_en": "2026-12-09T23:48:52.457753+00:00",
+        "motivo_anulacion": "Duplicado de carga Fase 5.2 consolidado en caso maestro CS-2026-0009 (807971bd-733a-4aa2-aa67-5f56a5e0a3cf).",
+        "descripcion_riesgo_preview": "",
+        "descripcion_riesgo_len": 0,
+        "resumen_ejecutivo_preview": "",
+        "resumen_ejecutivo_len": 0,
+        "caso_regiones": [],
+        "conteos_hijos": {
+          "compromisos": 0,
+          "hitos": 0,
+          "alertas": 0,
+          "demandas": 0,
+          "casos_actores": 0
+        }
+      }
+    }
+  ],
+  "retargeting_global_por_tabla": {
+    "core.caso_estado_historial.caso_id": {
+      "filas_en_nuevo_antes": 5,
+      "deduplicadas_por_unique": 0,
+      "filas_retargeteadas": 5
+    },
+    "core.caso_regiones.caso_id": {
+      "filas_en_nuevo_antes": 22,
+      "deduplicadas_por_unique": 22,
+      "filas_retargeteadas": 0
+    },
+    "core.casos_actores.caso_id": {
+      "filas_en_nuevo_antes": 2,
+      "deduplicadas_por_unique": 2,
+      "filas_retargeteadas": 0
+    },
+    "kag.aristas.caso_id": {
+      "filas_en_nuevo_antes": 2,
+      "deduplicadas_por_unique": 0,
+      "filas_retargeteadas": 2
+    }
+  },
+  "alertas_y_demandas_vinculadas": [
+    {
+      "codigo_alerta": "AT-2026-05",
+      "alerta_uuid": "e0f3257a-3d59-4a1b-929c-16de273daea3",
+      "semilla_codigo_caso": "CS-2026-0015",
+      "semilla_uuid": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "demandas_propagadas": 0
+    },
+    {
+      "codigo_alerta": "AT-2026-23",
+      "alerta_uuid": "3c521858-2975-49a0-9999-25988bd18f5e",
+      "semilla_codigo_caso": "CS-2026-0015",
+      "semilla_uuid": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "demandas_propagadas": 1
+    },
+    {
+      "codigo_alerta": "AT-2026-41",
+      "alerta_uuid": "9e71414b-ed4f-4774-b84e-3cc4f621a6ce",
+      "semilla_codigo_caso": "CS-2026-0015",
+      "semilla_uuid": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "demandas_propagadas": 3
+    },
+    {
+      "codigo_alerta": "AT-2026-18",
+      "alerta_uuid": "d8dc3f47-81a7-4d1a-bbe6-e57e91e82236",
+      "semilla_codigo_caso": "CS-2026-0010",
+      "semilla_uuid": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "demandas_propagadas": 4
+    }
+  ],
+  "resumen_integridad": {
+    "fks_evaluadas_en_catalogo_pg": 52,
+    "casos_activos_antes": 90,
+    "casos_activos_despues": 85,
+    "reduccion_casos_duplicados": 5,
+    "casos_anulados_total": 7,
+    "registros_en_caso_duplicado_descartado": 5,
+    "demandas_sin_caso_id_antes": 199,
+    "demandas_sin_caso_id_despues": 191,
+    "demandas_adicionales_enlazadas": 8
+  },
+  "resultado_transaccion": "COMMIT ejecutado (DRY_RUN=False). Consolidación persistida en Neon."
+}

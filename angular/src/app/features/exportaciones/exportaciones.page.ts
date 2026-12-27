@@ -12,6 +12,12 @@ import { urlApi } from '../../core/config/entorno';
 import { hoyIso } from '../../core/fecha/zona-horaria';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 
 import {
@@ -61,6 +67,25 @@ const FORMATOS: readonly FormatoAnexo[] = ['html', 'pdf', 'xlsx', 'json'];
 export class ExportacionesPage {
   private readonly sanitizador = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
+
+  /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
+  readonly region = signal<string | null>(null);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly regionesEfectivas = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista();
+    return region === '' ? [] : [region];
+  });
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const region = this.region();
+    if (region === null) return this.ambitoSectorista().length > 0 ? '__ambito__' : '';
+    return region;
+  });
 
   private readonly catalogo = consulta<RespuestaAnexos>({
     fuente: () => urlApi('/v1/export/anexos'),
@@ -129,6 +154,11 @@ export class ExportacionesPage {
 
   actualizarEstado(evento: Event): void {
     this.estadoHito.set((evento.target as HTMLSelectElement).value);
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor === '__ambito__' ? null : valor);
   }
 
   seleccionar(anexo: AnexoDisponible): void {
@@ -223,6 +253,9 @@ export class ExportacionesPage {
 
     if (desde) parametros.set('desde', desde);
     if (hasta) parametros.set('hasta', hasta);
+
+    const regiones = parametroRegiones(this.regionesEfectivas());
+    if (regiones) parametros.set('regiones', regiones);
 
     if (anexo.numero === '14') {
       if (codigo) parametros.set('caso', codigo);

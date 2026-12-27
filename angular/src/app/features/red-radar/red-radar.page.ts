@@ -14,6 +14,12 @@ import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -45,6 +51,10 @@ import { RedRadarService } from './red-radar.service';
 type Filtros = {
   estado: EstadoTriaje | 'todas';
   region: number | null;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
   distrito: number | null;
   desde: string;
   hasta: string;
@@ -59,6 +69,8 @@ const TAMANOS = [25, 50, 100] as const;
 const FILTROS_VACIOS: Filtros = {
   estado: 'todas',
   region: null,
+  regiones: '',
+  usaAmbito: false,
   distrito: null,
   desde: '',
   hasta: '',
@@ -1031,6 +1043,7 @@ export class RedRadarPage {
   private readonly servicio = inject(RedRadarService);
   private readonly capacidades = inject(CapacidadesService);
   private readonly destruccion = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
 
   readonly etiquetasEstado = ETIQUETAS_ESTADO;
   readonly clasesEstado = CLASE_ESTADO;
@@ -1059,24 +1072,60 @@ export class RedRadarPage {
   /** Filtros normalizados desde la URL; lo desconocido cae en el valor por defecto. */
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map(
-        (params): Filtros => ({
-          estado: estadoParam(params.get('estado')),
-          region: enteroPositivo(params.get('region')),
-          distrito: enteroPositivo(params.get('distrito')),
-          desde: fechaIsoParam(params.get('desde')),
-          hasta: fechaIsoParam(params.get('hasta')),
-          q: (params.get('q') ?? '').trim(),
-          sort: params.get('sort') ?? '',
-          pagina: enteroPositivo(params.get('pagina')) ?? 1,
-          tamano: tamanoParam(params.get('tamano')),
-        }),
-      ),
+      map((params): Filtros => ({
+        estado: estadoParam(params.get('estado')),
+        region: enteroPositivo(params.get('region')),
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
+        distrito: enteroPositivo(params.get('distrito')),
+        desde: fechaIsoParam(params.get('desde')),
+        hasta: fechaIsoParam(params.get('hasta')),
+        q: (params.get('q') ?? '').trim(),
+        sort: params.get('sort') ?? '',
+        pagina: enteroPositivo(params.get('pagina')) ?? 1,
+        tamano: tamanoParam(params.get('tamano')),
+      })),
     ),
     { initialValue: FILTROS_VACIOS },
   );
 
-  readonly filtros = this.parametros;
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<Filtros>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = raw.region !== null || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region !== null) return String(filtros.region);
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   readonly orden = crearOrdenServidorUrl({
     leer: () => this.filtros().sort,
@@ -1089,6 +1138,7 @@ export class RedRadarPage {
       return urlConParametros(urlApi('/v1/red-radar'), {
         estado: filtros.estado === 'todas' ? null : filtros.estado,
         region: filtros.region,
+        regiones: filtros.regiones,
         distrito: filtros.distrito,
         desde: filtros.desde || null,
         hasta: filtros.hasta || null,
@@ -1130,6 +1180,7 @@ export class RedRadarPage {
     return (
       filtros.estado !== 'todas' ||
       filtros.region !== null ||
+      (filtros.regiones !== '' && !filtros.usaAmbito) ||
       filtros.distrito !== null ||
       filtros.desde !== '' ||
       filtros.hasta !== '' ||
@@ -1208,10 +1259,24 @@ export class RedRadarPage {
   }
 
   cambiarRegion(evento: Event): void {
-    const id = enteroPositivo((evento.target as HTMLSelectElement).value);
+    const valor = (evento.target as HTMLSelectElement).value;
+    if (valor === '__multi__') return;
     this.distritoElegido.set(null);
     this.generacionBuscador.update((generacion) => generacion + 1);
-    this.navegar({ region: id, distrito: null, pagina: null });
+    if (valor === '__ambito__') {
+      this.navegar({ region: null, regiones: null, distrito: null, pagina: null });
+      return;
+    }
+    if (valor === '') {
+      this.navegar({ region: null, regiones: 'todos', distrito: null, pagina: null });
+      return;
+    }
+    this.navegar({
+      region: enteroPositivo(valor),
+      regiones: null,
+      distrito: null,
+      pagina: null,
+    });
   }
 
   elegirDistrito(opcion: OpcionTerritorio | null): void {
@@ -1263,6 +1328,7 @@ export class RedRadarPage {
     this.navegar({
       estado: null,
       region: null,
+      regiones: null,
       distrito: null,
       desde: null,
       hasta: null,

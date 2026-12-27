@@ -25,6 +25,12 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import {
   AnularPanelComponent,
   type ModoAnulacion,
@@ -94,6 +100,10 @@ type FiltrosCompromisos = {
   unidad: string;
   /** Región heredada del caso; vacío = todas. */
   region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
   /** Temática del compromiso; vacío = todas. */
   tematica: string;
   /** Pestaña del listado: vigentes, cumplidos, desestimados o todos. */
@@ -800,6 +810,7 @@ export class CompromisosPage {
 
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
 
   /** La papelera sólo se ofrece a quien puede anular y restaurar. */
   readonly puedeVerPapelera = this.capacidades.puedeEliminar;
@@ -956,7 +967,7 @@ export class CompromisosPage {
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map((params) => ({
+      map((params): FiltrosCompromisos => ({
         q: params.get('q') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
@@ -967,6 +978,8 @@ export class CompromisosPage {
         atiendeGenero: params.get('atiendeGenero') ?? '',
         unidad: params.get('unidad') ?? '',
         region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
         tematica: params.get('tematica') ?? '',
         tab: params.get('tab') ?? '',
         origen: params.get('origen') ?? '',
@@ -989,6 +1002,8 @@ export class CompromisosPage {
         atiendeGenero: '',
         unidad: '',
         region: '',
+        regiones: '',
+        usaAmbito: false,
         tematica: '',
         tab: '',
         origen: '',
@@ -1001,7 +1016,43 @@ export class CompromisosPage {
     },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosCompromisos>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   /**
    * Filtros, búsqueda y orden vigentes, con los nombres que acepta
@@ -1019,6 +1070,7 @@ export class CompromisosPage {
       atiendeGenero: filtros.atiendeGenero,
       unidad: filtros.unidad,
       region: filtros.region,
+      regiones: filtros.regiones,
       tematica: filtros.tematica,
       tab: filtros.tab,
       origen: filtros.origen,
@@ -1112,7 +1164,7 @@ export class CompromisosPage {
   });
 
   /** `?ver=anulados`: la tabla muestra la papelera y el calendario no aplica. */
-  readonly verPapelera = computed(() => this.parametros().ver === 'anulados');
+  readonly verPapelera = computed(() => this.filtros().ver === 'anulados');
 
   /** El calendario no existe para registros anulados. */
   readonly vistaCalendario = computed(() => !this.verPapelera() && this.modo() === 'calendario');
@@ -1141,7 +1193,7 @@ export class CompromisosPage {
 
   private readonly recurso = consulta<Coleccion<Compromiso>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/commitments'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         anulados: filtros.ver === 'anulados' ? 'true' : '',
@@ -1153,6 +1205,7 @@ export class CompromisosPage {
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
         region: filtros.region,
+        regiones: filtros.regiones,
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
@@ -1216,7 +1269,7 @@ export class CompromisosPage {
     fuente: () => {
       if (!this.vistaCalendario()) return null;
 
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       const rango = this.rejilla();
 
       return urlConParametros(urlApi('/v1/commitments'), {
@@ -1231,6 +1284,7 @@ export class CompromisosPage {
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
         region: filtros.region,
+        regiones: filtros.regiones,
         tematica: filtros.tematica,
         tab: filtros.tab,
         origen: filtros.origen,
@@ -1365,7 +1419,17 @@ export class CompromisosPage {
   }
 
   filtrarRegion(evento: Event): void {
-    void this.actualizar({ region: this.valorDe(evento), pagina: 1 });
+    const valor = this.valorDe(evento);
+    if (valor === '__multi__') return;
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      void this.actualizar({ region: '', regiones: 'todos', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', pagina: 1 });
   }
 
   filtrarTematica(evento: Event): void {
@@ -1446,7 +1510,7 @@ export class CompromisosPage {
     const cambios: Partial<FiltrosCompromisos> = {};
     // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario o
     // indicadores no aplica.
-    if (modo !== 'tabla' && this.parametros().vencidos) {
+    if (modo !== 'tabla' && this.filtros().vencidos) {
       cambios.vencidos = false;
     }
     if (Object.keys(cambios).length > 0) void this.actualizar(cambios);
@@ -1854,7 +1918,9 @@ export class CompromisosPage {
   }
 
   private actualizar(cambios: Partial<FiltrosCompromisos>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -1868,7 +1934,10 @@ export class CompromisosPage {
         nivelGobierno: siguiente.nivelGobierno || null,
         atiendeGenero: siguiente.atiendeGenero || null,
         unidad: siguiente.unidad || null,
-        region: siguiente.region || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
         tematica: siguiente.tematica || null,
         tab: siguiente.tab || null,
         origen: siguiente.origen || null,

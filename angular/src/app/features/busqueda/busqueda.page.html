@@ -18,6 +18,23 @@
       />
     </label>
 
+    <label class="select-filter">
+      Región
+      <select
+        aria-label="Filtrar búsqueda por región"
+        [value]="valorRegion()"
+        (change)="cambiarRegion($event)"
+      >
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @for (region of regiones; track region) {
+        <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </label>
+
     @if (filtros().q) {
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar</button>
     }

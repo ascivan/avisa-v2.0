@@ -163,10 +163,16 @@
       Región
       <select
         aria-label="Filtrar por región"
-        [value]="filtros().region"
+        [value]="valorRegion()"
         (change)="filtrarRegion($event)"
       >
         <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @if (filtros().regiones && filtros().regiones !== 'todos' && !usaAmbito()) {
+        <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
+        }
         @for (opcion of opcionesRegion(); track opcion.valor) {
         <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
         }

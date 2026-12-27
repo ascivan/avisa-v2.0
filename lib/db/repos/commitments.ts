@@ -7,6 +7,7 @@ import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 import { createAdjunto } from "./adjuntos";
 import { createDocument } from "./documents";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * Columnas de un compromiso compartidas por list y detail.
@@ -193,6 +194,8 @@ export type CommitmentListQuery = {
   atiendeGenero?: string;
   /** Región heredada del caso (`core.regiones.nombre`). */
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   /** Compromiso concreto (id o código) para el formulario compartido. */
   compromiso?: string;
   /** Lista de compromisos seleccionados (ids o códigos) para el formulario compartido. */
@@ -574,6 +577,12 @@ export async function listCommitments(
   if (query.region) {
     where.push(`coalesce(reg.nombre, rp.nombre) = ${bind(query.region)}`);
   }
+  const porRegiones = filtroRegionesSql(
+    "coalesce(reg.nombre, rp.nombre)",
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
   if (query.tematica) {
     where.push(`lower(te.nombre) = lower(${bind(query.tematica)})`);
   }
@@ -2881,29 +2890,59 @@ type CommitmentSummaryRow = {
 
 export async function getCommitmentsSummary(
   client: PoolClient,
+  regiones?: readonly string[],
 ): Promise<CommitmentSummary> {
-  const result = await client.query<CommitmentSummaryRow>(`
+  const params: unknown[] = [];
+  const bind = (value: unknown) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const porRegiones = filtroRegionesSql(
+    "coalesce(reg.nombre, rp.nombre)",
+    regiones,
+    bind,
+  );
+  const filtroRegiones = porRegiones ? `and ${porRegiones}` : "";
+
+  const result = await client.query<CommitmentSummaryRow>(
+    `
+    with filtrados as (
+      select c.id
+        from core.compromisos c
+        left join core.casos cs on cs.id = c.caso_id
+        left join core.regiones rp on rp.id = cs.region_principal_id
+        left join lateral (
+          select rg.nombre
+            from core.caso_regiones cr
+            join core.regiones rg on rg.id = cr.region_id
+           where cr.caso_id = cs.id
+           order by cr.es_principal desc, rg.nombre
+           limit 1
+        ) reg on true
+       where c.anulado_en is null
+         ${filtroRegiones}
+    )
     select
-      (select count(*)::int
-         from core.compromisos c
-        where c.anulado_en is null) as compromisos,
+      (select count(*)::int from filtrados) as compromisos,
       (select count(*)::int
          from core.hitos_compromiso h
-         join core.compromisos c on c.id = h.compromiso_id
-        where h.anulado_en is null and c.anulado_en is null) as hitos,
+         join filtrados f on f.id = h.compromiso_id
+        where h.anulado_en is null) as hitos,
       0::int as hitos_con_fecha,
       (select count(*)::int
          from core.hitos_compromiso h
-         join core.compromisos c on c.id = h.compromiso_id
+         join filtrados f on f.id = h.compromiso_id
          join core.cat_estados_hito e on e.id = h.estado_id
-        where h.anulado_en is null and c.anulado_en is null
+        where h.anulado_en is null
           and e.codigo = 'Cumplido') as hitos_cumplidos,
       0::int as hitos_cumplidos_con_fecha,
       (select count(*)::int
          from core.compromisos c
-        where c.anulado_en is null
-          and c.fecha_vencimiento is not null) as compromisos_con_plazo
-  `);
+         join filtrados f on f.id = c.id
+        where c.fecha_vencimiento is not null) as compromisos_con_plazo
+  `,
+    params,
+  );
 
   const row = result.rows[0];
 
@@ -3116,6 +3155,12 @@ export async function getCommitmentsEstadisticas(
   if (filtros.region) {
     where.push(`coalesce(reg.nombre, rp.nombre) = ${bind(filtros.region)}`);
   }
+  const porRegiones = filtroRegionesSql(
+    "coalesce(reg.nombre, rp.nombre)",
+    filtros.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
   if (filtros.tematica) {
     where.push(`lower(te.nombre) = lower(${bind(filtros.tematica)})`);
   }

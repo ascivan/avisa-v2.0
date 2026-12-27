@@ -13,7 +13,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit -p tsconfig.json && npm --prefix angular run typecheck && tsc -p angular/tsconfig.spec.json --noEmit",
     "test": "npm --prefix angular run test:ci",
-    "test:lib": "node --experimental-strip-types --test lib/export/pdf.spec.ts lib/db/orden.spec.ts app/api/v1/export/lib/columnas-documento.spec.ts"
+    "test:lib": "node --experimental-strip-types --test lib/export/pdf.spec.ts lib/db/orden.spec.ts lib/pesca/agregados.spec.ts lib/pesca/dashboard.spec.ts app/api/v1/export/lib/columnas-documento.spec.ts",
+    "pesca:sync": "node --experimental-strip-types scripts/pesca_mayorista_sync.ts",
+    "pesca:sync:dry": "node --experimental-strip-types scripts/pesca_mayorista_sync.ts --dry-run"
   },
   "dependencies": {
     "next": "16.4.3",

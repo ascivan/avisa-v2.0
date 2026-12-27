@@ -160,6 +160,26 @@
     </label>
 
     <label class="select-filter">
+      Región
+      <select
+        aria-label="Filtrar sugerencias por región"
+        [value]="valorRegion()"
+        (change)="filtrarRegion($event)"
+      >
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @if (filtros().regiones && !filtros().usaAmbito) {
+        <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
+        }
+        @for (region of regiones(); track region.id) {
+        <option [value]="region.nombre">{{ region.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
       Estado
       <select aria-label="Filtrar por estado" (change)="filtrarEstado($event)">
         <option value="" [selected]="!filtros().estado">Todos</option>

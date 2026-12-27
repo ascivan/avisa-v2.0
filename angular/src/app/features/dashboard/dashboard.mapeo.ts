@@ -17,17 +17,29 @@ export type FiltrosDashboard = {
   desde: string;
   hasta: string;
   granularidad: Granularidad;
+  /** Filtro de una sola región, conservado por compatibilidad con la API. */
   region: string;
+  /** Regiones separadas por coma; tiene prioridad sobre `region`. */
+  regiones: string;
   subsector: string;
 };
 
-export const FILTROS_INICIALES: FiltrosDashboard = {
-  desde: '',
-  hasta: '',
-  granularidad: 'mes',
-  region: '',
-  subsector: '',
-};
+/**
+ * Filtros iniciales del dashboard: la ventana por defecto son los últimos tres
+ * meses (hoy en Lima y tres meses antes). El resto queda abierto.
+ */
+export function filtrosIniciales(hoy: string = fechaHoyLima()): FiltrosDashboard {
+  return {
+    desde: restarMeses(hoy, 3),
+    hasta: hoy,
+    granularidad: 'mes',
+    region: '',
+    regiones: '',
+    subsector: '',
+  };
+}
+
+export const FILTROS_INICIALES: FiltrosDashboard = filtrosIniciales();
 
 export type PeriodoAnalitica = {
   inicio: string;
@@ -125,7 +137,12 @@ export type Analitica = {
   generadoEn: string;
   zonaHoraria: string;
   corte: CorteAnalitica;
-  filtros: { granularidad: Granularidad; region: string | null; subsector: string | null };
+  filtros: {
+    granularidad: Granularidad;
+    region: string | null;
+    regiones: readonly string[];
+    subsector: string | null;
+  };
   volumen: {
     granularidad: Granularidad;
     series: readonly string[];
@@ -196,7 +213,7 @@ export const ANALITICA_VACIA: Analitica = {
     solicitadoDesde: null,
     solicitadoHasta: null,
   },
-  filtros: { granularidad: 'mes', region: null, subsector: null },
+  filtros: { granularidad: 'mes', region: null, regiones: [], subsector: null },
   volumen: {
     granularidad: 'mes',
     series: SERIES_ENTIDAD,
@@ -372,6 +389,12 @@ export function aAnalitica(bruto: unknown): Analitica {
     filtros: {
       granularidad: granularidadDe(filtros),
       region: t(filtros, 'region'),
+      regiones: (() => {
+        const regiones = listaTextos(filtros, 'regiones');
+        if (regiones.length > 0) return regiones;
+        const region = t(filtros, 'region');
+        return region ? [region] : [];
+      })(),
       subsector: t(filtros, 'subsector'),
     },
     volumen: {
@@ -548,15 +571,18 @@ export type SerieGrafico = {
   clave: string;
   etiqueta: string;
   color: string;
-  valores: readonly number[];
+  /** Un `null` deja un hueco en la línea (mes sin dato). */
+  valores: readonly (number | null)[];
 };
 
 export type SerieDibujada = {
   clave: string;
   etiqueta: string;
   color: string;
-  /** Puntos listos para `<polyline points>`. */
+  /** Puntos listos para `<polyline points>` (une todos los tramos). */
   puntos: string;
+  /** Tramos separados por huecos; cada uno es un `<polyline points>`. */
+  segmentos: readonly string[];
   circulos: readonly { x: number; y: number }[];
   total: number;
 };
@@ -622,7 +648,7 @@ export function construirGrafico(
   let maximo = 0;
   for (const serie of series) {
     for (const valor of serie.valores) {
-      if (Number.isFinite(valor) && valor > maximo) maximo = valor;
+      if (valor !== null && Number.isFinite(valor) && valor > maximo) maximo = valor;
     }
   }
 
@@ -657,23 +683,39 @@ export function construirGrafico(
 
   const dibujadas: SerieDibujada[] = series.map((serie) => {
     const puntos: string[] = [];
+    const segmentos: string[] = [];
+    let tramo: string[] = [];
     const circulos: { x: number; y: number }[] = [];
 
     for (let i = 0; i < total; i += 1) {
-      const valor = serie.valores[i] ?? 0;
+      const valor = serie.valores[i];
+      if (valor === null || valor === undefined || !Number.isFinite(valor)) {
+        if (tramo.length > 0) {
+          segmentos.push(tramo.join(' '));
+          tramo = [];
+        }
+        continue;
+      }
       const x = posicionX(i, total, x0, x1);
       const y = y0 - (Math.min(valor, techo) / techo) * (y0 - y1);
-      puntos.push(`${redondear(x)},${redondear(y)}`);
+      const punto = `${redondear(x)},${redondear(y)}`;
+      puntos.push(punto);
+      tramo.push(punto);
       if (total <= 24) circulos.push({ x: redondear(x), y: redondear(y) });
     }
+    if (tramo.length > 0) segmentos.push(tramo.join(' '));
 
     return {
       clave: serie.clave,
       etiqueta: serie.etiqueta,
       color: serie.color,
       puntos: puntos.join(' '),
+      segmentos,
       circulos,
-      total: serie.valores.reduce((suma, valor) => suma + (Number.isFinite(valor) ? valor : 0), 0),
+      total: serie.valores.reduce<number>(
+        (suma, valor) => suma + (valor !== null && Number.isFinite(valor) ? valor : 0),
+        0,
+      ),
     };
   });
 

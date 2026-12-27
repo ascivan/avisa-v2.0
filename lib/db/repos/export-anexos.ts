@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { listCommitments } from "./commitments";
 import { excluirCasosMesa } from "./casos-filtro";
 import { listarConflictividad } from "./conflictividad";
+import { filtroRegionesSql } from "./regiones-filtro";
 import { listReportes } from "./reportes";
 
 /**
@@ -58,6 +59,8 @@ export type Anexo14Query = {
   desde?: string | null;
   /** `YYYY-MM-DD` inclusive. */
   hasta?: string | null;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
 };
 
 export type Anexo14Resultado = {
@@ -205,6 +208,12 @@ async function consultarAnexo14Vista(
     where.push(`v.fecha_inicio < ($${params.length}::date + 1)`);
   }
 
+  const porRegiones = filtroRegionesSql("v.region", query.regiones, (valor) => {
+    params.push(valor);
+    return `$${params.length}`;
+  });
+  if (porRegiones) where.push(porRegiones);
+
   // El join a core.casos y core.compromisos reaplica la RLS (ambas tablas son
   // FORCE RLS) y descarta casos y compromisos anulados. La temática no está en
   // la vista desde la migración 44: se resuelve del compromiso y, si falta, del
@@ -260,6 +269,7 @@ async function consultarAnexo14Compromisos(
     const resultado = await listCommitments(client, {
       caso: texto(query.caso) ?? undefined,
       estado: texto(query.estado) ?? undefined,
+      regiones: query.regiones,
       page: pagina,
       pageSize: 100,
     });

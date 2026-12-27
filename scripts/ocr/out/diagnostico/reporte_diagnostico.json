@@ -1,0 +1,396 @@
+{
+  "archivos": {
+    "ola1_path": "batch_llm_ola1.json",
+    "ola2_path": "batch_llm_ola2.json",
+    "ola1_estructura": {
+      "top_keys": [
+        "generado_en",
+        "ola",
+        "descripcion",
+        "catalogos",
+        "tareas"
+      ],
+      "secciones": {
+        "catalogos": {
+          "regiones": {
+            "count": 25,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "ubigeo"
+            ]
+          },
+          "provincias": {
+            "count": 196,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "region_id",
+              "ubigeo"
+            ]
+          },
+          "distritos": {
+            "count": 1891,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "provincia_id",
+              "ubigeo"
+            ]
+          },
+          "cat_niveles_alerta": {
+            "count": 4,
+            "sample_keys": [
+              "categoria",
+              "codigo_legado",
+              "descripcion",
+              "id",
+              "nombre",
+              "sla_horas"
+            ]
+          }
+        },
+        "tareas": {
+          "item_13_alertas_iaes_sin_texto": {
+            "count": 4,
+            "sample_keys": [
+              "codigo_alerta",
+              "codigo_legado",
+              "distrito_id",
+              "fuente_url",
+              "id",
+              "provincia_id",
+              "region_id",
+              "titulo"
+            ]
+          },
+          "item_15_grupos_homonimos": {
+            "count": 13,
+            "sample_keys": [
+              "candidatos",
+              "n_registros",
+              "nombre_norm"
+            ]
+          },
+          "item_15_anomalias_naturaleza": {
+            "count": 13,
+            "sample_keys": [
+              "activo",
+              "actor_uid",
+              "cargo_actual",
+              "codigo_legado",
+              "naturaleza",
+              "nombre_actual",
+              "region_id"
+            ]
+          },
+          "item_14_alertas_territorio": {
+            "count": 44,
+            "sample_keys": [
+              "alcance_id",
+              "codigo_alerta",
+              "codigo_legado",
+              "distrito_id",
+              "hechos_recientes",
+              "id",
+              "provincia_id",
+              "region_id",
+              "situacion_actual",
+              "titulo"
+            ]
+          },
+          "item_14_actores_territorio": {
+            "count": 188,
+            "sample_keys": [
+              "_senales_territoriales",
+              "actor_uid",
+              "cargo_actual",
+              "codigo_legado",
+              "email_contacto",
+              "naturaleza",
+              "nombre_actual",
+              "org_region_id",
+              "organizacion_ancla",
+              "regiones_casos",
+              "tipo_actor_id"
+            ]
+          }
+        }
+      }
+    },
+    "ola2_estructura": {
+      "top_keys": [
+        "generado_en",
+        "ola",
+        "descripcion",
+        "catalogos",
+        "tareas"
+      ],
+      "secciones": {
+        "catalogos": {
+          "regiones": {
+            "count": 25,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "ubigeo"
+            ]
+          },
+          "provincias": {
+            "count": 196,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "region_id",
+              "ubigeo"
+            ]
+          },
+          "distritos": {
+            "count": 1891,
+            "sample_keys": [
+              "id",
+              "nombre",
+              "provincia_id",
+              "ubigeo"
+            ]
+          },
+          "cat_tematicas": {
+            "count": 6,
+            "sample_keys": [
+              "codigo_legado",
+              "descripcion",
+              "descripcion_legado",
+              "id",
+              "nombre",
+              "nota_calidad"
+            ]
+          },
+          "cat_niveles_riesgo": {
+            "count": 3,
+            "sample_keys": [
+              "codigo",
+              "id",
+              "orden"
+            ]
+          },
+          "cat_niveles_conflicto": {
+            "count": 4,
+            "sample_keys": [
+              "codigo",
+              "id",
+              "nombre",
+              "orden"
+            ]
+          },
+          "cat_niveles_alerta": {
+            "count": 4,
+            "sample_keys": [
+              "categoria",
+              "codigo_legado",
+              "descripcion",
+              "id",
+              "nombre",
+              "sla_horas"
+            ]
+          },
+          "cat_tipos_organizacion": {
+            "count": 7,
+            "sample_keys": [
+              "codigo_legado",
+              "id",
+              "nombre"
+            ]
+          },
+          "casos_vigentes": {
+            "count": 86,
+            "sample_keys": [
+              "codigo_caso",
+              "codigo_legado",
+              "id",
+              "nombre_caso",
+              "region_principal_id",
+              "resumen",
+              "tematica_id"
+            ]
+          }
+        },
+        "tareas": {
+          "item_16_demandas_huerfanas": {
+            "count": 166,
+            "sample_keys": [
+              "alerta_id",
+              "alerta_region_id",
+              "codigo_alerta",
+              "codigo_legado",
+              "codigo_padre_legado",
+              "descripcion_demanda",
+              "id",
+              "pedido_3p",
+              "problema_3p",
+              "tematica_id"
+            ]
+          },
+          "item_16_compromisos_sin_demanda": {
+            "count": 43,
+            "sample_keys": [
+              "accion_compromiso",
+              "caso_id",
+              "codigo_caso",
+              "codigo_compromiso",
+              "id",
+              "nombre_caso"
+            ]
+          },
+          "item_17_casos_incompletos": {
+            "count": 55,
+            "sample_keys": [
+              "codigo_caso",
+              "codigo_legado",
+              "descripcion_riesgo",
+              "fecha_inicio",
+              "id",
+              "nivel_conflicto_id",
+              "nivel_riesgo_id",
+              "nombre_caso",
+              "region_principal_id",
+              "resumen_ejecutivo",
+              "tematica_id"
+            ]
+          },
+          "item_17_organizaciones_incompletas": {
+            "count": 231,
+            "sample_keys": [
+              "abreviatura",
+              "actor_uid",
+              "codigo_legado",
+              "direccion",
+              "razon_social",
+              "region_id",
+              "regiones_casos",
+              "ruc",
+              "tipo_organizacion_id"
+            ]
+          },
+          "item_18_hitos_redaccion": {
+            "count": 3,
+            "sample_keys": [
+              "accion_compromiso",
+              "caso_id",
+              "codigo_caso",
+              "codigo_compromiso",
+              "codigo_hito",
+              "compromiso_id",
+              "descripcion_hito",
+              "estado_id",
+              "hito_id",
+              "nombre_caso"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "db_checks": {
+    "cs_2026_0002": {
+      "id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "codigo_caso": "CS-2026-0002",
+      "estado_id": 1,
+      "ciclo_intervencion_id": 2,
+      "anulado_en": null,
+      "anulacion_id": null,
+      "motivo_anulacion": null
+    },
+    "ola2_fk_casos": {
+      "total_referenciados_en_tareas": 31,
+      "inexistentes_en_db": [],
+      "anulados_en_db": []
+    },
+    "columnas_geo": [
+      {
+        "table_name": "distritos",
+        "column_name": "id"
+      },
+      {
+        "table_name": "distritos",
+        "column_name": "provincia_id"
+      },
+      {
+        "table_name": "distritos",
+        "column_name": "ubigeo"
+      },
+      {
+        "table_name": "distritos",
+        "column_name": "nombre"
+      },
+      {
+        "table_name": "provincias",
+        "column_name": "id"
+      },
+      {
+        "table_name": "provincias",
+        "column_name": "region_id"
+      },
+      {
+        "table_name": "provincias",
+        "column_name": "ubigeo"
+      },
+      {
+        "table_name": "provincias",
+        "column_name": "nombre"
+      },
+      {
+        "table_name": "regiones",
+        "column_name": "id"
+      },
+      {
+        "table_name": "regiones",
+        "column_name": "ubigeo"
+      },
+      {
+        "table_name": "regiones",
+        "column_name": "nombre"
+      },
+      {
+        "table_name": "regiones",
+        "column_name": "alcance_id"
+      }
+    ],
+    "not_null_sin_default": {
+      "actores": [
+        "nombre_actual (character varying)",
+        "tipo_actor_id (integer)",
+        "rol_actor_id (integer)"
+      ],
+      "alertas_tempranas": [
+        "codigo_alerta (character varying)"
+      ],
+      "casos": [
+        "codigo_caso (character varying)",
+        "nombre_caso (character varying)",
+        "subsector_id (integer)",
+        "unidad_responsable_id (integer)",
+        "nivel_riesgo_id (smallint)"
+      ],
+      "compromiso_demandas": [
+        "compromiso_id (uuid)",
+        "demanda_id (uuid)"
+      ],
+      "compromisos": [
+        "codigo_compromiso (character varying)",
+        "caso_id (uuid)",
+        "unidad_responsable_id (integer)",
+        "fecha_inicio (date)",
+        "accion_compromiso (text)",
+        "tipo_compromiso (character varying)"
+      ],
+      "hitos_compromiso": [
+        "compromiso_id (uuid)",
+        "codigo_hito (character varying)",
+        "descripcion_hito (text)"
+      ],
+      "organizaciones": [
+        "actor_uid (uuid)"
+      ]
+    }
+  }
+}

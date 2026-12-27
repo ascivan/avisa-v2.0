@@ -3,6 +3,7 @@ import { ApiError } from "../errors";
 import { filtroTexto } from "../busqueda";
 import { auditChange } from "../audit";
 import { ordenTexto, parsearOrden } from "../orden";
+import { filtroRegionesSql } from "./regiones-filtro";
 import {
   NIVEL_PII,
   SQL_CIFRAR,
@@ -108,6 +109,8 @@ export type ActorListQuery = {
   naturaleza?: string;
   tipo?: string;
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   /** `true`/`false` en texto; cualquier otro valor se ignora. */
   priorizado?: string;
   porCompletar?: string;
@@ -2105,6 +2108,8 @@ export async function listActors(
       where.push(`rg.nombre = ${bind(query.region)}`);
     }
   }
+  const porRegiones = filtroRegionesSql("rg.nombre", query.regiones, bind);
+  if (porRegiones) where.push(porRegiones);
   const priorizado = leerBooleanoFiltro(query.priorizado);
   if (priorizado !== undefined) {
     where.push(`a.priorizado = ${bind(priorizado)}`);

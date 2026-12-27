@@ -1,0 +1,27 @@
+{
+  "ejecutado_en": "2026-12-10T00:35:20.001976+00:00",
+  "modo": "PRODUCCION_COMMIT",
+  "items": {
+    "item_15_determinista": {
+      "grupos_consolidados_auto": 50,
+      "casos_actores_retargeteados": 0,
+      "alertas_actores_retargeteados": 0,
+      "organizaciones_rep_retargeteados": 0,
+      "grupos_derivados_a_llm": 13,
+      "anomalias_naturaleza_detectadas": 13
+    },
+    "batch_llm_resumen": {
+      "item_13_alertas_iaes_sin_texto": 4,
+      "item_14_alertas_territorio": 44,
+      "item_14_actores_territorio": 821,
+      "item_15_grupos_homonimos": 13,
+      "item_15_anomalias_naturaleza": 13,
+      "item_16_demandas_huerfanas": 166,
+      "item_16_compromisos_sin_demanda": 43,
+      "item_17_casos_incompletos": 55,
+      "item_17_organizaciones_incompletas": 231,
+      "item_18_hitos_redaccion": 3
+    }
+  },
+  "resultado_transaccion": "COMMIT ejecutado (DRY_RUN=False)."
+}

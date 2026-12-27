@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
@@ -9,6 +9,8 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta, type Consulta } from '../../core/http/consulta';
+import { SectorService } from '../../core/sector/sector.service';
+import { parametroRegiones } from '../../core/sector/sector-filtro';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { aAlerta, formatearPlazo, type Alerta } from '../alertas/alerta.mapeo';
@@ -435,6 +437,11 @@ type MarcaFuente = {
   `,
 })
 export class ResumenPage {
+  private readonly sector = inject(SectorService);
+
+  /** Regiones del sectorista elegido en la cabecera (vacío = todas). */
+  private readonly regiones = computed(() => parametroRegiones(this.sector.regiones()) ?? '');
+
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
 
@@ -443,7 +450,11 @@ export class ResumenPage {
    * ------------------------------------------------------------------ */
 
   private readonly kpiAlertasRegistradas = consulta<number>({
-    fuente: () => urlConParametros(urlApi('/v1/alerts'), paramsDePagina({ pagina: 1, tamano: 1 })),
+    fuente: () =>
+      urlConParametros(urlApi('/v1/alerts'), {
+        ...paramsDePagina({ pagina: 1, tamano: 1 }),
+        regiones: this.regiones(),
+      }),
     esquema: aTotal,
   });
 
@@ -452,6 +463,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/alerts'), {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         estado: 'Pendiente de revisión',
+        regiones: this.regiones(),
       }),
     esquema: aTotal,
   });
@@ -461,6 +473,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/demandas'), {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         sinCaso: 'true',
+        regiones: this.regiones(),
       }),
     esquema: aSinCasoTotal,
   });
@@ -474,6 +487,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/cases'), {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         abiertos: 'true',
+        regiones: this.regiones(),
       }),
     esquema: aTotal,
   });
@@ -494,6 +508,7 @@ export class ResumenPage {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         abiertos: 'true',
         riesgo: 'Alto',
+        regiones: this.regiones(),
       }),
     esquema: aTotal,
   });
@@ -508,7 +523,10 @@ export class ResumenPage {
    * al resto de la página.
    */
   private readonly resumenCompromisos = consulta<ResumenCompromisos | null>({
-    fuente: () => urlApi('/v1/commitments/resumen'),
+    fuente: () =>
+      urlConParametros(urlApi('/v1/commitments/resumen'), {
+        regiones: this.regiones(),
+      }),
     esquema: aResumenCompromisos,
   });
 
@@ -519,6 +537,7 @@ export class ResumenPage {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         excluir_terminales: 'true',
         vencimiento_hasta: hasta,
+        regiones: this.regiones(),
       });
     },
     esquema: aTotal,
@@ -532,6 +551,7 @@ export class ResumenPage {
         excluir_terminales: 'true',
         vencimiento_desde: rango.desde,
         vencimiento_hasta: rango.hasta,
+        regiones: this.regiones(),
       });
     },
     esquema: aTotal,
@@ -553,6 +573,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/cases'), {
         ...paramsDePagina({ pagina: 1, tamano: 100 }),
         sort: 'recent',
+        regiones: this.regiones(),
       }),
     esquema: aMarcaMasReciente,
   });
@@ -562,6 +583,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/alerts'), {
         ...paramsDePagina({ pagina: 1, tamano: 100 }),
         sort: 'recent',
+        regiones: this.regiones(),
       }),
     esquema: aMarcaMasReciente,
   });
@@ -576,13 +598,19 @@ export class ResumenPage {
 
   private readonly syncCompromisos = consulta<string | null>({
     fuente: () =>
-      urlConParametros(urlApi('/v1/commitments'), paramsDePagina({ pagina: 1, tamano: 1 })),
+      urlConParametros(urlApi('/v1/commitments'), {
+        ...paramsDePagina({ pagina: 1, tamano: 1 }),
+        regiones: this.regiones(),
+      }),
     esquema: aMarcaMasReciente,
   });
 
   private readonly syncDocumentos = consulta<string | null>({
     fuente: () =>
-      urlConParametros(urlApi('/v1/documents'), paramsDePagina({ pagina: 1, tamano: 1 })),
+      urlConParametros(urlApi('/v1/documents'), {
+        ...paramsDePagina({ pagina: 1, tamano: 1 }),
+        regiones: this.regiones(),
+      }),
     esquema: aMarcaMasReciente,
   });
 
@@ -733,6 +761,7 @@ export class ResumenPage {
       urlConParametros(urlApi('/v1/alerts'), {
         ...paramsDePagina({ pagina: 1, tamano: 5 }),
         sort: 'recent',
+        regiones: this.regiones(),
       }),
     esquema: (bruto) => {
       const coleccion = normalizarColeccion<unknown>(bruto);
@@ -760,6 +789,7 @@ export class ResumenPage {
         ...paramsDePagina({ pagina: 1, tamano: 5 }),
         excluir_terminales: 'true',
         vencimiento_hasta: hasta,
+        regiones: this.regiones(),
       });
     },
     esquema: (bruto) => {
@@ -867,6 +897,7 @@ export class ResumenPage {
           ...paramsDePagina({ pagina: 1, tamano: 1 }),
           abiertos: 'true',
           nivel: codigo,
+          regiones: this.regiones(),
         }),
       esquema: aTotal,
     });

@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)migration' ':(exclude)backups' ':(exclude)docker' ':(exclude)sql_server' ':(exclude)next-env.d.ts' ':(exclude)vercel.json' ':(exclude)*.md'"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)migration' ':(exclude)backups' ':(exclude)docker' ':(exclude)sql_server' ':(exclude)next-env.d.ts' ':(exclude)vercel.json' ':(exclude)*.md'",
+  "crons": [
+    {
+      "path": "/api/v1/pesca/sincronizar",
+      "schedule": "0 6 29 * *"
+    }
+  ]
 }

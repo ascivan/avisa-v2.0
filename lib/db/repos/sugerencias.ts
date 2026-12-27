@@ -88,6 +88,8 @@ export type SugerenciaListQuery = {
   caso?: string;
   entidad?: string;
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   territorio?: string;
   estado?: string;
   prioridad?: string;
@@ -363,6 +365,18 @@ function construirFiltros(
     where.push(
       `(r.id::text = ${ref}
         or core.normalizar_ref(coalesce(r.nombre, '')) = core.normalizar_ref(${ref}))`,
+    );
+  }
+  const regiones = (query.regiones ?? [])
+    .map((valor) => valor.trim())
+    .filter(Boolean);
+  if (regiones.length > 0) {
+    const ref = bind(regiones);
+    where.push(
+      `(r.id::text = any(${ref}::text[])
+        or core.normalizar_ref(coalesce(r.nombre, '')) in (
+          select core.normalizar_ref(x) from unnest(${ref}::text[]) as t(x)
+        ))`,
     );
   }
 

@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **29/11/2026**, contra `core.migracion_log` de la base
+> Última verificación: **27/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -51,6 +51,7 @@
 | `90_trigger_mesa_nacional_2026_11_29`                             | Trigger que deriva `es_nacional` y propaga el alcance al caso                         |
 | `91_ambito_mesas_nacionales_2026_11_29`                           | Ámbito de las mesas 004/005/012 y registro de la clave 54                             |
 | `92_capas_mapa_2026_11_29`                                        | Capas `territorio.region`, `territorio.provincia` y `territorio.anp_reserva_nacional` |
+| `94_formulario_compromisos_2026_12_18` … `110_validacion_compromisos_2026_12_23` | Serie de diciembre: formularios e hitos de compromisos, catálogos, actores priorizados, agenda por región, eventos, instituciones, herencia en cascada, espacio de diálogo y validación de compromisos (incluye `96_catalogos_compromisos` y `96_formulario_crear_cualquier_rol_2026_12_18`) |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -63,7 +64,24 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 
 ### 2.2 Pendientes de aplicar
 
-No hay migraciones pendientes de aplicar.
+| Clave en `migracion_log` | Tema | Estado |
+| ------------------------- | ---- | ------ |
+| `111_pesca_mayorista` | Tablas `pesca.mayorista_mensual` y `pesca.mayorista_sincronizacion` para la capa de pesca mayorista del panorama territorial | **Pendiente de aplicar** (archivo `migration/111_pesca_mayorista.sql`; la carga inicial la hace `scripts/pesca_mayorista_sync.ts`) |
+| `112_pesca_mayorista_mercado` | Tabla `pesca.mayorista_mercado_mensual` (agregado por departamento, mercado, especie, año y mes) para los precios por mercado del dashboard analítico | **Pendiente de aplicar** (archivo `migration/112_pesca_mayorista_mercado.sql`; la misma sincronización la puebla) |
+
+El siguiente número disponible es **113**. Las `111` y `112` no se ejecutaron en
+Neon: se diseñaron y se probaron contra un PostgreSQL temporal. Para aplicarlas
+y hacer la carga inicial:
+
+```bash
+node scripts/_aplicar_migraciones.mjs neon migration/111_pesca_mayorista.sql migration/112_pesca_mayorista_mercado.sql
+node --experimental-strip-types scripts/pesca_mayorista_sync.ts --dsn="$NEON_OWNER_URL"
+```
+
+Ambas son aditivas: crean el esquema `pesca` si falta, las tablas, índices y
+privilegios para `avisa_app`; no tocan datos existentes. La sincronización exige
+las dos tablas: si falta la `112`, falla con un mensaje accionable en vez de
+cargar sólo la mitad.
 
 La `92_capas_mapa_2026_11_29` se aplicó el 29/11/2026 y **no introduce datos**: crea
 `territorio.region` (25 filas, unión de los distritos por prefijo de ubigeo con

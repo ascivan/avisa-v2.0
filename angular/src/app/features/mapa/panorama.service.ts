@@ -34,8 +34,10 @@ export class PanoramaService {
   private readonly _corte = signal<string | null>(null);
   private readonly _estado = signal<EstadoPanorama>('cargando');
   private readonly _error = signal<ErrorApi | null>(null);
+  private readonly _regiones = signal<readonly string[]>([]);
 
   readonly casos = this._casos.asReadonly();
+  readonly regiones = this._regiones.asReadonly();
   /** `generatedAt` del sobre: fecha de corte real de la consulta. */
   readonly corte = this._corte.asReadonly();
   readonly estado = this._estado.asReadonly();
@@ -49,6 +51,19 @@ export class PanoramaService {
   }
 
   recargar(): void {
+    void this.cargar();
+  }
+
+  /** Fija las regiones del filtro (vacío = todas) y recarga si cambiaron. */
+  fijarRegiones(regiones: readonly string[]): void {
+    const actuales = this._regiones();
+    if (
+      actuales.length === regiones.length &&
+      actuales.every((region, indice) => region === regiones[indice])
+    ) {
+      return;
+    }
+    this._regiones.set([...regiones]);
     void this.cargar();
   }
 
@@ -83,6 +98,7 @@ export class PanoramaService {
           urlConParametros(urlApi('/v1/cases'), {
             ...paramsDePagina({ pagina, tamano: LOTE }),
             abiertos: 'true',
+            regiones: this._regiones().join(','),
           }),
         ),
       );

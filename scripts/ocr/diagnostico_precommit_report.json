@@ -1,0 +1,99 @@
+{
+  "auditoria_catalogos": {
+    "cat_tematicas_id3_contaminado": false,
+    "cat_tipos_org_ids_validos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cat_tipos_org_sin_codigo_legado": [
+      5,
+      6,
+      7
+    ],
+    "distritos_total": 1891,
+    "distritos_max_id": 1899,
+    "distritos_saltos_secuencia": 8
+  },
+  "resumen_global": {
+    "resueltos_precommit": 12,
+    "remanente_llm": 705,
+    "bloqueados_sin_insumos": 43
+  },
+  "ola_1": {
+    "item_13_alertas_iaes_sin_texto": {
+      "total": 4,
+      "desglose": {
+        "precommit_elegible_fetch_http": 1,
+        "llm_restringido_solo_titulo": 3
+      }
+    },
+    "item_14_alertas_territorio": {
+      "total": 44,
+      "desglose": {
+        "llm_solo_falta_provincia_distrito": 42,
+        "llm_inferencia_territorial_completa": 2
+      }
+    },
+    "item_14_actores_territorio": {
+      "total": 188,
+      "desglose": {
+        "llm_sin_region_en_casos_usar_senales": 172,
+        "llm_disputa_multiregion": 16
+      }
+    },
+    "item_15_grupos_homonimos": {
+      "total": 13,
+      "desglose": {
+        "precommit_fusion_atributos_identicos": 3,
+        "llm_desambiguacion_semantica": 10
+      }
+    },
+    "item_15_anomalias_naturaleza": {
+      "total": 13,
+      "desglose": {
+        "llm_clasificar_naturaleza": 13
+      }
+    }
+  },
+  "ola_2": {
+    "item_16_demandas_huerfanas": {
+      "total": 166,
+      "desglose": {
+        "llm_vincular_caso_y_tematica": 166
+      }
+    },
+    "item_16_compromisos_sin_demanda": {
+      "total": 43,
+      "desglose": {
+        "bloqueado_caso_sin_demandas_activas": 43
+      }
+    },
+    "item_17_casos_incompletos": {
+      "total": 55,
+      "desglose": {
+        "precommit_campos_core_completos": 5,
+        "llm_faltan_1_campos_core": 23,
+        "llm_faltan_2_campos_core": 27
+      }
+    },
+    "item_17_organizaciones_incompletas": {
+      "total": 231,
+      "desglose": {
+        "llm_inferir_tipo_y_metadatos": 133,
+        "llm_solo_abreviatura_o_direccion": 95,
+        "precommit_sin_pendientes_llm": 3
+      }
+    },
+    "item_18_hitos_redaccion": {
+      "total": 3,
+      "desglose": {
+        "llm_redactar_hito": 3
+      }
+    }
+  }
+}

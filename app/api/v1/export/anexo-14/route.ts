@@ -11,6 +11,7 @@ import {
   obtenerAnexo14,
   type Anexo14Query,
 } from "@/lib/db/repos/export-anexos";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import type { SessionPayload } from "@/lib/db/auth";
 
 import { construirAnexo14, describirFiltros } from "../lib/anexos";
@@ -46,6 +47,7 @@ const FORMATOS = [
 const ETIQUETAS_FILTRO: Readonly<Record<string, string>> = {
   caso: "Caso",
   estado: "Estado del hito",
+  regiones: "Regiones",
   desde: "Desde",
   hasta: "Hasta",
 };
@@ -60,6 +62,8 @@ function leerFiltros(params: URLSearchParams): Anexo14Query {
   const { desde, hasta } = leerRangoFechas(params);
   if (desde) query.desde = desde;
   if (hasta) query.hasta = hasta;
+  const regiones = leerRegionesParam(params.get("regiones"));
+  if (regiones) query.regiones = regiones;
 
   return query;
 }
@@ -68,6 +72,7 @@ function describir(params: URLSearchParams, query: Anexo14Query): string[] {
   return describirFiltros(ETIQUETAS_FILTRO, {
     caso: query.caso,
     estado: query.estado,
+    regiones: query.regiones?.join(", ") ?? null,
     desde: query.desde ? fechaDdMmAaaa(query.desde) : null,
     hasta: query.hasta ? fechaDdMmAaaa(query.hasta) : null,
   });

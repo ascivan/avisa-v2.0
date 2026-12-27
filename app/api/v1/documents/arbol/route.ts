@@ -4,12 +4,13 @@ import {
   listDocumentTree,
   type DocumentListQuery,
 } from "@/lib/db/repos/documents";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["q", "caso", "tipo", "estado", "sort"] as const;
+const FILTERS = ["q", "caso", "tipo", "estado", "region", "sort"] as const;
 
 /**
  * Árbol del RAG documental.
@@ -34,6 +35,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

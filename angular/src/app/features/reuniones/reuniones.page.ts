@@ -21,6 +21,12 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { formatearFecha } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import {
@@ -262,10 +268,32 @@ function leerResumen(bruto: unknown): { vinculados: number; errores: number } | 
 export class ReunionesPage {
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
+  private readonly sector = inject(SectorService);
 
   readonly q = signal('');
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+  /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
+  readonly region = signal<string | null>(null);
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+
+  readonly regionesEfectivas = computed(() => {
+    const region = this.region();
+    if (region === null) return this.sector.regiones();
+    return region === '' ? [] : [region];
+  });
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly usaAmbito = computed(
+    () => this.region() === null && this.ambitoSectorista().length > 0,
+  );
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.sector.regiones()),
+  );
+  readonly valorRegion = computed(() => {
+    const region = this.region();
+    if (region === null) return this.sector.regiones().length > 0 ? '__ambito__' : '';
+    return region;
+  });
   /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
   readonly ordenUrl = signal('');
 
@@ -522,9 +550,17 @@ export class ReunionesPage {
   private urlListado(): string {
     return urlConParametros(urlApi('/v1/resultados/reuniones'), {
       q: this.q().trim(),
+      regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
       sort: this.ordenUrl(),
       ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
     });
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.region.set(valor === '__ambito__' ? null : valor);
+    this.pagina.set(1);
+    this.listado.recargar();
   }
 
   private async cargarParticipantes(reunionId: string): Promise<void> {

@@ -11,6 +11,7 @@ import {
   listSugerencias,
   type SugerenciaListQuery,
 } from "@/lib/db/repos/sugerencias";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -53,6 +54,8 @@ export async function GET(request: Request) {
       const value = params.get(key)?.trim();
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

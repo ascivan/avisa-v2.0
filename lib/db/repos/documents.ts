@@ -6,6 +6,7 @@ import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * `core.documentos.estado` es texto libre (`varchar(40)`, sin CHECK). Los
@@ -65,15 +66,34 @@ const DOCUMENT_FROM = `
   from core.documentos d
   left join core.cat_tipos_documento td on td.id = d.tipo_id
   left join core.casos c on c.id = d.caso_id
+  left join core.distritos dd on dd.id = d.distrito_id
+  left join core.provincias dp on dp.id = dd.provincia_id
+  left join core.regiones rd on rd.id = dp.region_id
+  left join core.regiones rp on rp.id = c.region_principal_id
+  left join lateral (
+    select rg.nombre
+      from core.caso_regiones cr
+      join core.regiones rg on rg.id = cr.region_id
+     where cr.caso_id = c.id
+     order by cr.es_principal desc, rg.nombre
+     limit 1
+  ) reg on true
   left join core.usuarios ua on ua.id = d.anulado_por
   left join core.usuarios ur on ur.id = d.responsable_usuario_id
 `;
+
+/** Región del documento: su distrito, o la heredada del caso vinculado. */
+const DOCUMENT_REGION = "coalesce(rd.nombre, reg.nombre, rp.nombre)";
 
 export type DocumentListQuery = {
   q?: string;
   caso?: string;
   tipo?: string;
   estado?: string;
+  /** Región del documento o heredada del caso vinculado. */
+  region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -298,6 +318,18 @@ function filtrosDocumento(
   } else if (query.estado) {
     where.push(`lower(btrim(d.estado)) = lower(${bind(query.estado)})`);
   }
+  const region = query.region?.trim();
+  if (region) {
+    where.push(
+      `core.normalizar_ref(${DOCUMENT_REGION}) = core.normalizar_ref(${bind(region)})`,
+    );
+  }
+  const porRegiones = filtroRegionesSql(
+    DOCUMENT_REGION,
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
 
   // Papelera: abrir la RLS es cosa de `app.ver_anulados`; aquí sólo se acota
   // el resultado a las filas anuladas. Sin `incluirAnulados` no se añade

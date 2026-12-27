@@ -1,0 +1,46 @@
+{
+  "archivo_origen": "out/cierre_fase3/batch_llm_fase3.json",
+  "archivo_limpio": "out/cierre_fase3/batch_llm_fase3_clean.json",
+  "limpieza_aplicada": {
+    "nans_convertidos_a_null": 642,
+    "floats_id_convertidos_a_int": 487
+  },
+  "catalogos_cargados": {
+    "regiones": 25,
+    "provincias": 196,
+    "distritos": 1891,
+    "cat_tematicas": 6,
+    "cat_niveles_riesgo": 3,
+    "cat_niveles_conflicto": 4,
+    "cat_niveles_alerta": 4,
+    "cat_tipos_organizacion": 7,
+    "casos_vigentes": 85
+  },
+  "integridad_referencial": {
+    "total_fks_invalidas": 3,
+    "por_relacion": {
+      "caso_id->casos_vigentes": 3
+    },
+    "muestra": [
+      {
+        "ruta": "$.tareas.item_16_compromisos_sin_demanda[25].caso_id",
+        "campo": "caso_id",
+        "valor": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+        "catalogo": "casos_vigentes"
+      },
+      {
+        "ruta": "$.tareas.item_16_compromisos_sin_demanda[26].caso_id",
+        "campo": "caso_id",
+        "valor": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+        "catalogo": "casos_vigentes"
+      },
+      {
+        "ruta": "$.tareas.item_16_compromisos_sin_demanda[27].caso_id",
+        "campo": "caso_id",
+        "valor": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+        "catalogo": "casos_vigentes"
+      }
+    ]
+  },
+  "registros_sin_contexto_textual": {}
+}

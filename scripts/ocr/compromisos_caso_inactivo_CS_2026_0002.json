@@ -1,0 +1,29 @@
+[
+  {
+    "id": "86288128-950a-4795-bd45-07a1e2baa0d5",
+    "codigo_compromiso": "CS-2026-0002_COMP001",
+    "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+    "codigo_caso": "CS-2026-0002",
+    "nombre_caso": "Descontento de MYPES por retrasos y presuntos actos de corrupción en Compras a MYPErú",
+    "accion_compromiso": "Realizar el lanzamiento oportuno de las convocatorias correspondientes, en función de las demandas formalmente remitidas por las entidades públicas, a fin de que las MYPE accedan al proceso especial de compras para la provisión de bienes manufacturados especializados, conforme al marco normativo vigente.",
+    "motivo_cuarentena": "caso_id ausente en catalogos.casos_vigentes (caso cerrado o inactivo en Neon)"
+  },
+  {
+    "id": "b564f0a3-9877-4580-8287-6ec9d5f85aa1",
+    "codigo_compromiso": "CS-2026-0002_COMP002",
+    "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+    "codigo_caso": "CS-2026-0002",
+    "nombre_caso": "Descontento de MYPES por retrasos y presuntos actos de corrupción en Compras a MYPErú",
+    "accion_compromiso": "Produce tiene el compromiso de fortalecer el Programa Compras a MYPErú, realizando los ajustes normativos necesarios para mejorar el modelo actual",
+    "motivo_cuarentena": "caso_id ausente en catalogos.casos_vigentes (caso cerrado o inactivo en Neon)"
+  },
+  {
+    "id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+    "codigo_compromiso": "CS-2026-0002_COMP003",
+    "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+    "codigo_caso": "CS-2026-0002",
+    "nombre_caso": "Descontento de MYPES por retrasos y presuntos actos de corrupción en Compras a MYPErú",
+    "accion_compromiso": "Evaluación sobre continuidad de las personas denunciadas",
+    "motivo_cuarentena": "caso_id ausente en catalogos.casos_vigentes (caso cerrado o inactivo en Neon)"
+  }
+]

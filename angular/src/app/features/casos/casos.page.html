@@ -344,7 +344,12 @@
     </div>
   } @else {
     @if (ayudaAmbito(); as ayuda) {
-      <p class="ayuda-ambito">{{ ayuda }}</p>
+      <p class="ayuda-ambito">
+        {{ ayuda }}
+        <button type="button" class="link-button" (click)="verTodasRegiones()">
+          Ver todas las regiones
+        </button>
+      </p>
     }
     <div class="table-wrap">
       <table class="data-table">

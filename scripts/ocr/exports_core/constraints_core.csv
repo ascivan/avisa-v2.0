@@ -1,0 +1,47 @@
+table_name,constraint_name,constraint_type,column_name,ref_schema,ref_table,ref_column
+actores,actores_activo_not_null,CHECK,,core,actores,activo
+actores,actores_actor_uid_not_null,CHECK,,core,actores,actor_uid
+actores,actores_created_at_not_null,CHECK,,core,actores,created_at
+actores,actores_es_validado_humano_not_null,CHECK,,core,actores,es_validado_humano
+actores,actores_naturaleza_check,CHECK,,core,actores,naturaleza
+actores,actores_naturaleza_not_null,CHECK,,core,actores,naturaleza
+actores,actores_nivel_clasificacion_not_null,CHECK,,core,actores,nivel_clasificacion
+actores,actores_nivel_gobierno_check,CHECK,,core,actores,nivel_gobierno
+actores,actores_nivel_identificacion_id_not_null,CHECK,,core,actores,nivel_identificacion_id
+actores,actores_nombre_actual_not_null,CHECK,,core,actores,nombre_actual
+actores,actores_origen_dato_check,CHECK,,core,actores,origen_dato
+actores,actores_origen_dato_not_null,CHECK,,core,actores,origen_dato
+actores,actores_rol_actor_id_not_null,CHECK,,core,actores,rol_actor_id
+actores,actores_tipo_actor_id_not_null,CHECK,,core,actores,tipo_actor_id
+actores,actores_updated_at_not_null,CHECK,,core,actores,updated_at
+actores,chk_actores_confidence,CHECK,,core,actores,confidence
+actores,ck_actor_anclaje,CHECK,,core,actores,organizacion_ancla_uid
+actores,ck_actor_anclaje,CHECK,,core,actores,nivel_identificacion_id
+actores,ck_actor_anclaje,CHECK,,core,actores,caso_ancla_id
+actores,ck_actor_sin_geo_si_no_identificado,CHECK,,core,actores,region_id
+actores,ck_actor_sin_geo_si_no_identificado,CHECK,,core,actores,nivel_identificacion_id
+actores,ck_actor_sin_geo_si_no_identificado,CHECK,,core,actores,distrito_id
+actores,actores_caso_ancla_id_fkey,FOREIGN KEY,caso_ancla_id,core,casos,id
+actores,actores_created_by_fkey,FOREIGN KEY,created_by,core,usuarios,id
+actores,actores_distrito_id_fkey,FOREIGN KEY,distrito_id,core,distritos,id
+actores,actores_nivel_clasificacion_fkey,FOREIGN KEY,nivel_clasificacion,core,cat_clasificacion,nivel
+actores,actores_nivel_identificacion_id_fkey,FOREIGN KEY,nivel_identificacion_id,core,cat_nivel_identificacion,id
+actores,actores_organizacion_ancla_uid_fkey,FOREIGN KEY,organizacion_ancla_uid,core,actores,actor_uid
+actores,actores_perfil_id_fkey,FOREIGN KEY,perfil_id,core,cat_perfiles_actor,id
+actores,actores_region_id_fkey,FOREIGN KEY,region_id,core,regiones,id
+actores,actores_rol_actor_id_fkey,FOREIGN KEY,rol_actor_id,core,cat_roles_actor,id
+actores,actores_rol_funcional_id_fkey,FOREIGN KEY,rol_funcional_id,core,cat_roles_funcionales,id
+actores,actores_tipo_actor_id_fkey,FOREIGN KEY,tipo_actor_id,core,cat_tipos_actor,id
+actores,actores_updated_by_fkey,FOREIGN KEY,updated_by,core,usuarios,id
+actores,actores_pkey,PRIMARY KEY,actor_uid,core,actores,actor_uid
+actores,actores_codigo_legado_key,UNIQUE,codigo_legado,core,actores,codigo_legado
+organizaciones,organizaciones_actor_uid_not_null,CHECK,,core,organizaciones,actor_uid
+organizaciones,organizaciones_check,CHECK,,core,organizaciones,vigencia_desde
+organizaciones,organizaciones_check,CHECK,,core,organizaciones,vigencia_hasta
+organizaciones,organizaciones_numero_integrantes_check,CHECK,,core,organizaciones,numero_integrantes
+organizaciones,organizaciones_actor_uid_fkey,FOREIGN KEY,actor_uid,core,actores,actor_uid
+organizaciones,organizaciones_region_id_fkey,FOREIGN KEY,region_id,core,regiones,id
+organizaciones,organizaciones_representante_uid_fkey,FOREIGN KEY,representante_uid,core,actores,actor_uid
+organizaciones,organizaciones_tipo_organizacion_id_fkey,FOREIGN KEY,tipo_organizacion_id,core,cat_tipos_organizacion,id
+organizaciones,organizaciones_pkey,PRIMARY KEY,actor_uid,core,organizaciones,actor_uid
+organizaciones,organizaciones_ruc_key,UNIQUE,ruc,core,organizaciones,ruc

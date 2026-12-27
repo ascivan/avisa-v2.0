@@ -5,6 +5,7 @@ import {
   type SugerenciaListItem,
   type SugerenciaListQuery,
 } from "@/lib/db/repos/sugerencias";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 import { generarPdf, type TablaPdf } from "@/lib/export/pdf";
 
@@ -192,6 +193,8 @@ export async function GET(request: Request) {
       const valor = params.get(key)?.trim();
       if (valor) filtros[key] = valor;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) filtros.regiones = regiones;
 
     const filas = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

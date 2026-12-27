@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { palabrasDe } from "../busqueda";
 import { excluirCasosMesa } from "./casos-filtro";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 export type SearchResultType =
   "case" | "alert" | "document" | "actor" | "commitment" | "demanda";
@@ -296,7 +297,8 @@ export type SubsectoresResponse = {
  * «Moderado» a mano: la migración 53 renombra «Moderado» → «Medio» y una base
  * sin migrar sigue en «Moderado».
  */
-const SUBSECTORES_SQL = `
+function sqlSubsectores(filtroRegiones: string): string {
+  return `
   select coalesce(s.nombre, 'Sin subsector') as subsector,
          count(*)::int as total,
          count(*) filter (where nr.codigo = 'Alto')::int as alto,
@@ -307,11 +309,22 @@ const SUBSECTORES_SQL = `
     from core.casos c
     left join core.cat_subsectores s on s.id = c.subsector_id
     left join core.cat_niveles_riesgo nr on nr.id = c.nivel_riesgo_id
+    left join core.regiones rp on rp.id = c.region_principal_id
+    left join lateral (
+      select rg.nombre
+        from core.caso_regiones cr
+        join core.regiones rg on rg.id = cr.region_id
+       where cr.caso_id = c.id
+       order by cr.es_principal desc, rg.nombre
+       limit 1
+    ) reg on true
    where c.anulado_en is null
      and ${excluirCasosMesa("c")}
+     ${filtroRegiones}
    group by coalesce(s.nombre, 'Sin subsector')
    order by count(*) desc, 1
 `;
+}
 
 /** Código del nivel intermedio presente en el catálogo (`Medio` o `Moderado`). */
 async function codigoRiesgoIntermedio(
@@ -333,9 +346,22 @@ async function codigoRiesgoIntermedio(
 
 export async function resumenCasosPorSubsector(
   client: PoolClient,
+  regiones?: readonly string[],
 ): Promise<SubsectoresResponse> {
+  const params: unknown[] = [];
+  const bind = (value: unknown) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const porRegiones = filtroRegionesSql(
+    "coalesce(reg.nombre, rp.nombre)",
+    regiones,
+    bind,
+  );
+  const filtroRegiones = porRegiones ? `and ${porRegiones}` : "";
+
   const [filas, codigoMedio] = await Promise.all([
-    client.query(SUBSECTORES_SQL),
+    client.query(sqlSubsectores(filtroRegiones), params),
     codigoRiesgoIntermedio(client),
   ]);
 

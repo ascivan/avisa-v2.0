@@ -11,6 +11,7 @@ import {
   listCommitments,
   type CommitmentListQuery,
 } from "@/lib/db/repos/commitments";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -123,6 +124,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const vencimientoDesde = leerFecha(params, "vencimiento_desde");
     const vencimientoHasta = leerFecha(params, "vencimiento_hasta");

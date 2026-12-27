@@ -16,6 +16,7 @@ const FILTROS = [
   "hasta",
   "granularidad",
   "region",
+  "regiones",
   "subsector",
 ] as const;
 

@@ -4,6 +4,7 @@ import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { excluirCasosMesa } from "./casos-filtro";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * Matriz de conflictividad (Anexo 15), una fila por caso abierto.
@@ -74,6 +75,8 @@ export type ConflictividadListQuery = {
   /** Sin paginar: lo usan la vista imprimible y la exportación. */
   todas?: boolean;
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   alcance?: string;
   subsector?: string;
   estado?: string;
@@ -347,6 +350,8 @@ function construirWhere(
       `core.normalizar_ref(b.region) = core.normalizar_ref(${bind(region)})`,
     );
   }
+  const porRegiones = filtroRegionesSql("b.region", query.regiones, bind);
+  if (porRegiones) where.push(porRegiones);
 
   const alcance = query.alcance?.trim();
   if (alcance) {

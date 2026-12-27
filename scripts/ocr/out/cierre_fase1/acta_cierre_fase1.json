@@ -1,0 +1,209 @@
+{
+  "ejecutado_en": "2026-12-09T19:01:55.240865",
+  "modo": "REAL (COMMIT)",
+  "items": {
+    "item_2_codigo_legado_fase52": {
+      "filas_actualizadas": 0,
+      "colisiones_detectadas": [
+        {
+          "nuevo_uuid": "f12bb9cc-88c1-44b6-80ac-b1c1002ee450",
+          "nuevo_codigo_caso": "CS-PRODUCE-2026-021",
+          "nuevo_nombre": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco",
+          "semilla_uuid": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+          "semilla_codigo_caso": "CS-2024-0005",
+          "legado_ocupado": "CS-PRODUCE-2026-021",
+          "semilla_nombre": "Disconformidad de OSPAS de artes pasivas por cuotas de jurel y caballa asignadas a la flota de cerco"
+        },
+        {
+          "nuevo_uuid": "e1eccf96-1d2b-4495-86fc-6b135c1a31f2",
+          "nuevo_codigo_caso": "CS-PRODUCE-2026-026",
+          "nuevo_nombre": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)",
+          "semilla_uuid": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+          "semilla_codigo_caso": "CS-2026-0006",
+          "legado_ocupado": "CS-PRODUCE-2026-026",
+          "semilla_nombre": "Convocatoria de nuevo administrador para el DPA San José (Lambayeque)"
+        },
+        {
+          "nuevo_uuid": "0d1ed402-1e3f-4c4e-92d8-4ef5d748ca14",
+          "nuevo_codigo_caso": "CS-PRODUCE-2026-030",
+          "nuevo_nombre": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil",
+          "semilla_uuid": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+          "semilla_codigo_caso": "CS-2026-0015",
+          "legado_ocupado": "CS-PRODUCE-2026-030",
+          "semilla_nombre": "Demanda de cancelación de la temporada de pesca de anchoveta por captura juvenil"
+        },
+        {
+          "nuevo_uuid": "14254302-ac56-4f60-b0cb-2ac1abda4b55",
+          "nuevo_codigo_caso": "CS-PRODUCE-2026-033",
+          "nuevo_nombre": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)",
+          "semilla_uuid": "39c091af-b98b-4a38-aa17-8914923560cd",
+          "semilla_codigo_caso": "CS-2026-0010",
+          "legado_ocupado": "CS-PRODUCE-2026-033",
+          "semilla_nombre": "Mortandad masiva de truchas en piscigranjas de Pariahuanca (Junín)"
+        },
+        {
+          "nuevo_uuid": "a769b893-4b9b-43d8-a4f0-897baf0267a6",
+          "nuevo_codigo_caso": "CS-PRODUCE-2026-035",
+          "nuevo_nombre": "Impacto Fenómeno El Niño (FEN)",
+          "semilla_uuid": "807971bd-733a-4aa2-aa67-5f56a5e0a3cf",
+          "semilla_codigo_caso": "CS-2026-0009",
+          "legado_ocupado": "CS-PRODUCE-2026-035",
+          "semilla_nombre": "Impacto Fenómeno El Niño (FEN)"
+        }
+      ]
+    },
+    "item_3_enriquecimiento_diferidos": [
+      {
+        "codigo_legado": "CS-PRODUCE-2026-020",
+        "uuid": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+        "ubigeo_aplicado": {
+          "dep": "20",
+          "prov": null,
+          "dist": null
+        },
+        "actualizado": 1
+      },
+      {
+        "codigo_legado": "CS-PRODUCE-2026-023",
+        "uuid": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+        "ubigeo_aplicado": {
+          "dep": "04",
+          "prov": "0401",
+          "dist": "040101"
+        },
+        "actualizado": 1
+      },
+      {
+        "codigo_legado": "CS-PRODUCE-2026-032",
+        "uuid": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+        "ubigeo_aplicado": {
+          "dep": "20",
+          "prov": null,
+          "dist": null
+        },
+        "actualizado": 1
+      }
+    ],
+    "item_4_no_fusion_720_827": [
+      {
+        "actor_uid": "0549e64e-7329-4e0f-9bc5-fc0daba0748c",
+        "codigo_legado": "ACT-720",
+        "nombre_actual": "Marcos Salazar Vega",
+        "cargo_actual": "Vocal",
+        "region_id": 11,
+        "activo": true
+      },
+      {
+        "actor_uid": "a9d25434-154a-4073-9f3d-52e3cb144a2a",
+        "codigo_legado": "ACT-827",
+        "nombre_actual": "José Fiestas Loconi",
+        "cargo_actual": "Secretario",
+        "region_id": 20,
+        "activo": true
+      }
+    ],
+    "item_5_vistas_blindadas": {
+      "core.vw_actor_territorio": {
+        "operativa": true,
+        "n_columnas": 10
+      },
+      "core.vw_alerta_estado": {
+        "operativa": true,
+        "n_columnas": 22
+      },
+      "analytics.vw_eravisa_survival": {
+        "operativa": true,
+        "n_columnas": 5
+      },
+      "analytics.vw_anexo_14_seguimiento_compromisos": {
+        "operativa": true,
+        "n_columnas": 16
+      }
+    },
+    "item_6_actores_region_univoca": {
+      "candidatos_detectados": 27,
+      "filas_actualizadas": 27
+    },
+    "item_7_demandas_propagacion_caso": {
+      "antes": {
+        "total_demandas": 229,
+        "sin_caso_id": 191,
+        "sin_caso_con_alerta": 118
+      },
+      "despues": {
+        "total_demandas": 229,
+        "sin_caso_id": 173,
+        "sin_caso_con_alerta": 100
+      },
+      "filas_actualizadas": 18
+    },
+    "item_8_catalogos_estado": {
+      "cat_estados_compromiso": [
+        {
+          "id": 1,
+          "codigo": "Vigente_Pendiente",
+          "categoria": "Abierto",
+          "es_terminal": false
+        },
+        {
+          "id": 2,
+          "codigo": "Vigente_Vencido",
+          "categoria": "Abierto",
+          "es_terminal": false
+        },
+        {
+          "id": 3,
+          "codigo": "Cumplido",
+          "categoria": "Cerrado",
+          "es_terminal": true
+        },
+        {
+          "id": 4,
+          "codigo": "Desestimado",
+          "categoria": "Cerrado",
+          "es_terminal": true
+        }
+      ],
+      "cat_estados_hito": [
+        {
+          "id": 1,
+          "codigo": "Pendiente",
+          "es_terminal": false
+        },
+        {
+          "id": 2,
+          "codigo": "Vencido",
+          "es_terminal": false
+        },
+        {
+          "id": 3,
+          "codigo": "Cumplido",
+          "es_terminal": true
+        },
+        {
+          "id": 4,
+          "codigo": "Desestimado",
+          "es_terminal": true
+        }
+      ],
+      "cat_estados_caso": [
+        {
+          "id": 1,
+          "codigo": "Abierto",
+          "es_activo": true
+        },
+        {
+          "id": 3,
+          "codigo": "Resuelto",
+          "es_activo": false
+        },
+        {
+          "id": 4,
+          "codigo": "Archivado",
+          "es_activo": false
+        }
+      ]
+    }
+  },
+  "resultado_transaccion": "COMMIT ejecutado (DRY_RUN=False). Todos los cambios de Fase I fueron persistidos en Neon."
+}

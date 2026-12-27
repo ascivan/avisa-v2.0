@@ -4,6 +4,7 @@ import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import type { DbSession } from "../tenant";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * Resultados de reunión: padrón de asistencia.
@@ -71,10 +72,28 @@ export type ReunionesResultado = {
 
 export type ReunionesQuery = {
   q?: string;
+  /** Región heredada del caso vinculado. */
+  region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   sort?: string;
   page?: number;
   pageSize?: number;
 };
+
+const REUNION_REGION = "coalesce(reg.nombre, rp.nombre)";
+const REUNION_FROM = `
+  from core.reuniones_dialogo r
+  left join core.casos c on c.id = r.caso_id
+  left join core.regiones rp on rp.id = c.region_principal_id
+  left join lateral (
+    select rg.nombre
+      from core.caso_regiones cr
+      join core.regiones rg on rg.id = cr.region_id
+     where cr.caso_id = c.id
+     order by cr.es_principal desc, rg.nombre
+     limit 1
+  ) reg on true`;
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_REUNIONES: Record<string, string> = {
@@ -115,6 +134,10 @@ export async function listarReuniones(
   const termino = (query.q ?? "").trim();
   const params: unknown[] = [];
   const where: string[] = [];
+  const bind = (valor: unknown) => {
+    params.push(valor);
+    return `$${params.length}`;
+  };
 
   const porTexto = filtroTexto(
     [
@@ -125,19 +148,28 @@ export async function listarReuniones(
       "coalesce(c.nombre_caso, '')",
     ],
     termino,
-    (valor) => {
-      params.push(valor);
-      return `$${params.length}`;
-    },
+    bind,
   );
   if (porTexto) where.push(porTexto);
+
+  const region = query.region?.trim();
+  if (region) {
+    where.push(
+      `core.normalizar_ref(${REUNION_REGION}) = core.normalizar_ref(${bind(region)})`,
+    );
+  }
+  const porRegiones = filtroRegionesSql(
+    REUNION_REGION,
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
 
   const filtro = where.length ? `where ${where.join(" and ")}` : "";
 
   const totalRes = await client.query<{ total: number }>(
     `select count(*)::int as total
-       from core.reuniones_dialogo r
-       left join core.casos c on c.id = r.caso_id
+       ${REUNION_FROM}
        ${filtro}`,
     params,
   );
@@ -159,8 +191,7 @@ export async function listarReuniones(
         (select count(*)::int
            from core.reunion_participantes p
           where p.reunion_id = r.id and p.asistio) as asistentes
-       from core.reuniones_dialogo r
-       left join core.casos c on c.id = r.caso_id
+       ${REUNION_FROM}
        ${filtro}
       order by ${order}
       limit ${pageSize} offset ${offset}`,

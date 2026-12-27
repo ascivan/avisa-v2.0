@@ -4,7 +4,9 @@ import {
   Component,
   PLATFORM_ID,
   computed,
+  effect,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 
@@ -12,6 +14,8 @@ import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { TIPOS_PRODUCTO } from '../../core/pesca/regiones-estrategicas';
+import { SectorService } from '../../core/sector/sector.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { RangoFechasComponent, type RangoFechas } from '../../shared/ui/rango-fechas.component';
@@ -21,13 +25,13 @@ import {
   ANALITICA_VACIA,
   COLORES_SERIE,
   ETIQUETAS_SERIE,
-  FILTROS_INICIALES,
   aAnalitica,
   construirGrafico,
   etiquetaDiaCorta,
   etiquetaEjePeriodo,
   etiquetaPeriodo as etiquetaPeriodoMapeo,
   fechaHoyLima,
+  filtrosIniciales,
   formatearDias as formatearDiasMapeo,
   formatearFechaDdMmAaaa as formatearFechaMapeo,
   formatearFechaHoraLima as formatearFechaHoraMapeo,
@@ -43,9 +47,20 @@ import {
   type PeriodoAnalitica,
   type SerieGrafico,
 } from './dashboard.mapeo';
+import {
+  PESCA_DASHBOARD_VACIA,
+  aPescaDashboard,
+  construirHistoricoPesca,
+  construirPills,
+  etiquetaMesLarga,
+  filtrarMercados,
+  formatearPrecio as formatearPrecioMapeo,
+  formatearPrecioEje as formatearPrecioEjeMapeo,
+  type PescaDashboard,
+} from './dashboard.pesca';
 import { DashboardService } from './dashboard.service';
 
-type Preset = 'todo' | '12m' | '5a';
+type Preset = '3m' | '12m' | '5a' | 'todo';
 
 /**
  * Dashboard analítico (items 51 · 52 · 57 · 85).
@@ -516,6 +531,163 @@ type Preset = 'todo' | '12m' | '5a';
       white-space: nowrap;
     }
 
+    .multi-select {
+      position: relative;
+      min-width: 190px;
+    }
+
+    .multi-select > summary {
+      display: flex;
+      align-items: center;
+      min-height: 35px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .multi-select > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .multi-select-panel {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 4px);
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 260px;
+      max-height: 280px;
+      overflow: auto;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+    }
+
+    .multi-select-panel label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-2);
+      font-size: 11px;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .multi-select-acciones {
+      display: flex;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .multi-select-acciones button,
+    .chip {
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed='true'] {
+      border-color: var(--blue);
+      background: var(--blue-pale);
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+
+    .pesca-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .pesca-pill {
+      gap: 8px;
+    }
+
+    .pesca-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pesca-lista li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1px 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .pesca-lista li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .pesca-especie {
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .pesca-precio {
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pesca-rango {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .pesca-controles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .pesca-tipos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pesca-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .pesca-chart {
+      gap: 6px;
+    }
+
+    .pesca-tabla {
+      max-height: 420px;
+      overflow: auto;
+    }
+
     @media print {
       .scope-bar,
       .filter-bar,
@@ -529,10 +701,24 @@ type Preset = 'todo' | '12m' | '5a';
 export class DashboardPage {
   private readonly plataforma = inject(PLATFORM_ID);
   private readonly servicio = inject(DashboardService);
+  private readonly sector = inject(SectorService);
 
-  readonly filtros = signal<FiltrosDashboard>({ ...FILTROS_INICIALES });
+  readonly filtros = signal<FiltrosDashboard>({
+    ...filtrosIniciales(),
+    regiones: this.sector.regiones().join(','),
+  });
   readonly descargando = signal(false);
   readonly errorDescarga = signal<string | null>(null);
+
+  /** Regiones del sectorista activo; son el filtro territorial por defecto. */
+  readonly regionesSectorista = this.sector.regiones;
+  private readonly regionTocada = signal(false);
+  private ultimoSector: string | null = null;
+
+  readonly tiposProducto = TIPOS_PRODUCTO;
+  readonly tiposTocados = signal(false);
+  readonly especiesTocadas = signal(false);
+  readonly mercadoFiltro = signal('');
 
   // `consulta` usa `effect`: debe inicializarse como campo de la clase.
   private readonly analitica = consulta<Analitica>({
@@ -543,6 +729,30 @@ export class DashboardPage {
     esquema: aAnalitica,
   });
 
+  private readonly pesca = consulta<PescaDashboard>({
+    fuente: () => this.urlPesca(),
+    esquema: aPescaDashboard,
+  });
+
+  constructor() {
+    effect(() => {
+      const id = this.sector.seleccionado();
+      const regiones = this.sector.regiones();
+      if (id !== this.ultimoSector) {
+        this.ultimoSector = id;
+        this.regionTocada.set(false);
+      }
+      if (!this.regionTocada()) {
+        const valor = regiones.join(',');
+        this.filtros.update((actuales) =>
+          actuales.regiones === valor && actuales.region === ''
+            ? actuales
+            : { ...actuales, regiones: valor, region: '' },
+        );
+      }
+    });
+  }
+
   readonly datos = computed<Analitica>(() => this.analitica.valor() ?? ANALITICA_VACIA);
   readonly error = this.analitica.error;
   readonly esquemaPendiente = computed(
@@ -551,6 +761,105 @@ export class DashboardPage {
   readonly cargando = computed(() => {
     const estado = this.analitica.estado();
     return (estado === 'cargando' || estado === 'inactivo') && this.analitica.valor() === undefined;
+  });
+
+  readonly datosPesca = computed<PescaDashboard>(
+    () => this.pesca.valor() ?? PESCA_DASHBOARD_VACIA,
+  );
+  readonly errorPesca = this.pesca.error;
+  readonly catalogoPesca = computed(() => this.datosPesca().catalogo);
+  readonly tiposSeleccionados = linkedSignal<string[], string[]>({
+    source: () => [...this.catalogoPesca().tipos],
+    computation: (nuevos, anterior) => {
+      if (!anterior) return nuevos;
+      if (nuevos.length === 0) return anterior.value;
+      const set = new Set(nuevos);
+      const conservados = anterior.value.filter((valor) => set.has(valor));
+      return conservados.length > 0 ? conservados : nuevos;
+    },
+  });
+  readonly especiesSeleccionadas = linkedSignal<string[], string[]>({
+    source: () => this.catalogoPesca().especies.map((especie) => especie.nombre),
+    computation: (nuevas, anterior) => {
+      if (!anterior) return nuevas;
+      if (nuevas.length === 0) return anterior.value;
+      const set = new Set(nuevas);
+      const conservadas = anterior.value.filter((nombre) => set.has(nombre));
+      return conservadas.length > 0 ? conservadas : nuevas;
+    },
+  });
+  readonly pescaSinSeleccion = computed(() => {
+    const tipos = this.tiposTocados() ? this.tiposSeleccionados() : null;
+    const especies = this.especiesTocadas() ? this.especiesSeleccionadas() : null;
+    return (
+      (tipos !== null && tipos.length === 0) ||
+      (especies !== null && especies.length === 0)
+    );
+  });
+  readonly cargandoPesca = computed(() => {
+    if (this.pescaSinSeleccion()) return false;
+    const estado = this.pesca.estado();
+    return (estado === 'cargando' || estado === 'inactivo') && this.pesca.valor() === undefined;
+  });
+  readonly regionesSeleccionadas = computed(() =>
+    this.filtros()
+      .regiones.split(',')
+      .map((region) => region.trim())
+      .filter(Boolean),
+  );
+  readonly pillsPesca = computed(() => {
+    const filtro = this.regionesSeleccionadas();
+    const sector = this.regionesSectorista();
+    // El filtro por defecto ya es el ámbito del sectorista; si el usuario lo
+    // acota o lo limpia, las pastillas siguen al filtro vigente.
+    const regiones =
+      filtro.length > 0
+        ? filtro
+        : sector.length > 0
+          ? sector
+          : this.datosPesca().pills.map((pill) => pill.region);
+    return construirPills(this.datosPesca().pills, regiones);
+  });
+  readonly historicoPesca = computed(() =>
+    construirHistoricoPesca(this.datosPesca().historico),
+  );
+  readonly regionesHistoricas = computed(() => this.historicoPesca().regiones);
+  readonly graficosHistoricos = computed(() => this.historicoPesca().especies);
+  readonly mercadosCatalogo = computed(() => this.datosPesca().catalogo.mercados);
+  readonly mercadosFiltrados = computed(() =>
+    filtrarMercados(this.datosPesca().mercados, this.mercadoFiltro()),
+  );
+  readonly mercadosVisibles = computed(() => this.mercadosFiltrados().slice(0, 500));
+  readonly mercadosOmitidos = computed(() =>
+    Math.max(0, this.mercadosFiltrados().length - 500),
+  );
+  readonly periodoPescaTexto = computed(() => {
+    const periodo = this.datosPesca().periodo;
+    return periodo ? etiquetaMesLarga(periodo.anio, periodo.mes) : 'sin dato';
+  });
+  readonly origenPescaTexto = computed(() => {
+    const origen = this.datosPesca().origen;
+    if (!origen) return 'sin dato';
+    const [anio, mes] = origen.mes.split('-').map(Number);
+    const mesTexto =
+      Number.isFinite(anio) && Number.isFinite(mes)
+        ? etiquetaMesLarga(anio, mes)
+        : origen.mes;
+    if (!origen.dia) return `Mes ${mesTexto}`;
+    return `Datos al ${formatearFechaMapeo(origen.dia)} · ${mesTexto}`;
+  });
+  readonly resumenEspecies = computed(() => {
+    const total = this.catalogoPesca().especies.length;
+    const seleccionadas = this.especiesSeleccionadas().length;
+    if (total === 0) return 'sin especies';
+    if (seleccionadas === 0) return 'ninguna';
+    if (seleccionadas === total) return `todas (${total})`;
+    return `${seleccionadas} de ${total}`;
+  });
+  readonly especiesTruncadas = computed(() => {
+    const total = this.datosPesca().historico.totalEspecies;
+    const mostradas = this.datosPesca().historico.especies.length;
+    return total > mostradas ? { total, mostradas } : null;
   });
 
   readonly zonaHoraria = computed(() => this.datos().zonaHoraria || 'America/Lima');
@@ -766,11 +1075,12 @@ export class DashboardPage {
       : 0;
   });
 
-  readonly presetActivo = computed<'todo' | '12m' | '5a' | 'personalizado'>(() => {
+  readonly presetActivo = computed<'todo' | '3m' | '12m' | '5a' | 'personalizado'>(() => {
     const filtros = this.filtros();
     if (!filtros.desde && !filtros.hasta) return 'todo';
 
     const hoy = fechaHoyLima();
+    if (filtros.hasta === hoy && filtros.desde === restarMeses(hoy, 3)) return '3m';
     if (filtros.hasta === hoy && filtros.desde === restarMeses(hoy, 12)) return '12m';
     if (filtros.hasta === hoy && filtros.desde === restarMeses(hoy, 60)) return '5a';
     return 'personalizado';
@@ -794,8 +1104,13 @@ export class DashboardPage {
 
   readonly filtrosTexto = computed(() => {
     const filtros = this.filtros();
+    const regiones = this.regionesSeleccionadas();
     const partes: string[] = [
-      filtros.region ? `Región: ${filtros.region}` : 'Todas las regiones',
+      regiones.length > 0
+        ? `Regiones: ${regiones.join(', ')}`
+        : filtros.region
+          ? `Región: ${filtros.region}`
+          : 'Todas las regiones',
       filtros.subsector ? `Subsector: ${filtros.subsector}` : 'Ambos subsectores',
     ];
 
@@ -807,6 +1122,39 @@ export class DashboardPage {
       );
     } else {
       partes.push('Ventana: todo el registro');
+    }
+
+    return partes.join(' · ');
+  });
+
+  /** Filtros que sí aplican al bloque de pesca (sin el subsector de casos). */
+  readonly filtrosPescaTexto = computed(() => {
+    const filtros = this.filtros();
+    const regiones = this.regionesSeleccionadas();
+    const partes: string[] = [
+      regiones.length > 0 ? `Regiones: ${regiones.join(', ')}` : 'Todas las regiones',
+    ];
+
+    if (filtros.desde || filtros.hasta) {
+      partes.push(
+        `Ventana: ${filtros.desde ? formatearFechaMapeo(filtros.desde) : 'inicio'} – ${
+          filtros.hasta ? formatearFechaMapeo(filtros.hasta) : 'hoy'
+        }`,
+      );
+    } else {
+      partes.push('Ventana: todo el registro');
+    }
+
+    const tipos = this.tiposTocados() ? this.tiposSeleccionados() : null;
+    if (tipos && tipos.length > 0) partes.push(`Tipos: ${tipos.join(', ')}`);
+
+    const especies = this.especiesTocadas() ? this.especiesSeleccionadas() : null;
+    if (especies && especies.length > 0) {
+      partes.push(
+        especies.length <= 4
+          ? `Especies: ${especies.join(', ')}`
+          : `Especies: ${especies.length} seleccionadas`,
+      );
     }
 
     return partes.join(' · ');
@@ -847,12 +1195,42 @@ export class DashboardPage {
     }));
   }
 
-  filtrarRegion(evento: Event): void {
-    this.filtros.update((actuales) => ({ ...actuales, region: this.valorDe(evento) }));
-  }
-
   filtrarSubsector(evento: Event): void {
     this.filtros.update((actuales) => ({ ...actuales, subsector: this.valorDe(evento) }));
+  }
+
+  esRegionSeleccionada(region: string): boolean {
+    return this.regionesSeleccionadas().includes(region);
+  }
+
+  alternarRegion(region: string, evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    const actuales = this.regionesSeleccionadas();
+    const nuevas = marcado
+      ? actuales.includes(region)
+        ? actuales
+        : [...actuales, region]
+      : actuales.filter((item) => item !== region);
+    this.regionTocada.set(true);
+    this.filtros.update((filtros) => ({
+      ...filtros,
+      region: '',
+      regiones: nuevas.join(','),
+    }));
+  }
+
+  seleccionarRegionesSectorista(): void {
+    this.regionTocada.set(false);
+    this.filtros.update((filtros) => ({
+      ...filtros,
+      region: '',
+      regiones: this.regionesSectorista().join(','),
+    }));
+  }
+
+  seleccionarTodasRegiones(): void {
+    this.regionTocada.set(true);
+    this.filtros.update((filtros) => ({ ...filtros, region: '', regiones: '' }));
   }
 
   aplicarPreset(preset: Preset): void {
@@ -862,7 +1240,7 @@ export class DashboardPage {
     }
 
     const hoy = fechaHoyLima();
-    const meses = preset === '12m' ? 12 : 60;
+    const meses = preset === '3m' ? 3 : preset === '12m' ? 12 : 60;
     this.filtros.update((actuales) => ({
       ...actuales,
       desde: restarMeses(hoy, meses),
@@ -871,7 +1249,18 @@ export class DashboardPage {
   }
 
   limpiar(): void {
-    this.filtros.set({ ...FILTROS_INICIALES });
+    this.filtros.set({
+      ...filtrosIniciales(),
+      regiones: this.regionesSectorista().join(','),
+    });
+    this.regionTocada.set(false);
+    this.tiposTocados.set(false);
+    this.especiesTocadas.set(false);
+    this.mercadoFiltro.set('');
+    this.tiposSeleccionados.set([...this.catalogoPesca().tipos]);
+    this.especiesSeleccionadas.set(
+      this.catalogoPesca().especies.map((especie) => especie.nombre),
+    );
     this.errorDescarga.set(null);
   }
 
@@ -899,6 +1288,79 @@ export class DashboardPage {
 
   recargar(): void {
     this.analitica.recargar();
+    this.pesca.recargar();
+  }
+
+  // ───────────────────────── pesca mayorista ─────────────────────────
+
+  tipoSeleccionado(tipo: string): boolean {
+    return this.tiposSeleccionados().includes(tipo);
+  }
+
+  alternarTipo(tipo: string): void {
+    const actuales = this.tiposSeleccionados();
+    const nuevos = actuales.includes(tipo)
+      ? actuales.filter((item) => item !== tipo)
+      : [...actuales, tipo];
+    this.tiposSeleccionados.set(nuevos);
+    const catalogo = this.catalogoPesca().tipos;
+    const todos = catalogo.length > 0 && catalogo.every((item) => nuevos.includes(item));
+    this.tiposTocados.set(!todos);
+  }
+
+  seleccionarTodosTipos(): void {
+    this.tiposSeleccionados.set([...this.catalogoPesca().tipos]);
+    this.tiposTocados.set(false);
+  }
+
+  especieSeleccionada(especie: string): boolean {
+    return this.especiesSeleccionadas().includes(especie);
+  }
+
+  alternarEspecie(especie: string, evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    const actuales = this.especiesSeleccionadas();
+    const nuevas = marcado
+      ? actuales.includes(especie)
+        ? actuales
+        : [...actuales, especie]
+      : actuales.filter((item) => item !== especie);
+    this.especiesSeleccionadas.set(nuevas);
+    const catalogo = this.catalogoPesca().especies.map((item) => item.nombre);
+    const todas = catalogo.length > 0 && catalogo.every((item) => nuevas.includes(item));
+    this.especiesTocadas.set(!todas);
+  }
+
+  seleccionarTodasEspecies(): void {
+    this.especiesSeleccionadas.set(
+      this.catalogoPesca().especies.map((especie) => especie.nombre),
+    );
+    this.especiesTocadas.set(false);
+  }
+
+  limpiarEspecies(): void {
+    this.especiesSeleccionadas.set([]);
+    this.especiesTocadas.set(true);
+  }
+
+  cambiarMercado(evento: Event): void {
+    this.mercadoFiltro.set(this.valorDe(evento));
+  }
+
+  private urlPesca(): string | null {
+    const filtros = this.filtros();
+    const tipos = this.tiposTocados() ? this.tiposSeleccionados() : [];
+    if (this.tiposTocados() && tipos.length === 0) return null;
+    const especies = this.especiesTocadas() ? this.especiesSeleccionadas() : [];
+    if (this.especiesTocadas() && especies.length === 0) return null;
+
+    return urlConParametros(urlApi('/v1/pesca/dashboard'), {
+      desde: filtros.desde,
+      hasta: filtros.hasta,
+      regiones: filtros.regiones,
+      tipos: tipos.join(','),
+      especies: especies.join(','),
+    });
   }
 
   // ───────────────────────── envoltorios de plantilla ─────────────────────────
@@ -935,6 +1397,14 @@ export class DashboardPage {
 
   formatearFechaHora(valor: string | null | undefined): string {
     return formatearFechaHoraMapeo(valor);
+  }
+
+  formatearPrecio(valor: number | null | undefined): string {
+    return formatearPrecioMapeo(valor);
+  }
+
+  formatearPrecioEje(valor: number): string {
+    return formatearPrecioEjeMapeo(valor);
   }
 
   etiquetaPeriodo(periodo: PeriodoAnalitica): string {

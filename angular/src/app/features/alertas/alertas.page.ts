@@ -26,6 +26,12 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import { aCaso, formatearFechaCorta } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
 import {
@@ -116,6 +122,10 @@ type FiltrosAlertas = {
   anulados: string;
   /** Nombre de región o `Nacional`. */
   region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
   /** `core.distritos.id` del buscador territorial. */
   distrito: string;
 };
@@ -132,6 +142,8 @@ const FILTROS_INICIALES: FiltrosAlertas = {
   archivados: '',
   anulados: '',
   region: '',
+  regiones: '',
+  usaAmbito: false,
   distrito: '',
 };
 
@@ -502,6 +514,7 @@ export class AlertasPage {
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
 
   readonly filtrosEstado = FILTROS_ESTADO_ALERTA;
   readonly ordenes = ORDENES_ALERTA;
@@ -522,13 +535,51 @@ export class AlertasPage {
         archivados: params.get('archivados') ?? '',
         anulados: params.get('anulados') ?? '',
         region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
         distrito: params.get('distrito') ?? '',
       })),
     ),
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosAlertas>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   /** Filtros vigentes con los nombres que acepta `GET /api/v1/alerts`. */
   readonly filtrosExportacion = computed(() => {
@@ -541,6 +592,7 @@ export class AlertasPage {
       caso: filtros.caso,
       sinCaso: filtros.sinCaso,
       region: filtros.region,
+      regiones: filtros.regiones,
       distritoId: filtros.distrito,
       // La exportación reenvía los filtros al listado; `archivados` y `anulados`
       // importan para que exportar desde el Archivo no devuelva las alertas de trabajo.
@@ -551,7 +603,7 @@ export class AlertasPage {
 
   private readonly listado = consulta<Coleccion<Alerta>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/alerts'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
@@ -563,6 +615,7 @@ export class AlertasPage {
         archivados: filtros.archivados,
         anulados: filtros.anulados,
         region: filtros.region,
+        regiones: filtros.regiones,
         distritoId: filtros.distrito,
       });
     },
@@ -581,7 +634,7 @@ export class AlertasPage {
   private contar(extra: Record<string, string>) {
     return consulta<number>({
       fuente: () => {
-        const filtros = this.parametros();
+        const filtros = this.filtros();
         return urlConParametros(urlApi('/v1/alerts'), {
           ...paramsDePagina({ pagina: 1, tamano: 1 }),
           q: filtros.q,
@@ -593,6 +646,7 @@ export class AlertasPage {
           archivados: filtros.archivados,
           anulados: filtros.anulados,
           region: filtros.region,
+          regiones: filtros.regiones,
           distritoId: filtros.distrito,
           ...extra,
         });
@@ -1916,6 +1970,7 @@ export class AlertasPage {
       filtros.archivados !== '' ||
       filtros.anulados !== '' ||
       filtros.region !== '' ||
+      (filtros.regiones !== '' && !filtros.usaAmbito) ||
       filtros.distrito !== ''
     );
   });
@@ -1960,8 +2015,18 @@ export class AlertasPage {
 
   cambiarRegion(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
+    if (valor === '__multi__') return;
     this.distritoElegido.set(null);
-    void this.actualizar({ region: valor, distrito: '', pagina: 1 });
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', distrito: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      // «Todas» limpia el ámbito de forma explícita.
+      void this.actualizar({ region: '', regiones: 'todos', distrito: '', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', distrito: '', pagina: 1 });
   }
 
   elegirDistrito(opcion: OpcionTerritorio | null): void {
@@ -2054,10 +2119,12 @@ export class AlertasPage {
   }
 
   private actualizar(cambios: Partial<FiltrosAlertas>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
     this.avisoFila.set(null);
     this.aprobacionFila.set(null);
     this.deshacerFila.set(null);
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -2070,7 +2137,10 @@ export class AlertasPage {
         sinCaso: siguiente.sinCaso || null,
         archivados: siguiente.archivados || null,
         anulados: siguiente.anulados || null,
-        region: siguiente.region || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
         distrito: siguiente.distrito || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,

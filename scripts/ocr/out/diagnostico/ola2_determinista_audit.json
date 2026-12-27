@@ -1,0 +1,206 @@
+{
+  "modo": "PRODUCCION (COMMIT)",
+  "resumen": {
+    "entrada_ola2": 942,
+    "reclasificados_a_organizacion": 4,
+    "placeholders_excluidos": 2,
+    "homonimos_fusionados": 0,
+    "homonimos_marcados_distintos": 0,
+    "regiones_resueltas_por_unanimidad": 32,
+    "residual_actores_con_contexto_para_llm": 84,
+    "residual_orgs_para_llm": 321
+  },
+  "reclasificados_a_organizacion": [
+    {
+      "actor_uid": "f7ce342e-a8ed-410e-b46a-ac387d569905",
+      "nombre_actual": "PCM (SSGD)"
+    },
+    {
+      "actor_uid": "172b20e2-3a91-4ead-808c-5c10bcafd836",
+      "nombre_actual": "PN Compras MYPErú"
+    },
+    {
+      "actor_uid": "e0109692-d0db-4127-892e-adb34db40e9f",
+      "nombre_actual": "Congreso de la República"
+    },
+    {
+      "actor_uid": "a8238bcd-dadd-4f9c-91bb-3cd4e5740438",
+      "nombre_actual": "OSPA José Olaya Balandra"
+    }
+  ],
+  "placeholders_excluidos": [
+    {
+      "actor_uid": "43d8ee54-88d3-468e-b1ff-ef7830996b66",
+      "nombre_actual": "Martín [Apellido por confirmar]"
+    },
+    {
+      "actor_uid": "aa3fb0b3-bc59-4938-81de-77ec40cdc256",
+      "nombre_actual": "Dirigente por confirmar - Sindicato de Construcción \"15 de Enero\""
+    }
+  ],
+  "homonimos_fusionados": [],
+  "homonimos_marcados_distintos": [],
+  "regiones_resueltas_por_unanimidad": [
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "0053552a-3757-4dad-87d2-08e6cbe79ed3",
+      "region_id": 7
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "134603ba-76c1-4baf-94ae-f32e264dfa4a",
+      "region_id": 20
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "172b20e2-3a91-4ead-808c-5c10bcafd836",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "23c0e87a-d482-44f2-8792-41a1232b2ac6",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "29f481d8-b152-4612-b9e0-1b76c688b413",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "2c5f2a64-1306-48a7-9ec5-9f0969f37681",
+      "region_id": 14
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "33a3bb74-1ced-4915-ad18-6d126666c797",
+      "region_id": 14
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "3592026d-12b1-4216-be2a-2e81ac88425f",
+      "region_id": 20
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "3ef92304-aa97-4f69-b325-179919d4486c",
+      "region_id": 11
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "43d8ee54-88d3-468e-b1ff-ef7830996b66",
+      "region_id": 12
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "4753c4b7-d83c-4f1e-9b12-a7f892c2c76f",
+      "region_id": 12
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "47bbcdda-5c9f-487e-bc62-2aeab299307f",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "68b895d7-3651-42f9-a5f6-8b08e57ad81d",
+      "region_id": 14
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "7508c2ca-f8e7-4470-bd44-f31aac519815",
+      "region_id": 11
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "7594b854-4029-46fa-af0c-80bc324e10f9",
+      "region_id": 14
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "7ac74ce1-b39c-4ff8-ae60-644700d0475c",
+      "region_id": 16
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "7d52d5eb-77e8-4d30-a13d-bf7502673ad7",
+      "region_id": 20
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "861fb11c-5445-44c0-962c-091360dda370",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "86c57660-a5f7-486b-8b8f-f25f17ce69d1",
+      "region_id": 12
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "87704ae8-a75d-4819-9bf5-494f45b34bbb",
+      "region_id": 11
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea",
+      "region_id": 20
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "96ae9eaa-188c-4a43-969b-413097a57c21",
+      "region_id": 2
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "aa3fb0b3-bc59-4938-81de-77ec40cdc256",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "abc49fc2-7070-40a9-ba2e-deaebdf7100e",
+      "region_id": 11
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "bc13689a-f651-43fa-bbd3-9f779ac2f492",
+      "region_id": 2
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "c15d3b26-d7a1-40cf-aff4-cb6e14a33bf2",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "c914d82f-8179-4025-8159-8ec7ca8764a6",
+      "region_id": 7
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "ce3b925e-32eb-45c2-8a15-7486c976eafa",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "d7783f90-df48-4509-b5ad-ad122ed5e394",
+      "region_id": 15
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "d9995dce-1d1f-4532-bba4-eec2259609e3",
+      "region_id": 7
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "deaede79-a1d9-45c7-8f51-3947308d1262",
+      "region_id": 2
+    },
+    {
+      "tabla": "core.organizaciones",
+      "actor_uid": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f",
+      "region_id": 20
+    }
+  ],
+  "anclas_org_vinculadas": []
+}

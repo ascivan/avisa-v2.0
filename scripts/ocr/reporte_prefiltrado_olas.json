@@ -1,0 +1,36 @@
+{
+  "generado_en": "2026-12-10T03:24:58.778558+00:00",
+  "archivo_origen": "out/cierre_fase3/batch_llm_fase3_clean.json",
+  "parche_tematica_3_normatividad": true,
+  "saneamiento_fk_compromisos": {
+    "estrategia_caso_activo": false,
+    "compromisos_originales": 43,
+    "compromisos_validos_ola2": 40,
+    "compromisos_enviados_cuarentena": 3
+  },
+  "poda_actores_territorio": {
+    "total_original": 821,
+    "enviados_llm_ola1": 188,
+    "resueltos_null_sin_llm": 633,
+    "ahorro_porcentual_llamadas": 77.1,
+    "desglose_senales_retenidas": {
+      "organizacion_especifica": 108,
+      "regiones_casos": 16,
+      "toponimo_explicito": 106
+    }
+  },
+  "conteo_tareas_ola1": {
+    "item_13_alertas_iaes_sin_texto": 4,
+    "item_15_grupos_homonimos": 13,
+    "item_15_anomalias_naturaleza": 13,
+    "item_14_alertas_territorio": 44,
+    "item_14_actores_territorio": 188
+  },
+  "conteo_tareas_ola2": {
+    "item_16_demandas_huerfanas": 166,
+    "item_16_compromisos_sin_demanda": 40,
+    "item_17_casos_incompletos": 55,
+    "item_17_organizaciones_incompletas": 231,
+    "item_18_hitos_redaccion": 3
+  }
+}

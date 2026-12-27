@@ -9,6 +9,7 @@ import {
   getCommitmentsEstadisticas,
   type CommitmentListQuery,
 } from "@/lib/db/repos/commitments";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -61,6 +62,8 @@ export async function GET(request: Request) {
       const value = params.get(key)?.trim();
       if (value) filtros[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) filtros.regiones = regiones;
     if (leerBooleano(params.get("excluir_terminales"))) {
       filtros.excluirTerminales = true;
     }

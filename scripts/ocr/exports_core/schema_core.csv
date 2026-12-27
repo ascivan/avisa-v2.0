@@ -1,0 +1,54 @@
+table_schema,table_name,ordinal_position,column_name,data_type,udt_name,character_maximum_length,is_nullable,column_default
+core,actores,1,actor_uid,uuid,uuid,,NO,gen_random_uuid()
+core,actores,2,nombre_actual,character varying,varchar,255,NO,
+core,actores,3,fecha_ultimo_cambio_nombre,date,date,,YES,
+core,actores,4,naturaleza,character varying,varchar,12,NO,'organizacion'::character varying
+core,actores,5,tipo_actor_id,integer,int4,,NO,
+core,actores,6,rol_actor_id,integer,int4,,NO,
+core,actores,7,created_at,timestamp with time zone,timestamptz,,NO,now()
+core,actores,8,updated_at,timestamp with time zone,timestamptz,,NO,now()
+core,actores,9,created_by,uuid,uuid,,YES,
+core,actores,10,updated_by,uuid,uuid,,YES,
+core,actores,11,origen_dato,character varying,varchar,20,NO,'MANUAL'::character varying
+core,actores,12,confidence,numeric,numeric,,YES,
+core,actores,13,es_validado_humano,boolean,bool,,NO,false
+core,actores,14,nivel_clasificacion,smallint,int2,,NO,2
+core,actores,15,email_contacto,character varying,varchar,255,YES,
+core,actores,16,cargo_actual,text,text,,YES,
+core,actores,17,nivel_gobierno,character varying,varchar,15,YES,
+core,actores,18,categoria,character varying,varchar,40,YES,
+core,actores,19,perfil_id,smallint,int2,,YES,
+core,actores,20,rol_funcional_id,smallint,int2,,YES,
+core,actores,21,distrito_id,integer,int4,,YES,
+core,actores,22,foto_url,character varying,varchar,500,YES,
+core,actores,23,activo,boolean,bool,,NO,true
+core,actores,24,perfil_descripcion,text,text,,YES,
+core,actores,25,abreviatura,character varying,varchar,150,YES,
+core,actores,26,codigo_legado,character varying,varchar,50,YES,
+core,actores,27,nivel_identificacion_id,smallint,int2,,NO,3
+core,actores,28,caso_ancla_id,uuid,uuid,,YES,
+core,actores,29,organizacion_ancla_uid,uuid,uuid,,YES,
+core,actores,31,region_id,integer,int4,,YES,
+core,actores,32,telefono_contacto,character varying,varchar,50,YES,
+core,organizaciones,1,actor_uid,uuid,uuid,,NO,
+core,organizaciones,2,ruc,character,bpchar,11,YES,
+core,organizaciones,3,razon_social,character varying,varchar,255,YES,
+core,organizaciones,4,representante_uid,uuid,uuid,,YES,
+core,organizaciones,5,numero_integrantes,integer,int4,,YES,
+core,organizaciones,6,expediente_ospa,character varying,varchar,50,YES,
+core,organizaciones,7,estado_ospa,character varying,varchar,50,YES,
+core,organizaciones,8,vigencia_desde,date,date,,YES,
+core,organizaciones,9,vigencia_hasta,date,date,,YES,
+core,organizaciones,10,fuente_sync,character varying,varchar,50,YES,
+core,organizaciones,11,ultima_sync,timestamp with time zone,timestamptz,,YES,
+core,organizaciones,12,direccion,character varying,varchar,255,YES,
+core,organizaciones,13,fecha_constitucion,date,date,,YES,
+core,organizaciones,14,tipo_organizacion_id,smallint,int2,,YES,
+core,organizaciones,15,inscripcion_sunarp,character varying,varchar,30,YES,
+core,organizaciones,16,n_embarcaciones,integer,int4,,YES,
+core,organizaciones,17,n_armadores,integer,int4,,YES,
+core,organizaciones,18,foto_url,character varying,varchar,500,YES,
+core,organizaciones,19,perfil,text,text,,YES,
+core,organizaciones,20,abreviatura,character varying,varchar,50,YES,
+core,organizaciones,21,facebook_url,character varying,varchar,500,YES,
+core,organizaciones,22,region_id,smallint,int2,,YES,

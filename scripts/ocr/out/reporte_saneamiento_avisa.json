@@ -1,0 +1,301 @@
+{
+  "timestamp_utc": "2026-12-10T22:40:21.215948+00:00",
+  "dry_run": false,
+  "rutas_csv": {
+    "casos_actores_perdidos": "out/casos_actores_perdidos.csv",
+    "historicos_diferidos": "out/historicos_diferidos.csv"
+  },
+  "pasos": {
+    "item_02_reasignar_duplicados_fase52": {
+      "estado": "OK",
+      "detalle": {
+        "columna_nombre_detectada": "nombre_actual",
+        "fk_casos_actores": "actor_id",
+        "grupos_procesados": 5,
+        "casos_actores_reasignados": 0,
+        "alertas_actores_reasignados": 0,
+        "historicos_cerrados": 0
+      }
+    },
+    "item_05_event_trigger": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "OMITIDO_POR_CONFIGURACION",
+        "habilitado": false
+      }
+    },
+    "item_07_propagar_caso_demandas_desde_alerta": {
+      "estado": "OK",
+      "detalle": {
+        "demandas_actualizadas": 0,
+        "detalle": []
+      }
+    },
+    "item_08_reenumerar_cronologia": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "OMITIDO_SIN_COLUMNA_ORDEN_EN_CRONOLOGIA",
+        "nota": "core.caso_cronologia se ordena por fecha_evento/created_at y no posee columna orden.",
+        "otras_tablas_core_con_orden": [
+          {
+            "table_name": "alerta_hechos",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_estados_sugerencia",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_niveles_conflicto",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_niveles_riesgo",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_pip_fases",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_prioridades_atencion",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "cat_tipos_sugerencia",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "compromiso_demandas",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "flujo_definicion",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "medios",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "proceso_instancia",
+            "column_name": "orden"
+          },
+          {
+            "table_name": "tablero_tarjeta",
+            "column_name": "orden"
+          }
+        ]
+      }
+    },
+    "item_09_limpiar_alertas_bis_huerfanas": {
+      "estado": "OK",
+      "detalle": {
+        "columna_codigo_detectada": "codigo_alerta",
+        "alertas_eliminadas": 0,
+        "detalle": []
+      }
+    },
+    "item_10a_recuperar_casos_actores": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "PROCESADO",
+        "ruta_csv": "out/casos_actores_perdidos.csv",
+        "columnas_mapeadas": {
+          "caso": "caso_id",
+          "actor": "actor_id",
+          "rol": "rol_en_caso"
+        },
+        "filas_leidas": 13,
+        "insertados": 0,
+        "omitidos_sin_actor": 6,
+        "no_resueltos": 6,
+        "muestra_no_resueltos": [
+          {
+            "raw_caso": "1",
+            "raw_actor": "ACT-003"
+          },
+          {
+            "raw_caso": "20",
+            "raw_actor": "ACT-021"
+          },
+          {
+            "raw_caso": "23",
+            "raw_actor": "ACT-022"
+          },
+          {
+            "raw_caso": "23",
+            "raw_actor": "ACT-023"
+          },
+          {
+            "raw_caso": "32",
+            "raw_actor": "ACT-028"
+          },
+          {
+            "raw_caso": "32",
+            "raw_actor": "ACT-029"
+          }
+        ]
+      }
+    },
+    "item_10b_cargar_historicos_diferidos": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "PROCESADO",
+        "tabla_destino": "core.casos_actores",
+        "filas_leidas": 28,
+        "insertados": 0,
+        "no_resueltos": 28,
+        "muestra_no_resueltos": [
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-007"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-02",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-008"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-013"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-02",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-003"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-013"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-02",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-008"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-010"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-011"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-01",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-006"
+          },
+          {
+            "id_relacion": "BCA-CS-PA-REG-2026-01-02",
+            "raw_caso": "CS-PA-REG-2026-01",
+            "raw_actor": "ACT-003"
+          }
+        ]
+      }
+    },
+    "item_11_verificar_check_constraint": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "YA_ESTABA_AMPLIO",
+        "constraints": [
+          {
+            "conname": "chk_adjunto_entidad_tipo",
+            "definicion": "CHECK (((entidad_tipo IS NULL) OR ((entidad_tipo)::text = ANY (ARRAY['alerta'::text, 'caso'::text, 'compromiso'::text, 'demanda'::text, 'documento'::text, 'hito'::text, 'reunion'::text]))))"
+          }
+        ]
+      }
+    },
+    "item_12a_backfill_anulaciones": {
+      "estado": "OK",
+      "detalle": {
+        "uuids_rescatados": 0,
+        "detalle": {}
+      }
+    },
+    "item_12_activar_fks_anulacion": {
+      "estado": "OK",
+      "detalle": {
+        "fks_creadas": [],
+        "fks_ya_existentes": [
+          "fk_casos_anulacion_id",
+          "fk_alertas_tempranas_anulacion_id",
+          "fk_demandas_anulacion_id",
+          "fk_compromisos_anulacion_id",
+          "fk_hitos_compromiso_anulacion_id",
+          "fk_documentos_anulacion_id",
+          "fk_caso_cronologia_anulacion_id",
+          "fk_normativas_anulacion_id",
+          "fk_otros_documentos_anulacion_id",
+          "fk_medios_anulacion_id",
+          "fk_caso_nudo_critico_anulacion_id"
+        ],
+        "omitidas_por_huerfanos": {}
+      }
+    },
+    "item_15_consolidar_actores_duplicados": {
+      "estado": "ERROR",
+      "error": "ForeignKeyViolation: update or delete on table \"actores\" violates foreign key constraint \"capacitacion_participantes_actor_uid_fkey\" on table \"capacitacion_participantes\"\nDETAIL:  Key (actor_uid)=(f118d323-c90d-4dd7-9478-667dd8d6c55f) is still referenced from table \"capacitacion_participantes\".\n"
+    },
+    "item_15b_desactivar_organizaciones_aisladas": {
+      "estado": "OK",
+      "detalle": {
+        "columna_nombre_detectada": "nombre_actual",
+        "organizaciones_aisladas_desactivadas": 0,
+        "muestra": []
+      }
+    },
+    "item_15c_diagnostico_grupos_ambiguos": {
+      "estado": "OK",
+      "detalle": {
+        "columna_nombre_detectada": "nombre_actual",
+        "grupos_ambiguos": 1,
+        "archivo_generado": "out/diagnostico_item15_grupos_ambiguos.json"
+      }
+    },
+    "item_19_21_diagnostico_compromisos_y_mesas": {
+      "estado": "OK",
+      "detalle": {
+        "resumen": {
+          "total_compromisos_activos": 53,
+          "compromisos_sin_punto_focal": 0,
+          "total_mesas_dialogo": 21
+        },
+        "archivo_generado": "out/diagnostico_items_19_21.json"
+      }
+    },
+    "item_22_anular_demanda_duplicada": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "YA_ANULADA_O_NO_EXISTE",
+        "columna_codigo": "codigo_legado"
+      }
+    },
+    "item_23_trigger_cascada_anulacion_caso": {
+      "estado": "OK",
+      "detalle": {
+        "trigger": "trg_cascada_anulacion_caso",
+        "incluye_hitos_compromiso": true
+      }
+    },
+    "item_26_blindar_legacy_log_accesos": {
+      "estado": "OK",
+      "detalle": {
+        "estado": "BLINDADA",
+        "tabla": "legacy.log_accesos",
+        "propietario_tabla": "neondb_owner",
+        "revoke_aplicado": true,
+        "detalle_revoke": "OK",
+        "trigger_aplicado": false,
+        "detalle_trigger": "InsufficientPrivilege: permission denied for table log_accesos"
+      }
+    }
+  },
+  "transaccion": "COMMIT (DRY_RUN=False)"
+}

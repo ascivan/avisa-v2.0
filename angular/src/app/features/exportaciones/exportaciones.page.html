@@ -60,6 +60,19 @@
         <option value="No cumplido">No cumplido</option>
       </select>
     </label>
+
+    <label class="campo">
+      <span class="campo-etq">Región</span>
+      <select [value]="valorRegion()" (change)="cambiarRegion($event)">
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @for (region of regiones; track region) {
+        <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </label>
   </div>
 
   <p class="nota-filtros">

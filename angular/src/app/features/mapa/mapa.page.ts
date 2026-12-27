@@ -10,13 +10,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import * as L from 'leaflet';
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { map } from 'rxjs';
 
 import { AlcanceService, esAlcance } from '../../core/alcance/alcance.service';
 import { SesionStore } from '../../core/auth/sesion.store';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+} from '../../core/sector/sector-filtro';
 import { codigoRegion } from '../../core/territorio/ubigeo';
 import { TerritorioService } from '../../core/territorio/territorio.service';
 import type { AnpGeo, DistritoGeo, RegionGeo } from '../../core/territorio/territorio.tipos';
@@ -29,6 +34,26 @@ import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { formatearFechaCorta } from '../../dominio/mapeo';
 import type { Alcance, Caso, PrioridadAtencion, Riesgo } from '../../dominio/modelos';
 import { CapasMapaService, type AuditorioMapa, type PuntoInfraestructura } from './capas.service';
+import {
+  clavePeriodo,
+  colorDeItem,
+  escalaDeItems,
+  etiquetaItem,
+  etiquetaOrigen,
+  etiquetaPeriodo,
+  formatearPrecio,
+  formatearVariacion,
+  formatearVolumen,
+  formatearVolumenCompacto,
+  indicePesca,
+  leyendaPesca,
+  valorDeItem,
+  type ItemPesca,
+  type LeyendaPesca,
+  type MetricaPesca,
+  type ModoPesca,
+} from './pesca.agregados';
+import { PescaMayoristaService } from './pesca-mayorista.service';
 import {
   casosPorDistritoUbigeo,
   claseCoropleta,
@@ -131,7 +156,7 @@ function regionDelRasgo(rasgo: { properties?: unknown } | null | undefined): str
   return propiedadDelRasgo(rasgo, 'region') ?? propiedadDelRasgo(rasgo, 'nombre');
 }
 
-/** Los siete conmutadores del panel de capas opcionales. */
+/** Los ocho conmutadores del panel de capas opcionales. */
 type ClaveCapa =
   | 'auditorios'
   | 'fondepes'
@@ -139,7 +164,8 @@ type ClaveCapa =
   | 'provincias'
   | 'distritos'
   | 'derechos'
-  | 'anp';
+  | 'anp'
+  | 'pesca';
 
 type CapasOpcionales = Record<ClaveCapa, boolean>;
 
@@ -197,7 +223,7 @@ function compararInicio(a: string | null, b: string | null): number {
   ],
   templateUrl: './mapa.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PanoramaService, CapasMapaService, PanoramaIndicadoresService],
+  providers: [PanoramaService, CapasMapaService, PanoramaIndicadoresService, PescaMayoristaService],
   styles: `
     :host {
       display: block;
@@ -440,6 +466,11 @@ function compararInicio(a: string | null, b: string | null): number {
       background: #2455a2;
     }
 
+    .mapa-flotante-pesca[aria-pressed='true'] {
+      border-color: #1f6a8f;
+      background: #1f6a8f;
+    }
+
     /* Velo tenue bajo el panel de capas: un clic fuera cierra, como el resto de
        paneles de la casa. Los botones flotantes quedan por encima para poder
        cerrar también desde el disparador. */
@@ -667,6 +698,164 @@ function compararInicio(a: string | null, b: string | null): number {
       color: #ad4d46;
     }
 
+    /* Capa de pesca mayorista: controles, leyenda y lista de departamentos. */
+    .pesca-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 0 10px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .pesca-origen {
+      margin: 0;
+      font-size: 11.5px;
+      color: #59697a;
+    }
+
+    .pesca-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      color: #33475b;
+    }
+
+    .pesca-campo select,
+    .pesca-buscar {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #dbe3ea;
+      border-radius: 6px;
+      background: #fff;
+      font: inherit;
+      font-size: 12px;
+      color: #17283a;
+      box-sizing: border-box;
+    }
+
+    .pesca-especies {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pesca-especies-cabeza {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #33475b;
+    }
+
+    .pesca-especies-lista {
+      display: flex;
+      flex-direction: column;
+      max-height: 150px;
+      padding: 2px 6px;
+      overflow-y: auto;
+      border: 1px solid #eef2f6;
+      border-radius: 6px;
+    }
+
+    .pesca-especie {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 0;
+      font-size: 12px;
+      color: #17283a;
+      cursor: pointer;
+    }
+
+    .pesca-especie-nombre {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pesca-especie small {
+      color: #778797;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pesca-leyenda {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: #59697a;
+    }
+
+    .pesca-leyenda-titulo {
+      font-weight: 600;
+      color: #33475b;
+    }
+
+    .pesca-leyenda-colores {
+      display: flex;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 3px;
+    }
+
+    .pesca-leyenda-color {
+      flex: 1;
+    }
+
+    .pesca-leyenda-etiquetas {
+      display: flex;
+      justify-content: space-between;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pesca-leyenda-etiquetas span {
+      flex: 1;
+      font-size: 9.5px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .pesca-resultados {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pesca-resultados li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0 8px;
+      padding: 4px 0;
+      border-top: 1px solid #f2f5f8;
+      font-size: 12px;
+    }
+
+    .pesca-resultados li:first-child {
+      border-top: 0;
+    }
+
+    .pesca-resultado-nombre {
+      color: #17283a;
+    }
+
+    .pesca-resultados strong {
+      color: #1c2a38;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pesca-resultados small {
+      grid-column: 2;
+      color: #778797;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
     /* Responsive: un panel debajo del otro, cada uno con la misma altura fija. */
     @media (max-width: 980px) {
       .panel-doble {
@@ -720,12 +909,15 @@ function compararInicio(a: string | null, b: string | null): number {
 })
 export class MapaPage {
   private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly sesion = inject(SesionStore);
+  private readonly sector = inject(SectorService);
   private readonly alcanceService = inject(AlcanceService);
   private readonly panorama = inject(PanoramaService);
   private readonly territorio = inject(TerritorioService);
   private readonly capas = inject(CapasMapaService);
   private readonly indicadores = inject(PanoramaIndicadoresService);
+  private readonly pesca = inject(PescaMayoristaService);
   private readonly destruccion = inject(DestroyRef);
 
   private readonly lienzo = viewChild<ElementRef<HTMLElement>>('lienzo');
@@ -752,6 +944,7 @@ export class MapaPage {
     provincias: false,
     distritos: false,
     anp: false,
+    pesca: false,
   });
 
   /** Eje y medida compartidos por el gráfico de distribución y el coroplético. */
@@ -778,6 +971,94 @@ export class MapaPage {
   readonly estadoAuditorios = this.capas.estadoAuditorios;
   readonly errorAuditorios = this.capas.errorAuditorios;
   readonly resumenAuditorios = this.capas.resumenAuditorios;
+
+  // ── Capa de pesca mayorista ────────────────────────────────────────────────
+  readonly estadoPesca = this.pesca.estado;
+  readonly errorPesca = this.pesca.error;
+  readonly pescaItems = this.pesca.items;
+  /**
+   * Ítems de pesca acotados al ámbito vigente (regiones del sectorista o
+   * filtro explícito). Con `regiones=todos` se muestran todos los departamentos.
+   */
+  readonly pescaItemsFiltrados = computed<readonly ItemPesca[]>(() => {
+    const regiones = this.regionesSesion();
+    if (regiones.length === 0) return this.pescaItems();
+    const permitidas = new Set(regiones.map(normalizarRegion));
+    return this.pescaItems().filter((item) =>
+      permitidas.has(normalizarRegion(item.departamento)),
+    );
+  });
+  readonly pescaOrigen = this.pesca.origen;
+  readonly pescaCatalogoPeriodos = this.pesca.catalogoPeriodos;
+  readonly pescaCatalogoEspecies = this.pesca.catalogoEspecies;
+
+  readonly pescaModo = signal<ModoPesca>('distribucion');
+  readonly pescaMetrica = signal<MetricaPesca>('volumen');
+  readonly pescaPeriodo = signal<string | null>(null);
+  readonly pescaEspecies = signal<readonly string[]>([]);
+  readonly pescaBusquedaEspecie = signal('');
+  /** El usuario vació la selección a propósito: no se auto-elige una especie. */
+  private permitirVacioPesca = false;
+  /** Descarta reconciliaciones de peticiones viejas si el filtro cambió en vuelo. */
+  private pescaTurno = 0;
+
+  readonly pescaConteo = computed(() => this.pescaItemsFiltrados().length);
+  readonly pescaOrigenTexto = computed(() => etiquetaOrigen(this.pescaOrigen()));
+  readonly pescaPeriodoSeleccionado = computed(() => {
+    const clave = this.pescaPeriodo();
+    const periodos = this.pescaCatalogoPeriodos();
+    if (clave) {
+      const elegido = periodos.find((p) => clavePeriodo(p.anio, p.mes) === clave);
+      if (elegido) return elegido;
+    }
+    return periodos[0] ?? null;
+  });
+  readonly pescaPeriodoClave = computed(() => {
+    const periodo = this.pescaPeriodoSeleccionado();
+    return periodo ? clavePeriodo(periodo.anio, periodo.mes) : '';
+  });
+  readonly pescaPeriodosOpciones = computed(() =>
+    this.pescaCatalogoPeriodos().map((periodo) => ({
+      clave: clavePeriodo(periodo.anio, periodo.mes),
+      etiqueta: `${etiquetaPeriodo(periodo.anio, periodo.mes)} · al ${periodo.ultimoDia ?? '—'}`,
+    })),
+  );
+  readonly pescaEspeciesFiltradas = computed(() => {
+    const consulta = normalizarRegion(this.pescaBusquedaEspecie());
+    const especies = this.pescaCatalogoEspecies();
+    if (!consulta) return especies;
+    return especies.filter((especie) => normalizarRegion(especie.nombre).includes(consulta));
+  });
+  readonly pescaEscala = computed(() =>
+    escalaDeItems(this.pescaItemsFiltrados(), this.pescaModo(), this.pescaMetrica()),
+  );
+  readonly pescaLeyenda = computed<LeyendaPesca>(() =>
+    leyendaPesca(this.pescaModo(), this.pescaMetrica(), this.pescaItemsFiltrados()),
+  );
+  readonly pescaIndice = computed(() => indicePesca(this.pescaItemsFiltrados()));
+  readonly pescaItemsOrdenados = computed<readonly ItemPesca[]>(() => {
+    const modo = this.pescaModo();
+    const metrica = this.pescaMetrica();
+    return [...this.pescaItemsFiltrados()].sort((a, b) => {
+      const va = valorDeItem(a, modo, metrica);
+      const vb = valorDeItem(b, modo, metrica);
+      if (va === null && vb === null) return b.volumenKg - a.volumenKg;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return (
+        vb - va || b.volumenKg - a.volumenKg || a.departamento.localeCompare(b.departamento, 'es')
+      );
+    });
+  });
+  readonly pescaMensajeVacio = computed(() => {
+    if (this.pescaModo() === 'precios' && this.pescaEspecies().length === 0) {
+      return 'Seleccioná una o más especies para ver el precio medio por departamento.';
+    }
+    if (this.pescaItems().length > 0 && this.pescaItemsFiltrados().length === 0) {
+      return 'No hay datos de pesca mayorista para las regiones del ámbito.';
+    }
+    return 'No hay datos de pesca mayorista para este período.';
+  });
 
   readonly estadoRegiones = this.territorio.estadoRegiones;
   readonly errorRegiones = this.territorio.errorRegiones;
@@ -843,6 +1124,11 @@ export class MapaPage {
       const regiones = this.territorio.regiones();
       // La selección cambia el borde resaltado: hay que repintar sin reconstruir.
       this.claveSeleccionada();
+      // La capa de pesca repinta el coroplético y los tooltips de región.
+      this.capasOpcionales()['pesca'];
+      this.pescaItemsFiltrados();
+      this.pescaModo();
+      this.pescaMetrica();
       if (!mapa) return;
 
       this.sincronizarRegiones(mapa, regiones);
@@ -1025,7 +1311,10 @@ export class MapaPage {
 
     void this.territorio.cargarRegiones();
 
-    this.destruccion.onDestroy(() => this.desmontarMapa());
+    this.destruccion.onDestroy(() => {
+      this.pescaTurno += 1;
+      this.desmontarMapa();
+    });
   }
 
   readonly estado = this.panorama.estado;
@@ -1038,8 +1327,35 @@ export class MapaPage {
     { initialValue: null },
   );
 
-  readonly regionesSesion = computed(() => this.sesion.usuario()?.regiones ?? []);
+  /** `regiones` tal como llega en la URL; `null` = sin parámetro. */
+  private readonly regionesUrl = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('regiones'))),
+    { initialValue: null },
+  );
+
+  readonly regionesSectorista = computed(() => this.sector.regiones());
+
+  /**
+   * Regiones que recortan el panorama: manda el filtro explícito de la URL
+   * (`regiones=todos` lo limpia); si no hay, el sectorista elegido en la
+   * cabecera; y si tampoco, las regiones de la sesión.
+   */
+  readonly regionesSesion = computed(() => {
+    const seleccion = leerRegiones(this.regionesUrl());
+    if (seleccion.presente) return seleccion.todas ? [] : seleccion.regiones;
+    const delSectorista = this.regionesSectorista();
+    if (delSectorista.length > 0) return delSectorista;
+    return this.sesion.usuario()?.regiones ?? [];
+  });
   readonly conRecorte = computed(() => this.regionesSesion().length > 0);
+  readonly usaAmbito = computed(() => {
+    const seleccion = leerRegiones(this.regionesUrl());
+    return !seleccion.presente && this.regionesSectorista().length > 0;
+  });
+  readonly ayudaAmbito = computed(() => {
+    if (!this.usaAmbito()) return null;
+    return ayudaAmbitoSectorista(this.sector.nombreActivo(), this.regionesSectorista());
+  });
 
   /** Casos ya acotados a las regiones de la sesión, sin filtro de ámbito. */
   readonly base = computed<Caso[]>(() => {
@@ -1325,6 +1641,7 @@ export class MapaPage {
       this.coropletaVisible.set(false);
       return;
     }
+    this.apagarPesca();
     this.variableDistribucion.set('alertas');
     this.metricaDistribucion.set('riesgoAlto');
     this.coropletaVisible.set(true);
@@ -1336,9 +1653,17 @@ export class MapaPage {
       this.coropletaVisible.set(false);
       return;
     }
+    this.apagarPesca();
     this.variableDistribucion.set('casos');
     this.metricaDistribucion.set('manifiestos');
     this.coropletaVisible.set(true);
+  }
+
+  /** Apaga la capa de pesca cuando se enciende un coroplético de casos. */
+  private apagarPesca(): void {
+    if (this.capasOpcionales()['pesca']) {
+      this.capasOpcionales.update((capas) => ({ ...capas, pesca: false }));
+    }
   }
 
   // ── Panel deslizante de capas ─────────────────────────────────────────────
@@ -1374,6 +1699,8 @@ export class MapaPage {
     this.capasOpcionales.update((capas) => ({ ...capas, [clave]: siguiente }));
     if (!siguiente) return;
 
+    if (clave === 'pesca') this.coropletaVisible.set(false);
+
     switch (clave) {
       case 'derechos':
         void this.capas.cargarInfraestructuras();
@@ -1396,7 +1723,121 @@ export class MapaPage {
       case 'distritos':
         // La pide el efecto de distritos, que conoce la región seleccionada.
         break;
+      case 'pesca':
+        void this.cargarPesca();
+        break;
     }
+  }
+
+  // ── Acciones de la capa de pesca ──────────────────────────────────────────
+
+  /** Botón flotante: enciende la capa y abre el panel para ver sus filtros. */
+  alternarPescaRapido(): void {
+    if (this.capasOpcionales()['pesca']) {
+      this.alternarCapa('pesca');
+      return;
+    }
+    this.panelCapasAbierto.set(true);
+    this.alternarCapa('pesca');
+  }
+
+  private async cargarPesca(): Promise<void> {
+    const turno = ++this.pescaTurno;
+    const modo = this.pescaModo();
+    const periodo = this.pescaPeriodoSeleccionado();
+    const especies = modo === 'precios' ? [...this.pescaEspecies()] : [];
+
+    await this.pesca.cargar({
+      modo,
+      anio: periodo?.anio,
+      mes: periodo?.mes,
+      especies,
+    });
+
+    if (turno !== this.pescaTurno) return;
+    if (this.pesca.estado() !== 'listo') return;
+    if (modo !== 'precios' || this.permitirVacioPesca) return;
+
+    // Si el período cambió y alguna especie ya no está, se conserva la
+    // intersección; si no queda ninguna, se elige la primera del catálogo.
+    const disponibles = new Set(this.pesca.catalogoEspecies().map((especie) => especie.nombre));
+    const validas = especies.filter((especie) => disponibles.has(especie));
+    if (validas.length === especies.length) return;
+
+    const primera = this.pesca.catalogoEspecies()[0]?.nombre;
+    const siguiente = validas.length > 0 ? validas : primera ? [primera] : [];
+    this.pescaEspecies.set(siguiente);
+    if (siguiente.length > 0) {
+      await this.pesca.cargar({
+        modo,
+        anio: periodo?.anio,
+        mes: periodo?.mes,
+        especies: siguiente,
+      });
+    }
+  }
+
+  cambiarModoPesca(modo: ModoPesca): void {
+    if (this.pescaModo() === modo) return;
+    this.pescaModo.set(modo);
+    this.permitirVacioPesca = false;
+    if (modo === 'precios' && this.pescaEspecies().length === 0) {
+      const primera = this.pescaCatalogoEspecies()[0]?.nombre;
+      if (primera) this.pescaEspecies.set([primera]);
+    }
+    void this.cargarPesca();
+  }
+
+  cambiarMetricaPesca(metrica: MetricaPesca): void {
+    this.pescaMetrica.set(metrica);
+  }
+
+  cambiarPeriodoPesca(clave: string): void {
+    this.pescaPeriodo.set(clave || null);
+    this.permitirVacioPesca = false;
+    void this.cargarPesca();
+  }
+
+  alternarEspeciePesca(nombre: string): void {
+    const actual = this.pescaEspecies();
+    const siguiente = actual.includes(nombre)
+      ? actual.filter((especie) => especie !== nombre)
+      : [...actual, nombre];
+    this.pescaEspecies.set(siguiente);
+    this.permitirVacioPesca = siguiente.length === 0;
+    void this.cargarPesca();
+  }
+
+  limpiarEspeciesPesca(): void {
+    this.pescaEspecies.set([]);
+    this.permitirVacioPesca = true;
+    void this.cargarPesca();
+  }
+
+  reintentarPesca(): void {
+    this.pesca.reintentar();
+  }
+
+  pescaValorItem(item: ItemPesca): string {
+    if (this.pescaModo() === 'precios') return formatearPrecio(item.precioProm);
+    if (this.pescaMetrica() === 'variacion') {
+      return formatearVariacion(item.variacionVolumenPct);
+    }
+    return formatearVolumen(item.volumenKg);
+  }
+
+  pescaVariacionItem(item: ItemPesca): string {
+    if (this.pescaModo() === 'precios') {
+      return formatearVariacion(item.variacionPrecioPct);
+    }
+    if (this.pescaMetrica() === 'variacion') {
+      return formatearVolumen(item.volumenKg);
+    }
+    return formatearVariacion(item.variacionVolumenPct);
+  }
+
+  formatearVolumenCorto(valor: number | null): string {
+    return formatearVolumenCompacto(valor);
   }
 
   reintentarDistritos(): void {
@@ -1521,6 +1962,27 @@ export class MapaPage {
     this.panorama.recargar();
     this.indicadores.recargar();
     if (this.territorio.estadoRegiones() === 'error') this.territorio.reintentarRegiones();
+    if (this.capasOpcionales()['pesca']) void this.cargarPesca();
+  }
+
+  /** Limpia el recorte territorial sin tocar el alcance ni la capa de pesca. */
+  verTodasRegiones(): void {
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { regiones: 'todos' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Vuelve a aplicar el ámbito del sectorista elegido en la cabecera. */
+  aplicarAmbito(): void {
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { regiones: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   private seleccionarRegion(region: string): void {
@@ -1633,10 +2095,18 @@ export class MapaPage {
   private aplicarEstiloRegiones(): void {
     const capa = this.capaRegiones;
     if (!capa) return;
+    const pescaActiva = this.capasOpcionales()['pesca'];
 
     capa.eachLayer((subcapa) => {
       const ruta = subcapa as RasgoDistrital;
       ruta.setStyle(this.estiloRegion(ruta.feature));
+      ruta.unbindTooltip();
+      if (pescaActiva) {
+        const etiqueta = this.etiquetaPescaRegion(ruta.feature);
+        if (etiqueta) {
+          ruta.bindTooltip(etiqueta, { direction: 'top', sticky: true });
+        }
+      }
     });
   }
 
@@ -1655,7 +2125,13 @@ export class MapaPage {
     let fillColor = '#eef3f8';
     let fillOpacity = 0.18;
 
-    if (this.coropletaVisible()) {
+    if (this.capasOpcionales()['pesca']) {
+      const color = this.colorPescaRegion(ubigeo, region);
+      if (color) {
+        fillColor = color;
+        fillOpacity = 0.82;
+      }
+    } else if (this.coropletaVisible()) {
       const escala =
         this.variableDistribucion() === 'alertas'
           ? ESCALA_COROPLETA_ALERTAS
@@ -1680,6 +2156,30 @@ export class MapaPage {
     if (ubigeo !== null && porUbigeo.has(ubigeo)) return porUbigeo.get(ubigeo) ?? null;
     if (region !== null) return porNombre.get(normalizarRegion(region)) ?? null;
     return null;
+  }
+
+  /** Ítem de pesca del departamento que corresponde a una región del mapa. */
+  private itemPescaDeRegion(ubigeo: string | null, region: string | null): ItemPesca | null {
+    const { porUbigeo, porNombre } = this.pescaIndice();
+    if (ubigeo !== null && porUbigeo.has(ubigeo)) {
+      return porUbigeo.get(ubigeo) ?? null;
+    }
+    if (region !== null) {
+      return porNombre.get(normalizarRegion(region)) ?? null;
+    }
+    return null;
+  }
+
+  private colorPescaRegion(ubigeo: string | null, region: string | null): string | null {
+    const item = this.itemPescaDeRegion(ubigeo, region);
+    if (!item) return null;
+    return colorDeItem(item, this.pescaModo(), this.pescaMetrica(), this.pescaEscala());
+  }
+
+  private etiquetaPescaRegion(rasgo: { properties?: unknown } | null | undefined): string | null {
+    const item = this.itemPescaDeRegion(ubigeoDelRasgo(rasgo), regionDelRasgo(rasgo));
+    if (!item) return null;
+    return etiquetaItem(item, this.pescaModo(), this.pescaMetrica());
   }
 
   /** Límites de un conjunto de regiones; `null` si no hay geometría válida. */

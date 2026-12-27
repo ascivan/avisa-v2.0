@@ -1,0 +1,20 @@
+{
+  "ejecutado_en": "2026-12-10T00:14:16.631570+00:00",
+  "modo": "DRY_RUN",
+  "items": {
+    "item_13_homonimos_actores": {
+      "grupos_consolidados_automaticamente": 50,
+      "casos_actores_retargeteados": 0,
+      "alertas_actores_retargeteados": 0,
+      "organizaciones_representante_retargeteados": 0,
+      "filas_revision_manual_oaipcs": 26
+    },
+    "item_14_export_oaipcs": {
+      "archivo_generado": "out/cierre_fase3/plantilla_curaduria_oaipcs_fase3.xlsx",
+      "alertas_incompletas": 15,
+      "casos_incompletos": 55,
+      "homonimos_manuales": 26
+    }
+  },
+  "resultado_transaccion": "ROLLBACK ejecutado (DRY_RUN=True)."
+}

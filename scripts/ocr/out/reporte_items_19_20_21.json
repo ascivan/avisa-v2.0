@@ -1,0 +1,988 @@
+{
+  "hitos_compromiso.columna_fecha_real_existe": false,
+  "hitos_cumplidos_sin_fecha_real_o_evidencia": [
+    {
+      "codigo_hito": "CS-2026-0014_C001_H001",
+      "compromiso_id": "ee8d1f72-1a3a-4173-a5e9-fd287f456d97",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C001_H001",
+      "compromiso_id": "e104b7d7-d23a-4584-b0bc-f26323e56448",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C002_H003",
+      "compromiso_id": "e41488f1-44b8-4362-8822-d46dc25b0b14",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0010_C001_H001",
+      "compromiso_id": "9ff5108f-1024-41b1-81a0-88bc1170b97b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0001_C001_H002",
+      "compromiso_id": "7098c0ca-ef75-407f-a2a3-d6337a3f389b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0001_C001_H001",
+      "compromiso_id": "7098c0ca-ef75-407f-a2a3-d6337a3f389b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0005_C001_H002",
+      "compromiso_id": "427a9370-14fc-4b96-8319-75d2dae0cd3b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0005_C001_H001",
+      "compromiso_id": "427a9370-14fc-4b96-8319-75d2dae0cd3b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0007_C001_H003",
+      "compromiso_id": "b9b63a1a-083e-4411-b5be-f917478e19e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0007_C001_H002",
+      "compromiso_id": "b9b63a1a-083e-4411-b5be-f917478e19e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0007_C001_H001",
+      "compromiso_id": "b9b63a1a-083e-4411-b5be-f917478e19e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C002_H001",
+      "compromiso_id": "e41488f1-44b8-4362-8822-d46dc25b0b14",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C001_H003",
+      "compromiso_id": "889907a7-b4fb-4b25-9912-ec9cebdd1eaa",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C002_H002",
+      "compromiso_id": "e41488f1-44b8-4362-8822-d46dc25b0b14",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C003_H001",
+      "compromiso_id": "f93f6f35-d70b-4700-bbef-c04ea304c0d3",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C004_H003",
+      "compromiso_id": "58c4f901-c087-404f-a7fa-7cf2df879889",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C004_H002",
+      "compromiso_id": "58c4f901-c087-404f-a7fa-7cf2df879889",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C004_H001",
+      "compromiso_id": "58c4f901-c087-404f-a7fa-7cf2df879889",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0004_C005_H001",
+      "compromiso_id": "7a0cfb96-f37e-4b9e-9f08-9cb565624dba",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0001_C001_H003",
+      "compromiso_id": "5a2cdfdb-5c82-406e-9509-3614b0ca094d",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0001_C001_H001",
+      "compromiso_id": "5a2cdfdb-5c82-406e-9509-3614b0ca094d",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C002_H003",
+      "compromiso_id": "a5940d18-2902-4c7b-9c2a-26e0cb4d89d2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C002_H002",
+      "compromiso_id": "a5940d18-2902-4c7b-9c2a-26e0cb4d89d2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C002_H001",
+      "compromiso_id": "a5940d18-2902-4c7b-9c2a-26e0cb4d89d2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0008_C001_H001",
+      "compromiso_id": "3a2a47ef-7146-4292-a018-1b1e79cf3c8c",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2022-0002_C002_H001",
+      "compromiso_id": "dc93e968-5fae-43b6-a8db-84fe9ec0e41b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2022-0002_C005_H001",
+      "compromiso_id": "0eb1387b-712a-4c16-9e48-80b9783f7f9c",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0006_C002_H001",
+      "compromiso_id": "2ee2104a-b211-4269-a66b-95a1dfaabb92",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0001_C002_H003",
+      "compromiso_id": "f7fae4cf-6baf-415f-b5b4-64ba2156a5e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0001_C002_H002",
+      "compromiso_id": "f7fae4cf-6baf-415f-b5b4-64ba2156a5e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0001_C002_H001",
+      "compromiso_id": "f7fae4cf-6baf-415f-b5b4-64ba2156a5e2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C001_H003",
+      "compromiso_id": "86288128-950a-4795-bd45-07a1e2baa0d5",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C001_H002",
+      "compromiso_id": "86288128-950a-4795-bd45-07a1e2baa0d5",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C001_H001",
+      "compromiso_id": "86288128-950a-4795-bd45-07a1e2baa0d5",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C003_H003",
+      "compromiso_id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C003_H002",
+      "compromiso_id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C003_H001",
+      "compromiso_id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0002_C003_H004",
+      "compromiso_id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0008_C001_H001",
+      "compromiso_id": "9edf07fb-d350-47d9-a321-381c755b25c9",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2017-0001_C001_H001",
+      "compromiso_id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2017-0001_C001_H003",
+      "compromiso_id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2017-0001_C001_H002",
+      "compromiso_id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0001_C001_H004",
+      "compromiso_id": "5a2cdfdb-5c82-406e-9509-3614b0ca094d",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0013_C001_H004",
+      "compromiso_id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0013_C001_H003",
+      "compromiso_id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0001_C001_H002",
+      "compromiso_id": "5a2cdfdb-5c82-406e-9509-3614b0ca094d",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0016_C001_H001",
+      "compromiso_id": "47b21d73-40df-4cda-94e8-55dc91de3eb8",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2024-0002_C001_H001",
+      "compromiso_id": "bc097a8a-18a3-49f6-b442-b5826879cc9f",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0011_C002_H001",
+      "compromiso_id": "a55bec78-1ac6-4cac-9807-78dd2e9ea1c2",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2012-0001_C001_H001",
+      "compromiso_id": "d8515ed8-4dd3-4ac2-9d08-7f04e853b109",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C001_H002",
+      "compromiso_id": "889907a7-b4fb-4b25-9912-ec9cebdd1eaa",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0012_C001_H001",
+      "compromiso_id": "889907a7-b4fb-4b25-9912-ec9cebdd1eaa",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0008_C002_H003",
+      "compromiso_id": "586b6b41-6c5e-439c-8bde-b0ff771ef8ef",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0008_C002_H002",
+      "compromiso_id": "586b6b41-6c5e-439c-8bde-b0ff771ef8ef",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2025-0008_C002_H001",
+      "compromiso_id": "586b6b41-6c5e-439c-8bde-b0ff771ef8ef",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0007_C001_H001",
+      "compromiso_id": "abfdd54c-e9c6-4a4d-9446-2b27a4843ee0",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0013_C001_H002",
+      "compromiso_id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0013_C001_H001",
+      "compromiso_id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0004_C001_H001",
+      "compromiso_id": "e852da41-ad64-4d1b-9fcc-6e63cc8f2b7a",
+      "estado_id": 3
+    },
+    {
+      "codigo_hito": "CS-2026-0017_C001_H002",
+      "compromiso_id": "6b4be065-4fa9-4b43-ae75-bc7624212700",
+      "estado_id": 3
+    }
+  ],
+  "compromisos_sin_responsable_ni_punto_focal": [
+    {
+      "id": "59eac296-31db-4620-8b65-8d009a09fece",
+      "codigo_compromiso": "CS-2025-0011_COMP001",
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "85184126-456b-4363-b117-6dc609f3d80a",
+      "codigo_compromiso": "CS-2025-0011_COMP002",
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "469a79af-7da0-4df9-a886-a0f5a0f0ab07",
+      "codigo_compromiso": "CS-2022-0002_COMP001",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "278d886c-7476-47c7-8d59-75c52f849f98",
+      "codigo_compromiso": "CS-2022-0002_COMP003",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "0f83c960-fc4f-4f09-b2af-0ec82e872adc",
+      "codigo_compromiso": "CS-2022-0002_COMP004",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f5337d28-cb19-40ed-99ea-f3d30eb11958",
+      "codigo_compromiso": "CS-2022-0002_COMP006",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "e104b7d7-d23a-4584-b0bc-f26323e56448",
+      "codigo_compromiso": "CS-2024-0004_COMP001",
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "7098c0ca-ef75-407f-a2a3-d6337a3f389b",
+      "codigo_compromiso": "CS-2026-0001_COMP001",
+      "caso_id": "3e04445f-cde6-4f6a-a353-7219079d0f46",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "427a9370-14fc-4b96-8319-75d2dae0cd3b",
+      "codigo_compromiso": "CS-2024-0005_COMP001",
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "097774e4-e7a7-4324-bdfd-7123b4818189",
+      "codigo_compromiso": "CS-2026-0010_COMP001",
+      "caso_id": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "dc93e968-5fae-43b6-a8db-84fe9ec0e41b",
+      "codigo_compromiso": "CS-2022-0002_COMP002",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "b9b63a1a-083e-4411-b5be-f917478e19e2",
+      "codigo_compromiso": "CS-2025-0007_COMP001",
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "fea9c129-21c3-4145-b4cf-1627b8b4d239",
+      "codigo_compromiso": "CS-2025-0005_COMP001",
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "8b41ada3-c103-43a7-a64f-734accb24fa6",
+      "codigo_compromiso": "CS-2025-0002_COMP001",
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "84edf8ba-5bd9-4bd4-9d08-818cae018edd",
+      "codigo_compromiso": "CS-2026-0006_COMP001",
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f2dedc7e-98b6-48f9-810c-18f13f4bb966",
+      "codigo_compromiso": "CS-2025-0003_COMP001",
+      "caso_id": "0875694e-68e8-4bb2-a972-dd101e3543cc",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f4304446-85cd-4f0b-ad07-5104c28c9c83",
+      "codigo_compromiso": "CS-2026-0015_COMP001",
+      "caso_id": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "e41488f1-44b8-4362-8822-d46dc25b0b14",
+      "codigo_compromiso": "CS-2024-0004_COMP002",
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f93f6f35-d70b-4700-bbef-c04ea304c0d3",
+      "codigo_compromiso": "CS-2024-0004_COMP003",
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "28300457-625f-470c-9b79-3f0195bee83b",
+      "codigo_compromiso": "CS-2025-0004_COMP001",
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "ee8d1f72-1a3a-4173-a5e9-fd287f456d97",
+      "codigo_compromiso": "CS-2026-0014_COMP001",
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "e41aaa6e-39a8-4472-a476-48b06088d34d",
+      "codigo_compromiso": "CS-2026-0018_COMP001",
+      "caso_id": "2d6e5a7b-c1d4-438d-ba23-5a6b79a2b0a9",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "719a3801-6506-4571-80da-fc1d4a5572a9",
+      "codigo_compromiso": "CS-2025-0006_COMP001",
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "a7510e3e-618e-4151-9896-21eff3cfe0d7",
+      "codigo_compromiso": "CS-2026-0005_COMP001",
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "58c4f901-c087-404f-a7fa-7cf2df879889",
+      "codigo_compromiso": "CS-2024-0004_COMP004",
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "7a0cfb96-f37e-4b9e-9f08-9cb565624dba",
+      "codigo_compromiso": "CS-2024-0004_COMP005",
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "a5940d18-2902-4c7b-9c2a-26e0cb4d89d2",
+      "codigo_compromiso": "CS-2026-0012_COMP002",
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "3a2a47ef-7146-4292-a018-1b1e79cf3c8c",
+      "codigo_compromiso": "CS-2026-0008_COMP001",
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "b59f8c7b-fe20-4d70-b69a-9da8be5d9ef8",
+      "codigo_compromiso": "CS-2025-0011_COMP003",
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "1986b7ee-a911-4906-bbc2-7b91ed8aa776",
+      "codigo_compromiso": "CS-2025-0010_COMP002",
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "0eb1387b-712a-4c16-9e48-80b9783f7f9c",
+      "codigo_compromiso": "CS-2022-0002_COMP005",
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "d2a1e97e-1ad2-4a94-9363-563b622271b2",
+      "codigo_compromiso": "CS-2025-0001_COMP001",
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f7fae4cf-6baf-415f-b5b4-64ba2156a5e2",
+      "codigo_compromiso": "CS-2025-0001_COMP002",
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "86288128-950a-4795-bd45-07a1e2baa0d5",
+      "codigo_compromiso": "CS-2026-0002_COMP001",
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "b564f0a3-9877-4580-8287-6ec9d5f85aa1",
+      "codigo_compromiso": "CS-2026-0002_COMP002",
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "c0a85d1f-7766-4157-a2f9-3086c1a9eeb2",
+      "codigo_compromiso": "CS-2026-0002_COMP003",
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "9edf07fb-d350-47d9-a321-381c755b25c9",
+      "codigo_compromiso": "CS-2025-0008_COMP001",
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "f5a79712-0332-4ea7-9a4a-eb445e66b5c2",
+      "codigo_compromiso": "CS-2017-0001_COMP001",
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "c9423bf8-d3ac-4728-bcef-e917278b4de8",
+      "codigo_compromiso": "CS-2025-0009_COMP001",
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "9ff5108f-1024-41b1-81a0-88bc1170b97b",
+      "codigo_compromiso": "CS-2025-0010_COMP001",
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "5a2cdfdb-5c82-406e-9509-3614b0ca094d",
+      "codigo_compromiso": "CS-2024-0001_COMP001",
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "47b21d73-40df-4cda-94e8-55dc91de3eb8",
+      "codigo_compromiso": "CS-2026-0016_COMP001",
+      "caso_id": "4011eff5-dce8-4cdb-82da-d50d4fb31266",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "bc097a8a-18a3-49f6-b442-b5826879cc9f",
+      "codigo_compromiso": "CS-2024-0002_COMP001",
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "a003321a-8016-498d-bd23-ce77a60e83c7",
+      "codigo_compromiso": "CS-2026-0011_COMP001",
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "a55bec78-1ac6-4cac-9807-78dd2e9ea1c2",
+      "codigo_compromiso": "CS-2026-0011_COMP002",
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "d8515ed8-4dd3-4ac2-9d08-7f04e853b109",
+      "codigo_compromiso": "CS-2012-0001_COMP001",
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "889907a7-b4fb-4b25-9912-ec9cebdd1eaa",
+      "codigo_compromiso": "CS-2026-0012_COMP001",
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "2ee2104a-b211-4269-a66b-95a1dfaabb92",
+      "codigo_compromiso": "CS-2025-0006_COMP002",
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "a395a081-7e1d-4262-843d-d5e6fa5946e8",
+      "codigo_compromiso": "CS-2025-0004_COMP002",
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "25d4deda-a2ef-4fb0-bf9c-479703fdb305",
+      "codigo_compromiso": "CS-2024-0003_COMP001",
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "586b6b41-6c5e-439c-8bde-b0ff771ef8ef",
+      "codigo_compromiso": "CS-2025-0008_COMP002",
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "cb3d282f-a416-428a-871d-959e798be1ee",
+      "codigo_compromiso": "CS-2026-0015_COMP002",
+      "caso_id": "5230ec2a-debf-4dab-a856-a3a0e0a9281d",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "abfdd54c-e9c6-4a4d-9446-2b27a4843ee0",
+      "codigo_compromiso": "CS-2026-0007_COMP001",
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "39357212-cfe6-46c5-bf35-f5a9919f0c7b",
+      "codigo_compromiso": "CS-2026-0013_COMP001",
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "e852da41-ad64-4d1b-9fcc-6e63cc8f2b7a",
+      "codigo_compromiso": "CS-2026-0004_COMP001",
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    },
+    {
+      "id": "6b4be065-4fa9-4b43-ae75-bc7624212700",
+      "codigo_compromiso": "CS-2026-0017_COMP001",
+      "caso_id": "b1743eed-7cb5-4c00-b2fb-e1e51834adaa",
+      "unidad_responsable_id": 1,
+      "punto_focal_usuario_id": null,
+      "punto_focal_texto": null
+    }
+  ],
+  "mesas_dialogo_huecos_operativos": [
+    {
+      "codigo": "OAIPCS-004",
+      "titulo": "Comisión Sectorial de Transferencia del Ministerio de la Producción, en materia de MYPE e Industria",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": true,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-001",
+      "titulo": "Comisión Intergubernamental del Sector Producción en materia de MYPE e Industria",
+      "falta_link_evidencia": false,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-002",
+      "titulo": "Comisión Intergubernamental del Sector Producción en materia de Pesca y Acuicultura",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": true,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-003",
+      "titulo": "Comisión Sectorial de Transferencia del Ministerio de la Producción, en materia de Pesca y Acuicultura",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": true,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-006",
+      "titulo": "Plan de Cierre de Brechas - Loreto",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-005",
+      "titulo": "Grupo de Trabajo Multisectorial - Política de Descentralización",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-007",
+      "titulo": "Grupo de Trabajo de naturaleza temporal denominado \"Mesa Técnica para el Desarrollo de la Provincia de Condorcanqui del departamento de Amazonas\"",
+      "falta_link_evidencia": false,
+      "falta_fecha_instalacion": false,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-008",
+      "titulo": "Grupo de Trabajo para el desarrollo sostenible de la provincia de Carabaya, departamento de Puno",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-009",
+      "titulo": "Grupo de Trabajo de naturaleza temporal denominado \"Espacio de diálogo para el desarrollo de la provincia de Cotabambas y distrito de Progreso de la provincia de Grau del departamento de Apurímac\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-010",
+      "titulo": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa de Desarrollo Integral de la provincia de Pataz, del departamento de La Libertad\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-017",
+      "titulo": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Espacio de diálogo para atender las demandas planteadas por la Central Única Regional de Rondas Campesinas de La Libertad\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-011",
+      "titulo": "Mesa de Diálogo para atender la problemática de la cuenca del río Coralaque mediante el Plan de Acción Integrado",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-014",
+      "titulo": "Grupo de trabajo para atender la problemática de las comunidades que forman parte del proceso de Consulta Previa del Lote 8",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-016",
+      "titulo": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa de Trabajo para promover el desarrollo del distrito de Santa Rosa de Loreto de la provincia de Mariscal Ramón Castilla del departamento de Loreto\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": false,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-018",
+      "titulo": "Grupo de Trabajo para el desarrollo integral de la provincia de Purús, departamento de Ucayali",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": true
+    },
+    {
+      "codigo": "OAIPCS-019",
+      "titulo": "Mesa de Diálogo para el Desarrollo de Marcona",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": false,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": true,
+      "falta_sectorista": false
+    },
+    {
+      "codigo": "OAIPCS-020",
+      "titulo": "Mesa de Trabajo \"Atención Integral a la Crisis Acuícola de la Laguna Punrun\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": false,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": true,
+      "falta_sectorista": true
+    },
+    {
+      "codigo": "OAIPCS-013",
+      "titulo": "Comisión Multisectorial para proponer y fiscalizar la implementación de medidas y acciones estratégicas para el desarrollo sostenible e integral de los pueblos indígenas u originarios (ARPI SC y ORNASEC)",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": false,
+      "falta_sectorista": true
+    },
+    {
+      "codigo": "OAIPCS-015",
+      "titulo": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa Nacional del Bambú\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": false,
+      "falta_sectorista": true
+    },
+    {
+      "codigo": "OAIPCS-034",
+      "titulo": "Grupo de Trabajo para impulsar los encadenamientos productivos de la industria manufacturera en la industria naval en el Perú y en la zona de influencia del Proyecto Terminal Portuario Multipropósito de Chancay",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": true,
+      "falta_fecha_fin_vigencia": false,
+      "falta_fecha_norma": true,
+      "falta_sectorista": true
+    },
+    {
+      "codigo": "OAIPCS-012",
+      "titulo": "Comisión Multisectorial de naturaleza permanente denominada \"VRAEM Productivo\"",
+      "falta_link_evidencia": true,
+      "falta_fecha_instalacion": true,
+      "falta_prorrogas": true,
+      "falta_doc_designacion": false,
+      "falta_fecha_fin_vigencia": true,
+      "falta_fecha_norma": false,
+      "falta_sectorista": false
+    }
+  ]
+}

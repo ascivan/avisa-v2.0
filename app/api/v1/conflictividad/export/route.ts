@@ -5,6 +5,7 @@ import {
   verificarEsquemaConflictividad,
   type ConflictividadListQuery,
 } from "@/lib/db/repos/conflictividad";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 import { BOM, CABECERA_ANEXO_15, filaACsv, generarCsv } from "../csv";
@@ -43,6 +44,8 @@ export async function GET(request: Request) {
       const valor = params.get(key);
       if (valor) filtros[key] = valor;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) filtros.regiones = regiones;
 
     const filas = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

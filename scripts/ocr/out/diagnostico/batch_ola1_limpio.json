@@ -1,0 +1,1721 @@
+[
+  {
+    "actor_uid": "12ccf5ee-c03e-4f40-a039-305de1267a62",
+    "nombre_actual": "Asociación de José Silverio Olaya Balandra Chorrillos",
+    "nombre_norm": "asociacion de jose silverio olaya balandra chorrillos",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "5a4c7ecd-10d8-4407-9ca6-a74cf4708698",
+    "nombre_actual": "PNP",
+    "nombre_norm": "pnp",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bb77e50e-ecf2-43a7-8c13-a4fe60f06479",
+    "nombre_actual": "PNP - DIVOPUS Piura",
+    "nombre_norm": "pnp - divopus piura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f8e870f9-9b21-480a-9a75-21ccf357e4d5",
+    "nombre_actual": "Subprefecto Provincia de Casma",
+    "nombre_norm": "subprefecto provincia de casma",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "03187ea0-fc92-44c4-93fc-6acd648fd832",
+    "nombre_actual": "OSPAS del litoral nacional",
+    "nombre_norm": "ospas del litoral nacional",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": true
+  },
+  {
+    "actor_uid": "b5938cd8-5820-415c-85a3-b846f45b298c",
+    "nombre_actual": "OSPAS de la zona",
+    "nombre_norm": "ospas de la zona",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": true
+  },
+  {
+    "actor_uid": "aa31c717-b275-4e13-a7e7-be261e2f0ee8",
+    "nombre_actual": "Fredemype. Convocante del plantón nacional del 10 de agosto, por supuesta cancelación de contratos adjudicados y multas a MYPEs",
+    "nombre_norm": "fredemype. convocante del planton nacional del 10 de agosto, por supuesta cancelacion de contratos adjudicados y multas a mypes",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "fa6aa461-d8d9-429d-9a46-ce2fae0600e9",
+    "nombre_actual": "cooperativa de altura de parachoques",
+    "nombre_norm": "cooperativa de altura de parachoques",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a3c45ea0-1743-41c4-a1b5-c385ae945070",
+    "nombre_actual": "Armadores de la Industria",
+    "nombre_norm": "armadores de la industria",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0eec91a8-48cb-4e4e-bee7-6f9181e8ccc7",
+    "nombre_actual": "Gremio de Pescadores, Armadores y Buzos de Sechura",
+    "nombre_norm": "gremio de pescadores, armadores y buzos de sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a44efd18-6137-4612-92c3-e74329769a22",
+    "nombre_actual": "Subprefecto Provincial de Sechura (veedor)",
+    "nombre_norm": "subprefecto provincial de sechura (veedor)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3f29748f-0ff6-43ed-bab1-58a9dfa42447",
+    "nombre_actual": "Asociación de Extractores de Mariscos de Pucusana",
+    "nombre_norm": "asociacion de extractores de mariscos de pucusana",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "21016f86-a710-4cf4-b167-a8d4fd4e61dd",
+    "nombre_actual": "Sindicato de Pescadores y Conexos de Pucusana",
+    "nombre_norm": "sindicato de pescadores y conexos de pucusana",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "8c48f5a2-cb2b-4443-a5ad-6393f57506a8",
+    "nombre_actual": "gremio de pescadores de Pucusana; directiva a cargo de la administración del DPA",
+    "nombre_norm": "gremio de pescadores de pucusana; directiva a cargo de la administracion del dpa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0b91e621-89a3-4715-91f1-7b03d30acd75",
+    "nombre_actual": "Asociación de Pescadores Artesanales Maricultores (turismo)",
+    "nombre_norm": "asociacion de pescadores artesanales maricultores (turismo)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "411da845-1a64-4056-9865-83133fb41c60",
+    "nombre_actual": "Asociación Única de Pescadores Artesanales de Coishco",
+    "nombre_norm": "asociacion unica de pescadores artesanales de coishco",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a009bea8-110f-4d9e-9d50-d984ddf406ee",
+    "nombre_actual": "Asociación de Pescadores y Armadores Artesanales Pinteros y Cortineros (Chimbote)",
+    "nombre_norm": "asociacion de pescadores y armadores artesanales pinteros y cortineros (chimbote)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b8283ab7-f93e-4f9a-af26-7501d00379e7",
+    "nombre_actual": "Asociación Chimbote Pesca – Trabajo, Alimentación y Medio Ambiente \"Isla Blanca\" (cerco)",
+    "nombre_norm": "asociacion chimbote pesca – trabajo, alimentacion y medio ambiente \"isla blanca\" (cerco)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "729a19c0-4e41-48cc-b0ed-277f7058a8a2",
+    "nombre_actual": "Asociación Regional de Armadores Artesanales Regionales del Callao",
+    "nombre_norm": "asociacion regional de armadores artesanales regionales del callao",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "10d12cf0-8d0b-4e15-bea4-b748ec06a131",
+    "nombre_actual": "Prefecto Regional de Junín",
+    "nombre_norm": "prefecto regional de junin",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "66295a18-4e9c-4bf0-a832-7192556503c0",
+    "nombre_actual": "PCM-SGSD Junín",
+    "nombre_norm": "pcm-sgsd junin",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7cb5c101-024c-48a0-8542-6349fe0a6dfb",
+    "nombre_actual": "Frente Regional de Defensa de Tacna",
+    "nombre_norm": "frente regional de defensa de tacna",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f0c5387c-cefb-4d61-bc57-f4131abd3274",
+    "nombre_actual": "ASARMAT",
+    "nombre_norm": "asarmat",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "69356563-e5e3-4232-9e02-041374ccd869",
+    "nombre_actual": "PCM-SGSD Áncash",
+    "nombre_norm": "pcm-sgsd ancash",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "690da846-003a-48f0-9038-48cf32eeac5f",
+    "nombre_actual": "FOSPIBAY",
+    "nombre_norm": "fospibay",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4f28c002-0040-4c1d-8ece-7bd5f335dbe3",
+    "nombre_actual": "Dinámica",
+    "nombre_norm": "dinamica",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b9549c60-7a83-4d10-b702-e124375ef3a9",
+    "nombre_actual": "DGFS, DICAPI, DIREPRO, FISCALÍA",
+    "nombre_norm": "dgfs, dicapi, direpro, fiscalia",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "79a71c74-ba0a-439a-9f29-76e218d0dcf8",
+    "nombre_actual": "Latinsier",
+    "nombre_norm": "latinsier",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "abf2a8c3-de3b-462b-9cba-e648bdd6577f",
+    "nombre_actual": "Organización Mujeres de Fuego y Manos Libres Tacna",
+    "nombre_norm": "organizacion mujeres de fuego y manos libres tacna",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ac9a3a12-d454-466d-9cfb-0a48745874e9",
+    "nombre_actual": "ONG Sociedad Peruana de Derecho Ambiental",
+    "nombre_norm": "ong sociedad peruana de derecho ambiental",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "04de8d8f-cc14-47c0-a35c-205df2fff83f",
+    "nombre_actual": "Asociación de Exportadores y Acopiadores de Productos Hidrobiológicos y Artesanales del Perú",
+    "nombre_norm": "asociacion de exportadores y acopiadores de productos hidrobiologicos y artesanales del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6ca24073-407f-4623-a84e-c29e81dd6c6e",
+    "nombre_actual": "Sindicato Unificado de Pescadores Artesanales del Puerto de Ilo",
+    "nombre_norm": "sindicato unificado de pescadores artesanales del puerto de ilo",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "dab8b2a9-1908-4584-aa17-23caba9cdd0b",
+    "nombre_actual": "Asociación de Pescadores de Altura del Puerto de Ilo",
+    "nombre_norm": "asociacion de pescadores de altura del puerto de ilo",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "101bdb05-f1d0-4a44-979b-57b9876e7423",
+    "nombre_actual": "Consejo de Maricultores de la Bahía de Sechura",
+    "nombre_norm": "consejo de maricultores de la bahia de sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e6a20c47-2131-48a8-ad65-a90a067bcc3e",
+    "nombre_actual": "Federación de Pescadores Artesanales AMYPES de la Bahía de Sechura",
+    "nombre_norm": "federacion de pescadores artesanales amypes de la bahia de sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "39190fae-5f8e-4727-90d5-a1be2d5e3074",
+    "nombre_actual": "Asociación de Pescadores Artesanales de Mariscos \"La Perla\"",
+    "nombre_norm": "asociacion de pescadores artesanales de mariscos \"la perla\"",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f4668280-978e-402f-be2e-26e62c8fd676",
+    "nombre_actual": "Asociación de Pescadores Artesanales del distrito de Aucallama",
+    "nombre_norm": "asociacion de pescadores artesanales del distrito de aucallama",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a0ec7011-a0d5-480b-88e4-2749a31df5a7",
+    "nombre_actual": "Asociación Pescador Artesanales Baja Pesca y Embarcaciones",
+    "nombre_norm": "asociacion pescador artesanales baja pesca y embarcaciones",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ea76aadf-38f8-4720-a83e-6adc9f93a534",
+    "nombre_actual": "Asociación de Paseo Turístico Perla del Pacífico",
+    "nombre_norm": "asociacion de paseo turistico perla del pacifico",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bebc2843-c6ec-4561-b1e4-921d8082c82c",
+    "nombre_actual": "ASPADSO",
+    "nombre_norm": "aspadso",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c73d9110-e517-4759-847e-66574cfb4ed0",
+    "nombre_actual": "APBASA",
+    "nombre_norm": "apbasa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "112bb5ff-ca1b-452a-b511-d339a8037b4a",
+    "nombre_actual": "ASPRAC",
+    "nombre_norm": "asprac",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "1b8c9629-3b83-41be-b70c-f9a3990797e9",
+    "nombre_actual": "ARENA",
+    "nombre_norm": "arena",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ed24172c-2365-45fc-8858-0c05d002df66",
+    "nombre_actual": "PAC",
+    "nombre_norm": "pac",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "98af1f1d-bd45-4a16-aadf-456b4f083178",
+    "nombre_actual": "Gredepapespa",
+    "nombre_norm": "gredepapespa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "cb1c3a33-ec9e-45f4-904b-17a08fb00709",
+    "nombre_actual": "GTP",
+    "nombre_norm": "gtp",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "62df3e55-5d9a-48ce-b64c-4d19efad8d9b",
+    "nombre_actual": "COPMAR",
+    "nombre_norm": "copmar",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "48d270d0-cf77-4225-a3e1-710482d6c679",
+    "nombre_actual": "Asopep",
+    "nombre_norm": "asopep",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "939142d9-823a-4e98-9c35-885b2d0542b7",
+    "nombre_actual": "A.O.S. O.B. Chorrillos",
+    "nombre_norm": "a.o.s. o.b. chorrillos",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6daa79b4-4ac9-4cf1-97aa-ad7a8d59d644",
+    "nombre_actual": "A.P.A.M.B.P.",
+    "nombre_norm": "a.p.a.m.b.p.",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "eb3b72e5-559e-4cac-b41c-78fa37a7db02",
+    "nombre_actual": "A.S.D.",
+    "nombre_norm": "a.s.d.",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b4ff87d8-65ea-409a-af20-1e70f297cb94",
+    "nombre_actual": "AAHH Márquez",
+    "nombre_norm": "aahh marquez",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "5a5cd27c-c374-4b54-905c-1f5c2e1240be",
+    "nombre_actual": "AAMEC",
+    "nombre_norm": "aamec",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "063ac749-0a90-490c-b267-c4a568d44f44",
+    "nombre_actual": "AAPASR",
+    "nombre_norm": "aapasr",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bc7d6add-0df6-4f69-9c95-583d28766c44",
+    "nombre_actual": "AAPASUR",
+    "nombre_norm": "aapasur",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "88f9c3d7-39f8-4585-ab65-24214b768962",
+    "nombre_actual": "AASPAC",
+    "nombre_norm": "aaspac",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "2706ac8a-d04c-44ba-b9cc-7f267f728cb6",
+    "nombre_actual": "ABBAIA",
+    "nombre_norm": "abbaia",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "d0f32c14-7d1c-40f1-b0df-8cc2695aadcc",
+    "nombre_actual": "ABPAC",
+    "nombre_norm": "abpac",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e2a5e081-f22c-44f3-9899-073b84f0afd2",
+    "nombre_actual": "ABPASA",
+    "nombre_norm": "abpasa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c7cb94ea-5cdd-466c-ade9-b9b8751be3c5",
+    "nombre_actual": "ABPUSA Pisco",
+    "nombre_norm": "abpusa pisco",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "980d6e92-0ae7-40cc-b4c9-e7b294c978f9",
+    "nombre_actual": "ABPUSP",
+    "nombre_norm": "abpusp",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+    "nombre_actual": "ACOPE Parachique",
+    "nombre_norm": "acope parachique",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c8808928-677a-4761-b261-2f054dc27b0a",
+    "nombre_actual": "ADPASA",
+    "nombre_norm": "adpasa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7c0fa901-5e59-47d4-8a31-f299a52a1a49",
+    "nombre_actual": "AGREMAR M",
+    "nombre_norm": "agremar m",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "99e8199e-b47f-4ea6-910f-d62c30845bc5",
+    "nombre_actual": "AGREMAR Tumbes",
+    "nombre_norm": "agremar tumbes",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "42a519d9-f2de-4cd2-8ec5-6d4f1a46f411",
+    "nombre_actual": "AMPASA",
+    "nombre_norm": "ampasa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "19080f0f-7f27-4f4a-8882-a795729e4794",
+    "nombre_actual": "APAYEM (Asociación de pescadores artesanales y extractores de marisco puerto de Chala)",
+    "nombre_norm": "apayem (asociacion de pescadores artesanales y extractores de marisco puerto de chala)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "37e19abc-f8bc-4a8f-a68b-b21f5acdd080",
+    "nombre_actual": "APEPAC",
+    "nombre_norm": "apepac",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f896de14-5b11-4beb-b762-89c10b6ab83e",
+    "nombre_actual": "APEPAMARPA",
+    "nombre_norm": "apepamarpa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ba966b1b-b4c4-45ca-9375-b8ab8999de37",
+    "nombre_actual": "APESCAA Directiva",
+    "nombre_norm": "apescaa directiva",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "97c245e6-1006-4505-b546-72b231d347e5",
+    "nombre_actual": "APESCAN",
+    "nombre_norm": "apescan",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "2a479130-73b8-4089-84de-33d5310f82c0",
+    "nombre_actual": "APROBENTO",
+    "nombre_norm": "aprobento",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "d9daa921-6916-4be0-85ae-493eabf09bed",
+    "nombre_actual": "ARAEN",
+    "nombre_norm": "araen",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ea9ff081-9e1a-4329-aa1f-d5f62ef99429",
+    "nombre_actual": "ARAENN",
+    "nombre_norm": "araenn",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "1c51f29d-80c4-4342-8ba8-d4995f96f0d1",
+    "nombre_actual": "ASAPECH",
+    "nombre_norm": "asapech",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "5976b4dd-0e61-4aad-82c2-07e6c2c677b2",
+    "nombre_actual": "ASPABSA",
+    "nombre_norm": "aspabsa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "254d398a-6ed5-49ca-90fd-7894eedeadd6",
+    "nombre_actual": "ASPADSM",
+    "nombre_norm": "aspadsm",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a673d843-b9f3-4c14-a3e4-56c1234cabd7",
+    "nombre_actual": "ASPAQA QUILCA",
+    "nombre_norm": "aspaqa quilca",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6ab5ae85-6e40-4792-99f0-2a2c59943978",
+    "nombre_actual": "ASPARTPU",
+    "nombre_norm": "aspartpu",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "d01cb57b-a873-4d5c-ad7f-0d28373999cb",
+    "nombre_actual": "ASUPRCA",
+    "nombre_norm": "asuprca",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "978c4ec7-60cd-45c3-a0bc-87c60f36c48e",
+    "nombre_actual": "As. Pescadores",
+    "nombre_norm": "as. pescadores",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "d5f013e7-deb1-46b1-bcf6-5a9745d2eb2d",
+    "nombre_actual": "Asoc. Bolichitos Morro Sama",
+    "nombre_norm": "asoc. bolichitos morro sama",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6f4ee724-fe75-4aee-bf2a-247aa265bc24",
+    "nombre_actual": "Asoc. Cortinero",
+    "nombre_norm": "asoc. cortinero",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6c99ee4a-dad9-4d1e-9b90-253fb578d219",
+    "nombre_actual": "Asoc. Cortineros Artesanales",
+    "nombre_norm": "asoc. cortineros artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "95ab13d0-d312-46b7-a269-5a8cfe2eea73",
+    "nombre_actual": "Asoc. Cortineros de San Andrés",
+    "nombre_norm": "asoc. cortineros de san andres",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a41498c9-6f41-484f-991b-7590ba2e8d7d",
+    "nombre_actual": "Asoc. Empresarial Gamarra",
+    "nombre_norm": "asoc. empresarial gamarra",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ccd998fd-1c25-40fb-b1e8-8f2da0639198",
+    "nombre_actual": "Asoc. José Silverio",
+    "nombre_norm": "asoc. jose silverio",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a8d958a4-dba2-48ce-9b12-51b1b2bd0802",
+    "nombre_actual": "Asoc. Manipuleo OPA",
+    "nombre_norm": "asoc. manipuleo opa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "fc93edd1-4909-44e6-bc4c-5d677c59d83f",
+    "nombre_actual": "Asoc. Nac. de Armadores Artesanales",
+    "nombre_norm": "asoc. nac. de armadores artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c4e07dad-89cd-40ec-b4b3-a6f4ee6dd37b",
+    "nombre_actual": "Asoc. Nacional Pescadores Artesanales",
+    "nombre_norm": "asoc. nacional pescadores artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "392713d5-700f-421f-827e-a9c61a4b7170",
+    "nombre_actual": "Asoc. Pescadores Artesanales Cortineros",
+    "nombre_norm": "asoc. pescadores artesanales cortineros",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+    "nombre_actual": "Asoc. Pescadores Artesanales y Cortineros Sechura",
+    "nombre_norm": "asoc. pescadores artesanales y cortineros sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c1b947a7-6839-430d-b1fe-996b72bc5269",
+    "nombre_actual": "Asoc. Pescadores de Redes Cortineras",
+    "nombre_norm": "asoc. pescadores de redes cortineras",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "016a352b-10b2-4f83-98a8-299b6e216959",
+    "nombre_actual": "Asoc. Red Cortineros",
+    "nombre_norm": "asoc. red cortineros",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f926f439-ed8a-4268-bfdc-77025710e671",
+    "nombre_actual": "Asoc. de Armadores Sechura",
+    "nombre_norm": "asoc. de armadores sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a3e214d4-bdda-4a7e-9ccd-913a89107261",
+    "nombre_actual": "Asoc. de Armadores de la Pesca Artesanal del Sur",
+    "nombre_norm": "asoc. de armadores de la pesca artesanal del sur",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4fb00cef-012f-4c2a-8c5d-4402fcb0365e",
+    "nombre_actual": "Asoc. de Armadores y Pescadores de Boliche Artesanales",
+    "nombre_norm": "asoc. de armadores y pescadores de boliche artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4fa2e4d6-8ce1-4c0a-a92e-54c63804070c",
+    "nombre_actual": "Asoc. de Buzos del Puerto de Pisco",
+    "nombre_norm": "asoc. de buzos del puerto de pisco",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "23e3f9f7-56d9-4fdc-9568-7485dbd981eb",
+    "nombre_actual": "Asoc. de Consumo Humano del Perú",
+    "nombre_norm": "asoc. de consumo humano del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "8204f78b-6f09-4f91-b30e-74038f90a9ed",
+    "nombre_actual": "Asoc. de Pescadores Art. de Belén Chincha",
+    "nombre_norm": "asoc. de pescadores art. de belen chincha",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "70a98060-5fc9-406d-8795-1f1ca6e2cfda",
+    "nombre_actual": "Asoc. de Pescadores Artesanales San Pedro Sechura",
+    "nombre_norm": "asoc. de pescadores artesanales san pedro sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "17dce7ee-9b73-4726-852a-29e1374ee534",
+    "nombre_actual": "Asoc. de Pescadores Damas de Chorrillos",
+    "nombre_norm": "asoc. de pescadores damas de chorrillos",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "d5dec53e-c95c-4247-8dad-85bfb8d1c245",
+    "nombre_actual": "Asoc. de Pescadores José Olaya Balandra",
+    "nombre_norm": "asoc. de pescadores jose olaya balandra",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "78fdf61f-5ca1-45fc-92bc-0ab01053c1f2",
+    "nombre_actual": "Asoc. por el litoral del Puerto",
+    "nombre_norm": "asoc. por el litoral del puerto",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "cc422858-347e-48ad-9b86-593ac4503721",
+    "nombre_actual": "Asocarpechi",
+    "nombre_norm": "asocarpechi",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "31bb771c-768c-4361-9249-d4f2540f76f2",
+    "nombre_actual": "Asociación Armadores Sechura",
+    "nombre_norm": "asociacion armadores sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "679ffc79-1fb3-4e4f-a468-ddd0e8b708c6",
+    "nombre_actual": "Asociación CHD del Perú",
+    "nombre_norm": "asociacion chd del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0c8b221e-c52a-4a84-89cc-51b0d03b90fe",
+    "nombre_actual": "Asociación Gremio de Pescadores Artesanales Extractores de Mariscos de Lomas",
+    "nombre_norm": "asociacion gremio de pescadores artesanales extractores de mariscos de lomas",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "951c2720-82d9-48c2-8d29-1b82c9f9ab05",
+    "nombre_actual": "Asociación Nacional de Armadores Artesanales",
+    "nombre_norm": "asociacion nacional de armadores artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "5787d7a6-2462-4867-980e-d26cabf4b2a1",
+    "nombre_actual": "Asociación Nacional de Armadores Pesqueros de la Ley N.º 26920",
+    "nombre_norm": "asociacion nacional de armadores pesqueros de la ley n.º 26920",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "42270b44-099a-4fc1-a6e9-94d9044cb7bc",
+    "nombre_actual": "Asociación Paita",
+    "nombre_norm": "asociacion paita",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+    "nombre_actual": "Asociación Pescadores Artesanales de la Caleta Morro Sama [dudoso]",
+    "nombre_norm": "asociacion pescadores artesanales de la caleta morro sama [dudoso]",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "1b5f1743-b5c2-42c4-a6cd-f2111fb84081",
+    "nombre_actual": "Asociación Pescadores Sechura",
+    "nombre_norm": "asociacion pescadores sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a7d38f15-d454-4cc5-a5b3-88b27f8b5e8d",
+    "nombre_actual": "Asociación Pesquera Artesanal Cortinero",
+    "nombre_norm": "asociacion pesquera artesanal cortinero",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "9aa1776a-86b3-4949-bca4-3d3e5fcb3660",
+    "nombre_actual": "Asociación de Armadores",
+    "nombre_norm": "asociacion de armadores",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4bd216d4-ac5e-4559-a1ed-d94603afb405",
+    "nombre_actual": "Asociación de Armadores Artesanales",
+    "nombre_norm": "asociacion de armadores artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+    "nombre_actual": "Asociación de Armadores Artesanales y Pescadores Morro Sama",
+    "nombre_norm": "asociacion de armadores artesanales y pescadores morro sama",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bdef4d1c-68f6-48c3-b629-183cb706e094",
+    "nombre_actual": "Asociación de Armadores del Sur de Pesca Artesanal",
+    "nombre_norm": "asociacion de armadores del sur de pesca artesanal",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a6237ceb-a1a8-46fe-991b-8e7c9ed73d00",
+    "nombre_actual": "Asociación de Armadores del Puerto de Chiloé",
+    "nombre_norm": "asociacion de armadores del puerto de chiloe",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ff78fcd6-64c4-480c-b158-50a0744e70c3",
+    "nombre_actual": "Asociación de Consorcios de Exportación Multisectorial del Perú",
+    "nombre_norm": "asociacion de consorcios de exportacion multisectorial del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "cb206565-68d4-46f8-a93c-77bf286d071b",
+    "nombre_actual": "Asociación de Pescadores",
+    "nombre_norm": "asociacion de pescadores",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bbdc9130-6ae1-4185-a883-9a7b63681138",
+    "nombre_actual": "Asociación de Pescadores de Morro Sama",
+    "nombre_norm": "asociacion de pescadores de morro sama",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e44b33ee-48e5-4f00-a839-b05ff25c6c1a",
+    "nombre_actual": "Sector Pesquero Artesanal del Norte (Caleta Grau, Colán, Bocapán, Zorritos, Puerto Pizarro, Paita y JOTA)",
+    "nombre_norm": "sector pesquero artesanal del norte (caleta grau, colan, bocapan, zorritos, puerto pizarro, paita y jota)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3b74805b-f31f-413b-a549-967635af6830",
+    "nombre_actual": "Asociación de Proveedores de Productos Hidrobiológicos del Perú",
+    "nombre_norm": "asociacion de proveedores de productos hidrobiologicos del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "23647f5c-4770-423d-b95a-45ae876986a6",
+    "nombre_actual": "Coop. Pescadores Paita",
+    "nombre_norm": "coop. pescadores paita",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "264df84b-eb2e-461d-a616-473a69e0a7e9",
+    "nombre_actual": "Coop. Pesquera San José",
+    "nombre_norm": "coop. pesquera san jose",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "786e8449-10fb-4768-afb2-18627f67efc4",
+    "nombre_actual": "Cooperativa Cotico Perú",
+    "nombre_norm": "cooperativa cotico peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a1f6f6e7-54e8-428a-ad98-655f83e5d769",
+    "nombre_actual": "Cooperativa Pesquera San José",
+    "nombre_norm": "cooperativa pesquera san jose",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "dc561f90-aae5-4c92-9b69-7ad131d75f2a",
+    "nombre_actual": "Humberto Bustamante Huapaya Asesor Técnico",
+    "nombre_norm": "humberto bustamante huapaya asesor tecnico",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bec30f7e-c56b-4e23-a0d3-0221e3fb632b",
+    "nombre_actual": "Cortineras San Andrés",
+    "nombre_norm": "cortineras san andres",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "8a2e9b14-e7e5-4a50-9b9a-1844023c7f62",
+    "nombre_actual": "DAP - Morro Sama",
+    "nombre_norm": "dap - morro sama",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "23232170-ec27-48d5-820c-5074750172ce",
+    "nombre_actual": "FIMEPAP",
+    "nombre_norm": "fimepap",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "6ad3c773-4d63-4b7c-9941-a89ff5ac67d4",
+    "nombre_actual": "Federación Pescadores ZMC",
+    "nombre_norm": "federacion pescadores zmc",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "1159a3be-5d33-4816-a0fb-c5e1e44e0239",
+    "nombre_actual": "Gredepejorpa",
+    "nombre_norm": "gredepejorpa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "8254e5e2-68ad-411e-88b1-821aa842f377",
+    "nombre_actual": "Gremio",
+    "nombre_norm": "gremio",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7282d9bc-3667-4bf5-89cb-0a6da589733f",
+    "nombre_actual": "Gremio Ancudipa",
+    "nombre_norm": "gremio ancudipa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e98a3c2c-7cf3-4854-91ee-088235c58bee",
+    "nombre_actual": "Gremio Parachique",
+    "nombre_norm": "gremio parachique",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7bdd046c-ef94-48f0-a18d-d8b7fee48278",
+    "nombre_actual": "Gremio Pescadores",
+    "nombre_norm": "gremio pescadores",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7000ad29-850c-45f1-8f1a-3e82c05509de",
+    "nombre_actual": "Gremio Vice",
+    "nombre_norm": "gremio vice",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7f056b60-73a8-4ee8-a8fc-2bb543549d63",
+    "nombre_actual": "Gremio de Pescadores",
+    "nombre_norm": "gremio de pescadores",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "8dea4c79-625f-496d-abb4-9c2984e4a1c8",
+    "nombre_actual": "Gremio de Pescadores Parachique",
+    "nombre_norm": "gremio de pescadores parachique",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+    "nombre_actual": "OSPA APEPAL (Asociación de Propietarios de Embarcaciones Pesqueras Artesanales del Pto de Lomas)",
+    "nombre_norm": "ospa apepal (asociacion de propietarios de embarcaciones pesqueras artesanales del pto de lomas)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+    "nombre_actual": "OSPAs Tumbes",
+    "nombre_norm": "ospas tumbes",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "33bc9af3-2b17-444f-9b30-028db8777002",
+    "nombre_actual": "Comité de Defensa de Sechura",
+    "nombre_norm": "comite de defensa de sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "dd7ea8ca-cdfc-43f1-af2f-d24ec551d1a0",
+    "nombre_actual": "SPAEMPA Atico",
+    "nombre_norm": "spaempa atico",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "fd3fd390-a282-4942-b895-4bc1c512a240",
+    "nombre_actual": "Sindicato de Pescadores Artesanales",
+    "nombre_norm": "sindicato de pescadores artesanales",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "cef709e1-cb08-4818-a2ef-d54f69b53745",
+    "nombre_actual": "Sindicato de Pescadores San José",
+    "nombre_norm": "sindicato de pescadores san jose",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "cfcc90f0-cd43-4ab4-9223-88eb45e7edfa",
+    "nombre_actual": "Sociedad Nacional de Micro y Pequeños Empresarios",
+    "nombre_norm": "sociedad nacional de micro y pequenos empresarios",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "aebd9c98-2d15-4268-b399-e7cb2a2876ce",
+    "nombre_actual": "Asociacion de Armadores Artesanales del Peru",
+    "nombre_norm": "asociacion de armadores artesanales del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bf746ddb-e7bc-4323-ae97-4db88fc54609",
+    "nombre_actual": "Asociacion de Pescadores Artesanales Santa Rosa",
+    "nombre_norm": "asociacion de pescadores artesanales santa rosa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "f331d9c0-4419-4415-ad9f-ecdd6dc7903b",
+    "nombre_actual": "Asociación Nacional de Empresas Pesqueras Artesanales del Perú",
+    "nombre_norm": "asociacion nacional de empresas pesqueras artesanales del peru",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "59099f31-88f6-4edb-a78c-cf546d43275f",
+    "nombre_actual": "Comerciantes del Mercado Modelo de Chupaca",
+    "nombre_norm": "comerciantes del mercado modelo de chupaca",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "33acbc7c-01c9-4695-990c-4f66ff90861e",
+    "nombre_actual": "MININTER",
+    "nombre_norm": "mininter",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "70eccd9f-4b26-4e37-948b-884c081ca759",
+    "nombre_actual": "PCM - Secretaría de Gestión Social y Diálogo",
+    "nombre_norm": "pcm - secretaria de gestion social y dialogo",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "90c39a93-4911-438f-b52e-0e4e7deb08fc",
+    "nombre_actual": "Prefectura de Piura y Subprefectura de Sechura",
+    "nombre_norm": "prefectura de piura y subprefectura de sechura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "78f6426e-827f-4e9a-8e28-86593195ce7a",
+    "nombre_actual": "DGSFS-PA",
+    "nombre_norm": "dgsfs-pa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac",
+    "nombre_actual": "PRODUCE",
+    "nombre_norm": "produce",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0f0febe7-1129-41bc-b7dd-7dc7d8b02a81",
+    "nombre_actual": "DGPARP",
+    "nombre_norm": "dgparp",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "46b1579b-5459-4bd5-84c3-5d68b232b652",
+    "nombre_actual": "DIREPRO",
+    "nombre_norm": "direpro",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "a5a2a708-7c96-4131-8ba8-a315c4d8540e",
+    "nombre_actual": "DIREPRO PIURA",
+    "nombre_norm": "direpro piura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "fbce0e4e-bacf-4097-a160-fb207fac1a7a",
+    "nombre_actual": "Dirección General de Supervisión, Fiscalización y Sanción (DGSFS-PA)",
+    "nombre_norm": "direccion general de supervision, fiscalizacion y sancion (dgsfs-pa)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "654b5b9a-71ed-487c-8cac-367ec84f4065",
+    "nombre_actual": "GORE Piura",
+    "nombre_norm": "gore piura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "82fa5fc5-06d3-45a7-8bd9-91f02f9136e3",
+    "nombre_actual": "PNP Comisaría Chorrillos, Procuraduría, PRODUCE, OSPA José Olaya",
+    "nombre_norm": "pnp comisaria chorrillos, procuraduria, produce, ospa jose olaya",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "eb9b10a2-03fc-4f31-855f-2f139bafb6a8",
+    "nombre_actual": "PNP, Municipalidad de Chorrillos, PRODUCE, OSPA José Olaya, Alcalde Richard Córtez",
+    "nombre_norm": "pnp, municipalidad de chorrillos, produce, ospa jose olaya, alcalde richard cortez",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "30a15921-a12c-489e-8e28-0ef034062135",
+    "nombre_actual": "PNP, PRODUCE, Municipalidad Chorrillos (Alcalde Córtez), Procuraduría, OSPA José Olaya",
+    "nombre_norm": "pnp, produce, municipalidad chorrillos (alcalde cortez), procuraduria, ospa jose olaya",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4888072d-52ab-4060-a2e3-668f74eca1d0",
+    "nombre_actual": "DICAPI",
+    "nombre_norm": "dicapi",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4c023522-96f9-4d82-a014-71223e1a571b",
+    "nombre_actual": "GORE Callao",
+    "nombre_norm": "gore callao",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4079c934-c63d-4c85-a66a-80dabbfc183b",
+    "nombre_actual": "PRODUCE (DGA)",
+    "nombre_norm": "produce (dga)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "62270dfb-38ab-4e73-9dab-48eab238ffa9",
+    "nombre_actual": "MINAM",
+    "nombre_norm": "minam",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "bdfd2116-1afe-4a9d-9fbb-ef156e58855c",
+    "nombre_actual": "PRODUCE (DGPA, DGAAMPA, OAIPCS, FONDEPES, IMARPE, SANIPES)",
+    "nombre_norm": "produce (dgpa, dgaampa, oaipcs, fondepes, imarpe, sanipes)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "c48f62dc-6c1c-47ca-a955-20f3488f189a",
+    "nombre_actual": "GORE costeros (Piura, Lambayeque, La Libertad, Áncash, Lima, Ica, Arequipa, Moquegua, Tacna)",
+    "nombre_norm": "gore costeros (piura, lambayeque, la libertad, ancash, lima, ica, arequipa, moquegua, tacna)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0047335f-70bb-447f-9283-0331685c0b6a",
+    "nombre_actual": "GORE Áncash",
+    "nombre_norm": "gore ancash",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4ba7c003-9148-4c43-a90c-0be5fa2723d5",
+    "nombre_actual": "DIREPRO - GORE Ancash",
+    "nombre_norm": "direpro - gore ancash",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3cf55687-edd7-43ee-ab83-74baf084ef42",
+    "nombre_actual": "DIREPRO de todas las regiones costeras",
+    "nombre_norm": "direpro de todas las regiones costeras",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "5eebb4ac-7bd8-4959-8983-fa36e21e44bf",
+    "nombre_actual": "PNCMP",
+    "nombre_norm": "pncmp",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "0126b75d-c357-4e5c-9b67-ae36fde4949b",
+    "nombre_actual": "COMPRAS A MYPERÚ",
+    "nombre_norm": "compras a myperu",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "345725a3-d1a6-48d8-95c2-238cd2965061",
+    "nombre_actual": "GORE ICA",
+    "nombre_norm": "gore ica",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "28b30d75-e675-4422-b989-bc2b0515b5e1",
+    "nombre_actual": "DGAAMI",
+    "nombre_norm": "dgaami",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e28cafa1-9867-40e9-8227-269ac5b757bd",
+    "nombre_actual": "Defensoría del Pueblo - Oficina Defensorial de Piura",
+    "nombre_norm": "defensoria del pueblo - oficina defensorial de piura",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "80589038-94af-4e11-90b7-38620a393df9",
+    "nombre_actual": "DIREPRO Ica",
+    "nombre_norm": "direpro ica",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "e401aca9-523f-4dfa-bd22-da81f7037974",
+    "nombre_actual": "DIREPRO Arequipa",
+    "nombre_norm": "direpro arequipa",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "06eff884-9ea7-44d2-8adf-75986523d6e3",
+    "nombre_actual": "DIREPRO La Libertad",
+    "nombre_norm": "direpro la libertad",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "7043b543-7f5c-4463-8348-d62f3317305e",
+    "nombre_actual": "DIREPRO Tacna",
+    "nombre_norm": "direpro tacna",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84",
+    "nombre_actual": "DIREPRO Lima",
+    "nombre_norm": "direpro lima",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b69c87e4-908c-4e48-b64a-82a02e268f7f",
+    "nombre_actual": "DIREPRO Lambayeque",
+    "nombre_norm": "direpro lambayeque",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "4eaf667c-8e5f-41bb-9011-a033d2fdb620",
+    "nombre_actual": "OSPAS del litoral nacional",
+    "nombre_norm": "ospas del litoral nacional",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": true
+  },
+  {
+    "actor_uid": "ffe3f99e-5062-409a-8c37-2d30dc2bd157",
+    "nombre_actual": "OSPAS de la zona",
+    "nombre_norm": "ospas de la zona",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": true
+  },
+  {
+    "actor_uid": "d60def64-c281-47a5-a8d9-8a6e1875a79a",
+    "nombre_actual": "DIREPRO Moquegua",
+    "nombre_norm": "direpro moquegua",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "b7bce98d-a183-420c-8972-3f4af1e8e1fe",
+    "nombre_actual": "PRODUCE (VMYPE e Industria)",
+    "nombre_norm": "produce (vmype e industria)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "ae4c15ee-8e83-4455-aa12-4d5ec7bc9c9c",
+    "nombre_actual": "MINAM (DGAAMPA)",
+    "nombre_norm": "minam (dgaampa)",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  },
+  {
+    "actor_uid": "629637ab-d039-47d0-9965-244d75dbb6c5",
+    "nombre_actual": "GORE Callao",
+    "nombre_norm": "gore callao",
+    "region_id": null,
+    "provincia_id": null,
+    "distrito_id": null,
+    "excluir_fusion_automatica": false
+  }
+]
