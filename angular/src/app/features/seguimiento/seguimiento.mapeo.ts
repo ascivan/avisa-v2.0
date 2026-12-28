@@ -2377,8 +2377,8 @@ export function aCompromisoExtensiones(bruto: unknown): CompromisoExtensiones {
       texto(registro, ['calidadRespuesta', 'calidad_respuesta']),
     ),
     esTardia: booleano(registro, ['esTardia', 'es_tardia']),
-    tendenciaClima: tendenciaClimaDe(
-      leer(registro, ['tendenciaClima', 'tendencia_clima']) as string | null,
+    tendenciaClima: tendenciaClimaValorDe(
+      leer(registro, ['tendenciaClima', 'tendencia_clima']),
     ),
     climaHistorial: lista(registro, ['climaHistorial', 'clima_historial']).map(
       aClimaHistorialItem,

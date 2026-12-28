@@ -350,7 +350,7 @@ test("bloqueo crónico: cadencia por defecto, límites y clase nula", () => {
   );
 });
 
-test("cumplido en papel: tensión latente, evidencia en blanco y riesgo medio", () => {
+test("cumplido en papel: tensión latente, evidencia en blanco y riesgo alto", () => {
   assert.equal(
     calcularCumplidoEnPapel({
       estadoSeguimiento: "cumplido",
@@ -366,6 +366,15 @@ test("cumplido en papel: tensión latente, evidencia en blanco y riesgo medio", 
       climaSocial: "alineado",
       evidenciaRecepcionSocial: "   ",
       riesgoRecurrencia: "bajo",
+    }),
+    true,
+  );
+  assert.equal(
+    calcularCumplidoEnPapel({
+      estadoSeguimiento: "cumplido",
+      climaSocial: "alineado",
+      evidenciaRecepcionSocial: "Acta de reunión",
+      riesgoRecurrencia: "alto",
     }),
     true,
   );
