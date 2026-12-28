@@ -18,11 +18,30 @@ export type ReunionResumen = {
   asistentes: number;
 };
 
+/** `programada` sólo llega en el detalle de participantes y en el PATCH. */
+export type ReunionDetalle = ReunionResumen & { programada: boolean | null };
+
+export type ParticipanteReunion = {
+  actorId: string;
+  nombre: string;
+  cargo: string | null;
+  organizacion: string | null;
+  asistencia: boolean;
+  /** Metadato (`telefono_cifrado is not null`): nunca el número. */
+  tieneTelefono: boolean;
+};
+
+export type ParticipantesReunion = {
+  items: ParticipanteReunion[];
+  reunion: ReunionDetalle | null;
+};
+
 export type ActorOpcion = {
   id: string;
   nombre: string;
   tipo: string | null;
   institucion: string | null;
+  cargo: string | null;
 };
 
 export type AsistentePropuesto = {
@@ -108,6 +127,39 @@ export function aReuniones(bruto: unknown): ReunionResumen[] {
     .filter((reunion): reunion is ReunionResumen => reunion !== null);
 }
 
+export function aReunionDetalle(bruto: unknown): ReunionDetalle | null {
+  const base = aReunionResumen(bruto);
+  if (!base) return null;
+  const registro = esRegistro(bruto) ? bruto : {};
+  const programada = registro['programada'];
+  return { ...base, programada: typeof programada === 'boolean' ? programada : null };
+}
+
+export function aParticipanteReunion(bruto: unknown): ParticipanteReunion | null {
+  if (!esRegistro(bruto)) return null;
+  const actorId = texto(bruto['actorId']);
+  if (!actorId) return null;
+  return {
+    actorId,
+    nombre: texto(bruto['nombre']) ?? 'Sin nombre',
+    cargo: texto(bruto['cargo']),
+    organizacion: texto(bruto['organizacion']),
+    asistencia: bruto['asistencia'] === true,
+    tieneTelefono: bruto['tieneTelefono'] === true,
+  };
+}
+
+export function aParticipantesReunion(bruto: unknown): ParticipantesReunion {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const items = listaDe(registro, ['items'])
+    .map(aParticipanteReunion)
+    .filter((item): item is ParticipanteReunion => item !== null);
+  return {
+    items,
+    reunion: aReunionDetalle(registro['reunion']),
+  };
+}
+
 export function aActorOpcion(bruto: unknown): ActorOpcion | null {
   if (!esRegistro(bruto)) return null;
   const id = texto(bruto['id']);
@@ -118,6 +170,7 @@ export function aActorOpcion(bruto: unknown): ActorOpcion | null {
     nombre,
     tipo: texto(bruto['tipo']),
     institucion: texto(bruto['organizacionAncla']) ?? texto(bruto['distrito']),
+    cargo: texto(bruto['cargo']),
   };
 }
 

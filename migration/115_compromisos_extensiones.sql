@@ -420,7 +420,7 @@ create table if not exists core.compromiso_sensemaking (
   nota                text        not null,
   que_entendio        text,
   que_ambiguo         text,
-  que_acordo          text,
+  que_acuerdo         text,
   estado              varchar(20) not null default 'pendiente'
                       check (estado in ('pendiente', 'confirmado', 'con_reservas')),
   acuse_por           uuid        references core.usuarios(id) on delete set null,

@@ -37,6 +37,7 @@ import {
   type Mesa,
   type MesaResumen,
 } from './mesa.mapeo';
+import { ReunionModalComponent } from '../reuniones/reunion-modal.component';
 import { MesaPanelComponent } from './mesa-panel.component';
 import { MesasGraficosComponent } from './mesas-graficos.component';
 
@@ -67,6 +68,7 @@ type RespuestaMesas = {
     CeldaTablaDirectiva,
     MesasGraficosComponent,
     MesaPanelComponent,
+    ReunionModalComponent,
   ],
   templateUrl: './mesas.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,6 +101,9 @@ export class MesasPage {
 
   /** Fila abierta en el panel de ficha; `null` cuando está cerrado. */
   readonly seleccionada = signal<string | null>(null);
+
+  /** Modal de reunión compartido (selector de reunión + lista de asistencia). */
+  readonly reunionAbierta = signal(false);
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -268,6 +273,18 @@ export class MesasPage {
 
   cerrarPanel(): void {
     this.seleccionada.set(null);
+  }
+
+  abrirReunion(): void {
+    this.reunionAbierta.set(true);
+  }
+
+  cerrarReunion(): void {
+    this.reunionAbierta.set(false);
+  }
+
+  alActualizarReunion(): void {
+    this.recurso.recargar();
   }
 
   private valorDe(evento: Event): string {

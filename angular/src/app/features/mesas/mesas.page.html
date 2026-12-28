@@ -4,6 +4,12 @@
       <h1 id="titulo-mesas">Espacios de Diálogo</h1>
       <p class="view-subtitle">Espacios de diálogo registrados y su vigencia</p>
     </div>
+    <div class="view-actions">
+      <button type="button" class="button-secondary" (click)="abrirReunion()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Abrir reunión
+      </button>
+    </div>
   </header>
 
   <div class="reality-strip" role="group" aria-label="Indicadores de los espacios de diálogo">
@@ -141,6 +147,17 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   } } @if (seleccionada(); as codigo) {
-  <app-mesa-panel [codigo]="codigo" (cerrado)="cerrarPanel()" />
+  <app-mesa-panel
+    [codigo]="codigo"
+    (cerrado)="cerrarPanel()"
+    (abrirReunion)="abrirReunion()"
+  />
   }
 </section>
+
+@if (reunionAbierta()) {
+  <app-reunion-modal
+    (cerrado)="cerrarReunion()"
+    (actualizado)="alActualizarReunion()"
+  />
+}

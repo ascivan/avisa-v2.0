@@ -1,0 +1,254 @@
+:host {
+  display: contents;
+}
+
+.reunion-cuerpo {
+  gap: 18px;
+}
+
+.reunion-drawer .drawer-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.reunion-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfd;
+}
+
+.reunion-datos dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reunion-datos dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reunion-foto-bloque {
+  display: grid;
+  gap: 6px;
+}
+
+.reunion-foto,
+.reunion-iniciar,
+.reunion-avisar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 7px;
+}
+
+.reunion-confirma {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f0d9a8;
+  border-radius: 8px;
+  background: #fdf8ec;
+}
+
+.reunion-confirma p {
+  margin: 0;
+  color: #7a5a1f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reunion-confirma-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reunion-bloque {
+  display: grid;
+  gap: 9px;
+}
+
+.reunion-bloque h3 {
+  margin: 0;
+  font: 700 14px var(--font-display, inherit);
+}
+
+.reunion-bloque-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reunion-contador {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2f6;
+  color: #526577;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.reunion-participantes,
+.reunion-candidatos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reunion-participantes li,
+.reunion-candidatos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.reunion-participantes--editable li {
+  align-items: flex-start;
+}
+
+.reunion-participante-datos,
+.reunion-candidato-datos {
+  min-width: 0;
+}
+
+.reunion-participante-datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reunion-participante-datos strong,
+.reunion-candidato-datos strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reunion-participante-datos small,
+.reunion-candidato-datos small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reunion-cargo-input {
+  max-width: 280px;
+}
+
+.reunion-participante-marcas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.reunion-quitar {
+  width: 28px;
+  height: 28px;
+}
+
+.reunion-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blue-pale, #eaf1fb);
+  color: var(--blue, #2455a2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.reunion-contacto {
+  color: var(--teal, #2d716b);
+  font-size: 11px;
+}
+
+.reunion-contacto.sin-telefono {
+  color: var(--muted);
+}
+
+.reunion-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.reunion-estado {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #edf6ee;
+  color: #2f6b3a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reunion-acciones-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reunion-candidato {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.reunion-candidato:hover {
+  border-color: var(--blue, #2455a2);
+}
+
+.reunion-candidato strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.reunion-candidato small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .reunion-participantes li,
+  .reunion-candidatos li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reunion-participante-marcas {
+    justify-content: flex-start;
+  }
+
+  .reunion-cargo-input {
+    max-width: none;
+  }
+}

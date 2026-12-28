@@ -1,0 +1,62 @@
+@startuml
+title Estados de la propuesta y decisiones por item
+
+hide empty description
+
+state "DRAFT" as P_DRAFT
+state "PENDING_REVIEW" as P_PENDING
+state "APPROVED" as P_APPROVED
+state "REJECTED" as P_REJECTED
+
+[*] --> P_DRAFT : crear propuesta\n(worker o borrador)
+P_DRAFT --> P_PENDING : submit\n(validar minimo)
+P_PENDING --> P_DRAFT : devolver a borrador
+P_PENDING --> P_APPROVED : aprobar\n(rol sectorista)
+P_PENDING --> P_REJECTED : rechazar\n(motivo)
+P_APPROVED --> P_APPROVED : commit fallido\n(commit_status=FAILED)
+P_APPROVED --> [*] : commit OK\n(commit_status=COMMITTED)
+P_REJECTED --> [*]
+
+state "Item de propuesta" as ITEM {
+  state "PROPOSED" as I_PROPOSED
+  state "MATCHED" as I_MATCHED
+  state "NEW" as I_NEW
+  state "DUPLICATE" as I_DUPLICATE
+  state "APPROVED" as I_APPROVED
+  state "REJECTED" as I_REJECTED
+
+
+  I_PROPOSED --> I_APPROVED : LINK_EXISTING\nCREATE_NEW\nKEEP_SEPARATE
+  I_PROPOSED --> I_REJECTED : REJECT
+
+  I_MATCHED --> I_APPROVED : LINK_EXISTING
+  I_MATCHED --> I_PROPOSED : CREATE_NEW\nMERGE_INTO_EXISTING
+
+  I_NEW --> I_APPROVED : CREATE_NEW
+  I_NEW --> I_REJECTED : REJECT
+
+  I_DUPLICATE --> I_APPROVED : LINK_EXISTING\nCREATE_NEW\nMERGE_INTO_EXISTING\nKEEP_SEPARATE
+  I_DUPLICATE --> I_REJECTED : REJECT
+
+  I_APPROVED --> [*]
+  I_REJECTED --> [*]
+}
+
+note right of ITEM
+  Estado inicial segun matching:
+  PROPOSED / MATCHED / NEW / DUPLICATE.
+  Decisiones del sectorista:
+  LINK_EXISTING: enlaza al candidato existente
+  CREATE_NEW: crea actor/organizacion/entidad/reunion
+  MERGE_INTO_EXISTING: deriva a fusionarActor
+  KEEP_SEPARATE: crea nuevo pese a duplicado
+  REJECT: omite el item (participante omitido=true)
+end note
+
+note bottom of P_APPROVED
+  El commit es transaccional e idempotente.
+  Si falla, core.* hace rollback y la propuesta
+  queda APPROVED con commit_status=FAILED para reintento.
+end note
+
+@enduml

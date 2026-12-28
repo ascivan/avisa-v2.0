@@ -9,10 +9,14 @@ import {
   aActores,
   aActorCreado,
   aExtraccion,
+  aParticipantesReunion,
+  aReunionDetalle,
   aReuniones,
   aVinculacion,
   type ActorOpcion,
   type Extraccion,
+  type ParticipantesReunion,
+  type ReunionDetalle,
   type ReunionResumen,
   type Vinculacion,
 } from './resultados.mapeo';
@@ -51,6 +55,25 @@ export class ResultadosService {
       pageSize: limite,
     });
     return this.http.get<unknown>(url).pipe(map((bruto) => aReuniones(bruto)));
+  }
+
+  /**
+   * Participantes actuales de la reunión (`GET /v1/reuniones/{id}/participantes`).
+   *
+   * Es el mismo endpoint que usa la vista de reuniones; aquí se reutiliza para
+   * que el modal de reunión abra siempre con la lista y el conteo frescos.
+   */
+  listarParticipantes(reunionId: string): Observable<ParticipantesReunion> {
+    return this.http
+      .get<unknown>(urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}/participantes`))
+      .pipe(map((bruto) => aParticipantesReunion(bruto)));
+  }
+
+  /** «Iniciar la reunión ahora» (`PATCH /v1/reuniones/{id}`). */
+  iniciarReunion(reunionId: string): Observable<ReunionDetalle | null> {
+    return this.http
+      .patch<unknown>(urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}`), {})
+      .pipe(map((bruto) => aReunionDetalle(bruto)));
   }
 
   extraer(reunionId: string, adjuntoId: string): Observable<Extraccion> {

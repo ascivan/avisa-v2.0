@@ -1,0 +1,69 @@
+@startuml
+autonumber
+title Workflow propuesta-first: subida, extraccion, contraste, HITL y commit
+
+actor "Sectorista" as USER
+participant "API\n/api/v1/proposals" as API
+participant "Worker\nProposalJobHandler" as WORKER
+participant "OcrPipeline" as OCR
+participant "VLM\nCapa 1" as VLM
+participant "Evidencia\nTesseract/OpenCV/reglas" as EVID
+participant "LLM\nCapa 2" as LLM
+participant "CoreContrastService\nresolvers + duplicados" as CONTRAST
+participant "ProposalBuilder\nProposalValidator" as BUILDER
+database "PostgreSQL\nocr.proposal / ocr.proposal_item" as OCRDB
+participant "UI HITL\nAngular" as HITL
+participant "HitlApprovalService\nProposalCommitter" as COMMIT
+database "PostgreSQL\ncore.* / audit.*" as COREDB
+
+USER -> API : subir PDF <=5 paginas\nmeeting_mode existing/new\nmeeting_id opcional
+API -> API : validar MIME, paginas, sha256\nIdempotency-Key
+API -> WORKER : encolar job asistencia_propuesta
+API --> USER : 202 proposalId / jobId
+
+WORKER -> OCR : RunAsync(upload)
+OCR -> OCR : render MuPDF.NET\nPageImage[]
+OCR -> VLM : ExtractHeaderAsync / ExtractRowAsync
+VLM --> OCR : ExtractionResult + logprobs
+OCR -> EVID : evidencia de pagina y fila
+EVID --> OCR : PageEvidence / RowEvidence / OcrEvidence
+OCR -> LLM : EvidenceBundle completo
+LLM --> OCR : ConfidenceNote\n(no re-extrae)
+OCR --> WORKER : ExtractedMeeting + ConfidenceNote[]
+
+WORKER -> CONTRAST : ContrastAsync(extraction)
+CONTRAST -> CONTRAST : MeetingResolver\nPersonResolver\nOrganizationResolver\nInstitutionResolver\nEntityContactResolver\nDuplicateWarner
+CONTRAST --> WORKER : ContrastResult\n(candidatos, estados, duplicados)
+
+WORKER -> BUILDER : BuildAsync(extraction, notes, contrast)
+BUILDER -> BUILDER : Proposal + ProposalItem[]\nvalidar obligatorios/opcionales
+BUILDER -> OCRDB : INSERT ocr.proposal (DRAFT)\nINSERT ocr.proposal_item
+BUILDER -> OCRDB : UPDATE status = PENDING_REVIEW
+BUILDER --> WORKER : proposalId
+
+HITL -> OCRDB : GET propuesta + items + ConfidenceNote
+HITL --> USER : textboxes, candidatos, faltantes,\nadvertencias de duplicado
+USER -> HITL : decidir items\nLINK_EXISTING / CREATE_NEW /\nMERGE_INTO_EXISTING / KEEP_SEPARATE / REJECT
+HITL -> OCRDB : PATCH item (version / If-Match)
+USER -> HITL : aprobar propuesta
+HITL -> COMMIT : ApproveAsync(proposalId, version, sectorista)
+COMMIT -> COMMIT : validar rol sectorista\nvalidar obligatorios y decisiones
+COMMIT -> OCRDB : UPDATE status = APPROVED\nreviewed_by / reviewed_at
+COMMIT -> COMMIT : CommitAsync(proposalId)
+
+COMMIT -> COREDB : BEGIN + set_config(app.rol_codigo,\napp.usuario_id, app.crypto_key, app.p9_origen)
+COMMIT -> COREDB : reuniones_dialogo (si new)\nactores / organizaciones\nentidades / cat_unidades_organicas\nactor_datos_personales (nivel 3)\nactor_alias / actor_membresia
+COMMIT -> COREDB : vincularAsistentes (misma transaccion)\n+ institucion_uid
+COMMIT -> COREDB : fusionarActor (si MERGE_INTO_EXISTING)
+COMMIT -> COREDB : core.documentos (nivel 2)\naudit.cambios / audit.datos_personales_acceso
+COMMIT -> OCRDB : UPDATE commit_status = COMMITTED\ncommit_txid / committed_at
+COMMIT --> HITL : commit OK + reporte
+HITL --> USER : propuesta aprobada y commiteada
+
+alt commit falla
+  COMMIT -> COREDB : ROLLBACK completo
+  COMMIT -> OCRDB : UPDATE commit_status = FAILED\n(error sanitizado, sin PII)
+  COMMIT --> HITL : error + reintento idempotente
+end
+
+@enduml

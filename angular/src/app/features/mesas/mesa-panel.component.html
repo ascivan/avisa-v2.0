@@ -15,14 +15,20 @@
         <span class="badge badge-formal">Priorizado</span>
         }
       </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el panel de la mesa"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
+      <div class="mesa-panel-acciones">
+        <button type="button" class="button-secondary" (click)="pedirAbrirReunion()">
+          <app-icono nombre="documentos" [tamano]="14" />
+          Abrir reunión
+        </button>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar el panel de la mesa"
+          (click)="cerrar()"
+        >
+          <app-icono nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
     </header>
 
     <div class="drawer-body">

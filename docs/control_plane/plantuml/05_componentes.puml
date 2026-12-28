@@ -1,0 +1,54 @@
+@startuml
+title Componentes .NET 10 y dependencias del workflow propuesta-first
+
+package "Avisa.Workflow" {
+  component "Avisa.Workflow.Api\nASP.NET Core 10\nendpoints + JWT + SignalR" as API
+  component "Avisa.Workflow.Worker\nhosted service\njobs de propuesta" as WORKER
+  component "Avisa.Workflow.Etl\ncontraste + resolvers\npropuesta + HITL + commit" as ETL
+  component "Avisa.Workflow.Ocr\nrender + VLM capa 1\nevidencia + LLM capa 2" as OCR
+  component "Avisa.Workflow.Data\nNpgsql/Dapper\nrepositorios + SQL" as DATA
+  component "Avisa.Workflow.Contracts\nDTOs + enums + interfaces" as CONTRACTS
+  component "Avisa.Workflow.Tests\nxUnit + Testcontainers\nWireMock + paridad" as TESTS
+}
+
+database "PostgreSQL\ncore.*\nocr.proposal / ocr.proposal_item\naudit.*" as PG
+cloud "VLM / LLM\nHTTP OpenAI-compatible" as AI
+component "Legacy Next.js\nlib/db/repos/resultados.ts\nlib/db/repos/actors.ts" as LEGACY
+
+API --> ETL : casos de uso
+API --> DATA : lectura/escritura
+API --> CONTRACTS
+WORKER --> OCR : OcrPipeline
+WORKER --> ETL : contraste + propuesta
+WORKER --> DATA
+WORKER --> CONTRACTS
+ETL --> DATA : repositorios
+ETL --> CONTRACTS
+OCR --> CONTRACTS
+DATA --> CONTRACTS
+OCR --> AI : VLM + LLM
+DATA --> PG : SQL + set_config\nRLS + pgcrypto
+ETL ..> LEGACY : paridad de contrato\nvincularAsistentes / fusionarActor
+TESTS ..> API
+TESTS ..> WORKER
+TESTS ..> ETL
+TESTS ..> OCR
+TESTS ..> DATA
+TESTS ..> PG : Testcontainers
+TESTS ..> AI : WireMock
+
+note right of DATA
+  NpgsqlSessionFactory fija
+  app.rol_codigo, app.usuario_id,
+  app.crypto_key y app.p9_origen
+  con set_config(..., true)
+  en cada transaccion.
+end note
+
+note bottom of ETL
+  ProposalCommitter es la unica
+  escritura a core.*; ocurre solo
+  tras aprobacion del sectorista.
+end note
+
+@enduml

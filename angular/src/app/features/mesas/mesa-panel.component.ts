@@ -17,7 +17,7 @@ import { urlApi } from '../../core/config/entorno';
 import { consulta } from '../../core/http/consulta';
 import { etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
   aMesaDetalle,
   avanceCompromisos,
@@ -66,7 +66,7 @@ function claseEstadoCompromiso(estado: string): string {
   templateUrl: './mesa-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(document:keydown.escape)': 'cerrar()',
+    '(document:keydown.escape)': 'alEscape()',
   },
   styles: `
     :host {
@@ -74,6 +74,16 @@ function claseEstadoCompromiso(estado: string): string {
     }
     .mesa-tabs {
       align-self: flex-start;
+    }
+    .mesa-panel-acciones {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mesa-panel-acciones .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .mesa-codigo-grande {
       margin: 0;
@@ -263,6 +273,8 @@ function claseEstadoCompromiso(estado: string): string {
 export class MesaPanelComponent {
   readonly codigo = input.required<string>();
   readonly cerrado = output<void>();
+  /** Pide abrir el modal de reunión compartido desde la ficha de la mesa. */
+  readonly abrirReunion = output<void>();
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
@@ -318,6 +330,10 @@ export class MesaPanelComponent {
     this.pestana.set(pestana);
   }
 
+  pedirAbrirReunion(): void {
+    this.abrirReunion.emit();
+  }
+
   claseEstadoCompromiso(estado: string): string {
     return claseEstadoCompromiso(estado);
   }
@@ -332,6 +348,12 @@ export class MesaPanelComponent {
 
   alFondo(evento: MouseEvent): void {
     if (evento.target === evento.currentTarget) this.cerrar();
+  }
+
+  /** Escape solo cierra la ficha si no hay otro modal apilado encima. */
+  alEscape(): void {
+    if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
+    this.cerrar();
   }
 
   alTecla(evento: KeyboardEvent): void {

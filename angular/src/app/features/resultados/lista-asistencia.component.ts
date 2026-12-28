@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  type OnInit,
   afterNextRender,
   computed,
   inject,
@@ -21,6 +22,7 @@ import { formatearFecha } from '../documentos/documento.mapeo';
 import {
   type ActorOpcion,
   type Extraccion,
+  type ParticipanteReunion,
   type ReunionResumen,
   type Vinculacion,
 } from './resultados.mapeo';
@@ -179,6 +181,9 @@ type Fila = {
                     }
                   </ul>
                 }
+              }
+              @if (cargandoParticipantes()) {
+                <p class="form-hint">Cargando asistentes de la reunión…</p>
               }
               @if (errorReunion(); as mensaje) {
                 <p class="form-error">{{ mensaje }}</p>
@@ -1096,7 +1101,7 @@ type Fila = {
     }
   `,
 })
-export class ListaAsistenciaComponent {
+export class ListaAsistenciaComponent implements OnInit {
   private readonly adjuntos = inject(AdjuntosService);
   private readonly servicio = inject(ResultadosService);
   private readonly destruir = inject(DestroyRef);
@@ -1104,6 +1109,10 @@ export class ListaAsistenciaComponent {
   readonly cerrar = output<void>();
   /** Regiones del ámbito vigente para acotar las reuniones ofrecidas. */
   readonly regiones = input<readonly string[]>([]);
+  /** Reunión preseleccionada (por ejemplo, desde el modal de reuniones). */
+  readonly reunionInicial = input<ReunionResumen | null>(null);
+  /** Alternativa a `reunionInicial`: id de la reunión a cargar. */
+  readonly reunionId = input<string | null>(null);
 
   private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
   private readonly inputFoto = viewChild<ElementRef<HTMLInputElement>>('inputFoto');
@@ -1114,6 +1123,7 @@ export class ListaAsistenciaComponent {
   readonly reunion = signal<ReunionResumen | null>(null);
   readonly reuniones = signal<ReunionResumen[]>([]);
   readonly cargandoReuniones = signal(false);
+  readonly cargandoParticipantes = signal(false);
   readonly errorReunion = signal<string | null>(null);
 
   readonly filas = signal<Fila[]>([]);
@@ -1164,7 +1174,6 @@ export class ListaAsistenciaComponent {
   readonly tamanoFoto = computed(() => this.formatearTamano(this.foto()?.size ?? 0));
 
   constructor() {
-    this.cargarReuniones('');
     afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
 
     this.destruir.onDestroy(() => {
@@ -1176,7 +1185,66 @@ export class ListaAsistenciaComponent {
     });
   }
 
+  ngOnInit(): void {
+    const inicial = this.reunionInicial();
+    const id = this.reunionId();
+    if (inicial) {
+      this.reunion.set(inicial);
+      this.cargarParticipantesExistentes(inicial.id);
+    } else if (id) {
+      this.cargarParticipantesExistentes(id);
+    } else {
+      this.cargarReuniones('');
+    }
+  }
+
   /* ----------------------------- Reunión ----------------------------- */
+
+  /**
+   * Carga la reunión y sus participantes actuales para que el modal abra con
+   * la lista editable y el conteo real. Si la reunión no trae resumen, el
+   * propio endpoint de participantes devuelve la cabecera.
+   */
+  private cargarParticipantesExistentes(reunionId: string): void {
+    this.cargandoParticipantes.set(true);
+    this.errorReunion.set(null);
+    this.servicio.listarParticipantes(reunionId).subscribe({
+      next: ({ items, reunion }) => {
+        this.cargandoParticipantes.set(false);
+        if (reunion) this.reunion.set(reunion);
+        this.filas.set(items.map((participante) => this.crearFilaExistente(participante)));
+      },
+      error: (fallo: unknown) => {
+        this.cargandoParticipantes.set(false);
+        this.errorReunion.set(
+          aErrorApi(fallo, 'No se pudieron cargar los participantes de la reunión.').message,
+        );
+      },
+    });
+  }
+
+  private crearFilaExistente(participante: ParticipanteReunion): Fila {
+    this.secuencia += 1;
+    return {
+      id: this.secuencia,
+      nombre: participante.nombre,
+      cargo: participante.cargo ?? '',
+      actorId: participante.actorId,
+      actorEtiqueta: participante.nombre,
+      estado: 'vinculado',
+      origen: 'directorio',
+      mensaje: null,
+      omitido: false,
+      consulta: participante.nombre,
+      buscando: false,
+      buscado: false,
+      resultados: [],
+      mostrandoBusqueda: false,
+      mostrandoAlta: false,
+      altaNaturaleza: 'persona',
+      creando: false,
+    };
+  }
 
   private cargarReuniones(q: string): void {
     this.cargandoReuniones.set(true);
@@ -1206,10 +1274,21 @@ export class ListaAsistenciaComponent {
   elegirReunion(reunion: ReunionResumen): void {
     this.reunion.set(reunion);
     this.errorReunion.set(null);
+    this.filas.set([]);
+    this.resultado.set(null);
+    this.errorEnvio.set(null);
+    this.adjunto.set(null);
+    this.extraccion.set(null);
+    this.cargarParticipantesExistentes(reunion.id);
   }
 
   cambiarReunion(): void {
     this.reunion.set(null);
+    this.filas.set([]);
+    this.resultado.set(null);
+    this.errorEnvio.set(null);
+    this.adjunto.set(null);
+    this.extraccion.set(null);
     this.cargarReuniones('');
   }
 

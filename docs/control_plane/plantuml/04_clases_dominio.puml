@@ -1,0 +1,267 @@
+@startuml
+title Modelo de dominio de la propuesta y resolvers
+
+enum ProposalStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum ProposalItemStatus {
+  PROPOSED
+  MATCHED
+  NEW
+  DUPLICATE
+  APPROVED
+  REJECTED
+}
+
+enum ProposalItemDecision {
+  LINK_EXISTING
+  CREATE_NEW
+  MERGE_INTO_EXISTING
+  KEEP_SEPARATE
+  REJECT
+}
+
+enum ProposalItemKind {
+  MEETING
+  PERSON
+  ORGANIZATION
+  INSTITUTION
+  CONTACT
+  PARTICIPANT
+}
+
+class Proposal {
+  +Id: Guid
+  +SourceSha256: string
+  +SourceFilename: string
+  +PageCount: int
+  +MeetingMode: string
+  +MeetingId: Guid?
+  +Status: ProposalStatus
+  +Version: long
+  +ConfidenceNote: ConfidenceNote?
+  +Payload: JsonDocument
+  +MissingRequiredFields: string[]
+  +CreatedBy: Guid
+  +ReviewedBy: Guid?
+  +ReviewedAt: DateTimeOffset?
+  +CommitStatus: string
+  +CommitIdempotencyKey: string?
+  +CommittedAt: DateTimeOffset?
+}
+
+class ProposalItem {
+  +Id: Guid
+  +ProposalId: Guid
+  +Kind: ProposalItemKind
+  +SourceRowId: string?
+  +Status: ProposalItemStatus
+  +Decision: ProposalItemDecision?
+  +MatchType: string?
+  +MatchedActorUid: Guid?
+  +MatchedEntityId: int?
+  +MatchedUnidadId: int?
+  +Confidence: decimal?
+  +DuplicateOf: Guid?
+  +DuplicateOfType: string?
+  +Payload: JsonDocument
+  +Candidates: JsonDocument
+  +ConfidenceNote: ConfidenceNote?
+  +FieldStates: JsonDocument
+  +MissingRequiredFields: string[]
+  +DecisionPayload: JsonDocument?
+  +DecidedBy: Guid?
+  +DecidedAt: DateTimeOffset?
+  +Version: long
+}
+
+class ConfidenceNote {
+  +Overall: string
+  +OverallScore: double
+  +Fields: FieldConfidence[]
+  +Flags: ConfidenceFlag[]
+  +Rationale: string
+  +RecommendedAction: string
+  +EvidenceUsed: string[]
+  +Model: string
+  +PromptVersion: string
+  +CreatedAt: DateTimeOffset
+}
+
+class FieldConfidence {
+  +Level: string
+  +Score: double
+  +Reason: string
+}
+
+class ConfidenceFlag {
+  +Code: string
+  +Severity: string
+  +Message: string
+  +Fields: string[]
+}
+
+class MatchCandidate {
+  +ActorUid: Guid?
+  +EntityId: int?
+  +UnidadId: int?
+  +DisplayName: string
+  +MatchType: string
+  +Score: double
+  +TypeSafe: bool
+  +Evidence: object[]
+}
+
+class ResolutionResult {
+  +Status: string
+  +Value: object?
+  +Candidates: MatchCandidate[]
+  +Reason: string?
+}
+
+class ProposalBuilder {
+  +BuildAsync(extraction, notes, contrast, context): ProposalDraft
+  +BuildMeetingItem(...): ProposalItemDraft
+  +BuildPersonItem(...): ProposalItemDraft
+  +BuildOrganizationItem(...): ProposalItemDraft
+  +BuildInstitutionItem(...): ProposalItemDraft
+  +BuildContactItem(...): ProposalItemDraft
+  +BuildParticipantItem(...): ProposalItemDraft
+}
+
+class ProposalValidator {
+  +Validate(proposal, items): ValidationResult
+  +ValidateMeeting(...): ValidationResult
+  +ValidatePerson(...): ValidationResult
+  +ValidateOrganization(...): ValidationResult
+  +ValidateInstitution(...): ValidationResult
+  +ValidateParticipant(...): ValidationResult
+}
+
+class ProposalRepository {
+  +CreateAsync(draft, createdBy): Proposal
+  +GetAsync(proposalId): Proposal?
+  +ListPendingAsync(limit): Proposal[]
+  +UpdateDraftAsync(proposalId, expectedVersion, draft): Proposal
+  +SaveItemDecisionAsync(itemRef, decision, payload, userId): ProposalItem
+  +TransitionStatusAsync(proposalId, expectedVersion, next, userId, reason): Proposal
+  +TryBeginCommitAsync(proposalId, key): Proposal
+  +MarkCommittedAsync(proposalId, txid): void
+  +MarkCommitFailedAsync(proposalId, error): void
+}
+
+class ProposalCommitter {
+  +CommitAsync(proposalId, context): CommitResult
+  +CommitMeetingAsync(...): void
+  +CommitActorsAsync(...): void
+  +CommitOrganizationsAsync(...): void
+  +CommitEntitiesAsync(...): void
+  +CommitPiiAsync(...): void
+  +CommitAliasesAsync(...): void
+  +CommitMembershipsAsync(...): void
+  +CommitParticipantsAsync(...): void
+  +CommitDocumentAsync(...): void
+  +CommitFusionsAsync(...): void
+  +WriteAuditAsync(...): void
+}
+
+class HitlApprovalService {
+  +SubmitForReviewAsync(proposalId, userId): Proposal
+  +SaveItemDecisionAsync(itemRef, decision, payload, userId): ProposalItem
+  +ApproveAsync(proposalId, expectedVersion, userId, roleCode): ApprovalResult
+  +RejectAsync(proposalId, expectedVersion, reason, userId): Proposal
+}
+
+class MeetingResolver {
+  +ResolveAsync(candidate, context): ResolutionResult
+  +ValidateExistingAsync(meetingId, candidate): MeetingCompatibility
+}
+
+class PersonResolver {
+  +ResolveAsync(candidate, context): ResolutionResult
+  +ResolveByDniHmacAsync(dni, context): ResolutionResult
+  +ResolveByAliasAsync(...): ResolutionResult
+  +ResolveByNameAsync(...): ResolutionResult
+  +ResolveByMembershipAsync(...): ResolutionResult
+  +ResolveByFuzzyAsync(...): ResolutionResult
+}
+
+class OrganizationResolver {
+  +ResolveAsync(candidate, context): ResolutionResult
+  +ResolveByRucAsync(...): ResolutionResult
+  +ResolveByAbreviaturaAsync(...): ResolutionResult
+  +ResolveByRazonSocialAsync(...): ResolutionResult
+  +ResolveByNombreAsync(...): ResolutionResult
+  +ResolveByFuzzyAsync(...): ResolutionResult
+}
+
+class InstitutionResolver {
+  +ResolveAsync(candidate, context): ResolutionResult
+  +ResolveEntityAsync(siglas, nombre, codigoLegado): EntityMatch?
+  +ResolveUnidadAsync(entidadId, siglas, nombreCompleto): UnidadMatch?
+  +ResolveActorForEntityAsync(entity, unidad): ActorMatch?
+}
+
+class EntityContactResolver {
+  +ResolveAsync(candidate, context): ResolutionResult
+  +BuildNewPersonProposal(candidate, entity, unidad): ProposalItemDraft
+  +BuildMembershipProposal(personItemId, entityActorUid, cargo): ProposalItemDraft
+}
+
+class DuplicateWarner {
+  +CheckAsync(item, context): DuplicateWarning?
+  +CheckBatchAsync(items, context): DuplicateWarning[]
+}
+
+class ParticipantLinker {
+  +BuildPayload(proposal, items): AsistenteEntrada[]
+  +LinkAsync(conn, tx, reunionId, links): VinculacionResultado
+  +SetInstitucionUidAsync(conn, tx, reunionId, actorUid, institucionUid): void
+}
+
+class PiiWriter {
+  +WriteAsync(conn, tx, request): PiiWriteResult
+  +FindActorByDniHmacAsync(conn, tx, dni): Guid?
+  +AuditAccessAsync(conn, tx, entry): void
+}
+
+class FusionarActorAdapter {
+  +FusionarAsync(conn, tx, request, scope): FusionResult
+  +ValidateAsync(request, scope): void
+}
+
+class ProposalReportBuilder {
+  +BuildAsync(proposalId): ProposalReport
+  +Build(items): ProposalReport
+}
+
+Proposal "1" *-- "*" ProposalItem : contiene
+ProposalItem --> ConfidenceNote : confidence_note
+ConfidenceNote --> FieldConfidence : fields
+ConfidenceNote --> ConfidenceFlag : flags
+ProposalBuilder ..> Proposal : crea
+ProposalBuilder ..> ProposalItem : crea
+ProposalValidator ..> Proposal : valida
+ProposalValidator ..> ProposalItem : valida
+ProposalRepository ..> Proposal : persiste
+ProposalRepository ..> ProposalItem : persiste
+HitlApprovalService ..> ProposalRepository : usa
+HitlApprovalService ..> ProposalCommitter : dispara
+ProposalCommitter ..> ProposalRepository : actualiza
+ProposalCommitter ..> ParticipantLinker : usa
+ProposalCommitter ..> PiiWriter : usa
+ProposalCommitter ..> FusionarActorAdapter : usa
+MeetingResolver ..> ResolutionResult : devuelve
+PersonResolver ..> ResolutionResult : devuelve
+OrganizationResolver ..> ResolutionResult : devuelve
+InstitutionResolver ..> ResolutionResult : devuelve
+EntityContactResolver ..> ResolutionResult : devuelve
+ResolutionResult --> MatchCandidate : candidates
+DuplicateWarner ..> ProposalItem : marca duplicate_of
+ProposalReportBuilder ..> ProposalItem : resume
+
+@enduml

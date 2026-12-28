@@ -1,0 +1,78 @@
+@startuml
+title Cascada de matching contra core
+
+start
+
+if (tipo de fila?) then (persona)
+  if (DNI exacto via dni_hmac?) then (si)
+    :MATCHED ExactDni\nprioridad absoluta, sin descifrar;
+  elseif (alias exacto normalizado?) then (si)
+    :MATCHED Alias;
+  elseif (nombre exacto normalizado?) then (si)
+    if (homónimos?) then (si)
+      :PROPOSED Ambiguous\nHITL;
+    else (no)
+      :MATCHED Name;
+    endif
+  elseif (membresía/cargo desempata?) then (si)
+    :MATCHED Membership;
+  elseif (léxico >= 0.90 y embedding >= 0.78?) then (si)
+    :MATCHED Lexical;
+  elseif (embedding >= 0.87?) then (si)
+    :MATCHED Embedding;
+  elseif (embedding >= 0.78 o léxico >= 0.72?) then (si)
+    :PROPOSED dudoso\nHITL;
+  else (no)
+    :NEW persona\npropuesta de actor;
+  endif
+
+elseif (organizacion) then (organizacion)
+  if (RUC exacto?) then (si)
+    :MATCHED Ruc;
+  elseif (abreviatura/siglas exacta?) then (si)
+    :MATCHED Abreviatura;
+  elseif (razón social exacta?) then (si)
+    :MATCHED RazonSocial;
+  elseif (nombre actual exacto?) then (si)
+    :MATCHED NombreOrganizacion;
+  elseif (fuzzy/embedding?) then (si)
+    :MATCHED Fuzzy;
+  else (no)
+    :NEW organización\npropuesta actor + core.organizaciones;
+  endif
+
+elseif (institucion) then (institucion)
+  if (entidad existe en core.entidades?) then (si)
+    if (unidad existe en cat_unidades_organicas?) then (si)
+      :MATCHED entidad + unidad;
+    else (no)
+      :NEW unidad\npropuesta cat_unidades_organicas;
+    endif
+    if (actor de institución existe en core.actores?) then (si)
+      :institucion_uid = actor;
+    else (no)
+      :NEW actor de institución\nnaturaleza=organizacion, tipo_actor_id=1;
+    endif
+  else (no)
+    :NEW entidad\npropuesta core.entidades + actor;
+  endif
+
+elseif (contacto de entidad) then (contacto)
+  if (entidad existe?) then (si)
+    :usar entidad existente;
+  else (no)
+    :NEW entidad según tipo detectado\ninstitución u organización;
+  endif
+  :NEW persona contacto\nno está en core.actores;
+  :PROPOSED core.actor_membresia\npersona_uid + organizacion_uid;
+endif
+
+if (duplicado fuzzy >= 0.92 o embedding >= 0.90?) then (si)
+  :DUPLICATE\nmarcar duplicate_of;
+  :HITL - enlazar existente / crear nuevo /\nfusionar en existente / mantener separado / rechazar;
+else (no)
+  :estado final MATCHED / NEW / PROPOSED;
+endif
+
+stop
+@enduml

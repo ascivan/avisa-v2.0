@@ -1,0 +1,12 @@
+import { Client } from 'pg';
+process.loadEnvFile('.env');
+const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
+await c.connect();
+await c.query(`select set_config('app.rol_codigo','administrador',false)`);
+const dist = await c.query(`select clase, count(*) from core.compromisos group by clase order by 2 desc`);
+console.log('distribución clase:', JSON.stringify(dist.rows));
+const hitos = await c.query(`select table_name from information_schema.tables where table_schema='core' and table_name like '%hito%'`);
+console.log('tablas hito*:', hitos.rows.map(r => r.table_name).join(', '));
+const total = await c.query(`select count(*) from core.compromisos`);
+console.log('total compromisos:', total.rows[0].count);
+await c.end();

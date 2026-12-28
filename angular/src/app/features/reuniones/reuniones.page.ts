@@ -29,17 +29,14 @@ import {
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { formatearFecha } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import {
-  MensajePanelComponent,
-  type DestinatarioMensaje,
-} from '../../shared/ui/mensaje-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
+import { ReunionModalComponent } from './reunion-modal.component';
 
-/** Término mínimo para buscar a quién añadir a la reunión. */
+/** Término mínimo para buscar un actor en el historial de asistencia. */
 const MIN_BUSQUEDA = 2;
-/** Tope de candidatos que se listan al buscar participantes. */
+/** Tope de candidatos que se listan al buscar actores. */
 const TAMANO_BUSQUEDA = 8;
 
 type ReunionFila = {
@@ -52,22 +49,6 @@ type ReunionFila = {
   casoCodigo: string | null;
   casoNombre: string | null;
   asistentes: number;
-};
-
-/**
- * `programada` llega en el detalle de participantes y en el PATCH, no en el
- * listado. Mientras se carga es `null` para no ofrecer «Iniciar» a ciegas.
- */
-type ReunionDetalleVista = ReunionFila & { programada: boolean | null };
-
-type ParticipanteReunionFila = {
-  actorId: string;
-  nombre: string;
-  cargo: string | null;
-  organizacion: string | null;
-  asistencia: boolean;
-  /** Metadato (`telefono_cifrado is not null`): nunca el número. */
-  tieneTelefono: boolean;
 };
 
 type Candidato = {
@@ -128,8 +109,6 @@ function aAsistenciaEvento(bruto: unknown): AsistenciaEvento | null {
   };
 }
 
-type Aviso = { tipo: 'exito' | 'error'; texto: string };
-
 function texto(valor: unknown): string {
   return typeof valor === 'string' ? valor : '';
 }
@@ -163,17 +142,6 @@ function aReunionFila(bruto: unknown): ReunionFila | null {
   };
 }
 
-function aProgramada(valor: unknown): boolean | null {
-  return typeof valor === 'boolean' ? valor : null;
-}
-
-function aReunionDetalle(bruto: unknown): ReunionDetalleVista | null {
-  const base = aReunionFila(bruto);
-  if (!base) return null;
-  const registro = bruto as Record<string, unknown>;
-  return { ...base, programada: aProgramada(registro['programada']) };
-}
-
 function mapearColeccion(bruto: unknown): Coleccion<ReunionFila> {
   const coleccion = normalizarColeccion<unknown>(bruto);
   return {
@@ -181,38 +149,6 @@ function mapearColeccion(bruto: unknown): Coleccion<ReunionFila> {
     elementos: coleccion.elementos
       .map(aReunionFila)
       .filter((fila): fila is ReunionFila => fila !== null),
-  };
-}
-
-function aParticipante(bruto: unknown): ParticipanteReunionFila | null {
-  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
-  const registro = bruto as Record<string, unknown>;
-  const actorId = texto(registro['actorId']);
-  if (!actorId) return null;
-  return {
-    actorId,
-    nombre: texto(registro['nombre']) || 'Sin nombre',
-    cargo: textoONull(registro['cargo']),
-    organizacion: textoONull(registro['organizacion']),
-    asistencia: registro['asistencia'] === true,
-    tieneTelefono: registro['tieneTelefono'] === true,
-  };
-}
-
-function aParticipantesRespuesta(bruto: unknown): {
-  items: ParticipanteReunionFila[];
-  reunion: ReunionDetalleVista | null;
-} {
-  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) {
-    return { items: [], reunion: null };
-  }
-  const registro = bruto as Record<string, unknown>;
-  const itemsBrutos = Array.isArray(registro['items']) ? registro['items'] : [];
-  return {
-    items: itemsBrutos
-      .map(aParticipante)
-      .filter((item): item is ParticipanteReunionFila => item !== null),
-    reunion: aReunionDetalle(registro['reunion']),
   };
 }
 
@@ -228,22 +164,14 @@ function aCandidato(bruto: unknown): Candidato | null {
   };
 }
 
-/** Lee el resumen de `POST /v1/resultados/asistentes`, sin confiar en su forma. */
-function leerResumen(bruto: unknown): { vinculados: number; errores: number } | null {
-  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
-  const resumen = (bruto as Record<string, unknown>)['resumen'];
-  if (!resumen || typeof resumen !== 'object' || Array.isArray(resumen)) return null;
-  const registro = resumen as Record<string, unknown>;
-  return { vinculados: numero(registro['vinculados']), errores: numero(registro['errores']) };
-}
-
 /**
  * Reuniones de diálogo como mesa de trabajo (CRM).
  *
- * Antes esta pantalla era un compositor de mensajes que declaraba «sin
- * reuniones registradas»: un vacío falso, porque `core.reuniones_dialogo` ya
- * tiene filas. Ahora es lo que el endpoint existente ofrece: un listado paginado
- * por fecha descendente con acciones sobre cada reunión.
+ * El listado paginado se lee de `GET /v1/resultados/reuniones`. Al abrir una
+ * reunión se monta `app-reunion-modal`, que concentra la ficha, la edición de
+ * participantes, el botón «Tomar foto de la lista de asistencia» y el inicio de
+ * la reunión. El mismo modal se abre sin preselección desde la vista de Eventos
+ * y desde Espacios de diálogo (`/mesas`).
  *
  * La base NO tiene una columna de estado de reunión. Lo más cercano es el par
  * `fecha` + `programada`: «iniciar la reunión ahora» mueve `fecha` al instante
@@ -258,7 +186,7 @@ function leerResumen(bruto: unknown): { vinculados: number; errores: number } | 
     RouterLink,
     IconoComponent,
     PaginacionComponent,
-    MensajePanelComponent,
+    ReunionModalComponent,
     ThOrdenDirective,
   ],
   templateUrl: './reuniones.page.html',
@@ -315,30 +243,9 @@ export class ReunionesPage {
   readonly reuniones = computed(() => this.listado.valor()?.elementos ?? []);
   readonly total = computed(() => this.listado.valor()?.total ?? 0);
 
-  /** Reunión abierta en el panel lateral. */
-  readonly seleccionada = signal<ReunionFila | null>(null);
-  readonly participantes = signal<ParticipanteReunionFila[]>([]);
-  readonly reunionActual = signal<ReunionDetalleVista | null>(null);
-
-  readonly cargandoParticipantes = signal(false);
-  readonly errorParticipantes = signal<string | null>(null);
-
-  readonly confirmandoInicio = signal(false);
-  readonly iniciando = signal(false);
-  readonly accionAviso = signal<Aviso | null>(null);
-  readonly accionError = signal<string | null>(null);
-
-  /** Buscador de candidatos para añadir a la reunión. */
-  readonly busquedaActor = signal('');
-  readonly resultadosActor = signal<Candidato[]>([]);
-  readonly buscandoActor = signal(false);
-  readonly errorBusquedaActor = signal<string | null>(null);
-  readonly agregandoId = signal<string | null>(null);
-  readonly mensajeParticipantes = signal<string | null>(null);
-
-  /** Panel «Enviar mensaje» montado sobre el cajón de la reunión. */
-  readonly mensajeAbierto = signal(false);
-  readonly destinatariosMensaje = signal<DestinatarioMensaje[]>([]);
+  /** Modal de reunión compartido: abierto con o sin reunión preseleccionada. */
+  readonly modalReunionAbierto = signal(false);
+  readonly reunionSeleccionada = signal<ReunionFila | null>(null);
 
   /** Vista activa: reuniones de diálogo o eventos/asistencia. */
   readonly vista = signal<'reuniones' | 'eventos'>('reuniones');
@@ -370,24 +277,14 @@ export class ReunionesPage {
   readonly estadoEventos = this.eventosRecurso.estado;
   readonly errorEventos = this.eventosRecurso.error;
 
-  private tokenBusqueda = 0;
   private tokenAsistencia = 0;
-  private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
   private temporizadorAsistencia?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.destruccion.onDestroy(() => {
-      clearTimeout(this.temporizadorBusqueda);
       clearTimeout(this.temporizadorAsistencia);
     });
   }
-
-  readonly contextoMensaje = computed(() => {
-    const reunion = this.seleccionada();
-    if (!reunion) return 'Reunión';
-    const titulo = reunion.titulo ?? 'Reunión';
-    return reunion.codigo ? `${reunion.codigo} · ${titulo}` : titulo;
-  });
 
   /** `true` si la reunión es anterior a hoy en Lima (se pinta atenuada). */
   esPasada(fecha: string | null | undefined): boolean {
@@ -418,133 +315,23 @@ export class ReunionesPage {
   }
 
   abrir(reunion: ReunionFila): void {
-    this.seleccionada.set(reunion);
-    // Mientras llega el detalle, `programada` es desconocida: no se ofrece iniciar.
-    this.reunionActual.set({ ...reunion, programada: null });
-    this.participantes.set([]);
-    this.confirmandoInicio.set(false);
-    this.iniciando.set(false);
-    this.accionAviso.set(null);
-    this.accionError.set(null);
-    this.mensajeParticipantes.set(null);
-    this.busquedaActor.set('');
-    this.resultadosActor.set([]);
-    this.errorBusquedaActor.set(null);
-    void this.cargarParticipantes(reunion.id);
+    this.reunionSeleccionada.set(reunion);
+    this.modalReunionAbierto.set(true);
   }
 
-  cerrarPanel(): void {
-    this.seleccionada.set(null);
-    this.mensajeAbierto.set(false);
-    this.confirmandoInicio.set(false);
+  /** Abre el modal sin reunión preseleccionada (vista de Eventos). */
+  abrirModalReunion(): void {
+    this.reunionSeleccionada.set(null);
+    this.modalReunionAbierto.set(true);
   }
 
-  /** Clic en el velo: sólo cierra si nació fuera del cajón. */
-  alFondo(evento: Event): void {
-    if (evento.target !== evento.currentTarget) return;
-    this.cerrarPanel();
+  cerrarModalReunion(): void {
+    this.modalReunionAbierto.set(false);
+    this.reunionSeleccionada.set(null);
   }
 
-  /** Escape cierra el cajón salvo que el panel de mensaje esté encima. */
-  alEscape(): void {
-    if (this.mensajeAbierto()) return;
-    this.cerrarPanel();
-  }
-
-  pedirInicio(): void {
-    this.confirmandoInicio.set(true);
-    this.accionAviso.set(null);
-    this.accionError.set(null);
-  }
-
-  cancelarInicio(): void {
-    this.confirmandoInicio.set(false);
-  }
-
-  /** «Iniciar la reunión ahora»: `fecha = now()`, `programada = false`. */
-  async iniciar(): Promise<void> {
-    const reunion = this.seleccionada();
-    if (!reunion || this.iniciando()) return;
-
-    this.iniciando.set(true);
-    this.accionError.set(null);
-    this.accionAviso.set(null);
-
-    try {
-      const bruto = await firstValueFrom(
-        this.http.patch<unknown>(urlApi(`/v1/reuniones/${encodeURIComponent(reunion.id)}`), {}),
-      );
-      const actualizada = aReunionDetalle(bruto);
-      if (actualizada) this.reunionActual.set(actualizada);
-      this.confirmandoInicio.set(false);
-      this.accionAviso.set({ tipo: 'exito', texto: 'La reunión se marcó como iniciada.' });
-      this.listado.recargar();
-      await this.cargarParticipantes(reunion.id);
-    } catch (fallo) {
-      this.accionError.set(aErrorApi(fallo, 'No se pudo iniciar la reunión.').message);
-    } finally {
-      this.iniciando.set(false);
-    }
-  }
-
-  avisarATodos(): void {
-    const participantes = this.participantes();
-    if (participantes.length === 0) return;
-    this.destinatariosMensaje.set(
-      participantes.map((p) => ({ actorId: p.actorId, nombre: p.nombre })),
-    );
-    this.mensajeAbierto.set(true);
-  }
-
-  cerrarMensaje(): void {
-    this.mensajeAbierto.set(false);
-  }
-
-  alCambiarDestinatarios(lista: DestinatarioMensaje[]): void {
-    this.destinatariosMensaje.set(lista);
-  }
-
-  alBuscarActor(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.busquedaActor.set(valor);
-    clearTimeout(this.temporizadorBusqueda);
-    this.temporizadorBusqueda = setTimeout(() => void this.buscarActor(valor), 250);
-  }
-
-  async agregarParticipante(candidato: Candidato): Promise<void> {
-    const reunion = this.seleccionada();
-    if (!reunion || this.agregandoId()) return;
-
-    this.agregandoId.set(candidato.actorId);
-    this.accionError.set(null);
-    this.mensajeParticipantes.set(null);
-
-    try {
-      const bruto = await firstValueFrom(
-        this.http.post<unknown>(urlApi('/v1/resultados/asistentes'), {
-          reunionId: reunion.id,
-          asistentes: [
-            { actorId: candidato.actorId, nombre: candidato.nombre, cargo: candidato.cargo },
-          ],
-        }),
-      );
-      const resumen = leerResumen(bruto);
-      if (resumen && resumen.vinculados > 0) {
-        this.mensajeParticipantes.set(`${candidato.nombre} se añadió a la reunión.`);
-      } else if (resumen && resumen.errores > 0) {
-        this.accionError.set('No se pudo añadir al participante a la reunión.');
-      } else {
-        this.mensajeParticipantes.set(`${candidato.nombre} ya figuraba en la lista.`);
-      }
-      this.busquedaActor.set('');
-      this.resultadosActor.set([]);
-      this.listado.recargar();
-      await this.cargarParticipantes(reunion.id);
-    } catch (fallo) {
-      this.accionError.set(aErrorApi(fallo, 'No se pudo añadir al participante.').message);
-    } finally {
-      this.agregandoId.set(null);
-    }
+  alActualizarReunion(): void {
+    this.listado.recargar();
   }
 
   private urlListado(): string {
@@ -561,30 +348,6 @@ export class ReunionesPage {
     this.region.set(valor === '__ambito__' ? null : valor);
     this.pagina.set(1);
     this.listado.recargar();
-  }
-
-  private async cargarParticipantes(reunionId: string): Promise<void> {
-    this.cargandoParticipantes.set(true);
-    this.errorParticipantes.set(null);
-    try {
-      const bruto = await firstValueFrom(
-        this.http.get<unknown>(
-          urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}/participantes`),
-        ),
-      );
-      const { items, reunion } = aParticipantesRespuesta(bruto);
-      // Si la reunión ya no está abierta cuando responde, se descarta la lectura.
-      if (this.seleccionada()?.id !== reunionId) return;
-      this.participantes.set(items);
-      if (reunion) this.reunionActual.set(reunion);
-    } catch (fallo) {
-      if (this.seleccionada()?.id !== reunionId) return;
-      this.errorParticipantes.set(
-        aErrorApi(fallo, 'No se pudieron cargar los participantes.').message,
-      );
-    } finally {
-      if (this.seleccionada()?.id === reunionId) this.cargandoParticipantes.set(false);
-    }
   }
 
   cambiarVista(vista: 'reuniones' | 'eventos'): void {
@@ -659,43 +422,6 @@ export class ReunionesPage {
       );
     } finally {
       this.cargandoAsistencia.set(false);
-    }
-  }
-
-  private async buscarActor(textoBruto: string): Promise<void> {
-    const termino = textoBruto.trim();
-    this.tokenBusqueda += 1;
-    const token = this.tokenBusqueda;
-    this.errorBusquedaActor.set(null);
-
-    if (termino.length < MIN_BUSQUEDA) {
-      this.resultadosActor.set([]);
-      this.buscandoActor.set(false);
-      return;
-    }
-
-    this.buscandoActor.set(true);
-    try {
-      const bruto = await firstValueFrom(
-        this.http.get<unknown>(
-          urlConParametros(urlApi('/v1/actors'), {
-            q: termino,
-            ...paramsDePagina({ pagina: 1, tamano: TAMANO_BUSQUEDA }),
-          }),
-        ),
-      );
-      if (token !== this.tokenBusqueda) return;
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      this.resultadosActor.set(
-        coleccion.elementos
-          .map(aCandidato)
-          .filter((candidato): candidato is Candidato => candidato !== null),
-      );
-    } catch (fallo) {
-      if (token !== this.tokenBusqueda) return;
-      this.errorBusquedaActor.set(aErrorApi(fallo, 'No se pudo buscar participantes.').message);
-    } finally {
-      if (token === this.tokenBusqueda) this.buscandoActor.set(false);
     }
   }
 }
