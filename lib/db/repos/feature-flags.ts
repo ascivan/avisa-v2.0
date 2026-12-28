@@ -77,13 +77,17 @@ export async function listFeatureFlags(
   let rows: Record<string, any>[] = [];
   try {
     const result = await client.query(
-      `select clave, descripcion, activo, es_extension, valor, actualizado_en
+      `select codigo as clave, descripcion, activo, es_extension, valor,
+              coalesce(actualizado_en, activado_en) as actualizado_en
          from core.feature_flags
-        order by es_extension, clave`,
+        order by es_extension, codigo`,
     );
     rows = result.rows as Record<string, any>[];
   } catch (error) {
-    if ((error as { code?: string }).code !== "42P01") throw error;
+    // 42P01: tabla ausente; 42703: columna ausente (base sin migrar a 115).
+    // En ambos casos degradamos a los defaults sin romper la aplicación.
+    const code = (error as { code?: string }).code;
+    if (code !== "42P01" && code !== "42703") throw error;
   }
 
   const porClave = new Map<string, FeatureFlag>();

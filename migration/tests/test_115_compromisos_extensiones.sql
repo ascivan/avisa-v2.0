@@ -148,7 +148,7 @@ BEGIN
 
   SELECT count(*) INTO n
     FROM core.feature_flags
-   WHERE clave IN (
+   WHERE codigo IN (
      'nucleo_compromisos', 'nucleo_acciones_sensibles',
      'nucleo_multisectoriales', 'ia_chat', 'enlaces_externos',
      'alertas_21_dias', 'escalamientos', 'sesiones_mediacion',
@@ -162,19 +162,19 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM core.feature_flags
-     WHERE clave = 'nucleo_compromisos' AND es_extension = false AND activo = true
+     WHERE codigo = 'nucleo_compromisos' AND es_extension = false AND activo = true
   ) THEN
     RAISE EXCEPTION 'FALLO 2e: nucleo_compromisos debe ser núcleo activo';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM core.feature_flags
-     WHERE clave = 'ia_chat' AND es_extension = true AND activo = true
+     WHERE codigo = 'ia_chat' AND es_extension = true AND activo = true
   ) THEN
     RAISE EXCEPTION 'FALLO 2f: ia_chat debe ser extensión activa';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM core.feature_flags
-     WHERE clave = 'flujo_interno' AND es_extension = true AND activo = true
+     WHERE codigo = 'flujo_interno' AND es_extension = true AND activo = true
   ) THEN
     RAISE EXCEPTION 'FALLO 2g: flujo_interno debe ser extensión activa';
   END IF;
@@ -841,7 +841,7 @@ BEGIN
   BEGIN
     UPDATE core.feature_flags
        SET activo = false
-     WHERE clave = 'ia_chat';
+     WHERE codigo = 'ia_chat';
     GET DIAGNOSTICS v_filas = ROW_COUNT;
   EXCEPTION WHEN others THEN
     v_filas := 0;
@@ -858,7 +858,7 @@ DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM core.feature_flags
-     WHERE clave = 'ia_chat' AND activo = true
+     WHERE codigo = 'ia_chat' AND activo = true
   ) THEN
     RAISE EXCEPTION 'FALLO 9b: el feature flag ia_chat cambió de estado';
   END IF;
