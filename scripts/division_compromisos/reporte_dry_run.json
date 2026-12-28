@@ -1,0 +1,2918 @@
+{
+  "generado_en": "2026-12-28T23:00:57.342Z",
+  "modo": "READ-ONLY (BEGIN ... ROLLBACK)",
+  "check_constraint_clase": "CHECK (((clase)::text = ANY ((ARRAY['compromiso'::character varying, 'accion_sensible'::character varying, 'multisectorial'::character varying])::text[])))",
+  "total_filas": 56,
+  "filas_analizadas": 56,
+  "resumen": {
+    "por_clase_propuesta": {
+      "compromiso": 20,
+      "accion_sensible": 36,
+      "multisectorial": 0
+    },
+    "por_confianza": {
+      "alta": 28,
+      "media": 21,
+      "baja": 7
+    },
+    "cambian_de_clase": 36,
+    "con_advertencias": 47,
+    "bloqueadas": 0,
+    "requieren_conversion": 36,
+    "por_tipo_advertencia": {
+      "FUENTE_SUSTANTIVA_LATENTE": 8,
+      "CHK_CADENCIA_DIAS": 36,
+      "FORMULARIO_REF_DESALINEADA": 1,
+      "FORMULARIO_CLASE_EXCLUYE": 36,
+      "DEMANDAS_EN_ACCION": 4,
+      "FILA_ANULADA": 3,
+      "ACCION_SIN_HITOS": 1
+    }
+  },
+  "filas": [
+    {
+      "codigo": "CS-2012-0001_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 9,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: participar activamente, reuniones convocadas (+6 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «cumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "cumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 1,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2017-0001_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 10,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: ejecutar la obra, ejecutar, mejoramiento, desembarcadero, dpa (+6 acción sensible)",
+        "6 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_REF_DESALINEADA",
+          "severidad": "advertencia",
+          "detalle": "2 formulario(s) referencian explícitamente este registro (filtros.compromiso/compromisos) con clase=compromiso. Al cambiar de clase, el enlace apunta a un registro de otra clase: desalineación de clase en el formulario público.",
+          "datos": {
+            "formularios_ref": 2
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 6,
+        "hitos_historial": 6,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 2,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP003",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 1,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP004",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP005",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2022-0002_COMP006",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0001_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 7,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "3 demanda(s) ciudadana(s) (+2 compromiso)",
+        "texto operativo: reapertura, dpa (+3 acción sensible)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        },
+        {
+          "codigo": "DEMANDAS_EN_ACCION",
+          "severidad": "advertencia",
+          "detalle": "3 demanda(s) vinculadas (origen ciudadano) son semántica de compromiso político. Una acción sensible operativa no debería arrastrar demandas como origen; revisar el vínculo antes de reclasificar.",
+          "datos": {
+            "demandas": 3
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 3,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0002_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 6,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: desocupar (+2 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0003_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0004_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 5,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "3 demanda(s) ciudadana(s) (+2 compromiso)",
+        "texto operativo: monitoreo (+1 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        },
+        {
+          "codigo": "DEMANDAS_EN_ACCION",
+          "severidad": "advertencia",
+          "detalle": "3 demanda(s) vinculadas (origen ciudadano) son semántica de compromiso político. Una acción sensible operativa no debería arrastrar demandas como origen; revisar el vínculo antes de reclasificar.",
+          "datos": {
+            "demandas": 3
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 3,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0004_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 10,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: ratificacion, resolucion directoral (+6 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «cumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "cumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0004_COMP003",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0004_COMP004",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 10,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "texto operativo: fiscalizacion, control de desembarque, registro obligatorio (+6 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        },
+        {
+          "codigo": "DEMANDAS_EN_ACCION",
+          "severidad": "advertencia",
+          "detalle": "1 demanda(s) vinculadas (origen ciudadano) son semántica de compromiso político. Una acción sensible operativa no debería arrastrar demandas como origen; revisar el vínculo antes de reclasificar.",
+          "datos": {
+            "demandas": 1
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0004_COMP005",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «cumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "cumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2024-0005_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 5,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: cuotas del recurso (+3 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "2 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «cumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "cumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 2,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0001_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 6,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: suscripcion de contrato, parque industrial (+4 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «incumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "incumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0001_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 6,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: parque industrial (+1 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "área ejecutora/delegación (oga) (+2 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0002_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 7,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: culminacion, mejoramiento (+3 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0003_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 7,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: pronunciamiento, aprobacion o desaprobacion (+5 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «incumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "incumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0004_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "área ejecutora/delegación (sanipes) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0004_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 demanda(s) ciudadana(s) (+2 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «incumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "incumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 1,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0005_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 9,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: culminacion, mejoramiento, muelle, dpa (+5 acción sensible)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0006_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 8,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: gestionar, dpa (+3 acción sensible)",
+        "área ejecutora/delegación (direpro) (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0006_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 13,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: ejecutar, ioarr, emisor submarino, muelle, dpa (+7 acción sensible)",
+        "área ejecutora/delegación (direpro) (+2 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0007_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 13,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: ejecutar la obra, ejecutar, expediente tecnico, mejoramiento, dpa (+7 acción sensible)",
+        "área ejecutora/delegación (fondepes) (+2 acción sensible)",
+        "5 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 5,
+        "hitos_historial": 5,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0008_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 2
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)",
+        "texto multi-área/diálogo: mesa de trabajo (+2 multisectorial)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0008_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 7,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: construccion, dpa (+3 acción sensible)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0009_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 8,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: culminacion, mejoramiento, dpa (+4 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0010_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 8,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: ejecucion del proyecto, mejoramiento, dpa (+4 acción sensible)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0010_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 10,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: expediente tecnico, habilitacion, elaboracion, media tension, dpa (+7 acción sensible)",
+        "2 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 2,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0011_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 9,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: consolidacion de aportes, comentarios a la rm (+6 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FILA_ANULADA",
+          "severidad": "info",
+          "detalle": "Fila en papelera (anulado_en no nulo). Reclasificar no la restaura; confirmar explícitamente si se incluye en el lote.",
+          "datos": {}
+        }
+      ],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0011_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 5,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: lineamientos (+2 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FILA_ANULADA",
+          "severidad": "info",
+          "detalle": "Fila en papelera (anulado_en no nulo). Reclasificar no la restaura; confirmar explícitamente si se incluye en el lote.",
+          "datos": {}
+        }
+      ],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2025-0011_COMP003",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 5,
+        "accion_sensible": 1,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: socializacion (+2 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FILA_ANULADA",
+          "severidad": "info",
+          "detalle": "Fila en papelera (anulado_en no nulo). Reclasificar no la restaura; confirmar explícitamente si se incluye en el lote.",
+          "datos": {}
+        }
+      ],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0001_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "2 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 2,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0002_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0002_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 10,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: compromiso de fortalecer, programa compras, myperu (+7 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0002_COMP003",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "5 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 5,
+        "hitos_historial": 5,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0004_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 9,
+        "multisectorial": 4
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: fiscalizacion, operativos (+4 acción sensible)",
+        "área ejecutora/delegación (dicapi) (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)",
+        "texto multi-área/diálogo: de manera conjunta, conjunta con (+4 multisectorial)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0005_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 5,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: culminacion (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0006_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: dpa (+1 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0007_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 11,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: expediente tecnico, rehabilitacion, habilitacion, elaboracion, muelle, desembarcadero (+7 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0008_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 6,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: monitoreo (+1 acción sensible)",
+        "área ejecutora/delegación (imarpe) (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0010_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 5,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "texto operativo: asistencia tecnica (+2 acción sensible)",
+        "área ejecutora/delegación (fondes) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "ACCION_SIN_HITOS",
+          "severidad": "advertencia",
+          "detalle": "La acción sensible tiene como núcleo la gestión de hitos con trazabilidad; hoy 0 hitos. La vista quedaría vacía de su razón de ser.",
+          "datos": {
+            "hitos": 0
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 0,
+        "hitos_historial": 0,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0011_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0011_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 9,
+        "multisectorial": 4
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: fiscalizacion, operativos (+4 acción sensible)",
+        "área ejecutora/delegación (dicapi) (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)",
+        "texto multi-área/diálogo: de manera conjunta, conjunta con (+4 multisectorial)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0012_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 5,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "3 demanda(s) ciudadana(s) (+2 compromiso)",
+        "texto operativo: elaboracion (+1 acción sensible)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        },
+        {
+          "codigo": "DEMANDAS_EN_ACCION",
+          "severidad": "advertencia",
+          "detalle": "3 demanda(s) vinculadas (origen ciudadano) son semántica de compromiso político. Una acción sensible operativa no debería arrastrar demandas como origen; revisar el vínculo antes de reclasificar.",
+          "datos": {
+            "demandas": 3
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 3,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0012_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 4,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "3 demanda(s) ciudadana(s) (+2 compromiso)",
+        "3 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "FUENTE_SUSTANTIVA_LATENTE",
+          "severidad": "advertencia",
+          "detalle": "Estado sustantivo «cumplido» sin fuente verificable. Hoy exento por es_legado=true; al perder es_legado en la primera actualización efectiva, la política de la clase exigirá fuente (422 FUENTE_REQUERIDA).",
+          "datos": {
+            "estado": "cumplido",
+            "es_legado": true,
+            "fuente_tipo": null
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 3,
+        "hitos_historial": 3,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 3,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0013_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "5 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 5,
+        "hitos_historial": 5,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0014_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 5,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "área ejecutora/delegación (+2 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0015_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "alta",
+      "scores": {
+        "compromiso": 6,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "texto político/promesa: pronunciamiento (+3 compromiso)",
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "2 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 2,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0015_COMP002",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "compromiso",
+      "confianza": "baja",
+      "scores": {
+        "compromiso": 3,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "priorizado (+1 compromiso)",
+        "2 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": false,
+      "bloqueada": false,
+      "advertencias": [],
+      "conteos": {
+        "hitos": 2,
+        "hitos_historial": 2,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0016_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "texto operativo: dpa (+1 acción sensible)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0017_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 4,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "4 hito(s) activo(s) (+2 acción sensible)",
+        "≥3 hitos: trazabilidad rica (+1 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 4,
+        "hitos_historial": 4,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    },
+    {
+      "codigo": "CS-2026-0018_COMP001",
+      "clase_actual": "compromiso",
+      "clase_propuesta": "accion_sensible",
+      "confianza": "media",
+      "scores": {
+        "compromiso": 2,
+        "accion_sensible": 3,
+        "multisectorial": 0
+      },
+      "motivos": [
+        "caso_id presente (+1 compromiso)",
+        "cadencia_meses=1 (+1 compromiso)",
+        "1 hito(s) activo(s) (+2 acción sensible)",
+        "sin documento formal (+1 acción sensible, señal débil compartida)"
+      ],
+      "requiere_conversion": true,
+      "bloqueada": false,
+      "advertencias": [
+        {
+          "codigo": "CHK_CADENCIA_DIAS",
+          "severidad": "bloqueo",
+          "detalle": "chk_compromisos_cadencia_por_clase exige cadencia_dias NOT NULL para accion_sensible; hoy es NULL. La aplicación debe fijar cadencia_dias (default 21) o el UPDATE viola el CHECK.",
+          "datos": {
+            "cadencia_dias_actual": null,
+            "cadencia_meses_actual": 1,
+            "conversion_sugerida": "cadencia_dias=21"
+          }
+        },
+        {
+          "codigo": "FORMULARIO_CLASE_EXCLUYE",
+          "severidad": "info",
+          "detalle": "5 formulario(s) activo(s) de clase=compromiso filtran por clase/unidad/estado (sin pinchar este id). Al cambiar de clase, este registro dejaría de ser incluido por esos enlaces.",
+          "datos": {
+            "formularios_clase": 5
+          }
+        }
+      ],
+      "conteos": {
+        "hitos": 1,
+        "hitos_historial": 1,
+        "cortes": 0,
+        "propuestas": 0,
+        "conflictos": 0,
+        "vinculos": 0,
+        "demandas": 0,
+        "formularios_ref": 0,
+        "formularios_clase": 5,
+        "ext115_filas": 0,
+        "ext115_columnas": 0,
+        "avance_reportes": 0,
+        "ia_propuestas": 0
+      }
+    }
+  ]
+}

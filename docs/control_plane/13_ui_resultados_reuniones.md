@@ -287,6 +287,8 @@ confirmar.
 - «Guardar cambios» envía solo las filas activas a `POST /v1/resultados/asistentes` y luego
   recarga los participantes para reflejar el estado del servidor.
 - Al cerrar `app-lista-asistencia` se recargan los participantes y se emite `actualizado`.
+- Si hay cambios sin guardar, los botones «Tomar foto de la lista de asistencia» y «Revisar
+  lista / foto» se deshabilitan para no perder la edición local.
 
 ### 7.2 Lista de asistencia
 

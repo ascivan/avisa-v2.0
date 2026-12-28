@@ -50,7 +50,13 @@
         </dl>
 
         <div class="reunion-foto-bloque">
-          <button type="button" class="button-primary reunion-foto" (click)="abrirLista()">
+          <button
+            type="button"
+            class="button-primary reunion-foto"
+            [disabled]="hayCambios() || guardando()"
+            [attr.title]="hayCambios() ? 'Guarda los cambios antes de abrir la lista' : null"
+            (click)="abrirLista()"
+          >
             <app-icono nombre="documentos" [tamano]="15" />
             Tomar foto de la lista de asistencia
           </button>
@@ -188,7 +194,13 @@
             >
               {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
             </button>
-            <button type="button" class="button-secondary" (click)="abrirLista()">
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="hayCambios() || guardando()"
+              [attr.title]="hayCambios() ? 'Guarda los cambios antes de abrir la lista' : null"
+              (click)="abrirLista()"
+            >
               <app-icono nombre="documentos" [tamano]="14" />
               Revisar lista / foto
             </button>
