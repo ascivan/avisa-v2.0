@@ -15,7 +15,7 @@
         Nuevo compromiso multisectorial
       </button>
       }
-      @if (seleccion.ids().size > 0) {
+      @if (extFlujoInterno() && seleccion.ids().size > 0) {
       <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
         Compartir compromisos
       </button>
@@ -204,6 +204,105 @@
         <option value="" [selected]="!filtros().alertaActualizacion">Todas</option>
         <option value="true" [selected]="filtros().alertaActualizacion === 'true'">Con alerta</option>
         <option value="false" [selected]="filtros().alertaActualizacion === 'false'">Sin alerta</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Respaldo directivo
+      <select aria-label="Filtrar por respaldo directivo" (change)="filtrarRespaldo($event)">
+        <option value="" [selected]="!filtros().respaldoDirectivo">Todos</option>
+        @for (opcion of respaldosDirectivos; track opcion.valor) {
+        <option
+          [value]="opcion.valor"
+          [selected]="opcion.valor === filtros().respaldoDirectivo"
+        >
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Legitimidad
+      <select aria-label="Filtrar por legitimidad" (change)="filtrarLegitimidad($event)">
+        <option value="" [selected]="!filtros().legitimidad">Todas</option>
+        @for (opcion of legitimidades; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="opcion.valor === filtros().legitimidad">
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Riesgo político
+      <select aria-label="Filtrar por riesgo político" (change)="filtrarRiesgoPolitico($event)">
+        <option value="" [selected]="!filtros().riesgoPolitico">Todos</option>
+        <option value="true" [selected]="filtros().riesgoPolitico === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().riesgoPolitico === 'false'">No</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Bloqueo crónico
+      <select aria-label="Filtrar por bloqueo crónico" (change)="filtrarBloqueoCronico($event)">
+        <option value="" [selected]="!filtros().bloqueoCronico">Todos</option>
+        <option value="true" [selected]="filtros().bloqueoCronico === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().bloqueoCronico === 'false'">No</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Cumplido en papel
+      <select aria-label="Filtrar por cumplido en papel" (change)="filtrarCumplidoEnPapel($event)">
+        <option value="" [selected]="!filtros().cumplidoEnPapel">Todos</option>
+        <option value="true" [selected]="filtros().cumplidoEnPapel === 'true'">Sí</option>
+        <option value="false" [selected]="filtros().cumplidoEnPapel === 'false'">No</option>
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Riesgo de recurrencia
+      <select aria-label="Filtrar por riesgo de recurrencia" (change)="filtrarRiesgoRecurrencia($event)">
+        <option value="" [selected]="!filtros().riesgoRecurrencia">Todos</option>
+        @for (opcion of riesgosNivel; track opcion.valor) {
+        <option
+          [value]="opcion.valor"
+          [selected]="opcion.valor === filtros().riesgoRecurrencia"
+        >
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Expectativa / confianza
+      <select aria-label="Filtrar por expectativa y confianza" (change)="filtrarExpectativa($event)">
+        <option value="" [selected]="!filtros().expectativaConfianza">Todas</option>
+        @for (opcion of expectativasConfianza; track opcion.valor) {
+        <option
+          [value]="opcion.valor"
+          [selected]="opcion.valor === filtros().expectativaConfianza"
+        >
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Percepción de actores
+      <select aria-label="Filtrar por percepción de actores" (change)="filtrarPercepcion($event)">
+        <option value="" [selected]="!filtros().percepcionActores">Todas</option>
+        @for (opcion of percepcionesActores; track opcion.valor) {
+        <option
+          [value]="opcion.valor"
+          [selected]="opcion.valor === filtros().percepcionActores"
+        >
+          {{ opcion.etiqueta }}
+        </option>
+        }
       </select>
     </label>
 
@@ -399,6 +498,34 @@
     <ng-template appCeldaTabla="compromiso" let-fila>
       <div class="celda-compromiso">
         <span class="compromiso-accion">{{ fila.accion }}</span>
+        <div class="celda-indicadores">
+          @if (fila.bloqueoCronico) {
+          <app-bloqueo-cronico
+            [bloqueoCronico]="true"
+            [diasSinActualizacion]="fila.diasSinActualizacion"
+          />
+          }
+          @if (fila.riesgoPolitico === 'alto') {
+          <span class="indicador-badge indicador-riesgo">Riesgo político</span>
+          }
+          @if (fila.riesgoRecurrencia) {
+          <app-riesgo-recurrencia
+            [riesgo]="fila.riesgoRecurrencia"
+            [mostrarFecha]="false"
+          />
+          }
+          @if (fila.expectativaConfianza) {
+          <app-expectativa-confianza
+            [valor]="fila.expectativaConfianza"
+            [soloLectura]="true"
+          />
+          }
+          @if (fila.percepcionActores) {
+          <span [class]="'indicador-badge ' + clasePercepcion(fila.percepcionActores)">
+            Percepción: {{ etiquetaPercepcion(fila.percepcionActores) }}
+          </span>
+          }
+        </div>
       </div>
     </ng-template>
 
@@ -431,6 +558,33 @@
       <span [class]="'clima-badge ' + claseClimaSeg(fila.climaSocial)">
         {{ etiquetaClimaSeg(fila.climaSocial) }}
       </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="legitimidad" let-fila>
+      <app-indicador-legitimidad
+        [legitimidad]="fila.legitimidad"
+        [climaSocial]="fila.climaSocial"
+        [cumplidoEnPapel]="fila.cumplidoEnPapel"
+        [expectativaConfianza]="fila.expectativaConfianza"
+        [riesgoPolitico]="fila.riesgoPolitico"
+        [mostrarDetalle]="false"
+      />
+    </ng-template>
+
+    <ng-template appCeldaTabla="respaldo" let-fila>
+      <app-respaldo-directivo
+        [valor]="fila.respaldoDirectivo"
+        [soloLectura]="true"
+        [mostrarBanner]="false"
+      />
+    </ng-template>
+
+    <ng-template appCeldaTabla="cumplidoEnPapel" let-fila>
+      @if (fila.cumplidoEnPapel) {
+      <span class="indicador-badge indicador-riesgo">Cumplido en papel</span>
+      } @else {
+      <span class="indicador-badge indicador-ok">No</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="alerta" let-fila>
@@ -467,6 +621,7 @@
     </ng-template>
 
     <ng-template appCeldaTabla="compartir" let-fila>
+      @if (extFlujoInterno()) {
       <button
         type="button"
         class="icon-button"
@@ -476,6 +631,9 @@
       >
         <app-icono nombre="compartir" [tamano]="16" />
       </button>
+      } @else {
+      <span>—</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="redaccion" let-fila>
@@ -671,7 +829,7 @@
   (anular)="abrirAnulacion(compromisoSel)"
   (compartir)="abrirCompartir(compromisoSel)"
 />
-} @if (compartirAbierto()) {
+} @if (compartirAbierto() && extFlujoInterno()) {
 <app-compartir-formulario
   [filtros]="filtrosCompartir()"
   [compromisos]="compartirCompromisos()"

@@ -89,13 +89,37 @@ import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 import {
   CLIMAS_SOCIALES,
   ESTADOS_SEGUIMIENTO,
+  EXPECTATIVAS_CONFIANZA,
+  LEGITIMIDADES,
+  PERCEPCIONES_ACTORES,
+  RESPALDOS_DIRECTIVOS,
+  RIESGOS_NIVEL,
   claseClima,
   claseEstadoSeguimiento,
+  claseExpectativaConfianza,
+  claseLegitimidad,
+  clasePercepcionActores,
+  claseRespaldoDirectivo,
+  claseRiesgoNivel,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
+  etiquetaExpectativaConfianza,
+  etiquetaLegitimidad,
+  etiquetaPercepcionActores,
+  etiquetaRespaldoDirectivo,
+  etiquetaRiesgoNivel,
   type ClimaSocial,
   type EstadoSeguimiento,
 } from '../seguimiento/seguimiento.mapeo';
+import {
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
+import { BloqueoCronicoComponent } from '../seguimiento/bloqueo-cronico.component';
+import { ExpectativaConfianzaComponent } from '../seguimiento/expectativa-confianza.component';
+import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
+import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
+import { RiesgoRecurrenciaComponent } from '../seguimiento/riesgo-recurrencia.component';
 import { TableroPoliticoComponent } from '../seguimiento/tablero-politico.component';
 
 type FiltrosCompromisos = {
@@ -130,6 +154,22 @@ type FiltrosCompromisos = {
   climaSocial: string;
   /** Alerta de cadencia: vacío = todas, `true` / `false`. */
   alertaActualizacion: string;
+  /** Respaldo directivo (migración 115). */
+  respaldoDirectivo: string;
+  /** Bloqueo crónico: vacío = todos, `true` / `false`. */
+  bloqueoCronico: string;
+  /** Cumplido en papel: vacío = todos, `true` / `false`. */
+  cumplidoEnPapel: string;
+  /** Riesgo político inmediato: vacío = todos, `true` / `false`. */
+  riesgoPolitico: string;
+  /** Semáforo de legitimidad: alta, media o baja. */
+  legitimidad: string;
+  /** Riesgo de recurrencia: alto, medio o bajo. */
+  riesgoRecurrencia: string;
+  /** Expectativa / confianza: alta, media o baja. */
+  expectativaConfianza: string;
+  /** Percepción de actores: favorable, neutra o desfavorable. */
+  percepcionActores: string;
   /** Cadencia en meses (1–10); filtro de UI sobre la página visible. */
   cadencia: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
@@ -255,6 +295,11 @@ function isoAyer(): string {
     BarraSeleccionComponent,
     EstadisticasCompromisosComponent,
     TableroPoliticoComponent,
+    BloqueoCronicoComponent,
+    ExpectativaConfianzaComponent,
+    IndicadorLegitimidadComponent,
+    RespaldoDirectivoComponent,
+    RiesgoRecurrenciaComponent,
 
     TablaComponent,
     CeldaTablaDirectiva,
@@ -415,6 +460,43 @@ function isoAyer(): string {
     }
     .compromiso-accion {
       display: block;
+    }
+    .celda-indicadores {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .indicador-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .indicador-riesgo {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .indicador-ok {
+      background: var(--canvas, #f1f4f7);
+      color: var(--muted, #5d6d7c);
+    }
+    .indicador-badge.percepcion-favorable {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .indicador-badge.percepcion-neutra {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .indicador-badge.percepcion-desfavorable {
+      background: #fdeceb;
+      color: #a3402f;
     }
     /*
      * Franja de hitos de una fila: un punto por hito, en orden de fecha. El
@@ -931,7 +1013,34 @@ export class CompromisosPage {
   readonly tipos = TIPOS_COMPROMISO as readonly string[];
   readonly estadosSeguimiento = ESTADOS_SEGUIMIENTO;
   readonly climasSociales = CLIMAS_SOCIALES;
+  readonly respaldosDirectivos = RESPALDOS_DIRECTIVOS;
+  readonly legitimidades = LEGITIMIDADES;
+  readonly riesgosNivel = RIESGOS_NIVEL;
+  readonly expectativasConfianza = EXPECTATIVAS_CONFIANZA;
+  readonly percepcionesActores = PERCEPCIONES_ACTORES;
   readonly puedeVerTablero = this.capacidades.puedeVerTableroPolitico;
+
+  private readonly flags = inject(FeatureFlagsService);
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extAlertas21d = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.alertas21d),
+  );
+  readonly extEscalamientos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly extFlujoInterno = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  );
 
   readonly seleccionado = signal<Compromiso | null>(null);
 
@@ -981,6 +1090,14 @@ export class CompromisosPage {
       estadoSeguimiento: this.filtros().estadoSeguimiento,
       climaSocial: this.filtros().climaSocial,
       alertaActualizacion: this.filtros().alertaActualizacion,
+      respaldoDirectivo: this.filtros().respaldoDirectivo,
+      bloqueoCronico: this.filtros().bloqueoCronico,
+      cumplidoEnPapel: this.filtros().cumplidoEnPapel,
+      riesgoPolitico: this.filtros().riesgoPolitico,
+      legitimidad: this.filtros().legitimidad,
+      riesgoRecurrencia: this.filtros().riesgoRecurrencia,
+      expectativaConfianza: this.filtros().expectativaConfianza,
+      percepcionActores: this.filtros().percepcionActores,
       soloMesas: this.filtros().espacio === 'espacios' ? '1' : '',
       soloCasos: this.filtros().espacio === 'casos' ? '1' : '',
     }),
@@ -1047,6 +1164,9 @@ export class CompromisosPage {
     { clave: 'tipo', titulo: 'Tipo de compromiso', ancho: '140px', ordenable: true },
     { clave: 'estadoSeguimiento', titulo: 'Estado de seguimiento', ancho: '150px', ordenable: true },
     { clave: 'clima', titulo: 'Clima social', ancho: '130px', ordenable: true },
+    { clave: 'legitimidad', titulo: 'Legitimidad', ancho: '130px', ordenable: true },
+    { clave: 'respaldo', titulo: 'Respaldo directivo', ancho: '150px', ordenable: true },
+    { clave: 'cumplidoEnPapel', titulo: 'Cumplido en papel', ancho: '140px', ordenable: true },
     { clave: 'alerta', titulo: 'Alerta de cadencia', ancho: '160px', ordenable: true },
     { clave: 'ultima', titulo: 'Última actualización', ancho: '130px', ordenable: true },
     { clave: 'fuente', titulo: 'Fuente', ancho: '180px', ordenable: true },
@@ -1117,6 +1237,14 @@ export class CompromisosPage {
         estadoSeguimiento: params.get('estadoSeguimiento') ?? '',
         climaSocial: params.get('climaSocial') ?? '',
         alertaActualizacion: params.get('alertaActualizacion') ?? '',
+        respaldoDirectivo: params.get('respaldoDirectivo') ?? '',
+        bloqueoCronico: params.get('bloqueoCronico') ?? '',
+        cumplidoEnPapel: params.get('cumplidoEnPapel') ?? '',
+        riesgoPolitico: params.get('riesgoPolitico') ?? '',
+        legitimidad: params.get('legitimidad') ?? '',
+        riesgoRecurrencia: params.get('riesgoRecurrencia') ?? '',
+        expectativaConfianza: params.get('expectativaConfianza') ?? '',
+        percepcionActores: params.get('percepcionActores') ?? '',
         cadencia: params.get('cadencia') ?? '',
         vencidos: params.get('vencidos') === '1',
         espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
@@ -1145,6 +1273,14 @@ export class CompromisosPage {
         estadoSeguimiento: '',
         climaSocial: '',
         alertaActualizacion: '',
+        respaldoDirectivo: '',
+        bloqueoCronico: '',
+        cumplidoEnPapel: '',
+        riesgoPolitico: '',
+        legitimidad: '',
+        riesgoRecurrencia: '',
+        expectativaConfianza: '',
+        percepcionActores: '',
         cadencia: '',
         vencidos: false,
         espacio: 'casos',
@@ -1216,6 +1352,14 @@ export class CompromisosPage {
       estadoSeguimiento: filtros.estadoSeguimiento,
       climaSocial: filtros.climaSocial,
       alertaActualizacion: filtros.alertaActualizacion,
+      respaldoDirectivo: filtros.respaldoDirectivo,
+      bloqueoCronico: filtros.bloqueoCronico,
+      cumplidoEnPapel: filtros.cumplidoEnPapel,
+      riesgoPolitico: filtros.riesgoPolitico,
+      legitimidad: filtros.legitimidad,
+      riesgoRecurrencia: filtros.riesgoRecurrencia,
+      expectativaConfianza: filtros.expectativaConfianza,
+      percepcionActores: filtros.percepcionActores,
       mesa: filtros.mesa,
       soloMesas: filtros.espacio === 'espacios' ? '1' : '',
       soloCasos: filtros.espacio === 'casos' ? '1' : '',
@@ -1359,6 +1503,14 @@ export class CompromisosPage {
         estadoSeguimiento: filtros.estadoSeguimiento,
         climaSocial: filtros.climaSocial,
         alertaActualizacion: filtros.alertaActualizacion,
+        respaldoDirectivo: filtros.respaldoDirectivo,
+        bloqueoCronico: filtros.bloqueoCronico,
+        cumplidoEnPapel: filtros.cumplidoEnPapel,
+        riesgoPolitico: filtros.riesgoPolitico,
+        legitimidad: filtros.legitimidad,
+        riesgoRecurrencia: filtros.riesgoRecurrencia,
+        expectativaConfianza: filtros.expectativaConfianza,
+        percepcionActores: filtros.percepcionActores,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
         sort: filtros.sort,
@@ -1441,6 +1593,14 @@ export class CompromisosPage {
         estadoSeguimiento: filtros.estadoSeguimiento,
         climaSocial: filtros.climaSocial,
         alertaActualizacion: filtros.alertaActualizacion,
+        respaldoDirectivo: filtros.respaldoDirectivo,
+        bloqueoCronico: filtros.bloqueoCronico,
+        cumplidoEnPapel: filtros.cumplidoEnPapel,
+        riesgoPolitico: filtros.riesgoPolitico,
+        legitimidad: filtros.legitimidad,
+        riesgoRecurrencia: filtros.riesgoRecurrencia,
+        expectativaConfianza: filtros.expectativaConfianza,
+        percepcionActores: filtros.percepcionActores,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
       });
@@ -1616,10 +1776,52 @@ export class CompromisosPage {
     void this.actualizar({ cadencia: this.valorDe(evento), pagina: 1 });
   }
 
+  filtrarRespaldo(evento: Event): void {
+    void this.actualizar({ respaldoDirectivo: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarBloqueoCronico(evento: Event): void {
+    void this.actualizar({ bloqueoCronico: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarCumplidoEnPapel(evento: Event): void {
+    void this.actualizar({ cumplidoEnPapel: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRiesgoPolitico(evento: Event): void {
+    void this.actualizar({ riesgoPolitico: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarLegitimidad(evento: Event): void {
+    void this.actualizar({ legitimidad: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRiesgoRecurrencia(evento: Event): void {
+    void this.actualizar({ riesgoRecurrencia: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarExpectativa(evento: Event): void {
+    void this.actualizar({ expectativaConfianza: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarPercepcion(evento: Event): void {
+    void this.actualizar({ percepcionActores: this.valorDe(evento), pagina: 1 });
+  }
+
   readonly etiquetaEstadoSeg = etiquetaEstadoSeguimiento;
   readonly etiquetaClimaSeg = etiquetaClima;
   readonly claseEstadoSeg = claseEstadoSeguimiento;
   readonly claseClimaSeg = claseClima;
+  readonly etiquetaRespaldo = etiquetaRespaldoDirectivo;
+  readonly claseRespaldo = claseRespaldoDirectivo;
+  readonly etiquetaLegitimidad = etiquetaLegitimidad;
+  readonly claseLegitimidad = claseLegitimidad;
+  readonly etiquetaRiesgo = etiquetaRiesgoNivel;
+  readonly claseRiesgo = claseRiesgoNivel;
+  readonly etiquetaExpectativa = etiquetaExpectativaConfianza;
+  readonly claseExpectativa = claseExpectativaConfianza;
+  readonly etiquetaPercepcion = etiquetaPercepcionActores;
+  readonly clasePercepcion = clasePercepcionActores;
 
   cambiarTab(tab: string): void {
     void this.actualizar({ tab, pagina: 1 });
@@ -1799,6 +2001,8 @@ export class CompromisosPage {
       this.aperturaEnCurso = referencia;
       this.abrirPorReferencia(referencia);
     });
+
+    void this.flags.cargar();
   }
 
   /**
@@ -2129,6 +2333,14 @@ export class CompromisosPage {
         estadoSeguimiento: siguiente.estadoSeguimiento || null,
         climaSocial: siguiente.climaSocial || null,
         alertaActualizacion: siguiente.alertaActualizacion || null,
+        respaldoDirectivo: siguiente.respaldoDirectivo || null,
+        bloqueoCronico: siguiente.bloqueoCronico || null,
+        cumplidoEnPapel: siguiente.cumplidoEnPapel || null,
+        riesgoPolitico: siguiente.riesgoPolitico || null,
+        legitimidad: siguiente.legitimidad || null,
+        riesgoRecurrencia: siguiente.riesgoRecurrencia || null,
+        expectativaConfianza: siguiente.expectativaConfianza || null,
+        percepcionActores: siguiente.percepcionActores || null,
         cadencia: siguiente.cadencia || null,
         vencidos: siguiente.vencidos ? '1' : null,
         espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,

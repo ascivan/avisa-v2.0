@@ -9,6 +9,11 @@ import {
 } from "./commitments";
 import { normalizarClase, type ClaseCompromiso } from "./commitments-reglas";
 import {
+  normalizarModoFormulario,
+  type ModoFormulario,
+} from "./commitments-extensiones-reglas";
+import { insertPercepcionPublica } from "./commitments-devoluciones";
+import {
   construirAlcanceFormulario,
   submitPropuestasPublicas,
   type FormularioAlcance,
@@ -25,6 +30,7 @@ export type FormularioCompromiso = {
   areaId: number | null;
   permitePropuestas: boolean;
   camposPermitidos: string[] | null;
+  modo: ModoFormulario;
   filtros: CommitmentListQuery;
   creadoEn: string | null;
   expiraEn: string | null;
@@ -48,6 +54,8 @@ export type FormularioPublicoCompromiso = {
   id: string;
   codigo: string;
   accion: string;
+  descripcionInicial: string | null;
+  descripcionActual: string | null;
   tipo: string | null;
   estado: string | null;
   region: string | null;
@@ -65,6 +73,7 @@ export type FormularioPublico = {
   formulario: {
     id: string;
     titulo: string;
+    modo: ModoFormulario;
     creadoEn: string | null;
     expiraEn: string | null;
   };
@@ -94,6 +103,7 @@ export type FormularioPublicoMultisectorial = {
     titulo: string;
     clase: ClaseCompromiso;
     tipo: "multisectorial";
+    modo: ModoFormulario;
     creadoEn: string | null;
     expiraEn: string | null;
     area: { id: number; siglas: string | null; nombre: string | null } | null;
@@ -294,6 +304,8 @@ function mapCompromisoPublico(
     id: item.id,
     codigo: item.codigo,
     accion: item.accion,
+    descripcionInicial: item.descripcionInicial,
+    descripcionActual: item.descripcionActual,
     tipo: item.tipo,
     estado: item.estado,
     region: item.region,
@@ -332,6 +344,7 @@ type FormularioLeido = {
   area_id: number | null;
   permite_propuestas: boolean;
   campos_permitidos: string[] | null;
+  modo: ModoFormulario;
   usos: number;
   usos_maximos: number | null;
 };
@@ -383,12 +396,13 @@ async function leerFormulario(
     area_id: number | null;
     permite_propuestas: boolean | null;
     campos_permitidos: unknown;
+    modo: string | null;
     usos: number | null;
     usos_maximos: number | null;
   }>(
     `select id, titulo, filtros, creado_en, expira_en, activo,
             clase, tipo, mesa_id, area_id, permite_propuestas,
-            campos_permitidos, usos, usos_maximos
+            campos_permitidos, modo, usos, usos_maximos
        from core.compromiso_formularios
       where (token = $1 or token_hash = $2)
         and activo = true
@@ -435,6 +449,7 @@ async function leerFormulario(
         : Number(row.area_id),
     permite_propuestas: Boolean(row.permite_propuestas),
     campos_permitidos: camposPermitidosDe(row.campos_permitidos),
+    modo: normalizarModoFormulario(row.modo) ?? "completo",
     usos: Number(row.usos ?? 0),
     usos_maximos:
       row.usos_maximos === null || row.usos_maximos === undefined
@@ -558,6 +573,19 @@ export async function createFormulario(
     );
   }
 
+  let modo: ModoFormulario = "completo";
+  if (input.modo !== undefined && input.modo !== null && input.modo !== "") {
+    const normalizado = normalizarModoFormulario(input.modo);
+    if (!normalizado) {
+      throw new ApiError(
+        422,
+        "El modo del formulario debe ser «completo» o «minimo».",
+        "INVALID_INPUT",
+      );
+    }
+    modo = normalizado;
+  }
+
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashToken(token);
 
@@ -565,13 +593,13 @@ export async function createFormulario(
     `insert into core.compromiso_formularios
        (token, token_hash, titulo, filtros, creado_por, expira_en,
         clase, tipo, mesa_id, area_id, permite_propuestas,
-        campos_permitidos, usos_maximos)
+        campos_permitidos, usos_maximos, modo)
      values (null, $1, $2, $3::jsonb, $4::uuid,
              coalesce($5::timestamptz, now() + interval '30 days'),
-             $6, $7, $8::uuid, $9, $10, $11::jsonb, $12)
+             $6, $7, $8::uuid, $9, $10, $11::jsonb, $12, $13)
      returning id, titulo, filtros, creado_en, expira_en, activo,
                clase, tipo, mesa_id, area_id, permite_propuestas,
-               campos_permitidos`,
+               campos_permitidos, modo`,
     [
       tokenHash,
       titulo,
@@ -585,6 +613,7 @@ export async function createFormulario(
       permitePropuestas,
       camposPermitidos ? JSON.stringify(camposPermitidos) : null,
       usosMaximos,
+      modo,
     ],
   );
   const row = result.rows[0];
@@ -602,6 +631,7 @@ export async function createFormulario(
         : Number(row.area_id),
     permitePropuestas: Boolean(row.permite_propuestas),
     camposPermitidos: camposPermitidosDe(row.campos_permitidos),
+    modo: normalizarModoFormulario(row.modo) ?? modo,
     filtros: row.filtros ?? {},
     creadoEn: isoOrNull(row.creado_en),
     expiraEn: isoOrNull(row.expira_en),
@@ -737,6 +767,7 @@ export async function getFormularioPublico(
         titulo: formulario.titulo,
         clase: formulario.clase,
         tipo: "multisectorial",
+        modo: formulario.modo,
         creadoEn: isoOrNull(formulario.creado_en),
         expiraEn: isoOrNull(formulario.expira_en),
         area,
@@ -769,6 +800,7 @@ export async function getFormularioPublico(
     formulario: {
       id: formulario.id,
       titulo: formulario.titulo,
+      modo: formulario.modo,
       creadoEn: isoOrNull(formulario.creado_en),
       expiraEn: isoOrNull(formulario.expira_en),
     },
@@ -952,6 +984,38 @@ export async function submitFormularioPublico(
   );
 
   return { ok: true, reportes, formularioId: formulario.id };
+}
+
+export async function submitPercepcionPublica(
+  client: PoolClient,
+  token: string,
+  body: unknown,
+): Promise<{
+  ok: true;
+  percepcion: Awaited<ReturnType<typeof insertPercepcionPublica>>;
+}> {
+  const formulario = await leerFormulario(client, token);
+  const input = asObject(body);
+  const compromisoId = textoOpcional(input, "compromisoId");
+  if (!compromisoId || !UUID.test(compromisoId)) {
+    throw new ApiError(422, "Compromiso inválido.", "INVALID_INPUT");
+  }
+  const alcance = await construirAlcanceFormulario(client, aAlcance(formulario));
+  const permitidos = await listCommitments(client, {
+    ...alcance,
+    page: 1,
+    pageSize: 100,
+  });
+  const idsPermitidos = new Set(permitidos.items.map((item) => item.id));
+  if (!idsPermitidos.has(compromisoId)) {
+    throw new ApiError(
+      422,
+      "El compromiso no pertenece al alcance de este formulario.",
+      "COMPROMISO_FUERA_DE_ALCANCE",
+    );
+  }
+  const percepcion = await insertPercepcionPublica(client, compromisoId, input);
+  return { ok: true, percepcion };
 }
 
 export async function listReportesCompromiso(

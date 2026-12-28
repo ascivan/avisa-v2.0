@@ -10,6 +10,11 @@ import {
 
 import { urlApi } from '../../core/config/entorno';
 import {
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
+import {
   normalizarColeccion,
   urlConParametros,
 } from '../../core/http/coleccion';
@@ -21,17 +26,41 @@ import {
   type CatalogosCompromiso,
 } from '../compromisos/compromiso.mapeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
+import { AutoDescripcionInicialComponent } from './auto-descripcion-inicial.component';
+import { CausaRaizComponent, type CausaRaizValor } from './causa-raiz.component';
 import { ClimaSocialSelectorComponent } from './clima-social-selector.component';
+import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
 import {
+  RequerimientoOaipcsComponent,
+  type RequerimientoOaipcsValor,
+} from './requerimiento-oaipcs.component';
+import { RespaldoDirectivoComponent } from './respaldo-directivo.component';
+import {
+  ResultadoIntangibleComponent,
+  type ResultadoIntangibleValor,
+} from './resultado-intangible.component';
+import {
   ESTADOS_SEGUIMIENTO,
+  EXPECTATIVAS_CONFIANZA,
   FUENTES_TIPO,
+  PERCEPCIONES_ACTORES,
+  RESPALDOS_DIRECTIVOS,
+  RIESGOS_NIVEL,
   estadoSeguimientoDe,
+  expectativaConfianzaDe,
   fuenteTipoDe,
+  percepcionActoresDe,
+  respaldoDirectivoDe,
+  riesgoRecurrenciaDe,
   type ClimaSocial,
   type EstadoSeguimiento,
+  type ExpectativaConfianza,
   type FuenteTipo,
   type MadurezProbatoria,
+  type PercepcionActores,
+  type RespaldoDirectivo,
+  type RiesgoRecurrencia,
 } from './seguimiento.mapeo';
 import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.service';
 
@@ -44,7 +73,16 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
  */
 @Component({
   selector: 'app-alta-seguimiento',
-  imports: [ClimaSocialSelectorComponent, MadurezProbatoriaComponent],
+  imports: [
+    AutoDescripcionInicialComponent,
+    CausaRaizComponent,
+    ClimaSocialSelectorComponent,
+    ExpectativaConfianzaComponent,
+    MadurezProbatoriaComponent,
+    RequerimientoOaipcsComponent,
+    RespaldoDirectivoComponent,
+    ResultadoIntangibleComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="drawer-scrim" (click)="alFondo($event)">
@@ -66,215 +104,340 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
             <p class="form-error" role="alert">{{ mensaje }}</p>
           }
 
-          <section class="detail-section">
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-accion">Acción / compromiso</label>
-              <textarea
-                id="alta-seg-accion"
-                class="form-textarea"
-                rows="3"
-                [value]="accion()"
-                (input)="accion.set(valorDe($event))"
-              ></textarea>
-            </div>
+          <section class="detail-section form-alta">
+            <div class="panel-bloque">
+              <h4>Datos del compromiso</h4>
+              <div class="form-grid">
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="alta-seg-accion">Acción / compromiso</label>
+                  <textarea
+                    id="alta-seg-accion"
+                    class="form-textarea"
+                    rows="3"
+                    [value]="accion()"
+                    (input)="accion.set(valorDe($event))"
+                  ></textarea>
+                </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-titulo-campo">Título (opcional)</label>
-              <input
-                id="alta-seg-titulo-campo"
-                class="form-input"
-                type="text"
-                [value]="titulo()"
-                (input)="titulo.set(valorDe($event))"
-              />
-            </div>
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="alta-seg-titulo-campo">Título (opcional)</label>
+                  <input
+                    id="alta-seg-titulo-campo"
+                    class="form-input"
+                    type="text"
+                    [value]="titulo()"
+                    (input)="titulo.set(valorDe($event))"
+                  />
+                </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-desc-inicial">Descripción inicial</label>
-              <textarea
-                id="alta-seg-desc-inicial"
-                class="form-textarea"
-                rows="2"
-                [value]="descripcionInicial()"
-                (input)="descripcionInicial.set(valorDe($event))"
-              ></textarea>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-desc-actual">Descripción actual</label>
-              <textarea
-                id="alta-seg-desc-actual"
-                class="form-textarea"
-                rows="2"
-                [value]="descripcionActual()"
-                (input)="descripcionActual.set(valorDe($event))"
-              ></textarea>
-            </div>
-
-            @if (clase() === 'multisectorial') {
-              <div class="form-field">
-                <label class="form-label" for="alta-seg-mesa">Mesa / espacio de diálogo</label>
-                <select
-                  id="alta-seg-mesa"
-                  class="form-select"
-                  [value]="mesaId()"
-                  (change)="mesaId.set(valorDe($event))"
-                >
-                  <option value="" [selected]="!mesaId()">Seleccione una mesa</option>
-                  @for (mesa of mesas(); track mesa.id) {
-                    <option [value]="mesa.id" [selected]="mesa.id === mesaId()">
-                      {{ mesa.codigo }} · {{ mesa.titulo }}
-                    </option>
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="alta-seg-desc-inicial">Descripción inicial</label>
+                  <textarea
+                    id="alta-seg-desc-inicial"
+                    class="form-textarea"
+                    rows="2"
+                    [value]="descripcionInicial()"
+                    (input)="descripcionInicial.set(valorDe($event))"
+                  ></textarea>
+                  @if (extDescripcionIa()) {
+                    <app-auto-descripcion-inicial
+                      [accion]="accion()"
+                      [titulo]="titulo()"
+                      [soloLectura]="false"
+                      [puedeGenerar]="true"
+                      (descripcionGenerada)="descripcionInicial.set($event)"
+                    />
                   }
-                </select>
-              </div>
-            }
+                </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-unidad">
-                Unidad responsable
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="alta-seg-desc-actual">Descripción actual</label>
+                  <textarea
+                    id="alta-seg-desc-actual"
+                    class="form-textarea"
+                    rows="2"
+                    [value]="descripcionActual()"
+                    (input)="descripcionActual.set(valorDe($event))"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-bloque">
+              <h4>Clasificación y seguimiento</h4>
+              <div class="form-grid">
+                @if (clase() === 'multisectorial') {
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="alta-seg-mesa">Mesa / espacio de diálogo</label>
+                    <select
+                      id="alta-seg-mesa"
+                      class="form-select"
+                      [value]="mesaId()"
+                      (change)="mesaId.set(valorDe($event))"
+                    >
+                      <option value="" [selected]="!mesaId()">Seleccione una mesa</option>
+                      @for (mesa of mesas(); track mesa.id) {
+                        <option [value]="mesa.id" [selected]="mesa.id === mesaId()">
+                          {{ mesa.codigo }} · {{ mesa.titulo }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                }
+
+                <div class="form-field form-campo">
+                  <label class="form-label" for="alta-seg-unidad">
+                    Unidad responsable
+                    @if (clase() === 'accion_sensible') {
+                      <span aria-hidden="true">*</span>
+                    }
+                  </label>
+                  <select
+                    id="alta-seg-unidad"
+                    class="form-select"
+                    [value]="unidad()"
+                    (change)="unidad.set(valorDe($event))"
+                  >
+                    <option value="" [selected]="!unidad()">Seleccione una unidad</option>
+                    @for (opcion of unidades(); track opcion.valor) {
+                      <option [value]="opcion.valor" [selected]="opcion.valor === unidad()">
+                        {{ opcion.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <div class="form-field form-campo">
+                  <label class="form-label" for="alta-seg-estado">Estado de seguimiento</label>
+                  <select
+                    id="alta-seg-estado"
+                    class="form-select"
+                    [value]="estadoSeguimiento()"
+                    (change)="estadoSeguimiento.set(estadoDe($event))"
+                  >
+                    @for (opcion of estados; track opcion.valor) {
+                      <option [value]="opcion.valor" [selected]="opcion.valor === estadoSeguimiento()">
+                        {{ opcion.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <div class="form-field form-campo">
+                  <label class="form-label" for="alta-seg-tipo">Tipo</label>
+                  <select
+                    id="alta-seg-tipo"
+                    class="form-select"
+                    [value]="tipo()"
+                    (change)="tipo.set(valorDe($event))"
+                  >
+                    @for (opcion of tipos; track opcion) {
+                      <option [value]="opcion" [selected]="opcion === tipo()">{{ opcion }}</option>
+                    }
+                  </select>
+                </div>
+
                 @if (clase() === 'accion_sensible') {
-                  <span aria-hidden="true">*</span>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="alta-seg-cadencia-dias">Cadencia (días, 1–21)</label>
+                    <input
+                      id="alta-seg-cadencia-dias"
+                      class="form-input"
+                      type="number"
+                      min="1"
+                      max="21"
+                      [value]="cadenciaDias()"
+                      (input)="cadenciaDias.set(numeroDe($event))"
+                    />
+                  </div>
+                  <app-madurez-probatoria
+                    class="form-campo-ancho"
+                    [valor]="madurezProbatoria()"
+                    [id]="'alta-seg-madurez'"
+                    (valorCambio)="madurezProbatoria.set($event)"
+                  />
+                } @else {
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="alta-seg-cadencia-meses">Cadencia (meses, 1–10)</label>
+                    <input
+                      id="alta-seg-cadencia-meses"
+                      class="form-input"
+                      type="number"
+                      min="1"
+                      max="10"
+                      [value]="cadenciaMeses()"
+                      (input)="cadenciaMeses.set(numeroDe($event))"
+                    />
+                  </div>
                 }
-              </label>
-              <select
-                id="alta-seg-unidad"
-                class="form-select"
-                [value]="unidad()"
-                (change)="unidad.set(valorDe($event))"
-              >
-                <option value="" [selected]="!unidad()">Seleccione una unidad</option>
-                @for (opcion of unidades(); track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === unidad()">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-estado">Estado de seguimiento</label>
-              <select
-                id="alta-seg-estado"
-                class="form-select"
-                [value]="estadoSeguimiento()"
-                (change)="estadoSeguimiento.set(estadoDe($event))"
-              >
-                @for (opcion of estados; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === estadoSeguimiento()">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-tipo">Tipo</label>
-              <select
-                id="alta-seg-tipo"
-                class="form-select"
-                [value]="tipo()"
-                (change)="tipo.set(valorDe($event))"
-              >
-                @for (opcion of tipos; track opcion) {
-                  <option [value]="opcion" [selected]="opcion === tipo()">{{ opcion }}</option>
-                }
-              </select>
-            </div>
-
-            @if (clase() === 'accion_sensible') {
-              <div class="form-field">
-                <label class="form-label" for="alta-seg-cadencia-dias">Cadencia (días, 1–21)</label>
-                <input
-                  id="alta-seg-cadencia-dias"
-                  class="form-input"
-                  type="number"
-                  min="1"
-                  max="21"
-                  [value]="cadenciaDias()"
-                  (input)="cadenciaDias.set(numeroDe($event))"
+                <app-clima-social-selector
+                  class="form-campo-ancho"
+                  [valor]="climaSocial()"
+                  [nota]="climaSocialNota()"
+                  [id]="'alta-seg-clima'"
+                  (valorCambio)="climaSocial.set($event)"
+                  (notaCambio)="climaSocialNota.set($event)"
                 />
               </div>
-              <app-madurez-probatoria
-                [valor]="madurezProbatoria()"
-                [id]="'alta-seg-madurez'"
-                (valorCambio)="madurezProbatoria.set($event)"
-              />
-            } @else {
-              <div class="form-field">
-                <label class="form-label" for="alta-seg-cadencia-meses">Cadencia (meses, 1–10)</label>
-                <input
-                  id="alta-seg-cadencia-meses"
-                  class="form-input"
-                  type="number"
-                  min="1"
-                  max="10"
-                  [value]="cadenciaMeses()"
-                  (input)="cadenciaMeses.set(numeroDe($event))"
-                />
+            </div>
+
+            @if (extFlujoInterno()) {
+              <div class="panel-bloque">
+                <h4>Extensiones internas OAIPCS</h4>
+                <p class="form-hint">
+                  Capa interna de seguimiento: respaldo directivo, requerimiento, causa raíz,
+                  resultados intangibles, percepción y expectativa.
+                </p>
+                <div class="form-grid">
+                  <app-respaldo-directivo
+                    class="form-campo-ancho"
+                    [valor]="respaldoDirectivo()"
+                    [soloLectura]="false"
+                    [id]="'alta-seg-respaldo'"
+                    (valorCambio)="respaldoDirectivo.set($event)"
+                  />
+
+                  <app-requerimiento-oaipcs
+                    class="form-campo-ancho"
+                    [oficio]="requerimientoOficio()"
+                    [fecha]="requerimientoFecha()"
+                    [destinatario]="requerimientoDestinatario()"
+                    [soloLectura]="false"
+                    [id]="'alta-seg-requerimiento'"
+                    (cambio)="alCambiarRequerimiento($event)"
+                  />
+
+                  <app-causa-raiz
+                    class="form-campo-ancho"
+                    [causaRaiz]="causaRaiz()"
+                    [medidaPreventiva]="medidaPreventiva()"
+                    [riesgoRecurrencia]="riesgoRecurrencia()"
+                    [proximaRevisionRecurrencia]="proximaRevisionRecurrencia()"
+                    [soloLectura]="false"
+                    [id]="'alta-seg-causa'"
+                    (cambio)="alCambiarCausaRaiz($event)"
+                  />
+
+                  <app-resultado-intangible
+                    class="form-campo-ancho"
+                    [resultadosIntangibles]="resultadosIntangibles()"
+                    [evidenciaRecepcionSocial]="evidenciaRecepcionSocial()"
+                    [soloLectura]="false"
+                    [id]="'alta-seg-intangible'"
+                    (cambio)="alCambiarIntangible($event)"
+                  />
+
+                  <app-expectativa-confianza
+                    class="form-campo-ancho"
+                    [valor]="expectativaConfianza()"
+                    [soloLectura]="false"
+                    [id]="'alta-seg-expectativa'"
+                    (valorCambio)="expectativaConfianza.set($event)"
+                  />
+
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="alta-seg-percepcion">Percepción de actores</label>
+                    <select
+                      id="alta-seg-percepcion"
+                      class="form-select"
+                      [value]="percepcionActores() ?? ''"
+                      (change)="percepcionActores.set(percepcionDe($event))"
+                    >
+                      <option value="" [selected]="!percepcionActores()">Sin registrar</option>
+                      @for (opcion of percepciones; track opcion.valor) {
+                        <option
+                          [value]="opcion.valor"
+                          [selected]="opcion.valor === percepcionActores()"
+                        >
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="alta-seg-legitimidad">Legitimidad territorial</label>
+                    <input
+                      id="alta-seg-legitimidad"
+                      class="form-input"
+                      type="text"
+                      [value]="legitimidadTerritorial()"
+                      (input)="legitimidadTerritorial.set(valorDe($event))"
+                    />
+                  </div>
+
+                  <div class="form-field form-campo form-campo-ancho">
+                    <label class="form-label" for="alta-seg-percepcion-nota">Nota de percepción</label>
+                    <input
+                      id="alta-seg-percepcion-nota"
+                      class="form-input"
+                      type="text"
+                      [value]="percepcionActoresNota()"
+                      (input)="percepcionActoresNota.set(valorDe($event))"
+                    />
+                  </div>
+                </div>
               </div>
             }
 
-            <app-clima-social-selector
-              [valor]="climaSocial()"
-              [nota]="climaSocialNota()"
-              [id]="'alta-seg-clima'"
-              (valorCambio)="climaSocial.set($event)"
-              (notaCambio)="climaSocialNota.set($event)"
-            />
+            <div class="panel-bloque">
+              <h4>Fuente</h4>
+              <div class="form-grid">
+                <div class="form-field form-campo">
+                  <label class="form-label" for="alta-seg-fuente-tipo">Tipo de fuente</label>
+                  <select
+                    id="alta-seg-fuente-tipo"
+                    class="form-select"
+                    [value]="fuenteTipo()"
+                    (change)="fuenteTipo.set(fuenteTipoDeSelect($event))"
+                  >
+                    <option value="" [selected]="!fuenteTipo()">Sin tipo</option>
+                    @for (opcion of fuentesTipo; track opcion.valor) {
+                      <option [value]="opcion.valor" [selected]="opcion.valor === fuenteTipo()">
+                        {{ opcion.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-fuente-tipo">Tipo de fuente</label>
-              <select
-                id="alta-seg-fuente-tipo"
-                class="form-select"
-                [value]="fuenteTipo()"
-                (change)="fuenteTipo.set(fuenteTipoDeSelect($event))"
-              >
-                <option value="" [selected]="!fuenteTipo()">Sin tipo</option>
-                @for (opcion of fuentesTipo; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === fuenteTipo()">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="alta-seg-fuente">Fuente (texto o URL)</label>
+                  <input
+                    id="alta-seg-fuente"
+                    class="form-input"
+                    type="text"
+                    [value]="fuenteActualizacion()"
+                    (input)="fuenteActualizacion.set(valorDe($event))"
+                  />
+                </div>
 
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-fuente">Fuente (texto o URL)</label>
-              <input
-                id="alta-seg-fuente"
-                class="form-input"
-                type="text"
-                [value]="fuenteActualizacion()"
-                (input)="fuenteActualizacion.set(valorDe($event))"
-              />
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="alta-seg-doc">Documento fuente (UUID)</label>
-              <input
-                id="alta-seg-doc"
-                class="form-input"
-                type="text"
-                [value]="documentoFuenteId()"
-                (input)="documentoFuenteId.set(valorDe($event))"
-              />
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="alta-seg-doc">Documento fuente (UUID)</label>
+                  <input
+                    id="alta-seg-doc"
+                    class="form-input"
+                    type="text"
+                    [value]="documentoFuenteId()"
+                    (input)="documentoFuenteId.set(valorDe($event))"
+                  />
+                </div>
+              </div>
             </div>
           </section>
-
-          <div class="alta-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardando() || !accion().trim()"
-              (click)="guardar()"
-            >
-              {{ guardando() ? 'Guardando…' : 'Registrar' }}
-            </button>
-            <button type="button" class="button-secondary" (click)="cerrar()">Cancelar</button>
-          </div>
         </div>
+
+        <footer class="drawer-foot">
+          <button type="button" class="button-secondary" (click)="cerrar()">Cancelar</button>
+          <button
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !accion().trim()"
+            (click)="guardar()"
+          >
+            {{ guardando() ? 'Guardando…' : 'Registrar' }}
+          </button>
+        </footer>
       </aside>
     </div>
   `,
@@ -282,16 +445,47 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
     :host {
       display: block;
     }
-    .alta-acciones {
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+    }
+    .detail-section.form-alta .form-field {
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .detail-section.form-alta .form-field > .form-label {
+      text-align: left;
+    }
+    .detail-section.form-alta .form-grid {
+      gap: 18px 16px;
+    }
+    .detail-section.form-alta .form-grid .form-input,
+    .detail-section.form-alta .form-grid .form-select,
+    .detail-section.form-alta .form-grid .form-textarea {
+      padding-left: 0;
+      padding-right: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+    }
+    .form-campo {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .form-campo-ancho {
+      grid-column: 1 / -1;
     }
   `,
 })
 export class AltaSeguimientoComponent {
   private readonly servicio = inject(SeguimientoService);
+  private readonly flags = inject(FeatureFlagsService);
 
   readonly clase = input.required<'accion_sensible' | 'multisectorial'>();
   readonly cerrado = output<void>();
@@ -300,6 +494,17 @@ export class AltaSeguimientoComponent {
   readonly estados = ESTADOS_SEGUIMIENTO;
   readonly fuentesTipo = FUENTES_TIPO;
   readonly tipos = TIPOS_COMPROMISO;
+  readonly respaldos = RESPALDOS_DIRECTIVOS;
+  readonly riesgos = RIESGOS_NIVEL;
+  readonly expectativas = EXPECTATIVAS_CONFIANZA;
+  readonly percepciones = PERCEPCIONES_ACTORES;
+
+  readonly extFlujoInterno = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  );
+  readonly extDescripcionIa = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
+  );
 
   readonly accion = signal('');
   readonly titulo = signal('');
@@ -317,6 +522,20 @@ export class AltaSeguimientoComponent {
   readonly fuenteTipo = signal<FuenteTipo | ''>('');
   readonly fuenteActualizacion = signal('');
   readonly documentoFuenteId = signal('');
+  readonly respaldoDirectivo = signal<RespaldoDirectivo>('ninguno');
+  readonly requerimientoOficio = signal('');
+  readonly requerimientoFecha = signal('');
+  readonly requerimientoDestinatario = signal('');
+  readonly causaRaiz = signal('');
+  readonly medidaPreventiva = signal('');
+  readonly riesgoRecurrencia = signal<RiesgoRecurrencia | null>(null);
+  readonly proximaRevisionRecurrencia = signal('');
+  readonly resultadosIntangibles = signal('');
+  readonly evidenciaRecepcionSocial = signal('');
+  readonly expectativaConfianza = signal<ExpectativaConfianza | null>(null);
+  readonly percepcionActores = signal<PercepcionActores | null>(null);
+  readonly percepcionActoresNota = signal('');
+  readonly legitimidadTerritorial = signal('');
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -336,6 +555,32 @@ export class AltaSeguimientoComponent {
   });
 
   readonly mesas = computed(() => this.mesasRecurso.valor() ?? []);
+
+  constructor() {
+    void this.flags.cargar();
+  }
+
+  alCambiarRequerimiento(valor: RequerimientoOaipcsValor): void {
+    this.requerimientoOficio.set(valor.requerimientoOficio);
+    this.requerimientoFecha.set(valor.requerimientoFecha ?? '');
+    this.requerimientoDestinatario.set(valor.requerimientoDestinatario);
+  }
+
+  alCambiarCausaRaiz(valor: CausaRaizValor): void {
+    this.causaRaiz.set(valor.causaRaiz);
+    this.medidaPreventiva.set(valor.medidaPreventiva);
+    this.riesgoRecurrencia.set(valor.riesgoRecurrencia);
+    this.proximaRevisionRecurrencia.set(valor.proximaRevisionRecurrencia ?? '');
+  }
+
+  alCambiarIntangible(valor: ResultadoIntangibleValor): void {
+    this.resultadosIntangibles.set(valor.resultadosIntangibles);
+    this.evidenciaRecepcionSocial.set(valor.evidenciaRecepcionSocial);
+  }
+
+  percepcionDe(evento: Event): PercepcionActores | null {
+    return percepcionActoresDe((evento.target as HTMLSelectElement).value);
+  }
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
@@ -409,6 +654,42 @@ export class AltaSeguimientoComponent {
     }
     if (this.documentoFuenteId().trim()) {
       cuerpo.documentoFuenteId = this.documentoFuenteId().trim();
+    }
+    if (this.extFlujoInterno()) {
+      cuerpo.respaldoDirectivo = this.respaldoDirectivo();
+      if (this.requerimientoOficio().trim()) {
+        cuerpo.requerimientoOficio = this.requerimientoOficio().trim();
+      }
+      if (this.requerimientoFecha().trim()) {
+        cuerpo.requerimientoFecha = this.requerimientoFecha().trim();
+      }
+      if (this.requerimientoDestinatario().trim()) {
+        cuerpo.requerimientoDestinatario = this.requerimientoDestinatario().trim();
+      }
+      if (this.causaRaiz().trim()) cuerpo.causaRaiz = this.causaRaiz().trim();
+      if (this.medidaPreventiva().trim()) {
+        cuerpo.medidaPreventiva = this.medidaPreventiva().trim();
+      }
+      if (this.riesgoRecurrencia()) cuerpo.riesgoRecurrencia = this.riesgoRecurrencia()!;
+      if (this.proximaRevisionRecurrencia().trim()) {
+        cuerpo.proximaRevisionRecurrencia = this.proximaRevisionRecurrencia().trim();
+      }
+      if (this.resultadosIntangibles().trim()) {
+        cuerpo.resultadosIntangibles = this.resultadosIntangibles().trim();
+      }
+      if (this.evidenciaRecepcionSocial().trim()) {
+        cuerpo.evidenciaRecepcionSocial = this.evidenciaRecepcionSocial().trim();
+      }
+      if (this.expectativaConfianza()) {
+        cuerpo.expectativaConfianza = this.expectativaConfianza()!;
+      }
+      if (this.percepcionActores()) cuerpo.percepcionActores = this.percepcionActores()!;
+      if (this.percepcionActoresNota().trim()) {
+        cuerpo.percepcionActoresNota = this.percepcionActoresNota().trim();
+      }
+      if (this.legitimidadTerritorial().trim()) {
+        cuerpo.legitimidadTerritorial = this.legitimidadTerritorial().trim();
+      }
     }
 
     this.guardando.set(true);

@@ -5,9 +5,9 @@
 | Campo | Valor |
 | --- | --- |
 | Fecha | 2026-12-28 |
-| Estado | Propuesta de diseño. No implementado, no migrado. |
+| Estado | Implementado y migrado en Neon (migración 114 aplicada el 28/12/2026). |
 | Alcance | `core.compromisos`, `core.hitos_compromiso`, `core.compromiso_formularios`, `core.compromiso_avance_reportes`, API Next (`app/api/v1/**`, `lib/db/**`) y SPA Angular (`angular/src/app/**`). |
-| Próxima migración | **114** (la última aplicada es `112_pesca_mayorista_mercado`). **Aviso de árbol de trabajo:** existe un `migration/113_extraccion_mensajes.sql` sin seguimiento; por eso esta migración usa **114** y no toca el archivo 113. |
+| Migración | **114_compromisos_tres_clases** aplicada en Neon el 28/12/2026. La última aplicada antes era `112_pesca_mayorista_mercado`. `migration/113_extraccion_mensajes.sql` es un archivo no relacionado, sin seguimiento y no aplicado; por eso esta migración usa **114**. Siguiente número libre: **115**. |
 | Regla de evidencia | Lo verificado en la base viva y en el código se cita con su nombre real. Lo que es propuesta se marca como tal. |
 
 ---

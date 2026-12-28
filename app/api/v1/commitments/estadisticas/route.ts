@@ -31,6 +31,14 @@ const FILTERS = [
   "tab",
   "origen",
   "clase",
+  "respaldoDirectivo",
+  "bloqueoCronico",
+  "cumplidoEnPapel",
+  "riesgoPolitico",
+  "legitimidad",
+  "riesgoRecurrencia",
+  "expectativaConfianza",
+  "percepcionActores",
 ] as const;
 
 /**

@@ -15,6 +15,11 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import {
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -36,27 +41,59 @@ import {
 import { ActualizacionFormComponent } from './actualizacion-form.component';
 import { AltaSeguimientoComponent } from './alta-seguimiento.component';
 import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
+import { BloqueoCronicoComponent } from './bloqueo-cronico.component';
+import { CalidadRespuestaComponent } from './calidad-respuesta.component';
+import { CausaRaizComponent } from './causa-raiz.component';
+import { CumplidoEnPapelComponent } from './cumplido-en-papel.component';
+import { DevolucionActoresComponent } from './devolucion-actores.component';
+import { EscalamientoModalComponent } from './escalamiento-modal.component';
+import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
 import { HitosPanelComponent } from './hitos-panel.component';
 import { IaChatComponent } from './ia-chat.component';
+import { IndicadorLegitimidadComponent } from './indicador-legitimidad.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
 import { MensajeRetornoComponent } from './mensaje-retorno.component';
+import { PercepcionActoresComponent } from './percepcion-actores.component';
+import { RendicionCuentasComponent } from './rendicion-cuentas.component';
+import { RequerimientoOaipcsComponent } from './requerimiento-oaipcs.component';
+import { RespaldoDirectivoComponent } from './respaldo-directivo.component';
+import { ResultadoIntangibleComponent } from './resultado-intangible.component';
+import { RiesgoRecurrenciaComponent } from './riesgo-recurrencia.component';
+import { SensemakingPanelComponent } from './sensemaking-panel.component';
+import { SesionMediacionComponent } from './sesion-mediacion.component';
+import { TendenciaClimaComponent } from './tendencia-clima.component';
+import { VersionTardiaComponent } from './version-tardia.component';
+import { VinculoActoresComponent } from './vinculo-actores.component';
 import { VinculosPanelComponent } from './vinculos-panel.component';
 import {
   CLIMAS_SOCIALES,
   ESTADOS_SEGUIMIENTO,
+  EXPECTATIVAS_CONFIANZA,
+  LEGITIMIDADES,
   MADUREZ_PROBATORIA,
+  PERCEPCIONES_ACTORES,
+  RESPALDOS_DIRECTIVOS,
+  RIESGOS_NIVEL,
   claseClima,
   claseEstadoSeguimiento,
+  claseExpectativaConfianza,
+  claseLegitimidad,
+  clasePercepcionActores,
+  claseRespaldoDirectivo,
+  claseRiesgoNivel,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
+  etiquetaExpectativaConfianza,
+  etiquetaLegitimidad,
   etiquetaMadurez,
+  etiquetaPercepcionActores,
+  etiquetaRespaldoDirectivo,
+  etiquetaRiesgoNivel,
   type ClimaSocial,
   type EstadoSeguimiento,
   type HitoSeguimiento,
   type MadurezProbatoria,
 } from './seguimiento.mapeo';
-
-type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'mensaje';
 
 /**
  * Vista de acciones sensibles: inbox con hitos, historial, madurez probatoria,
@@ -72,10 +109,29 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
     ActualizacionFormComponent,
     AltaSeguimientoComponent,
     AlertaActualizacionComponent,
+    BloqueoCronicoComponent,
+    CalidadRespuestaComponent,
+    CausaRaizComponent,
+    CumplidoEnPapelComponent,
+    DevolucionActoresComponent,
+    EscalamientoModalComponent,
+    ExpectativaConfianzaComponent,
     HitosPanelComponent,
     IaChatComponent,
+    IndicadorLegitimidadComponent,
     MadurezProbatoriaComponent,
     MensajeRetornoComponent,
+    PercepcionActoresComponent,
+    RendicionCuentasComponent,
+    RequerimientoOaipcsComponent,
+    RespaldoDirectivoComponent,
+    ResultadoIntangibleComponent,
+    RiesgoRecurrenciaComponent,
+    SensemakingPanelComponent,
+    SesionMediacionComponent,
+    TendenciaClimaComponent,
+    VersionTardiaComponent,
+    VinculoActoresComponent,
     VinculosPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -156,14 +212,16 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
           </select>
         </label>
 
-        <label class="select-filter">
-          Alerta 21 días
-          <select aria-label="Filtrar por alerta de actualización" (change)="alerta.set(valorDe($event))">
-            <option value="" [selected]="!alerta()">Todas</option>
-            <option value="true" [selected]="alerta() === 'true'">Con alerta</option>
-            <option value="false" [selected]="alerta() === 'false'">Sin alerta</option>
-          </select>
-        </label>
+        @if (extAlertas21d()) {
+          <label class="select-filter">
+            Alerta 21 días
+            <select aria-label="Filtrar por alerta de actualización" (change)="alerta.set(valorDe($event))">
+              <option value="" [selected]="!alerta()">Todas</option>
+              <option value="true" [selected]="alerta() === 'true'">Con alerta</option>
+              <option value="false" [selected]="alerta() === 'false'">Sin alerta</option>
+            </select>
+          </label>
+        }
 
         <label class="select-filter">
           Priorizado
@@ -171,6 +229,93 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
             <option value="" [selected]="!priorizado()">Todos</option>
             <option value="true" [selected]="priorizado() === 'true'">Sí</option>
             <option value="false" [selected]="priorizado() === 'false'">No</option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Respaldo directivo
+          <select aria-label="Filtrar por respaldo directivo" (change)="respaldo.set(valorDe($event))">
+            <option value="" [selected]="!respaldo()">Todos</option>
+            @for (opcion of respaldos; track opcion.valor) {
+              <option [value]="opcion.valor" [selected]="opcion.valor === respaldo()">
+                {{ opcion.etiqueta }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Bloqueo crónico
+          <select aria-label="Filtrar por bloqueo crónico" (change)="bloqueoCronico.set(valorDe($event))">
+            <option value="" [selected]="!bloqueoCronico()">Todos</option>
+            <option value="true" [selected]="bloqueoCronico() === 'true'">Sí</option>
+            <option value="false" [selected]="bloqueoCronico() === 'false'">No</option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Cumplido en papel
+          <select aria-label="Filtrar por cumplido en papel" (change)="cumplidoEnPapel.set(valorDe($event))">
+            <option value="" [selected]="!cumplidoEnPapel()">Todos</option>
+            <option value="true" [selected]="cumplidoEnPapel() === 'true'">Sí</option>
+            <option value="false" [selected]="cumplidoEnPapel() === 'false'">No</option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Riesgo político
+          <select aria-label="Filtrar por riesgo político" (change)="riesgoPolitico.set(valorDe($event))">
+            <option value="" [selected]="!riesgoPolitico()">Todos</option>
+            <option value="true" [selected]="riesgoPolitico() === 'true'">Sí</option>
+            <option value="false" [selected]="riesgoPolitico() === 'false'">No</option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Legitimidad
+          <select aria-label="Filtrar por legitimidad" (change)="legitimidad.set(valorDe($event))">
+            <option value="" [selected]="!legitimidad()">Todas</option>
+            @for (opcion of legitimidades; track opcion.valor) {
+              <option [value]="opcion.valor" [selected]="opcion.valor === legitimidad()">
+                {{ opcion.etiqueta }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Riesgo de recurrencia
+          <select aria-label="Filtrar por riesgo de recurrencia" (change)="riesgoRecurrencia.set(valorDe($event))">
+            <option value="" [selected]="!riesgoRecurrencia()">Todos</option>
+            @for (opcion of riesgos; track opcion.valor) {
+              <option [value]="opcion.valor" [selected]="opcion.valor === riesgoRecurrencia()">
+                {{ opcion.etiqueta }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Expectativa / confianza
+          <select aria-label="Filtrar por expectativa y confianza" (change)="expectativa.set(valorDe($event))">
+            <option value="" [selected]="!expectativa()">Todas</option>
+            @for (opcion of expectativas; track opcion.valor) {
+              <option [value]="opcion.valor" [selected]="opcion.valor === expectativa()">
+                {{ opcion.etiqueta }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Percepción de actores
+          <select aria-label="Filtrar por percepción de actores" (change)="percepcion.set(valorDe($event))">
+            <option value="" [selected]="!percepcion()">Todas</option>
+            @for (opcion of percepciones; track opcion.valor) {
+              <option [value]="opcion.valor" [selected]="opcion.valor === percepcion()">
+                {{ opcion.etiqueta }}
+              </option>
+            }
           </select>
         </label>
 
@@ -184,7 +329,7 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
         </div>
       } @else {
         <app-tabla
-          [columnas]="columnas"
+          [columnas]="columnas()"
           [filas]="filas()"
           [cargando]="cargando()"
           [clicable]="true"
@@ -202,7 +347,65 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
           </ng-template>
 
           <ng-template appCeldaTabla="titulo" let-fila>
-            <span>{{ fila.titulo || fila.accion || '—' }}</span>
+            <div class="seg-titulo">
+              <span>{{ fila.titulo || fila.accion || '—' }}</span>
+              <div class="seg-indicadores">
+                @if (fila.riesgoPolitico === 'alto') {
+                  <span class="seg-indicador seg-indicador-riesgo">Riesgo político</span>
+                }
+                @if (fila.riesgoRecurrencia) {
+                  <app-riesgo-recurrencia
+                    [riesgo]="fila.riesgoRecurrencia"
+                    [mostrarFecha]="false"
+                  />
+                }
+                @if (fila.expectativaConfianza) {
+                  <app-expectativa-confianza
+                    [valor]="fila.expectativaConfianza"
+                    [soloLectura]="true"
+                  />
+                }
+                @if (fila.percepcionActores) {
+                  <span [class]="'seg-indicador ' + clasePercepcion(fila.percepcionActores)">
+                    Percepción: {{ etiquetaPercepcion(fila.percepcionActores) }}
+                  </span>
+                }
+              </div>
+            </div>
+          </ng-template>
+
+          <ng-template appCeldaTabla="respaldo" let-fila>
+            <app-respaldo-directivo
+              [valor]="fila.respaldoDirectivo"
+              [soloLectura]="true"
+              [mostrarBanner]="false"
+            />
+          </ng-template>
+
+          <ng-template appCeldaTabla="legitimidad" let-fila>
+            <app-indicador-legitimidad
+              [legitimidad]="fila.legitimidad"
+              [climaSocial]="fila.climaSocial"
+              [cumplidoEnPapel]="fila.cumplidoEnPapel"
+              [expectativaConfianza]="fila.expectativaConfianza"
+              [riesgoPolitico]="fila.riesgoPolitico"
+              [mostrarDetalle]="false"
+            />
+          </ng-template>
+
+          <ng-template appCeldaTabla="bloqueo" let-fila>
+            <app-bloqueo-cronico
+              [bloqueoCronico]="fila.bloqueoCronico"
+              [diasSinActualizacion]="fila.diasSinActualizacion"
+            />
+          </ng-template>
+
+          <ng-template appCeldaTabla="cumplido" let-fila>
+            @if (fila.cumplidoEnPapel) {
+              <span class="seg-indicador seg-indicador-riesgo">Cumplido en papel</span>
+            } @else {
+              <span class="seg-indicador">No</span>
+            }
           </ng-template>
 
           <ng-template appCeldaTabla="estado" let-fila>
@@ -253,15 +456,6 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
         <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="panel-accion-titulo">
           <header class="drawer-head">
             <div>
-              <div class="panel-badges">
-                <span [class]="'seg-badge ' + claseEstado(accion.estadoSeguimiento)">
-                  {{ etiquetaEstado(accion.estadoSeguimiento) }}
-                </span>
-                <span class="badge">Acción sensible</span>
-                @if (accion.priorizado) {
-                  <span class="badge">Priorizado</span>
-                }
-              </div>
               <p class="micro-label">{{ accion.codigo }}</p>
               <h2 id="panel-accion-titulo">{{ accion.titulo || accion.accion }}</h2>
             </div>
@@ -271,130 +465,351 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
           </header>
 
           <div class="drawer-body">
-            <div class="seg-tabs" role="tablist" aria-label="Secciones de la acción sensible">
-              @for (tab of tabs; track tab.valor) {
-                <button
-                  type="button"
-                  role="tab"
-                  [attr.aria-selected]="pestana() === tab.valor"
-                  [attr.aria-pressed]="pestana() === tab.valor"
-                  (click)="pestana.set(tab.valor)"
-                >
-                  {{ tab.etiqueta }}
-                </button>
-              }
-            </div>
-
             @if (detalle(); as datos) {
-              @switch (pestana()) {
-                @case ('actualizacion') {
-                  <app-actualizacion-form
-                    clase="accion_sensible"
-                    [compromisoId]="accion.id"
-                    [compromiso]="datos.compromiso"
-                    [politicaFuente]="datos.politicaFuente"
-                    [soloLectura]="!puedeEscribir()"
-                    [mostrarHitos]="false"
-                    [tieneHitos]="datos.compromiso.hitos.length > 0"
-                    [mostrarVinculos]="false"
-                    [mostrarIa]="false"
-                    [mostrarMadurez]="true"
-                    [puedeGenerarIa]="puedeGenerarIa()"
-                    [puedeAplicarIa]="puedeAplicarIa()"
-                    (onGuardado)="alGuardar()"
-                    (recargar)="recargarDetalle()"
-                  />
-                }
-                @case ('hitos') {
-                  <app-hitos-panel
-                    [compromisoId]="accion.id"
-                    clase="accion_sensible"
-                    [editable]="puedeEscribir()"
-                    [mostrarMadurez]="true"
-                    (cambio)="recargarDetalle()"
-                    (iaHito)="abrirIaHito($event)"
-                  />
-                }
-                @case ('historial') {
-                  <section class="detail-section">
-                    <h3>Cortes y trazabilidad</h3>
-                    @if (datos.actualizaciones.length === 0) {
-                      <p class="form-hint">Sin cortes registrados.</p>
-                    } @else {
-                      <ol class="seg-cortes">
-                        @for (corte of datos.actualizaciones; track corte.id) {
-                          <li>
-                            <div class="seg-corte-cabecera">
-                              <strong>v{{ corte.version }}</strong>
-                              <span [class]="'seg-badge ' + claseEstado(corte.estadoSeguimiento)">
-                                {{ etiquetaEstado(corte.estadoSeguimiento) }}
-                              </span>
-                              <small>{{ fechaHora(corte.creadoEn) }}</small>
-                              <span class="seg-origen">{{ corte.origen }}</span>
-                            </div>
-                            @if (corte.descripcionActual) {
-                              <p>{{ corte.descripcionActual }}</p>
-                            }
-                            <small>
-                              Fuente: {{ corte.fuenteActualizacion || 'sin fuente' }}
-                              @if (corte.climaSocial) {
-                                · Clima: {{ etiquetaClima(corte.climaSocial) }}
-                              }
-                              @if (corte.madurezProbatoria) {
-                                · Madurez: {{ etiquetaMadurez(corte.madurezProbatoria) }}
-                              }
-                            </small>
-                          </li>
-                        }
-                      </ol>
-                    }
-                  </section>
-                }
-                @case ('ia') {
-                  <div class="form-field">
-                    <label class="form-label" for="accion-ia-hito">Aplicar propuesta a</label>
-                    <select
-                      id="accion-ia-hito"
-                      class="form-select"
-                      (change)="hitoIaId.set(valorDe($event) || null)"
-                    >
-                      <option value="" [selected]="!hitoIaId()">
-                        Actualización general del compromiso
-                      </option>
-                      @for (hito of datos.compromiso.hitos; track hito.id) {
-                        <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
-                          {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
-                        </option>
-                      }
-                    </select>
+              <section class="detail-section" aria-labelledby="resumen-accion">
+                <h3 id="resumen-accion">Resumen</h3>
+                <div class="detail-data-row">
+                  <div>
+                    <span>Estado de seguimiento</span>
+                    <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
                   </div>
-                  <app-ia-chat
-                    [compromisoId]="accion.id"
-                    clase="accion_sensible"
-                    [politicaFuente]="datos.politicaFuente"
-                    [soloLectura]="!puedeEscribir()"
-                    [puedeGenerar]="puedeGenerarIa()"
-                    [puedeAplicar]="puedeAplicarIa()"
-                    [version]="datos.compromiso.version"
-                    [hitoId]="hitoIaId()"
-                    (aplicado)="alGuardar()"
+                  <div>
+                    <span>Fuente</span>
+                    <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
+                  </div>
+                  <div>
+                    <span>Clima social</span>
+                    <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
+                    @if (datos.compromiso.climaSocialNota) {
+                      <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
+                    }
+                  </div>
+                  <div>
+                    <span>Madurez probatoria</span>
+                    <strong>{{ etiquetaMadurez(datos.compromiso.madurezProbatoria) }}</strong>
+                  </div>
+                  <div>
+                    <span>Cadencia</span>
+                    <strong>{{ datos.compromiso.cadenciaDias ?? 21 }} día(s)</strong>
+                  </div>
+                  <div>
+                    <span>Última actualización</span>
+                    <strong>{{ fecha(datos.compromiso.fechaUltimaActualizacion) }}</strong>
+                  </div>
+                </div>
+                <div class="seg-descripcion">
+                  <span>Descripción inicial</span>
+                  <p>{{ datos.compromiso.descripcionInicial || '—' }}</p>
+                </div>
+                <div class="seg-descripcion">
+                  <span>Descripción actual</span>
+                  <p>{{ datos.compromiso.descripcionActual || '—' }}</p>
+                </div>
+
+                <div class="panel-bloque">
+                  <h4>Indicadores de extensión</h4>
+                  <app-respaldo-directivo
+                    [valor]="datos.compromiso.respaldoDirectivo"
+                    [soloLectura]="true"
                   />
-                }
-                @case ('vinculos') {
+                  @if (datos.compromiso.bloqueoCronico) {
+                    <app-bloqueo-cronico
+                      [bloqueoCronico]="true"
+                      [diasSinActualizacion]="datos.compromiso.diasSinActualizacion"
+                    />
+                  }
+                  <app-cumplido-en-papel
+                    [estado]="datos.compromiso.estadoSeguimiento"
+                    [climaSocial]="datos.compromiso.climaSocial"
+                    [percepcionActores]="datos.compromiso.percepcionActores"
+                    [legitimidad]="datos.compromiso.legitimidad"
+                    [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
+                    [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
+                  />
+                  <app-indicador-legitimidad
+                    [legitimidad]="datos.compromiso.legitimidad"
+                    [climaSocial]="datos.compromiso.climaSocial"
+                    [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
+                    [expectativaConfianza]="datos.compromiso.expectativaConfianza"
+                    [riesgoPolitico]="datos.compromiso.riesgoPolitico"
+                  />
+                  <app-calidad-respuesta [calidad]="datos.compromiso.calidadRespuesta" />
+                  <app-version-tardia [esTardia]="datos.compromiso.esTardia" />
+                  @if (extEscalamientos()) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      (click)="abrirEscalamiento()"
+                    >
+                      Escalar a Alta Dirección
+                    </button>
+                  }
+                </div>
+              </section>
+
+              <section class="detail-section" aria-labelledby="extensiones-accion">
+                <details class="panel-plegable" open>
+                  <summary id="extensiones-accion">Extensiones internas OAIPCS</summary>
+                  <p class="form-hint">
+                    Capa interna de seguimiento: requerimiento, causa raíz, resultados intangibles,
+                    percepción y expectativa. No forma parte del núcleo interoperable.
+                  </p>
+                  <div class="panel-bloque">
+                    <h4>Requerimiento OAIPCS</h4>
+                    <app-requerimiento-oaipcs
+                      [oficio]="datos.compromiso.requerimientoOficio"
+                      [fecha]="datos.compromiso.requerimientoFecha"
+                      [destinatario]="datos.compromiso.requerimientoDestinatario"
+                      [soloLectura]="true"
+                    />
+                  </div>
+                  <div class="panel-bloque">
+                    <h4>Causa raíz y riesgo de recurrencia</h4>
+                    <app-causa-raiz
+                      [causaRaiz]="datos.compromiso.causaRaiz"
+                      [medidaPreventiva]="datos.compromiso.medidaPreventiva"
+                      [riesgoRecurrencia]="datos.compromiso.riesgoRecurrencia"
+                      [proximaRevisionRecurrencia]="datos.compromiso.proximaRevisionRecurrencia"
+                      [soloLectura]="true"
+                    />
+                    <app-riesgo-recurrencia
+                      [riesgo]="datos.compromiso.riesgoRecurrencia"
+                      [proximaRevision]="datos.compromiso.proximaRevisionRecurrencia"
+                    />
+                  </div>
+                  <div class="panel-bloque">
+                    <h4>Resultados intangibles y recepción social</h4>
+                    <app-resultado-intangible
+                      [resultadosIntangibles]="datos.compromiso.resultadosIntangibles"
+                      [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
+                      [soloLectura]="true"
+                    />
+                  </div>
+                  <div class="panel-bloque">
+                    <h4>Expectativa y confianza</h4>
+                    <app-expectativa-confianza
+                      [valor]="datos.compromiso.expectativaConfianza"
+                      [soloLectura]="true"
+                    />
+                  </div>
+                </details>
+              </section>
+
+              @if (extPercepcion()) {
+                <section class="detail-section" aria-labelledby="percepcion-accion">
+                  <details class="panel-plegable">
+                    <summary id="percepcion-accion">Percepción de actores</summary>
+                    <app-percepcion-actores
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extTendenciaClima()) {
+                <section class="detail-section" aria-labelledby="tendencia-accion">
+                  <details class="panel-plegable">
+                    <summary id="tendencia-accion">Tendencia de clima social</summary>
+                    <app-tendencia-clima
+                      [compromisoId]="accion.id"
+                      [historial]="datos.compromiso.climaHistorial"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extVinculoActores()) {
+                <section class="detail-section" aria-labelledby="actores-accion">
+                  <details class="panel-plegable">
+                    <summary id="actores-accion">Vínculo con actores</summary>
+                    <app-vinculo-actores
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extSensemaking()) {
+                <section class="detail-section" aria-labelledby="sensemaking-accion">
+                  <details class="panel-plegable">
+                    <summary id="sensemaking-accion">Entendimiento compartido</summary>
+                    <app-sensemaking-panel
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extDevolucion()) {
+                <section class="detail-section" aria-labelledby="devolucion-accion">
+                  <details class="panel-plegable">
+                    <summary id="devolucion-accion">Devolución a actores</summary>
+                    <app-devolucion-actores
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extRendicion()) {
+                <section class="detail-section" aria-labelledby="rendicion-accion">
+                  <details class="panel-plegable">
+                    <summary id="rendicion-accion">Rendición de cuentas</summary>
+                    <app-rendicion-cuentas
+                      [compromiso]="datos.compromiso"
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (percepcionEnviada)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extSesionMediacion() && datos.conflictos.length > 0) {
+                <section class="detail-section" aria-labelledby="sesion-accion">
+                  <details class="panel-plegable">
+                    <summary id="sesion-accion">Sesión de mediación</summary>
+                    <app-sesion-mediacion
+                      [compromisoId]="accion.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              <app-actualizacion-form
+                clase="accion_sensible"
+                [compromisoId]="accion.id"
+                [compromiso]="datos.compromiso"
+                [politicaFuente]="datos.politicaFuente"
+                [soloLectura]="!puedeEscribir()"
+                [mostrarHitos]="false"
+                [tieneHitos]="datos.compromiso.hitos.length > 0"
+                [mostrarVinculos]="false"
+                [mostrarIa]="false"
+                [mostrarMadurez]="true"
+                [puedeGenerarIa]="puedeGenerarIa()"
+                [puedeAplicarIa]="puedeAplicarIa()"
+                (onGuardado)="alGuardar()"
+                (recargar)="recargarDetalle()"
+              />
+
+              <app-hitos-panel
+                [compromisoId]="accion.id"
+                clase="accion_sensible"
+                [editable]="puedeEscribir()"
+                [mostrarMadurez]="true"
+                (cambio)="recargarDetalle()"
+                (iaHito)="abrirIaHito($event)"
+              />
+
+              <section class="detail-section" aria-labelledby="historial-accion">
+                <details class="panel-plegable">
+                  <summary id="historial-accion">Historial</summary>
+                  <h4>Cortes y trazabilidad</h4>
+                  @if (datos.actualizaciones.length === 0) {
+                    <p class="form-hint">Sin cortes registrados.</p>
+                  } @else {
+                    <ol class="seg-cortes">
+                      @for (corte of datos.actualizaciones; track corte.id) {
+                        <li>
+                          <div class="seg-corte-cabecera">
+                            <strong>v{{ corte.version }}</strong>
+                            <span [class]="'seg-badge ' + claseEstado(corte.estadoSeguimiento)">
+                              {{ etiquetaEstado(corte.estadoSeguimiento) }}
+                            </span>
+                            <small>{{ fechaHora(corte.creadoEn) }}</small>
+                            <span class="seg-origen">{{ corte.origen }}</span>
+                          </div>
+                          @if (corte.descripcionActual) {
+                            <p>{{ corte.descripcionActual }}</p>
+                          }
+                          <small>
+                            Fuente: {{ corte.fuenteActualizacion || 'sin fuente' }}
+                            @if (corte.climaSocial) {
+                              · Clima: {{ etiquetaClima(corte.climaSocial) }}
+                            }
+                            @if (corte.madurezProbatoria) {
+                              · Madurez: {{ etiquetaMadurez(corte.madurezProbatoria) }}
+                            }
+                          </small>
+                        </li>
+                      }
+                    </ol>
+                  }
+                </details>
+              </section>
+
+              @if (extIa()) {
+                <section class="detail-section" aria-labelledby="ia-accion">
+                  <details
+                    class="panel-plegable"
+                    [open]="iaAbierto()"
+                    (toggle)="alAlternarIa($event)"
+                  >
+                    <summary id="ia-accion">Asistente IA</summary>
+                    <div class="form-field">
+                      <label class="form-label" for="accion-ia-hito">Aplicar propuesta a</label>
+                      <select
+                        id="accion-ia-hito"
+                        class="form-select"
+                        (change)="hitoIaId.set(valorDe($event) || null)"
+                      >
+                        <option value="" [selected]="!hitoIaId()">
+                          Actualización general del compromiso
+                        </option>
+                        @for (hito of datos.compromiso.hitos; track hito.id) {
+                          <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
+                            {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                    <app-ia-chat
+                      [compromisoId]="accion.id"
+                      clase="accion_sensible"
+                      [politicaFuente]="datos.politicaFuente"
+                      [soloLectura]="!puedeEscribir()"
+                      [puedeGenerar]="puedeGenerarIa()"
+                      [puedeAplicar]="puedeAplicarIa()"
+                      [version]="datos.compromiso.version"
+                      [hitoId]="hitoIaId()"
+                      (aplicado)="alGuardar()"
+                    />
+                  </details>
+                </section>
+              }
+
+              <section class="detail-section" aria-labelledby="vinculos-accion">
+                <details class="panel-plegable">
+                  <summary id="vinculos-accion">Vínculos</summary>
                   <app-vinculos-panel
                     [compromisoId]="accion.id"
                     [editable]="puedeEscribir()"
                     (cambio)="recargarDetalle()"
                   />
-                }
-                @case ('mensaje') {
+                </details>
+              </section>
+
+              <section class="detail-section" aria-labelledby="mensaje-accion">
+                <details class="panel-plegable">
+                  <summary id="mensaje-accion">Mensaje de retorno</summary>
                   <app-mensaje-retorno
                     [compromisoId]="accion.id"
                     [actualizacionId]="ultimoCorteId()"
                     [soloLectura]="!puedeEscribir()"
                   />
-                }
-              }
+                </details>
+              </section>
             } @else if (estadoDetalle() === 'error') {
               <div class="panel-aviso" role="alert">
                 <p>{{ errorDetalle()?.message }}</p>
@@ -408,6 +823,18 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
           </div>
         </aside>
       </div>
+    }
+
+    @if (seleccionado(); as accionEscalar) {
+      @if (escalamientoAbierto()) {
+        <app-escalamiento-modal
+          [compromisoId]="accionEscalar.id"
+          [abierto]="escalamientoAbierto()"
+          [soloLectura]="!puedeEscribir()"
+          (cerrado)="cerrarEscalamiento()"
+          (escalado)="alEscalar()"
+        />
+      }
     }
 
     @if (altaAbierta()) {
@@ -486,27 +913,85 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
       background: var(--canvas, #f1f4f7);
       color: var(--muted, #5d6d7c);
     }
-    .seg-tabs {
+    .panel-plegable {
+      padding: 8px 10px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 6px;
+      background: #fbfcfd;
+    }
+    .panel-plegable > summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .panel-plegable[open] > summary {
+      margin-bottom: 8px;
+    }
+    .panel-plegable h4 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .seg-titulo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .seg-indicadores {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 4px;
-      margin-bottom: 10px;
     }
-    .seg-tabs button {
-      padding: 5px 10px;
-      border: 1px solid var(--line, #dbe3ea);
+    .seg-indicador {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: var(--paper, #fff);
+      background: var(--canvas, #f1f4f7);
       color: var(--muted, #5d6d7c);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .seg-tabs button[aria-selected='true'] {
-      background: var(--blue-pale, #e8f0fb);
-      border-color: var(--blue, #2455a2);
-      color: var(--blue, #2455a2);
+    .seg-indicador-riesgo {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .seg-indicador.percepcion-favorable {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .seg-indicador.percepcion-neutra {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .seg-indicador.percepcion-desfavorable {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .seg-descripcion {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 10px;
+    }
+    .seg-descripcion span {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .seg-descripcion p {
+      margin: 0;
+      color: var(--ink-2, #33475b);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
     }
     .seg-cortes {
       margin: 0;
@@ -550,19 +1035,46 @@ type Pestana = 'actualizacion' | 'hitos' | 'historial' | 'ia' | 'vinculos' | 'me
 })
 export class AccionesSensiblesPage {
   private readonly capacidades = inject(CapacidadesService);
+  private readonly flags = inject(FeatureFlagsService);
 
   readonly estados = ESTADOS_SEGUIMIENTO;
   readonly climas = CLIMAS_SOCIALES;
   readonly madureces = MADUREZ_PROBATORIA;
+  readonly respaldos = RESPALDOS_DIRECTIVOS;
+  readonly legitimidades = LEGITIMIDADES;
+  readonly riesgos = RIESGOS_NIVEL;
+  readonly expectativas = EXPECTATIVAS_CONFIANZA;
+  readonly percepciones = PERCEPCIONES_ACTORES;
 
-  readonly tabs: readonly { valor: Pestana; etiqueta: string }[] = [
-    { valor: 'actualizacion', etiqueta: 'Actualización' },
-    { valor: 'hitos', etiqueta: 'Hitos' },
-    { valor: 'historial', etiqueta: 'Historial' },
-    { valor: 'ia', etiqueta: 'IA' },
-    { valor: 'vinculos', etiqueta: 'Vínculos' },
-    { valor: 'mensaje', etiqueta: 'Mensaje de retorno' },
-  ];
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extAlertas21d = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.alertas21d),
+  );
+  readonly extEscalamientos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly extVinculoActores = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
+  );
+  readonly extTendenciaClima = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima),
+  );
+  readonly extRendicion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
+  );
 
   readonly q = signal('');
   readonly area = signal('');
@@ -571,28 +1083,50 @@ export class AccionesSensiblesPage {
   readonly madurez = signal<MadurezProbatoria | ''>('');
   readonly alerta = signal('');
   readonly priorizado = signal('');
+  readonly respaldo = signal('');
+  readonly bloqueoCronico = signal('');
+  readonly cumplidoEnPapel = signal('');
+  readonly riesgoPolitico = signal('');
+  readonly legitimidad = signal('');
+  readonly riesgoRecurrencia = signal('');
+  readonly expectativa = signal('');
+  readonly percepcion = signal('');
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
 
   readonly seleccionado = signal<Compromiso | null>(null);
-  readonly pestana = signal<Pestana>('actualizacion');
   readonly altaAbierta = signal(false);
   readonly hitoIaId = signal<string | null>(null);
+  readonly iaAbierto = signal(false);
+  readonly escalamientoAbierto = signal(false);
 
   readonly puedeEscribir = this.capacidades.puedeEscribirSeguimiento;
-  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
-  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+  readonly puedeGenerarIa = computed(
+    () => this.capacidades.puedeGenerarPropuestaIA() && this.extIa(),
+  );
+  readonly puedeAplicarIa = computed(
+    () => this.capacidades.puedeAplicarPropuestaIA() && this.extIa(),
+  );
 
-  readonly columnas: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ancho: '150px' },
-    { clave: 'titulo', titulo: 'Título', ancho: '280px' },
-    { clave: 'unidad', titulo: 'Área', ancho: '110px' },
-    { clave: 'estado', titulo: 'Estado', ancho: '130px' },
-    { clave: 'madurez', titulo: 'Madurez', ancho: '140px' },
-    { clave: 'clima', titulo: 'Clima', ancho: '130px' },
-    { clave: 'ultima', titulo: 'Última actualización', ancho: '130px' },
-    { clave: 'alerta', titulo: 'Alerta 21 días', ancho: '170px' },
-  ];
+  readonly columnas = computed<readonly ColumnaTabla[]>(() => {
+    const base: ColumnaTabla[] = [
+      { clave: 'codigo', titulo: 'Código', ancho: '150px' },
+      { clave: 'titulo', titulo: 'Título', ancho: '280px' },
+      { clave: 'unidad', titulo: 'Área', ancho: '110px' },
+      { clave: 'estado', titulo: 'Estado', ancho: '130px' },
+      { clave: 'madurez', titulo: 'Madurez', ancho: '140px' },
+      { clave: 'clima', titulo: 'Clima', ancho: '130px' },
+      { clave: 'legitimidad', titulo: 'Legitimidad', ancho: '130px' },
+      { clave: 'respaldo', titulo: 'Respaldo directivo', ancho: '150px' },
+      { clave: 'bloqueo', titulo: 'Bloqueo crónico', ancho: '140px' },
+      { clave: 'cumplido', titulo: 'Cumplido en papel', ancho: '140px' },
+      { clave: 'ultima', titulo: 'Última actualización', ancho: '130px' },
+    ];
+    if (this.extAlertas21d()) {
+      base.push({ clave: 'alerta', titulo: 'Alerta 21 días', ancho: '170px' });
+    }
+    return base;
+  });
 
   private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
     fuente: () => urlApi('/v1/catalogs'),
@@ -613,6 +1147,14 @@ export class AccionesSensiblesPage {
         madurezProbatoria: this.madurez(),
         alertaActualizacion: this.alerta(),
         priorizado: this.priorizado(),
+        respaldoDirectivo: this.respaldo(),
+        bloqueoCronico: this.bloqueoCronico(),
+        cumplidoEnPapel: this.cumplidoEnPapel(),
+        riesgoPolitico: this.riesgoPolitico(),
+        legitimidad: this.legitimidad(),
+        riesgoRecurrencia: this.riesgoRecurrencia(),
+        expectativaConfianza: this.expectativa(),
+        percepcionActores: this.percepcion(),
       }),
     esquema: (bruto) => {
       const coleccion = normalizarColeccion<unknown>(bruto);
@@ -636,7 +1178,10 @@ export class AccionesSensiblesPage {
       if (!id) return null;
       return urlConParametros(
         urlApi(`/v1/commitments/${encodeURIComponent(id)}`),
-        { incluir: 'hitos,vinculos,actualizaciones,alerta' },
+        {
+          incluir:
+            'hitos,vinculos,actualizaciones,alerta,conflictos,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
+        },
       );
     },
     esquema: aDetalleCompromiso,
@@ -681,30 +1226,65 @@ export class AccionesSensiblesPage {
   etiquetaMadurez = etiquetaMadurez;
   claseEstado = claseEstadoSeguimiento;
   claseClima = claseClima;
+  etiquetaRespaldo = etiquetaRespaldoDirectivo;
+  claseRespaldo = claseRespaldoDirectivo;
+  etiquetaLegitimidad = etiquetaLegitimidad;
+  claseLegitimidad = claseLegitimidad;
+  etiquetaRiesgo = etiquetaRiesgoNivel;
+  claseRiesgo = claseRiesgoNivel;
+  etiquetaExpectativa = etiquetaExpectativaConfianza;
+  claseExpectativa = claseExpectativaConfianza;
+  etiquetaPercepcion = etiquetaPercepcionActores;
+  clasePercepcion = clasePercepcionActores;
   fecha = formatearFecha;
   fechaHora = formatearFechaHora;
+
+  constructor() {
+    void this.flags.cargar();
+  }
+
+  abrirEscalamiento(): void {
+    this.escalamientoAbierto.set(true);
+  }
+
+  cerrarEscalamiento(): void {
+    this.escalamientoAbierto.set(false);
+  }
+
+  alEscalar(): void {
+    this.detalleRecurso.recargar();
+    this.recurso.recargar();
+  }
 
   abrir(evento: ClicFila): void {
     const fila = evento.fila as unknown as Compromiso;
     this.seleccionado.set(fila);
-    this.pestana.set('actualizacion');
     this.hitoIaId.set(null);
+    this.iaAbierto.set(false);
+    this.escalamientoAbierto.set(false);
   }
 
   abrirFila(fila: unknown): void {
     this.seleccionado.set(fila as Compromiso);
-    this.pestana.set('actualizacion');
     this.hitoIaId.set(null);
+    this.iaAbierto.set(false);
+    this.escalamientoAbierto.set(false);
   }
 
   cerrar(): void {
     this.seleccionado.set(null);
     this.hitoIaId.set(null);
+    this.iaAbierto.set(false);
+    this.escalamientoAbierto.set(false);
   }
 
   abrirIaHito(hito: HitoSeguimiento): void {
     this.hitoIaId.set(hito.id);
-    this.pestana.set('ia');
+    this.iaAbierto.set(true);
+  }
+
+  alAlternarIa(evento: Event): void {
+    this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
   }
 
   alCrear(): void {
@@ -743,6 +1323,14 @@ export class AccionesSensiblesPage {
     this.madurez.set('');
     this.alerta.set('');
     this.priorizado.set('');
+    this.respaldo.set('');
+    this.bloqueoCronico.set('');
+    this.cumplidoEnPapel.set('');
+    this.riesgoPolitico.set('');
+    this.legitimidad.set('');
+    this.riesgoRecurrencia.set('');
+    this.expectativa.set('');
+    this.percepcion.set('');
     this.pagina.set(1);
   }
 }

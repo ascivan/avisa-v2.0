@@ -19,23 +19,41 @@ import {
 } from '../../dominio/mapeo';
 import {
   aActualizacionCorte,
+  aClimaHistorialItem,
   aConflicto,
   aPropuesta,
   aVinculo,
+  calidadRespuestaDe,
   claseDe,
   climaSocialDe,
+  cumplidoEnPapelDe,
   estadoSeguimientoDe,
+  expectativaConfianzaDe,
   fuenteTipoDe,
+  legitimidadCalculada,
+  legitimidadDe,
   madurezProbatoriaDe,
+  percepcionActoresDe,
+  respaldoDirectivoDe,
+  riesgoPoliticoDe,
+  riesgoRecurrenciaDe,
   type ActualizacionCorte,
+  type CalidadRespuesta,
   type ClaseCompromiso,
+  type ClimaHistorialItem,
   type ClimaSocial,
   type Conflicto,
   type EstadoSeguimiento,
+  type ExpectativaConfianza,
   type FuenteTipo,
+  type Legitimidad,
   type MadurezProbatoria,
+  type PercepcionActores,
   type PoliticaFuente,
   type Propuesta,
+  type RespaldoDirectivo,
+  type RiesgoPolitico,
+  type RiesgoRecurrencia,
   type Vinculo,
 } from '../seguimiento/seguimiento.mapeo';
 
@@ -252,6 +270,28 @@ export type Compromiso = {
   hitos: Hito[];
   proximoHito: ProximoHito | null;
   vencido: boolean;
+  /* Extensiones internas (migración 115) */
+  respaldoDirectivo: RespaldoDirectivo;
+  requerimientoOficio: string | null;
+  requerimientoFecha: string | null;
+  requerimientoDestinatario: string | null;
+  causaRaiz: string | null;
+  medidaPreventiva: string | null;
+  riesgoRecurrencia: RiesgoRecurrencia | null;
+  proximaRevisionRecurrencia: string | null;
+  resultadosIntangibles: string | null;
+  evidenciaRecepcionSocial: string | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  percepcionActores: PercepcionActores | null;
+  percepcionActoresNota: string | null;
+  legitimidadTerritorial: string | null;
+  bloqueoCronico: boolean;
+  cumplidoEnPapel: boolean;
+  riesgoPolitico: RiesgoPolitico | null;
+  legitimidad: Legitimidad | null;
+  calidadRespuesta: CalidadRespuesta | null;
+  esTardia: boolean;
+  climaHistorial: ClimaHistorialItem[];
 };
 
 export type CasoCompromiso = {
@@ -613,6 +653,120 @@ export function aCompromiso(bruto: unknown): Compromiso {
     hitos: lista(registro, ['hitos']).map(aHito),
     proximoHito: aProximoHito(leer(registro, ['proximoHito', 'proximo_hito'])),
     vencido: booleano(registro, ['vencido']),
+    ...extensionesDe(registro),
+  };
+}
+
+function extensionesDe(registro: Registro): Pick<
+  Compromiso,
+  | 'respaldoDirectivo'
+  | 'requerimientoOficio'
+  | 'requerimientoFecha'
+  | 'requerimientoDestinatario'
+  | 'causaRaiz'
+  | 'medidaPreventiva'
+  | 'riesgoRecurrencia'
+  | 'proximaRevisionRecurrencia'
+  | 'resultadosIntangibles'
+  | 'evidenciaRecepcionSocial'
+  | 'expectativaConfianza'
+  | 'percepcionActores'
+  | 'percepcionActoresNota'
+  | 'legitimidadTerritorial'
+  | 'bloqueoCronico'
+  | 'cumplidoEnPapel'
+  | 'riesgoPolitico'
+  | 'legitimidad'
+  | 'calidadRespuesta'
+  | 'esTardia'
+  | 'climaHistorial'
+> {
+  const estado = estadoSeguimientoDe(
+    texto(registro, ['estadoSeguimiento', 'estado_seguimiento']),
+  );
+  const clima = climaSocialDe(texto(registro, ['climaSocial', 'clima_social']));
+  const percepcion = percepcionActoresDe(
+    texto(registro, ['percepcionActores', 'percepcion_actores']),
+  );
+  const expectativa = expectativaConfianzaDe(
+    leer(registro, ['expectativaConfianza', 'expectativa_confianza']) as
+      | string
+      | number
+      | null,
+  );
+  const evidencia = texto(registro, [
+    'evidenciaRecepcionSocial',
+    'evidencia_recepcion_social',
+  ]);
+  const legitimidadCruda = legitimidadDe(
+    texto(registro, ['legitimidad', 'legitimidadTerritorial', 'legitimidad_territorial']),
+  );
+  const cumplidoCrudo = leer(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
+  const cumplidoEnPapel =
+    cumplidoCrudo === undefined
+      ? cumplidoEnPapelDe({
+          estado,
+          climaSocial: clima,
+          percepcionActores: percepcion,
+          legitimidad: legitimidadCruda,
+          evidenciaRecepcionSocial: evidencia,
+        })
+      : booleano(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
+  const legitimidad =
+    legitimidadCruda ??
+    legitimidadCalculada({ clima, percepcion, expectativa, cumplidoEnPapel });
+  return {
+    respaldoDirectivo: respaldoDirectivoDe(
+      texto(registro, ['respaldoDirectivo', 'respaldo_directivo']),
+    ),
+    requerimientoOficio: texto(registro, ['requerimientoOficio', 'requerimiento_oficio']),
+    requerimientoFecha: texto(registro, ['requerimientoFecha', 'requerimiento_fecha']),
+    requerimientoDestinatario: texto(registro, [
+      'requerimientoDestinatario',
+      'requerimiento_destinatario',
+    ]),
+    causaRaiz: texto(registro, ['causaRaiz', 'causa_raiz']),
+    medidaPreventiva: texto(registro, ['medidaPreventiva', 'medida_preventiva']),
+    riesgoRecurrencia: riesgoRecurrenciaDe(
+      leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
+        | string
+        | number
+        | boolean
+        | null,
+    ),
+    proximaRevisionRecurrencia: texto(registro, [
+      'proximaRevisionRecurrencia',
+      'proxima_revision_recurrencia',
+    ]),
+    resultadosIntangibles: texto(registro, ['resultadosIntangibles', 'resultados_intangibles']),
+    evidenciaRecepcionSocial: evidencia,
+    expectativaConfianza: expectativa,
+    percepcionActores: percepcion,
+    percepcionActoresNota: texto(registro, [
+      'percepcionActoresNota',
+      'percepcion_actores_nota',
+    ]),
+    legitimidadTerritorial: texto(registro, [
+      'legitimidadTerritorial',
+      'legitimidad_territorial',
+    ]),
+    bloqueoCronico: booleano(registro, ['bloqueoCronico', 'bloqueo_cronico']),
+    cumplidoEnPapel,
+    riesgoPolitico: riesgoPoliticoDe(
+      leer(registro, ['riesgoPolitico', 'riesgo_politico']) as
+        | string
+        | number
+        | boolean
+        | null,
+    ),
+    legitimidad,
+    calidadRespuesta: calidadRespuestaDe(
+      texto(registro, ['calidadRespuesta', 'calidad_respuesta']),
+    ),
+    esTardia: booleano(registro, ['esTardia', 'es_tardia']),
+    climaHistorial: lista(registro, ['climaHistorial', 'clima_historial']).map(
+      aClimaHistorialItem,
+    ),
   };
 }
 

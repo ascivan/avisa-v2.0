@@ -2,19 +2,36 @@ import { describe, expect, it } from 'vitest';
 
 import {
   aActualizacionCorte,
+  aActorVinculado,
+  aClimaHistorialItem,
+  aCompromisoExtensiones,
   aConflicto,
+  aDescripcionInicialSugerida,
+  aDevolucionActores,
   aDiff,
+  aEscalamiento,
   aFormularioPublicoMultisectorial,
   aIaPropuesta,
+  aPercepcionActor,
   aPropuesta,
+  aRendicionCuentas,
   aRespuestaPropuestaPublica,
+  aSensemakingNota,
+  aSesionMediacion,
   aVinculo,
+  calidadRespuestaDe,
+  canalDevolucionDe,
   claseClima,
   claseEstadoSeguimiento,
   claseDe,
+  claseLegitimidad,
   climaSocialDe,
+  cumplidoEnPapelDe,
   esEstadoSustantivo,
   esEstadoTerminal,
+  estadoAcuseDe,
+  estadoConsentimientoDe,
+  estadoDevolucionDe,
   estadoSeguimientoDe,
   etiquetaCadencia,
   etiquetaCampo,
@@ -22,9 +39,18 @@ import {
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   etiquetaMadurez,
+  etiquetaRespaldoDirectivo,
+  expectativaConfianzaDe,
+  legitimidadCalculada,
   madurezProbatoriaDe,
+  participacionDeSesion,
+  participacionSimetrica,
+  percepcionActoresDe,
   politicaFuenteDe,
   requiereFuente,
+  respaldoDirectivoDe,
+  riesgoNivelDe,
+  tendenciaClimaDe,
   textoAlertaActualizacion,
 } from './seguimiento.mapeo';
 
@@ -296,5 +322,231 @@ describe('mapeos de la API', () => {
     });
     expect(respuesta.ok).toBe(true);
     expect(respuesta.propuestas[0].estado).toBe('pendiente');
+  });
+});
+
+describe('extensiones internas (migración 115)', () => {
+  it('normaliza respaldo directivo, expectativa, percepción y calidad', () => {
+    expect(respaldoDirectivoDe('alta_direccion')).toBe('alta_direccion');
+    expect(respaldoDirectivoDe('Dirección OAIPCS')).toBe('direccion');
+    expect(respaldoDirectivoDe(null)).toBe('ninguno');
+    expect(etiquetaRespaldoDirectivo('sectorista')).toBe('Sectorista');
+    expect(expectativaConfianzaDe(5)).toBe('alta');
+    expect(expectativaConfianzaDe(3)).toBe('media');
+    expect(expectativaConfianzaDe(1)).toBe('baja');
+    expect(expectativaConfianzaDe('alto')).toBe('alta');
+    expect(percepcionActoresDe('desfavorable')).toBe('desfavorable');
+    expect(calidadRespuestaDe('cosmetico')).toBe('cosmetica');
+    expect(riesgoNivelDe(true)).toBe('alto');
+    expect(riesgoNivelDe(2)).toBe('medio');
+    expect(estadoAcuseDe('con_reservas')).toBe('con_reservas');
+    expect(estadoDevolucionDe('respondido')).toBe('respondido');
+    expect(canalDevolucionDe('whatsapp')).toBe('whatsapp');
+    expect(estadoConsentimientoDe('rechazado')).toBe('rechazado');
+  });
+
+  it('detecta cumplido en papel y calcula legitimidad', () => {
+    expect(
+      cumplidoEnPapelDe({ estado: 'cumplido', climaSocial: 'cuestionado' }),
+    ).toBe(true);
+    expect(
+      cumplidoEnPapelDe({
+        estado: 'cumplido',
+        climaSocial: 'alineado',
+        evidenciaRecepcionSocial: 'Acta de reunión',
+      }),
+    ).toBe(false);
+    expect(cumplidoEnPapelDe({ estado: 'en_proceso', climaSocial: 'cuestionado' })).toBe(false);
+    expect(
+      legitimidadCalculada({ clima: 'alineado', percepcion: 'favorable', expectativa: 'alta' }),
+    ).toBe('alta');
+    expect(legitimidadCalculada({ clima: 'cuestionado', expectativa: 'baja' })).toBe('baja');
+    expect(claseLegitimidad('baja')).toBe('legitimidad-baja');
+  });
+
+  it('mapea extensiones del compromiso y campos computados', () => {
+    const extensiones = aCompromisoExtensiones({
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'tension_latente',
+      respaldoDirectivo: 'direccion',
+      causaRaiz: 'Falta de presupuesto',
+      riesgoRecurrencia: 'alto',
+      expectativaConfianza: 2,
+      percepcionActores: 'desfavorable',
+      bloqueoCronico: true,
+      esTardia: true,
+      climaHistorial: [{ fecha: '2026-12-01', climaSocial: 'cuestionado' }],
+    });
+    expect(extensiones.respaldoDirectivo).toBe('direccion');
+    expect(extensiones.causaRaiz).toBe('Falta de presupuesto');
+    expect(extensiones.riesgoRecurrencia).toBe('alto');
+    expect(extensiones.expectativaConfianza).toBe('baja');
+    expect(extensiones.bloqueoCronico).toBe(true);
+    expect(extensiones.esTardia).toBe(true);
+    expect(extensiones.cumplidoEnPapel).toBe(true);
+    expect(extensiones.climaHistorial).toHaveLength(1);
+    expect(etiquetaCampo('causaRaiz')).toBe('Causa raíz');
+  });
+
+  it('mapea escalamientos, sesiones, devoluciones, sensemaking y percepciones', () => {
+    const escalamiento = aEscalamiento({
+      id: 'e-1',
+      motivo: 'Bloqueo recurrente',
+      destinatario: 'Alta Dirección',
+      oficio: 'Oficio 1',
+    });
+    expect(escalamiento.motivo).toBe('Bloqueo recurrente');
+
+    const sesion = aSesionMediacion({
+      id: 's-1',
+      fecha: '2026-12-20',
+      convocados: ['DCI', 'DAM'],
+      asistentes: ['DCI'],
+      posiciones: [{ area: 'DCI', posicion: 'Avance parcial', restriccion: 'Sin presupuesto' }],
+      acuerdos: [{ descripcion: 'Revisar expediente', responsable: 'DCI' }],
+      consentimientos: [{ area: 'DCI', estado: 'confirmado' }],
+    });
+    expect(sesion.convocados).toEqual(['DCI', 'DAM']);
+    expect(sesion.posiciones[0].restriccion).toBe('Sin presupuesto');
+    expect(sesion.acuerdos[0].descripcion).toBe('Revisar expediente');
+    expect(sesion.consentimientos[0].estado).toBe('confirmado');
+    expect(participacionSimetrica(sesion).simetrica).toBe(false);
+    expect(participacionSimetrica(sesion).etiqueta).toContain('1/2');
+
+    const devolucion = aDevolucionActores({
+      id: 'd-1',
+      mensaje: 'Avance registrado',
+      canal: 'whatsapp',
+      estado: 'recibido',
+      confirmacionRecepcion: true,
+    });
+    expect(devolucion.canal).toBe('whatsapp');
+    expect(devolucion.confirmacionRecepcion).toBe(true);
+
+    const nota = aSensemakingNota({
+      id: 'n-1',
+      area: 'DCI',
+      queSeEntendio: 'Se entendió el avance',
+      queQuedoAmbiguo: 'Plazo',
+      queSeAcordo: 'Revisar en enero',
+      acuse: 'confirmado',
+    });
+    expect(nota.queSeAcordo).toBe('Revisar en enero');
+    expect(nota.acuse).toBe('confirmado');
+
+    const percepcion = aPercepcionActor({
+      id: 'p-1',
+      actor: 'Comunidad',
+      percepcion: 'favorable',
+      nota: 'Buena recepción',
+    });
+    expect(percepcion.percepcion).toBe('favorable');
+  });
+
+  it('mapea clima, actores, descripción sugerida y tendencia', () => {
+    const item = aClimaHistorialItem({
+      fecha: '2026-12-01',
+      climaSocial: 'cuestionado',
+      nota: 'Tensión',
+    });
+    expect(item.climaSocial).toBe('cuestionado');
+    expect(
+      tendenciaClimaDe([
+        { id: null, fecha: '2026-11-01', climaSocial: 'cuestionado', nota: null, corteId: null, version: null },
+        { id: null, fecha: '2026-12-01', climaSocial: 'alineado', nota: null, corteId: null, version: null },
+      ]),
+    ).toBe('mejora');
+
+    const actor = aActorVinculado({
+      id: 'a-1',
+      nombre: 'Comunidad',
+      expectativaConfianza: 'alta',
+      climaSocial: 'alineado',
+    });
+    expect(actor.nombre).toBe('Comunidad');
+    expect(actor.expectativaConfianza).toBe('alta');
+
+    const sugerida = aDescripcionInicialSugerida({
+      descripcion: 'Descripción sugerida',
+      fuentes: ['Relatoría'],
+    });
+    expect(sugerida.descripcion).toBe('Descripción sugerida');
+    expect(sugerida.fuentes).toEqual(['Relatoría']);
+  });
+
+  it('mapea las formas reales del backend (participantes, sensemaking, rendición)', () => {
+    const sesion = aSesionMediacion({
+      id: 's-1',
+      fecha: '2026-12-20T10:00:00.000Z',
+      enlaceReunion: 'https://meet.example/1',
+      participantes: [
+        { nombre: 'DCI', asistio: true },
+        { nombre: 'DAM', asistio: false },
+      ],
+      participacion: { convocadas: 2, asistentes: 1, porcentaje: 50, simetrica: false },
+      posiciones: [{ areaTexto: 'DCI', posicion: 'Avance parcial' }],
+      acuerdos: [{ descripcion: 'Revisar expediente', sintesis: 'Síntesis', estado: 'acordado' }],
+      consentimientos: [{ areaTexto: 'DCI', estado: 'confirmado' }],
+    });
+    expect(sesion.enlace).toBe('https://meet.example/1');
+    expect(sesion.convocados).toEqual(['DCI', 'DAM']);
+    expect(sesion.asistentes).toEqual(['DCI']);
+    expect(sesion.posiciones[0].area).toBe('DCI');
+    expect(sesion.acuerdos[0].sintesis).toBe('Síntesis');
+    expect(sesion.consentimientos[0].area).toBe('DCI');
+    expect(participacionDeSesion(sesion).etiqueta).toContain('1/2');
+
+    const nota = aSensemakingNota({
+      id: 'n-1',
+      area: 'DCI',
+      queEntendio: 'Se entendió',
+      queAmbiguo: 'Plazo',
+      queAcuerdo: 'Revisar en enero',
+      estado: 'confirmado',
+    });
+    expect(nota.queSeEntendio).toBe('Se entendió');
+    expect(nota.queQuedoAmbiguo).toBe('Plazo');
+    expect(nota.queSeAcordo).toBe('Revisar en enero');
+    expect(nota.acuse).toBe('confirmado');
+
+    const percepcion = aPercepcionActor({
+      id: 'p-1',
+      actorNombre: 'Comunidad',
+      percepcion: 'favorable',
+      expectativaConfianza: 'alta',
+      creadoEn: '2026-12-20T10:00:00.000Z',
+    });
+    expect(percepcion.actor).toBe('Comunidad');
+    expect(percepcion.expectativaConfianza).toBe('alta');
+    expect(percepcion.fecha).toBe('2026-12-20T10:00:00.000Z');
+
+    const actor = aActorVinculado({
+      id: 'a-1',
+      actorNombre: 'Comunidad',
+      rol: 'ospa',
+      expectativaConfianza: 'alta',
+    });
+    expect(actor.nombre).toBe('Comunidad');
+    expect(actor.rol).toBe('ospa');
+
+    const rendicion = aRendicionCuentas({
+      compromiso: {
+        id: 'comp-1',
+        codigo: 'CS-1',
+        titulo: 'Compromiso',
+        legitimidad: 'alta',
+        cumplidoEnPapel: false,
+        riesgoPolitico: true,
+      },
+      devoluciones: [{ id: 'd-1', estado: 'recibido' }],
+      percepciones: [{ id: 'p-1', percepcion: 'favorable' }],
+      resumen: { devoluciones: 1, recibidas: 1, percepciones: 1, favorables: 1 },
+      bucle: 'en_curso',
+    });
+    expect(rendicion.compromiso.codigo).toBe('CS-1');
+    expect(rendicion.compromiso.riesgoPolitico).toBe(true);
+    expect(rendicion.devoluciones).toHaveLength(1);
+    expect(rendicion.percepciones).toHaveLength(1);
+    expect(rendicion.bucle).toBe('en_curso');
   });
 });

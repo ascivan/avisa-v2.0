@@ -528,6 +528,8 @@ export type Propuesta = {
   reportadoPorCargo: string | null;
   creadoEn: string | null;
   conflictoId: string | null;
+  /** Llegó después de otra versión del área (migración 115). */
+  esTardia: boolean;
 };
 
 export function aPropuesta(bruto: unknown): Propuesta {
@@ -548,6 +550,7 @@ export function aPropuesta(bruto: unknown): Propuesta {
     reportadoPorCargo: texto(registro, ['reportadoPorCargo', 'reportado_por_cargo']),
     creadoEn: texto(registro, ['creadoEn', 'creado_en']),
     conflictoId: texto(registro, ['conflictoId', 'conflicto_id']),
+    esTardia: booleano(registro, ['esTardia', 'es_tardia']),
   };
 }
 
@@ -984,6 +987,28 @@ export type CompromisoActualizable = {
   alertaActualizacion?: boolean | null;
   diasSinActualizacion?: number | null;
   fechaUltimaActualizacion?: string | null;
+  /* Extensiones internas (migración 115) */
+  respaldoDirectivo?: RespaldoDirectivo | string | null;
+  requerimientoOficio?: string | null;
+  requerimientoFecha?: string | null;
+  requerimientoDestinatario?: string | null;
+  causaRaiz?: string | null;
+  medidaPreventiva?: string | null;
+  riesgoRecurrencia?: RiesgoRecurrencia | string | null;
+  proximaRevisionRecurrencia?: string | null;
+  resultadosIntangibles?: string | null;
+  evidenciaRecepcionSocial?: string | null;
+  expectativaConfianza?: ExpectativaConfianza | string | number | null;
+  percepcionActores?: PercepcionActores | string | null;
+  percepcionActoresNota?: string | null;
+  legitimidadTerritorial?: string | null;
+  bloqueoCronico?: boolean | null;
+  cumplidoEnPapel?: boolean | null;
+  riesgoPolitico?: RiesgoPolitico | string | null;
+  legitimidad?: Legitimidad | string | null;
+  calidadRespuesta?: CalidadRespuesta | string | null;
+  esTardia?: boolean | null;
+  climaHistorial?: readonly ClimaHistorialItem[] | null;
 };
 
 /** Campos que el formulario público puede proponer por defecto. */
@@ -1009,6 +1034,1325 @@ export function etiquetaCampo(campo: string): string {
     madurezProbatoria: 'Madurez probatoria',
     climaSocial: 'Clima social',
     climaSocialNota: 'Nota de clima social',
+    respaldoDirectivo: 'Respaldo directivo',
+    requerimientoOficio: 'Oficio de requerimiento',
+    requerimientoFecha: 'Fecha del requerimiento',
+    requerimientoDestinatario: 'Destinatario del requerimiento',
+    causaRaiz: 'Causa raíz',
+    medidaPreventiva: 'Medida preventiva',
+    riesgoRecurrencia: 'Riesgo de recurrencia',
+    proximaRevisionRecurrencia: 'Próxima revisión de recurrencia',
+    resultadosIntangibles: 'Resultados intangibles',
+    evidenciaRecepcionSocial: 'Evidencia de recepción social',
+    expectativaConfianza: 'Expectativa / confianza',
+    percepcionActores: 'Percepción de actores',
+    percepcionActoresNota: 'Nota de percepción de actores',
+    legitimidadTerritorial: 'Legitimidad territorial',
   };
   return mapa[campo] ?? campo.replace(/([a-z])([A-Z])/g, '$1 $2');
+}
+
+/* ------------------------------------------------------------------ */
+/* Extensiones internas (migración 115)                                */
+/* ------------------------------------------------------------------ */
+
+export type RespaldoDirectivo = 'ninguno' | 'sectorista' | 'direccion' | 'alta_direccion';
+
+export const RESPALDOS_DIRECTIVOS: readonly OpcionSeguimiento<RespaldoDirectivo>[] = [
+  { valor: 'ninguno', etiqueta: 'Sin respaldo' },
+  { valor: 'sectorista', etiqueta: 'Sectorista' },
+  { valor: 'direccion', etiqueta: 'Dirección OAIPCS' },
+  { valor: 'alta_direccion', etiqueta: 'Alta Dirección' },
+];
+
+export function respaldoDirectivoDe(valor: string | null | undefined): RespaldoDirectivo {
+  const clave = normalizarClave(valor);
+  if (clave === 'sectorista') return 'sectorista';
+  if (clave === 'direccion' || clave === 'direccion_oaipcs') return 'direccion';
+  if (clave === 'alta_direccion' || clave === 'altadireccion') return 'alta_direccion';
+  return 'ninguno';
+}
+
+export function etiquetaRespaldoDirectivo(
+  valor: RespaldoDirectivo | string | null | undefined,
+): string {
+  const respaldo = respaldoDirectivoDe(valor);
+  return (
+    RESPALDOS_DIRECTIVOS.find((opcion) => opcion.valor === respaldo)?.etiqueta ?? 'Sin respaldo'
+  );
+}
+
+export function claseRespaldoDirectivo(
+  valor: RespaldoDirectivo | string | null | undefined,
+): string {
+  switch (respaldoDirectivoDe(valor)) {
+    case 'alta_direccion':
+      return 'respaldo-alta';
+    case 'direccion':
+      return 'respaldo-direccion';
+    case 'sectorista':
+      return 'respaldo-sectorista';
+    default:
+      return 'respaldo-ninguno';
+  }
+}
+
+export type PercepcionActores = 'favorable' | 'neutra' | 'desfavorable';
+
+export const PERCEPCIONES_ACTORES: readonly OpcionSeguimiento<PercepcionActores>[] = [
+  { valor: 'favorable', etiqueta: 'Favorable' },
+  { valor: 'neutra', etiqueta: 'Neutra' },
+  { valor: 'desfavorable', etiqueta: 'Desfavorable' },
+];
+
+export function percepcionActoresDe(
+  valor: string | null | undefined,
+): PercepcionActores | null {
+  const clave = normalizarClave(valor);
+  if (!clave) return null;
+  if (clave === 'favorable' || clave === 'positiva' || clave === 'positivo') return 'favorable';
+  if (clave === 'neutra' || clave === 'neutro') return 'neutra';
+  if (clave === 'desfavorable' || clave === 'negativa' || clave === 'negativo') {
+    return 'desfavorable';
+  }
+  return null;
+}
+
+export function etiquetaPercepcionActores(
+  valor: PercepcionActores | string | null | undefined,
+): string {
+  const percepcion = percepcionActoresDe(valor);
+  if (!percepcion) return 'Sin percepción registrada';
+  return (
+    PERCEPCIONES_ACTORES.find((opcion) => opcion.valor === percepcion)?.etiqueta ?? percepcion
+  );
+}
+
+export function clasePercepcionActores(
+  valor: PercepcionActores | string | null | undefined,
+): string {
+  switch (percepcionActoresDe(valor)) {
+    case 'favorable':
+      return 'percepcion-favorable';
+    case 'neutra':
+      return 'percepcion-neutra';
+    case 'desfavorable':
+      return 'percepcion-desfavorable';
+    default:
+      return 'percepcion-sin-dato';
+  }
+}
+
+export type ExpectativaConfianza = 'alta' | 'media' | 'baja';
+
+export const EXPECTATIVAS_CONFIANZA: readonly OpcionSeguimiento<ExpectativaConfianza>[] = [
+  { valor: 'alta', etiqueta: 'Alta' },
+  { valor: 'media', etiqueta: 'Media' },
+  { valor: 'baja', etiqueta: 'Baja' },
+];
+
+export function expectativaConfianzaDe(
+  valor: string | number | null | undefined,
+): ExpectativaConfianza | null {
+  if (typeof valor === 'number' && Number.isFinite(valor)) {
+    if (valor >= 4) return 'alta';
+    if (valor >= 3) return 'media';
+    return 'baja';
+  }
+  const clave = normalizarClave(typeof valor === 'string' ? valor : null);
+  if (!clave) return null;
+  if (clave === 'alta' || clave === 'alto' || clave === 'high' || clave === '5' || clave === '4') {
+    return 'alta';
+  }
+  if (
+    clave === 'media' ||
+    clave === 'medio' ||
+    clave === 'medium' ||
+    clave === '3'
+  ) {
+    return 'media';
+  }
+  if (clave === 'baja' || clave === 'bajo' || clave === 'low' || clave === '2' || clave === '1') {
+    return 'baja';
+  }
+  return null;
+}
+
+export function etiquetaExpectativaConfianza(
+  valor: ExpectativaConfianza | string | number | null | undefined,
+): string {
+  const expectativa = expectativaConfianzaDe(valor);
+  if (!expectativa) return 'Sin expectativa registrada';
+  return (
+    EXPECTATIVAS_CONFIANZA.find((opcion) => opcion.valor === expectativa)?.etiqueta ?? expectativa
+  );
+}
+
+export function claseExpectativaConfianza(
+  valor: ExpectativaConfianza | string | number | null | undefined,
+): string {
+  switch (expectativaConfianzaDe(valor)) {
+    case 'alta':
+      return 'expectativa-alta';
+    case 'media':
+      return 'expectativa-media';
+    case 'baja':
+      return 'expectativa-baja';
+    default:
+      return 'expectativa-sin-dato';
+  }
+}
+
+export type Legitimidad = 'alta' | 'media' | 'baja';
+
+export const LEGITIMIDADES: readonly OpcionSeguimiento<Legitimidad>[] = [
+  { valor: 'alta', etiqueta: 'Legitimidad alta' },
+  { valor: 'media', etiqueta: 'Legitimidad media' },
+  { valor: 'baja', etiqueta: 'Legitimidad baja' },
+];
+
+export function legitimidadDe(valor: string | null | undefined): Legitimidad | null {
+  const clave = normalizarClave(valor);
+  if (!clave) return null;
+  if (['alta', 'alto', 'verde', 'solida', 'solido', 'fuerte'].includes(clave)) return 'alta';
+  if (['media', 'medio', 'ambar', 'amarillo', 'tension', 'latente'].includes(clave)) {
+    return 'media';
+  }
+  if (
+    ['baja', 'bajo', 'rojo', 'critica', 'critico', 'cuestionada', 'cuestionado'].includes(clave)
+  ) {
+    return 'baja';
+  }
+  return null;
+}
+
+export function etiquetaLegitimidad(
+  valor: Legitimidad | string | null | undefined,
+): string {
+  const legitimidad = legitimidadDe(valor);
+  if (!legitimidad) return 'Sin legitimidad registrada';
+  return (
+    LEGITIMIDADES.find((opcion) => opcion.valor === legitimidad)?.etiqueta ?? legitimidad
+  );
+}
+
+export function claseLegitimidad(valor: Legitimidad | string | null | undefined): string {
+  switch (legitimidadDe(valor)) {
+    case 'alta':
+      return 'legitimidad-alta';
+    case 'media':
+      return 'legitimidad-media';
+    case 'baja':
+      return 'legitimidad-baja';
+    default:
+      return 'legitimidad-sin-dato';
+  }
+}
+
+export type CalidadRespuesta = 'sustantiva' | 'cosmetica' | 'sin_cambio';
+
+export const CALIDADES_RESPUESTA: readonly OpcionSeguimiento<CalidadRespuesta>[] = [
+  { valor: 'sustantiva', etiqueta: 'Respuesta sustantiva' },
+  { valor: 'cosmetica', etiqueta: 'Posible cumplimiento cosmético' },
+  { valor: 'sin_cambio', etiqueta: 'Sin cambio sustantivo' },
+];
+
+export function calidadRespuestaDe(
+  valor: string | null | undefined,
+): CalidadRespuesta | null {
+  const clave = normalizarClave(valor);
+  if (!clave) return null;
+  if (['sustantiva', 'sustantivo', 'substantiva', 'substantivo', 'real'].includes(clave)) {
+    return 'sustantiva';
+  }
+  if (['cosmetica', 'cosmetico', 'aparente', 'formal'].includes(clave)) return 'cosmetica';
+  if (
+    ['sin_cambio', 'sincambio', 'sin_cambios', 'sin_cambio_sustantivo', 'ninguno'].includes(clave)
+  ) {
+    return 'sin_cambio';
+  }
+  return null;
+}
+
+export function etiquetaCalidadRespuesta(
+  valor: CalidadRespuesta | string | null | undefined,
+): string {
+  const calidad = calidadRespuestaDe(valor);
+  if (!calidad) return 'Sin evaluación de calidad';
+  return (
+    CALIDADES_RESPUESTA.find((opcion) => opcion.valor === calidad)?.etiqueta ?? calidad
+  );
+}
+
+export function claseCalidadRespuesta(
+  valor: CalidadRespuesta | string | null | undefined,
+): string {
+  switch (calidadRespuestaDe(valor)) {
+    case 'sustantiva':
+      return 'calidad-sustantiva';
+    case 'cosmetica':
+      return 'calidad-cosmetica';
+    case 'sin_cambio':
+      return 'calidad-sin-cambio';
+    default:
+      return 'calidad-sin-dato';
+  }
+}
+
+export type RiesgoNivel = 'alto' | 'medio' | 'bajo';
+export type RiesgoRecurrencia = RiesgoNivel;
+export type RiesgoPolitico = RiesgoNivel;
+
+export const RIESGOS_NIVEL: readonly OpcionSeguimiento<RiesgoNivel>[] = [
+  { valor: 'alto', etiqueta: 'Alto' },
+  { valor: 'medio', etiqueta: 'Medio' },
+  { valor: 'bajo', etiqueta: 'Bajo' },
+];
+
+export function riesgoNivelDe(
+  valor: string | number | boolean | null | undefined,
+): RiesgoNivel | null {
+  if (typeof valor === 'boolean') return valor ? 'alto' : 'bajo';
+  if (typeof valor === 'number' && Number.isFinite(valor)) {
+    if (valor >= 3) return 'alto';
+    if (valor >= 2) return 'medio';
+    return 'bajo';
+  }
+  const clave = normalizarClave(typeof valor === 'string' ? valor : null);
+  if (!clave) return null;
+  if (['alto', 'alta', 'high', 'critico', 'critica', 'rojo'].includes(clave)) return 'alto';
+  if (['medio', 'media', 'medium', 'moderado', 'ambar'].includes(clave)) return 'medio';
+  if (['bajo', 'baja', 'low', 'leve', 'verde'].includes(clave)) return 'bajo';
+  return null;
+}
+
+export function riesgoRecurrenciaDe(
+  valor: string | number | boolean | null | undefined,
+): RiesgoRecurrencia | null {
+  return riesgoNivelDe(valor);
+}
+
+export function riesgoPoliticoDe(
+  valor: string | number | boolean | null | undefined,
+): RiesgoPolitico | null {
+  return riesgoNivelDe(valor);
+}
+
+export function etiquetaRiesgoNivel(
+  valor: RiesgoNivel | string | number | boolean | null | undefined,
+): string {
+  const riesgo = riesgoNivelDe(valor);
+  if (!riesgo) return 'Sin riesgo registrado';
+  return RIESGOS_NIVEL.find((opcion) => opcion.valor === riesgo)?.etiqueta ?? riesgo;
+}
+
+export function claseRiesgoNivel(
+  valor: RiesgoNivel | string | number | boolean | null | undefined,
+): string {
+  switch (riesgoNivelDe(valor)) {
+    case 'alto':
+      return 'riesgo-alto';
+    case 'medio':
+      return 'riesgo-medio';
+    case 'bajo':
+      return 'riesgo-bajo';
+    default:
+      return 'riesgo-sin-dato';
+  }
+}
+
+export type EstadoAcuse = 'pendiente' | 'confirmado' | 'con_reservas';
+
+export const ESTADOS_ACUSE: readonly OpcionSeguimiento<EstadoAcuse>[] = [
+  { valor: 'pendiente', etiqueta: 'Pendiente' },
+  { valor: 'confirmado', etiqueta: 'Confirmado' },
+  { valor: 'con_reservas', etiqueta: 'Con reservas' },
+];
+
+export function estadoAcuseDe(valor: string | null | undefined): EstadoAcuse {
+  const clave = normalizarClave(valor);
+  if (clave === 'confirmado' || clave === 'confirmada') return 'confirmado';
+  if (clave === 'con_reservas' || clave === 'conreservas' || clave === 'reservas') {
+    return 'con_reservas';
+  }
+  return 'pendiente';
+}
+
+export function etiquetaEstadoAcuse(valor: EstadoAcuse | string | null | undefined): string {
+  const estado = estadoAcuseDe(valor);
+  return ESTADOS_ACUSE.find((opcion) => opcion.valor === estado)?.etiqueta ?? estado;
+}
+
+export function claseEstadoAcuse(valor: EstadoAcuse | string | null | undefined): string {
+  switch (estadoAcuseDe(valor)) {
+    case 'confirmado':
+      return 'acuse-confirmado';
+    case 'con_reservas':
+      return 'acuse-reservas';
+    default:
+      return 'acuse-pendiente';
+  }
+}
+
+export type EstadoDevolucion = 'enviado' | 'recibido' | 'respondido';
+
+export const ESTADOS_DEVOLUCION: readonly OpcionSeguimiento<EstadoDevolucion>[] = [
+  { valor: 'enviado', etiqueta: 'Enviado' },
+  { valor: 'recibido', etiqueta: 'Recibido' },
+  { valor: 'respondido', etiqueta: 'Respondido' },
+];
+
+export function estadoDevolucionDe(valor: string | null | undefined): EstadoDevolucion {
+  const clave = normalizarClave(valor);
+  if (clave === 'recibido' || clave === 'recibida') return 'recibido';
+  if (clave === 'respondido' || clave === 'respondida') return 'respondido';
+  return 'enviado';
+}
+
+export function etiquetaEstadoDevolucion(
+  valor: EstadoDevolucion | string | null | undefined,
+): string {
+  const estado = estadoDevolucionDe(valor);
+  return ESTADOS_DEVOLUCION.find((opcion) => opcion.valor === estado)?.etiqueta ?? estado;
+}
+
+export function claseEstadoDevolucion(
+  valor: EstadoDevolucion | string | null | undefined,
+): string {
+  switch (estadoDevolucionDe(valor)) {
+    case 'recibido':
+      return 'devolucion-recibido';
+    case 'respondido':
+      return 'devolucion-respondido';
+    default:
+      return 'devolucion-enviado';
+  }
+}
+
+export type CanalDevolucion = 'correo' | 'whatsapp' | 'reunion' | 'oficio' | 'otro';
+
+export const CANALES_DEVOLUCION: readonly OpcionSeguimiento<CanalDevolucion>[] = [
+  { valor: 'correo', etiqueta: 'Correo' },
+  { valor: 'whatsapp', etiqueta: 'WhatsApp' },
+  { valor: 'reunion', etiqueta: 'Reunión' },
+  { valor: 'oficio', etiqueta: 'Oficio' },
+  { valor: 'otro', etiqueta: 'Otro' },
+];
+
+export function canalDevolucionDe(valor: string | null | undefined): CanalDevolucion {
+  const clave = normalizarClave(valor);
+  if (clave === 'whatsapp') return 'whatsapp';
+  if (clave === 'reunion' || clave === 'reunión') return 'reunion';
+  if (clave === 'oficio') return 'oficio';
+  if (clave === 'otro') return 'otro';
+  return 'correo';
+}
+
+export function etiquetaCanalDevolucion(
+  valor: CanalDevolucion | string | null | undefined,
+): string {
+  const canal = canalDevolucionDe(valor);
+  return CANALES_DEVOLUCION.find((opcion) => opcion.valor === canal)?.etiqueta ?? canal;
+}
+
+export type EstadoSesionMediacion = 'convocada' | 'realizada' | 'cerrada' | 'cancelada';
+
+export const ESTADOS_SESION_MEDIACION: readonly OpcionSeguimiento<EstadoSesionMediacion>[] = [
+  { valor: 'convocada', etiqueta: 'Convocada' },
+  { valor: 'realizada', etiqueta: 'Realizada' },
+  { valor: 'cerrada', etiqueta: 'Cerrada' },
+  { valor: 'cancelada', etiqueta: 'Cancelada' },
+];
+
+export function estadoSesionMediacionDe(
+  valor: string | null | undefined,
+): EstadoSesionMediacion {
+  const clave = normalizarClave(valor);
+  if (clave === 'realizada') return 'realizada';
+  if (clave === 'cerrada') return 'cerrada';
+  if (clave === 'cancelada') return 'cancelada';
+  return 'convocada';
+}
+
+export function etiquetaEstadoSesionMediacion(
+  valor: EstadoSesionMediacion | string | null | undefined,
+): string {
+  const estado = estadoSesionMediacionDe(valor);
+  return (
+    ESTADOS_SESION_MEDIACION.find((opcion) => opcion.valor === estado)?.etiqueta ?? estado
+  );
+}
+
+export type EstadoConsentimiento = 'pendiente' | 'confirmado' | 'con_reservas' | 'rechazado';
+
+export const ESTADOS_CONSENTIMIENTO: readonly OpcionSeguimiento<EstadoConsentimiento>[] = [
+  { valor: 'pendiente', etiqueta: 'Pendiente' },
+  { valor: 'confirmado', etiqueta: 'Confirmado' },
+  { valor: 'con_reservas', etiqueta: 'Con reservas' },
+  { valor: 'rechazado', etiqueta: 'Rechazado' },
+];
+
+export function estadoConsentimientoDe(
+  valor: string | null | undefined,
+): EstadoConsentimiento {
+  const clave = normalizarClave(valor);
+  if (clave === 'confirmado' || clave === 'confirmada') return 'confirmado';
+  if (clave === 'con_reservas' || clave === 'conreservas' || clave === 'reservas') {
+    return 'con_reservas';
+  }
+  if (clave === 'rechazado' || clave === 'rechazada') return 'rechazado';
+  return 'pendiente';
+}
+
+export function etiquetaEstadoConsentimiento(
+  valor: EstadoConsentimiento | string | null | undefined,
+): string {
+  const estado = estadoConsentimientoDe(valor);
+  return (
+    ESTADOS_CONSENTIMIENTO.find((opcion) => opcion.valor === estado)?.etiqueta ?? estado
+  );
+}
+
+export function claseEstadoConsentimiento(
+  valor: EstadoConsentimiento | string | null | undefined,
+): string {
+  switch (estadoConsentimientoDe(valor)) {
+    case 'confirmado':
+      return 'consentimiento-confirmado';
+    case 'con_reservas':
+      return 'consentimiento-reservas';
+    case 'rechazado':
+      return 'consentimiento-rechazado';
+    default:
+      return 'consentimiento-pendiente';
+  }
+}
+
+export type TendenciaClima = 'mejora' | 'deterioro' | 'estable' | 'sin_datos';
+
+export function tendenciaClimaDe(historial: readonly ClimaHistorialItem[]): TendenciaClima {
+  if (historial.length < 2) return 'sin_datos';
+  const orden = [...historial].sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''));
+  const valor = (clima: ClimaSocial | null): number => {
+    if (clima === 'alineado') return 2;
+    if (clima === 'tension_latente') return 1;
+    if (clima === 'cuestionado') return 0;
+    return -1;
+  };
+  const primero = valor(orden[0].climaSocial);
+  const ultimo = valor(orden[orden.length - 1].climaSocial);
+  if (primero < 0 || ultimo < 0) return 'sin_datos';
+  if (ultimo > primero) return 'mejora';
+  if (ultimo < primero) return 'deterioro';
+  return 'estable';
+}
+
+export function etiquetaTendenciaClima(valor: TendenciaClima): string {
+  switch (valor) {
+    case 'mejora':
+      return 'Tendencia a la mejora';
+    case 'deterioro':
+      return 'Tendencia al deterioro';
+    case 'estable':
+      return 'Tendencia estable';
+    default:
+      return 'Sin historial suficiente';
+  }
+}
+
+export function claseTendenciaClima(valor: TendenciaClima): string {
+  switch (valor) {
+    case 'mejora':
+      return 'tendencia-mejora';
+    case 'deterioro':
+      return 'tendencia-deterioro';
+    case 'estable':
+      return 'tendencia-estable';
+    default:
+      return 'tendencia-sin-datos';
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Entidades de extensiones internas                                   */
+/* ------------------------------------------------------------------ */
+
+function listaTextos(bruto: Registro, claves: string[]): string[] {
+  return lista(bruto, claves)
+    .map((item) => {
+      if (typeof item === 'string') return item;
+      if (esRegistro(item)) {
+        return texto(item, ['nombre', 'area', 'siglas', 'etiqueta', 'titulo', 'fuente']) ?? '';
+      }
+      return '';
+    })
+    .filter(Boolean);
+}
+
+export type Escalamiento = {
+  id: string;
+  compromisoId: string | null;
+  motivo: string | null;
+  destinatario: string | null;
+  oficio: string | null;
+  nivel: string | null;
+  estado: string | null;
+  respuesta: string | null;
+  escaladoPor: string | null;
+  escaladoPorNombre: string | null;
+  fecha: string | null;
+  creadoPor: string | null;
+  creadoEn: string | null;
+  actualizadoEn: string | null;
+};
+
+export function aEscalamiento(bruto: unknown): Escalamiento {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const creadoEn = texto(registro, ['creadoEn', 'creado_en']);
+  return {
+    id: texto(registro, ['id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    motivo: texto(registro, ['motivo']),
+    destinatario: texto(registro, ['destinatario']),
+    oficio: texto(registro, ['oficio', 'numeroOficio', 'numero_oficio']),
+    nivel: texto(registro, ['nivel']) ?? 'alta_direccion',
+    estado: texto(registro, ['estado']) ?? 'registrado',
+    respuesta: texto(registro, ['respuesta']),
+    escaladoPor: texto(registro, ['escaladoPor', 'escalado_por', 'creadoPor', 'creado_por']),
+    escaladoPorNombre: texto(registro, [
+      'escaladoPorNombre',
+      'escalado_por_nombre',
+      'creadoPorNombre',
+      'creado_por_nombre',
+    ]),
+    fecha:
+      texto(registro, ['fecha', 'fechaEscalamiento', 'fecha_escalamiento']) ?? creadoEn,
+    creadoPor: texto(registro, ['creadoPor', 'creado_por', 'escaladoPor', 'escalado_por']),
+    creadoEn,
+    actualizadoEn: texto(registro, ['actualizadoEn', 'actualizado_en']),
+  };
+}
+
+export type PosicionArea = {
+  areaId: number | null;
+  area: string | null;
+  posicion: string | null;
+  restriccion: string | null;
+  fuente: string | null;
+  fecha: string | null;
+};
+
+export type AcuerdoSesion = {
+  id: string | null;
+  descripcion: string;
+  sintesis: string | null;
+  responsable: string | null;
+  fecha: string | null;
+  estado: string | null;
+};
+
+export type ConsentimientoArea = {
+  areaId: number | null;
+  area: string | null;
+  estado: EstadoConsentimiento;
+  nota: string | null;
+  fecha: string | null;
+};
+
+export type ParticipacionSesion = {
+  convocadas: number;
+  asistentes: number;
+  porcentaje: number;
+  simetrica: boolean;
+};
+
+export type SesionMediacion = {
+  id: string;
+  compromisoId: string | null;
+  conflictoId: string | null;
+  titulo: string | null;
+  fecha: string | null;
+  hora: string | null;
+  lugar: string | null;
+  enlace: string | null;
+  agenda: string | null;
+  convocados: string[];
+  asistentes: string[];
+  estado: EstadoSesionMediacion;
+  posiciones: PosicionArea[];
+  acuerdos: AcuerdoSesion[];
+  consentimientos: ConsentimientoArea[];
+  participacion: ParticipacionSesion | null;
+  creadoEn: string | null;
+};
+
+function aPosicionArea(bruto: unknown): PosicionArea {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    areaId: numero(registro, ['areaId', 'area_id']),
+    area: texto(registro, ['area', 'areaSiglas', 'area_siglas', 'areaTexto', 'area_texto']),
+    posicion: texto(registro, ['posicion', 'posición']),
+    restriccion: texto(registro, ['restriccion', 'restricción']),
+    fuente: texto(registro, ['fuente']),
+    fecha: texto(registro, ['fecha', 'creadoEn', 'creado_en']),
+  };
+}
+
+function aAcuerdoSesion(bruto: unknown): AcuerdoSesion {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id']),
+    descripcion: texto(registro, ['descripcion', 'descripción', 'acuerdo']) ?? '',
+    sintesis: texto(registro, ['sintesis', 'síntesis']),
+    responsable: texto(registro, ['responsable']),
+    fecha: texto(registro, ['fecha', 'creadoEn', 'creado_en']),
+    estado: texto(registro, ['estado']),
+  };
+}
+
+export function aConsentimientoArea(bruto: unknown): ConsentimientoArea {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    areaId: numero(registro, ['areaId', 'area_id']),
+    area: texto(registro, ['area', 'areaSiglas', 'area_siglas', 'areaTexto', 'area_texto']),
+    estado: estadoConsentimientoDe(texto(registro, ['estado', 'consentimiento'])),
+    nota: texto(registro, ['nota']),
+    fecha: texto(registro, ['fecha', 'confirmadoEn', 'confirmado_en', 'creadoEn', 'creado_en']),
+  };
+}
+
+function aParticipacionSesion(bruto: unknown): ParticipacionSesion | null {
+  if (!esRegistro(bruto)) return null;
+  const convocadas = numero(bruto, ['convocadas', 'convocados']);
+  const asistentes = numero(bruto, ['asistentes']);
+  const porcentaje = numero(bruto, ['porcentaje']);
+  const simetrica = booleano(bruto, ['simetrica']);
+  if (convocadas === null && asistentes === null && porcentaje === null) return null;
+  return {
+    convocadas: convocadas ?? 0,
+    asistentes: asistentes ?? 0,
+    porcentaje: porcentaje ?? 0,
+    simetrica,
+  };
+}
+
+function participantesDe(registro: Registro): { convocados: string[]; asistentes: string[] } {
+  const convocados = listaTextos(registro, ['convocados']);
+  const asistentes = listaTextos(registro, ['asistentes']);
+  if (convocados.length > 0 || asistentes.length > 0) return { convocados, asistentes };
+  const participantes = lista(registro, ['participantes']);
+  const nombres = participantes.map((item) => {
+    if (typeof item === 'string') return item;
+    if (esRegistro(item)) return texto(item, ['nombre', 'area', 'siglas', 'etiqueta']) ?? '';
+    return '';
+  });
+  const asistieron = participantes.map((item) => {
+    if (!esRegistro(item)) return false;
+    return item['asistio'] === true || item['asistencia'] === true || item['presente'] === true;
+  });
+  return {
+    convocados: nombres.filter(Boolean),
+    asistentes: nombres.filter((nombre, i) => Boolean(nombre) && asistieron[i]),
+  };
+}
+
+export function aSesionMediacion(bruto: unknown): SesionMediacion {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const participantes = participantesDe(registro);
+  return {
+    id: texto(registro, ['id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    conflictoId: texto(registro, ['conflictoId', 'conflicto_id']),
+    titulo: texto(registro, ['titulo']),
+    fecha: texto(registro, ['fecha']),
+    hora: texto(registro, ['hora']),
+    lugar: texto(registro, ['lugar']),
+    enlace: texto(registro, ['enlace', 'enlaceReunion', 'enlace_reunion']),
+    agenda: texto(registro, ['agenda']),
+    convocados: participantes.convocados,
+    asistentes: participantes.asistentes,
+    estado: estadoSesionMediacionDe(texto(registro, ['estado'])),
+    posiciones: lista(registro, ['posiciones']).map(aPosicionArea),
+    acuerdos: lista(registro, ['acuerdos']).map(aAcuerdoSesion),
+    consentimientos: lista(registro, ['consentimientos', 'validaciones']).map(aConsentimientoArea),
+    participacion: aParticipacionSesion(leer(registro, ['participacion'])),
+    creadoEn: texto(registro, ['creadoEn', 'creado_en']),
+  };
+}
+
+export type ParticipacionSimetrica = {
+  convocados: number;
+  asistentes: number;
+  ratio: number;
+  simetrica: boolean;
+  etiqueta: string;
+};
+
+export function participacionSimetrica(sesion: {
+  convocados?: readonly string[] | null;
+  asistentes?: readonly string[] | null;
+}): ParticipacionSimetrica {
+  const convocados = sesion.convocados?.length ?? 0;
+  const asistentes = sesion.asistentes?.length ?? 0;
+  const ratio = convocados > 0 ? Math.min(1, asistentes / convocados) : 0;
+  const simetrica = convocados > 0 && asistentes >= convocados;
+  const etiqueta =
+    convocados === 0
+      ? 'Sin convocados'
+      : simetrica
+        ? 'Participación simétrica'
+        : `Participación parcial (${asistentes}/${convocados})`;
+  return { convocados, asistentes, ratio, simetrica, etiqueta };
+}
+
+export function participacionDeSesion(sesion: SesionMediacion): ParticipacionSimetrica {
+  const p = sesion.participacion;
+  if (p) {
+    const ratio =
+      p.porcentaje > 0
+        ? p.porcentaje / 100
+        : p.convocadas > 0
+          ? Math.min(1, p.asistentes / p.convocadas)
+          : 0;
+    const etiqueta =
+      p.convocadas === 0
+        ? 'Sin convocados'
+        : p.simetrica
+          ? 'Participación simétrica'
+          : `Participación parcial (${p.asistentes}/${p.convocadas})`;
+    return {
+      convocados: p.convocadas,
+      asistentes: p.asistentes,
+      ratio,
+      simetrica: p.simetrica,
+      etiqueta,
+    };
+  }
+  return participacionSimetrica(sesion);
+}
+
+export type DevolucionActores = {
+  id: string;
+  compromisoId: string | null;
+  corteId: string | null;
+  actorId: string | null;
+  actorNombre: string | null;
+  mensaje: string | null;
+  canal: CanalDevolucion;
+  fecha: string | null;
+  fechaRecepcion: string | null;
+  fechaRespuesta: string | null;
+  estado: EstadoDevolucion;
+  destinatario: string | null;
+  espacioDialogoId: string | null;
+  confirmacionRecepcion: boolean;
+  confirmacionComprension: boolean;
+  respuesta: string | null;
+  creadoEn: string | null;
+};
+
+export function aDevolucionActores(bruto: unknown): DevolucionActores {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const creadoEn = texto(registro, ['creadoEn', 'creado_en']);
+  return {
+    id: texto(registro, ['id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    corteId: texto(registro, ['corteId', 'corte_id']),
+    actorId: texto(registro, ['actorId', 'actor_id']),
+    actorNombre: texto(registro, ['actorNombre', 'actor_nombre']),
+    mensaje: texto(registro, ['mensaje']),
+    canal: canalDevolucionDe(texto(registro, ['canal'])),
+    fecha:
+      texto(registro, ['fecha', 'fechaEnvio', 'fecha_envio']) ?? creadoEn,
+    fechaRecepcion: texto(registro, ['fechaRecepcion', 'fecha_recepcion']),
+    fechaRespuesta: texto(registro, ['fechaRespuesta', 'fecha_respuesta']),
+    estado: estadoDevolucionDe(texto(registro, ['estado'])),
+    destinatario: texto(registro, ['destinatario']),
+    espacioDialogoId: texto(registro, ['espacioDialogoId', 'espacio_dialogo_id', 'mesaId', 'mesa_id']),
+    confirmacionRecepcion: booleano(registro, [
+      'confirmacionRecepcion',
+      'confirmacion_recepcion',
+      'recepcionConfirmada',
+      'recepcion_confirmada',
+    ]),
+    confirmacionComprension: booleano(registro, [
+      'confirmacionComprension',
+      'confirmacion_comprension',
+      'comprensionConfirmada',
+      'comprension_confirmada',
+    ]),
+    respuesta: texto(registro, ['respuesta']),
+    creadoEn,
+  };
+}
+
+export type SensemakingNota = {
+  id: string;
+  compromisoId: string | null;
+  conflictoId: string | null;
+  areaId: number | null;
+  area: string | null;
+  queSeEntendio: string | null;
+  queQuedoAmbiguo: string | null;
+  queSeAcordo: string | null;
+  acuse: EstadoAcuse;
+  nota: string | null;
+  creadoEn: string | null;
+};
+
+export function aSensemakingNota(bruto: unknown): SensemakingNota {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    conflictoId: texto(registro, ['conflictoId', 'conflicto_id']),
+    areaId: numero(registro, ['areaId', 'area_id']),
+    area: texto(registro, ['area', 'areaSiglas', 'area_siglas', 'areaTexto', 'area_texto']),
+    queSeEntendio: texto(registro, [
+      'queSeEntendio',
+      'que_se_entendio',
+      'queEntendio',
+      'que_entendio',
+      'entendido',
+    ]),
+    queQuedoAmbiguo: texto(registro, [
+      'queQuedoAmbiguo',
+      'que_quedo_ambiguo',
+      'queAmbiguo',
+      'que_ambiguo',
+      'ambiguo',
+    ]),
+    queSeAcordo: texto(registro, [
+      'queSeAcordo',
+      'que_se_acordo',
+      'queAcuerdo',
+      'que_acuerdo',
+      'acuerdo',
+    ]),
+    acuse: estadoAcuseDe(
+      texto(registro, ['acuse', 'estadoAcuse', 'estado_acuse', 'estado']),
+    ),
+    nota: texto(registro, ['nota']),
+    creadoEn: texto(registro, ['creadoEn', 'creado_en']),
+  };
+}
+
+export type PercepcionActor = {
+  id: string;
+  compromisoId: string | null;
+  actorId: string | null;
+  actor: string | null;
+  ospa: string | null;
+  percepcion: PercepcionActores | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  nota: string | null;
+  fuente: string | null;
+  fecha: string | null;
+  origen: string | null;
+  creadoEn: string | null;
+};
+
+export function aPercepcionActor(bruto: unknown): PercepcionActor {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const creadoEn = texto(registro, ['creadoEn', 'creado_en']);
+  return {
+    id: texto(registro, ['id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    actorId: texto(registro, ['actorId', 'actor_id']),
+    actor: texto(registro, [
+      'actor',
+      'actorNombre',
+      'actor_nombre',
+      'nombreActor',
+      'nombre_actor',
+    ]),
+    ospa: texto(registro, ['ospa', 'actorOspa', 'actor_ospa']),
+    percepcion: percepcionActoresDe(texto(registro, ['percepcion', 'percepción'])),
+    expectativaConfianza: expectativaConfianzaDe(
+      leer(registro, ['expectativaConfianza', 'expectativa_confianza']) as
+        | string
+        | number
+        | null,
+    ),
+    nota: texto(registro, ['nota']),
+    fuente: texto(registro, ['fuente']),
+    fecha: texto(registro, ['fecha']) ?? creadoEn,
+    origen: texto(registro, ['origen']),
+    creadoEn,
+  };
+}
+
+export type ClimaHistorialItem = {
+  id: string | null;
+  fecha: string | null;
+  climaSocial: ClimaSocial | null;
+  nota: string | null;
+  corteId: string | null;
+  version: number | null;
+};
+
+export function aClimaHistorialItem(bruto: unknown): ClimaHistorialItem {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id']),
+    fecha: texto(registro, ['fecha', 'creadoEn', 'creado_en']),
+    climaSocial: climaSocialDe(texto(registro, ['climaSocial', 'clima_social', 'clima'])),
+    nota: texto(registro, ['nota', 'climaSocialNota', 'clima_social_nota']),
+    corteId: texto(registro, ['corteId', 'corte_id']),
+    version: numero(registro, ['version']),
+  };
+}
+
+export type RolActorVinculo =
+  | 'actor_local'
+  | 'lider'
+  | 'ospa'
+  | 'autoridad'
+  | 'espacio_dialogo'
+  | 'otro';
+
+export const ROLES_ACTOR_VINCULO: readonly OpcionSeguimiento<RolActorVinculo>[] = [
+  { valor: 'actor_local', etiqueta: 'Actor local' },
+  { valor: 'lider', etiqueta: 'Líder / dirigente' },
+  { valor: 'ospa', etiqueta: 'OSPA' },
+  { valor: 'autoridad', etiqueta: 'Autoridad' },
+  { valor: 'espacio_dialogo', etiqueta: 'Espacio de diálogo' },
+  { valor: 'otro', etiqueta: 'Otro' },
+];
+
+export function rolActorVinculoDe(valor: string | null | undefined): RolActorVinculo {
+  const clave = normalizarClave(valor);
+  if (clave === 'lider' || clave === 'lideres') return 'lider';
+  if (clave === 'ospa' || clave === 'ospas') return 'ospa';
+  if (clave === 'autoridad') return 'autoridad';
+  if (clave === 'espacio_dialogo' || clave === 'espaciodialogo') return 'espacio_dialogo';
+  if (clave === 'otro' || clave === 'otra') return 'otro';
+  return 'actor_local';
+}
+
+export function etiquetaRolActorVinculo(
+  valor: RolActorVinculo | string | null | undefined,
+): string {
+  const rol = rolActorVinculoDe(valor);
+  return ROLES_ACTOR_VINCULO.find((opcion) => opcion.valor === rol)?.etiqueta ?? rol;
+}
+
+export type ActorVinculado = {
+  id: string;
+  compromisoId: string | null;
+  actorId: string | null;
+  nombre: string;
+  tipo: string | null;
+  rol: string | null;
+  organizacion: string | null;
+  contacto: string | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  climaSocial: ClimaSocial | null;
+  nota: string | null;
+  creadoEn: string | null;
+};
+
+export function aActorVinculado(bruto: unknown): ActorVinculado {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id', 'vinculoId', 'vinculo_id']) ?? '',
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    actorId: texto(registro, ['actorId', 'actor_id', 'idActor', 'id_actor']),
+    nombre:
+      texto(registro, [
+        'nombre',
+        'actorNombre',
+        'actor_nombre',
+        'actor',
+        'nombreActor',
+        'nombre_actor',
+      ]) ?? 'Actor sin nombre',
+    tipo: texto(registro, ['tipo', 'naturaleza']),
+    rol: texto(registro, ['rol', 'funcion', 'función']),
+    organizacion: texto(registro, ['organizacion', 'organización']),
+    contacto: texto(registro, ['contacto', 'correo']),
+    expectativaConfianza: expectativaConfianzaDe(
+      leer(registro, ['expectativaConfianza', 'expectativa_confianza']) as
+        | string
+        | number
+        | null,
+    ),
+    climaSocial: climaSocialDe(texto(registro, ['climaSocial', 'clima_social'])),
+    nota: texto(registro, ['nota']),
+    creadoEn: texto(registro, ['creadoEn', 'creado_en']),
+  };
+}
+
+export type DescripcionInicialSugerida = {
+  descripcion: string;
+  fuentes: string[];
+  modelo: string | null;
+  generadoEn: string | null;
+};
+
+export function aDescripcionInicialSugerida(bruto: unknown): DescripcionInicialSugerida {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    descripcion:
+      texto(registro, ['descripcion', 'descripcionInicial', 'descripcion_inicial', 'texto']) ?? '',
+    fuentes: listaTextos(registro, ['fuentes']),
+    modelo: texto(registro, ['modelo']),
+    generadoEn: texto(registro, ['generadoEn', 'generado_en']),
+  };
+}
+
+export function cumplidoEnPapelDe(compromiso: {
+  estado?: EstadoSeguimiento | string | null;
+  climaSocial?: ClimaSocial | string | null;
+  percepcionActores?: PercepcionActores | string | null;
+  legitimidad?: Legitimidad | string | null;
+  evidenciaRecepcionSocial?: string | null;
+}): boolean {
+  const estado = estadoSeguimientoDe(compromiso.estado);
+  if (estado !== 'cumplido') return false;
+  const clima = climaSocialDe(compromiso.climaSocial);
+  const percepcion = percepcionActoresDe(compromiso.percepcionActores);
+  const legitimidad = legitimidadDe(compromiso.legitimidad);
+  const sinEvidencia = !(compromiso.evidenciaRecepcionSocial ?? '').trim();
+  return (
+    clima === 'cuestionado' ||
+    clima === 'tension_latente' ||
+    percepcion === 'desfavorable' ||
+    legitimidad === 'baja' ||
+    sinEvidencia
+  );
+}
+
+export function legitimidadCalculada(compromiso: {
+  clima?: ClimaSocial | string | null;
+  percepcion?: PercepcionActores | string | null;
+  expectativa?: ExpectativaConfianza | string | number | null;
+  cumplidoEnPapel?: boolean;
+}): Legitimidad | null {
+  const clima = climaSocialDe(compromiso.clima);
+  const percepcion = percepcionActoresDe(compromiso.percepcion);
+  const expectativa = expectativaConfianzaDe(compromiso.expectativa);
+  if (!clima && !percepcion && !expectativa && !compromiso.cumplidoEnPapel) return null;
+  let puntos = 0;
+  if (clima === 'alineado') puntos += 2;
+  else if (clima === 'tension_latente') puntos += 1;
+  if (percepcion === 'favorable') puntos += 2;
+  else if (percepcion === 'neutra') puntos += 1;
+  if (expectativa === 'alta') puntos += 2;
+  else if (expectativa === 'media') puntos += 1;
+  if (compromiso.cumplidoEnPapel) puntos -= 2;
+  if (puntos >= 4) return 'alta';
+  if (puntos >= 2) return 'media';
+  return 'baja';
+}
+
+export type RendicionCuentasCompromiso = {
+  id: string;
+  codigo: string;
+  titulo: string | null;
+  clase: ClaseCompromiso;
+  estadoSeguimiento: EstadoSeguimiento;
+  climaSocial: ClimaSocial | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  percepcionActores: PercepcionActores | null;
+  legitimidad: Legitimidad | null;
+  cumplidoEnPapel: boolean;
+  riesgoPolitico: boolean;
+  bloqueoCronico: boolean;
+  resultadosIntangibles: string | null;
+  evidenciaRecepcionSocial: string | null;
+  respaldoDirectivo: RespaldoDirectivo;
+};
+
+export type RendicionCuentas = {
+  compromiso: RendicionCuentasCompromiso;
+  devoluciones: DevolucionActores[];
+  percepciones: PercepcionActor[];
+  resumen: {
+    devoluciones: number;
+    recibidas: number;
+    respondidas: number;
+    comprensionConfirmada: number;
+    percepciones: number;
+    favorables: number;
+    neutras: number;
+    desfavorables: number;
+  };
+  bucle: 'abierto' | 'en_curso' | 'cerrado';
+  generatedAt: string | null;
+};
+
+export function aRendicionCuentas(bruto: unknown): RendicionCuentas {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const compromisoCrudo = esRegistro(leer(registro, ['compromiso']))
+    ? (leer(registro, ['compromiso']) as Registro)
+    : {};
+  const resumenCrudo = esRegistro(leer(registro, ['resumen']))
+    ? (leer(registro, ['resumen']) as Registro)
+    : {};
+  const bucleCrudo = texto(registro, ['bucle']);
+  return {
+    compromiso: {
+      id: texto(compromisoCrudo, ['id']) ?? '',
+      codigo: texto(compromisoCrudo, ['codigo']) ?? 'Sin código',
+      titulo: texto(compromisoCrudo, ['titulo']),
+      clase: claseDe(texto(compromisoCrudo, ['clase'])),
+      estadoSeguimiento: estadoSeguimientoDe(
+        texto(compromisoCrudo, ['estadoSeguimiento', 'estado_seguimiento']),
+      ),
+      climaSocial: climaSocialDe(texto(compromisoCrudo, ['climaSocial', 'clima_social'])),
+      expectativaConfianza: expectativaConfianzaDe(
+        leer(compromisoCrudo, ['expectativaConfianza', 'expectativa_confianza']) as
+          | string
+          | number
+          | null,
+      ),
+      percepcionActores: percepcionActoresDe(
+        texto(compromisoCrudo, ['percepcionActores', 'percepcion_actores']),
+      ),
+      legitimidad: legitimidadDe(texto(compromisoCrudo, ['legitimidad'])),
+      cumplidoEnPapel: booleano(compromisoCrudo, ['cumplidoEnPapel', 'cumplido_en_papel']),
+      riesgoPolitico: booleano(compromisoCrudo, ['riesgoPolitico', 'riesgo_politico']),
+      bloqueoCronico: booleano(compromisoCrudo, ['bloqueoCronico', 'bloqueo_cronico']),
+      resultadosIntangibles: texto(compromisoCrudo, [
+        'resultadosIntangibles',
+        'resultados_intangibles',
+      ]),
+      evidenciaRecepcionSocial: texto(compromisoCrudo, [
+        'evidenciaRecepcionSocial',
+        'evidencia_recepcion_social',
+      ]),
+      respaldoDirectivo: respaldoDirectivoDe(
+        texto(compromisoCrudo, ['respaldoDirectivo', 'respaldo_directivo']),
+      ),
+    },
+    devoluciones: lista(registro, ['devoluciones']).map(aDevolucionActores),
+    percepciones: lista(registro, ['percepciones']).map(aPercepcionActor),
+    resumen: {
+      devoluciones: numero(resumenCrudo, ['devoluciones']) ?? 0,
+      recibidas: numero(resumenCrudo, ['recibidas']) ?? 0,
+      respondidas: numero(resumenCrudo, ['respondidas']) ?? 0,
+      comprensionConfirmada: numero(resumenCrudo, ['comprensionConfirmada', 'comprension_confirmada']) ?? 0,
+      percepciones: numero(resumenCrudo, ['percepciones']) ?? 0,
+      favorables: numero(resumenCrudo, ['favorables']) ?? 0,
+      neutras: numero(resumenCrudo, ['neutras']) ?? 0,
+      desfavorables: numero(resumenCrudo, ['desfavorables']) ?? 0,
+    },
+    bucle: bucleCrudo === 'en_curso' || bucleCrudo === 'cerrado' ? bucleCrudo : 'abierto',
+    generatedAt: texto(registro, ['generatedAt', 'generated_at']),
+  };
+}
+
+export type CompromisoExtensiones = {
+  respaldoDirectivo: RespaldoDirectivo;
+  requerimientoOficio: string | null;
+  requerimientoFecha: string | null;
+  requerimientoDestinatario: string | null;
+  causaRaiz: string | null;
+  medidaPreventiva: string | null;
+  riesgoRecurrencia: RiesgoRecurrencia | null;
+  proximaRevisionRecurrencia: string | null;
+  resultadosIntangibles: string | null;
+  evidenciaRecepcionSocial: string | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  percepcionActores: PercepcionActores | null;
+  percepcionActoresNota: string | null;
+  legitimidadTerritorial: string | null;
+  bloqueoCronico: boolean;
+  cumplidoEnPapel: boolean;
+  riesgoPolitico: RiesgoPolitico | null;
+  legitimidad: Legitimidad | null;
+  calidadRespuesta: CalidadRespuesta | null;
+  esTardia: boolean;
+  climaHistorial: ClimaHistorialItem[];
+};
+
+export function aCompromisoExtensiones(bruto: unknown): CompromisoExtensiones {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const estado = estadoSeguimientoDe(
+    texto(registro, ['estadoSeguimiento', 'estado_seguimiento']),
+  );
+  const clima = climaSocialDe(texto(registro, ['climaSocial', 'clima_social']));
+  const percepcion = percepcionActoresDe(
+    texto(registro, ['percepcionActores', 'percepcion_actores']),
+  );
+  const expectativa = expectativaConfianzaDe(
+    leer(registro, ['expectativaConfianza', 'expectativa_confianza']) as
+      | string
+      | number
+      | null,
+  );
+  const evidencia = texto(registro, [
+    'evidenciaRecepcionSocial',
+    'evidencia_recepcion_social',
+  ]);
+  const legitimidadCruda = legitimidadDe(
+    texto(registro, ['legitimidad', 'legitimidadTerritorial', 'legitimidad_territorial']),
+  );
+  const cumplidoCrudo = leer(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
+  const cumplidoEnPapel =
+    cumplidoCrudo === undefined
+      ? cumplidoEnPapelDe({ estado, climaSocial: clima, percepcionActores: percepcion, legitimidad: legitimidadCruda, evidenciaRecepcionSocial: evidencia })
+      : booleano(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
+  const legitimidad =
+    legitimidadCruda ??
+    legitimidadCalculada({
+      clima,
+      percepcion,
+      expectativa,
+      cumplidoEnPapel,
+    });
+  return {
+    respaldoDirectivo: respaldoDirectivoDe(
+      texto(registro, ['respaldoDirectivo', 'respaldo_directivo']),
+    ),
+    requerimientoOficio: texto(registro, ['requerimientoOficio', 'requerimiento_oficio']),
+    requerimientoFecha: texto(registro, ['requerimientoFecha', 'requerimiento_fecha']),
+    requerimientoDestinatario: texto(registro, [
+      'requerimientoDestinatario',
+      'requerimiento_destinatario',
+    ]),
+    causaRaiz: texto(registro, ['causaRaiz', 'causa_raiz']),
+    medidaPreventiva: texto(registro, ['medidaPreventiva', 'medida_preventiva']),
+    riesgoRecurrencia: riesgoRecurrenciaDe(
+      leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
+        | string
+        | number
+        | boolean
+        | null,
+    ),
+    proximaRevisionRecurrencia: texto(registro, [
+      'proximaRevisionRecurrencia',
+      'proxima_revision_recurrencia',
+    ]),
+    resultadosIntangibles: texto(registro, ['resultadosIntangibles', 'resultados_intangibles']),
+    evidenciaRecepcionSocial: evidencia,
+    expectativaConfianza: expectativa,
+    percepcionActores: percepcion,
+    percepcionActoresNota: texto(registro, [
+      'percepcionActoresNota',
+      'percepcion_actores_nota',
+    ]),
+    legitimidadTerritorial: texto(registro, [
+      'legitimidadTerritorial',
+      'legitimidad_territorial',
+    ]),
+    bloqueoCronico: booleano(registro, ['bloqueoCronico', 'bloqueo_cronico']),
+    cumplidoEnPapel,
+    riesgoPolitico: riesgoPoliticoDe(
+      leer(registro, ['riesgoPolitico', 'riesgo_politico']) as
+        | string
+        | number
+        | boolean
+        | null,
+    ),
+    legitimidad,
+    calidadRespuesta: calidadRespuestaDe(
+      texto(registro, ['calidadRespuesta', 'calidad_respuesta']),
+    ),
+    esTardia: booleano(registro, ['esTardia', 'es_tardia']),
+    climaHistorial: lista(registro, ['climaHistorial', 'clima_historial']).map(
+      aClimaHistorialItem,
+    ),
+  };
 }

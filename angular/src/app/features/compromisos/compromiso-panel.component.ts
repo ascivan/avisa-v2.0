@@ -56,17 +56,50 @@ import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
-import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
-import { IaChatComponent } from '../seguimiento/ia-chat.component';
-import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
 import {
-  claseClima,
-  claseEstadoSeguimiento,
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
+import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
+import { AutoDescripcionInicialComponent } from '../seguimiento/auto-descripcion-inicial.component';
+import { BloqueoCronicoComponent } from '../seguimiento/bloqueo-cronico.component';
+import { CalidadRespuestaComponent } from '../seguimiento/calidad-respuesta.component';
+import { CausaRaizComponent, type CausaRaizValor } from '../seguimiento/causa-raiz.component';
+import { CumplidoEnPapelComponent } from '../seguimiento/cumplido-en-papel.component';
+import { DevolucionActoresComponent } from '../seguimiento/devolucion-actores.component';
+import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
+import { ExpectativaConfianzaComponent } from '../seguimiento/expectativa-confianza.component';
+import { IaChatComponent } from '../seguimiento/ia-chat.component';
+import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
+import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
+import { PercepcionActoresComponent } from '../seguimiento/percepcion-actores.component';
+import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
+import {
+  RequerimientoOaipcsComponent,
+  type RequerimientoOaipcsValor,
+} from '../seguimiento/requerimiento-oaipcs.component';
+import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
+import {
+  ResultadoIntangibleComponent,
+  type ResultadoIntangibleValor,
+} from '../seguimiento/resultado-intangible.component';
+import { RiesgoRecurrenciaComponent } from '../seguimiento/riesgo-recurrencia.component';
+import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
+import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
+import { TendenciaClimaComponent } from '../seguimiento/tendencia-clima.component';
+import { VersionTardiaComponent } from '../seguimiento/version-tardia.component';
+import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
+import {
   etiquetaCadencia,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   etiquetaMadurez,
 } from '../seguimiento/seguimiento.mapeo';
+import {
+  SeguimientoService,
+  type CuerpoActualizacion,
+} from '../seguimiento/seguimiento.service';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
@@ -87,7 +120,6 @@ import {
   estadoCumplimientoDe,
   estadoHitoCuatroDe,
   etiquetaClasificacionAlcance,
-  etiquetaEstadoCuatro as etiquetaEstadoCuatroDe,
   etiquetaDemandaVinculada,
   etiquetaFormalVerbal,
   etiquetaFuente,
@@ -119,6 +151,7 @@ import {
 
 type FormularioCompromiso = {
   accion: string;
+  descripcionInicial: string;
   fechaInicio: string;
   fechaVencimiento: string;
   tipo: string;
@@ -259,6 +292,7 @@ type CriterioLegible = { clave: string; valor: string };
 function formularioVacio(): FormularioCompromiso {
   return {
     accion: '',
+    descripcionInicial: '',
     fechaInicio: '',
     fechaVencimiento: '',
     tipo: 'Actividad',
@@ -291,6 +325,7 @@ function formularioDe(compromiso: Compromiso): FormularioCompromiso {
 
   return {
     accion: compromiso.accion,
+    descripcionInicial: compromiso.descripcionInicial ?? '',
     fechaInicio: compromiso.fechaInicio ?? '',
     fechaVencimiento: compromiso.fechaVencimiento ?? '',
     tipo: compromiso.tipo,
@@ -333,8 +368,28 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     TerritorioBuscadorComponent,
     NgTemplateOutlet,
     ActualizacionFormComponent,
+    AutoDescripcionInicialComponent,
+    BloqueoCronicoComponent,
+    CalidadRespuestaComponent,
+    CausaRaizComponent,
+    CumplidoEnPapelComponent,
+    DevolucionActoresComponent,
+    EscalamientoModalComponent,
+    ExpectativaConfianzaComponent,
     IaChatComponent,
+    IndicadorLegitimidadComponent,
     MensajeRetornoComponent,
+    PercepcionActoresComponent,
+    RendicionCuentasComponent,
+    RequerimientoOaipcsComponent,
+    RespaldoDirectivoComponent,
+    ResultadoIntangibleComponent,
+    RiesgoRecurrenciaComponent,
+    SensemakingPanelComponent,
+    SesionMediacionComponent,
+    TendenciaClimaComponent,
+    VersionTardiaComponent,
+    VinculoActoresComponent,
     VinculosPanelComponent,
   ],
   templateUrl: './compromiso-panel.component.html',
@@ -342,34 +397,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
   styles: `
     :host {
       display: contents;
-    }
-    .panel-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 8px 16px 0;
-    }
-    .panel-tabs button {
-      padding: 5px 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 999px;
-      background: var(--paper, #fff);
-      color: var(--muted, #5d6d7c);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .panel-tabs button[aria-selected='true'] {
-      background: var(--blue-pale, #e8f0fb);
-      border-color: var(--blue, #2455a2);
-      color: var(--blue, #2455a2);
-    }
-    .panel-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
     }
     .drawer-body {
       flex: 1;
@@ -761,6 +788,8 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
 })
 export class CompromisoPanelComponent {
   private readonly http = inject(HttpClient);
+  private readonly servicio = inject(SeguimientoService);
+  private readonly flags = inject(FeatureFlagsService);
   readonly capacidades = inject(CapacidadesService);
 
   readonly compromiso = input<Compromiso | null>(null);
@@ -780,7 +809,6 @@ export class CompromisoPanelComponent {
     'Cumplido',
     'Desestimado',
   ];
-  readonly etiquetaEstadoCuatro = etiquetaEstadoCuatroDe;
   readonly tiposCompromiso: readonly string[] = TIPOS_COMPROMISO;
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
   readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
@@ -798,30 +826,54 @@ export class CompromisoPanelComponent {
   readonly editError = signal<string | null>(null);
   readonly formulario = signal<FormularioCompromiso>(formularioVacio());
 
-  /** Pestaña activa del detalle (migración 114). */
-  readonly pestana = signal<
-    'resumen' | 'actualizacion' | 'hitos' | 'historial' | 'vinculos' | 'ia' | 'mensaje'
-  >('resumen');
-  readonly tabs = [
-    { valor: 'resumen', etiqueta: 'Resumen' },
-    { valor: 'actualizacion', etiqueta: 'Actualización' },
-    { valor: 'hitos', etiqueta: 'Hitos' },
-    { valor: 'historial', etiqueta: 'Historial' },
-    { valor: 'vinculos', etiqueta: 'Vínculos' },
-    { valor: 'ia', etiqueta: 'IA' },
-    { valor: 'mensaje', etiqueta: 'Mensaje de retorno' },
-  ] as const;
-
   readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
   readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extEscalamientos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly extVinculoActores = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
+  );
+  readonly extTendenciaClima = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima),
+  );
+  readonly extRendicion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
+  );
+  readonly extDescripcionIa = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
+  );
+
+  /** Modal de escalamiento a Alta Dirección. */
+  readonly escalamientoAbierto = signal(false);
+  /** Cambios pendientes en las extensiones internas del compromiso. */
+  readonly cambiosExtensiones = signal<Partial<CuerpoActualizacion>>({});
+  readonly guardandoExtensiones = signal(false);
+  readonly extensionesError = signal<string | null>(null);
+  readonly tieneCambiosExtensiones = computed(
+    () => Object.keys(this.cambiosExtensiones()).length > 0,
+  );
 
   readonly etiquetaEstadoSeguimiento = etiquetaEstadoSeguimiento;
   readonly etiquetaClima = etiquetaClima;
   readonly etiquetaMadurez = etiquetaMadurez;
   readonly etiquetaCadencia = etiquetaCadencia;
-  readonly claseEstadoSeguimiento = claseEstadoSeguimiento;
-  readonly claseClima = claseClima;
 
   readonly hitoIaId = signal<string | null>(null);
 
@@ -861,7 +913,12 @@ export class CompromisoPanelComponent {
   private readonly recurso = consulta<DetalleCompromiso>({
     fuente: () => {
       const id = this.compromiso()?.id;
-      return id ? urlApi(`/v1/commitments/${encodeURIComponent(id)}`) : null;
+      return id
+        ? urlConParametros(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+            incluir:
+              'hitos,vinculos,actualizaciones,alerta,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
+          })
+        : null;
     },
     esquema: aDetalleCompromiso,
   });
@@ -1038,6 +1095,8 @@ export class CompromisoPanelComponent {
   readonly errorCarga = this.recurso.error;
 
   readonly politicaFuente = computed(() => this.detalle()?.politicaFuente ?? null);
+  readonly conflictos = computed(() => this.detalle()?.conflictos ?? []);
+  readonly tieneConflictos = computed(() => this.conflictos().length > 0);
   readonly ultimoCorteId = computed(() => {
     const cortes = this.detalle()?.actualizaciones ?? [];
     return cortes.length > 0 ? cortes[0].id : null;
@@ -1084,13 +1143,8 @@ export class CompromisoPanelComponent {
 
   readonly hitos = computed(() => this.cabecera().hitos);
   readonly proximoHito = computed(() => this.cabecera().proximoHito);
-  readonly estadoCuatro = computed(() => estadoCuatroDe(this.cabecera()));
   readonly progresoHitos = computed(() => progresoHitosDe(this.hitos()));
   readonly hitosVencidos = computed(() => hitosVencidosDe(this.hitos()));
-  readonly enlaceEspacio = computed<string[]>(() => {
-    const casoId = this.cabecera().casoId;
-    return casoId ? ['/casos', casoId] : ['/mesas'];
-  });
   readonly enlaceActores = computed<string[]>(() => {
     const casoId = this.cabecera().casoId;
     return casoId ? ['/casos', casoId] : ['/directorio/actores'];
@@ -1242,7 +1296,9 @@ export class CompromisoPanelComponent {
       this.eventoTexto.set('');
       this.eventoError.set(null);
       this.hitoIaId.set(null);
-      this.pestana.set('resumen');
+      this.escalamientoAbierto.set(false);
+      this.cambiosExtensiones.set({});
+      this.extensionesError.set(null);
 
       this.hitoNuevo.set({
         descripcion: '',
@@ -1287,6 +1343,8 @@ export class CompromisoPanelComponent {
       clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
+
+    void this.flags.cargar();
   }
 
   cerrar(): void {
@@ -1530,13 +1588,21 @@ export class CompromisoPanelComponent {
 
   actualizarCompromisoBorrador(
     indice: number,
-    campo: 'accion' | 'unidad' | 'tipo' | 'demandaId',
+    campo: 'accion' | 'descripcionInicial' | 'unidad' | 'tipo' | 'demandaId',
     evento: Event,
   ): void {
     const valor = leerValor(evento);
     this.compromisosBorrador.update((lista) =>
       lista.map((borrador, pos) =>
         pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
+  aplicarDescripcionInicialBorrador(indice: number, texto: string): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, descripcionInicial: texto } : borrador,
       ),
     );
   }
@@ -1618,6 +1684,86 @@ export class CompromisoPanelComponent {
   alAplicarIa(): void {
     this.recargarTodo();
     this.actualizado.emit();
+  }
+
+  abrirEscalamiento(): void {
+    this.escalamientoAbierto.set(true);
+  }
+
+  cerrarEscalamiento(): void {
+    this.escalamientoAbierto.set(false);
+  }
+
+  alEscalar(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
+  /** Acumula un cambio de extensión para guardarlo con el botón dedicado. */
+  marcarExtension(campo: keyof CuerpoActualizacion, valor: unknown): void {
+    this.cambiosExtensiones.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  marcarExtensiones(cambios: Partial<CuerpoActualizacion>): void {
+    this.cambiosExtensiones.update((actual) => ({ ...actual, ...cambios }));
+  }
+
+  alCambiarRespaldo(valor: string): void {
+    this.marcarExtension('respaldoDirectivo', valor);
+  }
+
+  alCambiarRequerimiento(valor: RequerimientoOaipcsValor): void {
+    this.marcarExtensiones({
+      requerimientoOficio: valor.requerimientoOficio,
+      requerimientoFecha: valor.requerimientoFecha,
+      requerimientoDestinatario: valor.requerimientoDestinatario,
+    });
+  }
+
+  alCambiarCausaRaiz(valor: CausaRaizValor): void {
+    this.marcarExtensiones({
+      causaRaiz: valor.causaRaiz,
+      medidaPreventiva: valor.medidaPreventiva,
+      riesgoRecurrencia: valor.riesgoRecurrencia,
+      proximaRevisionRecurrencia: valor.proximaRevisionRecurrencia,
+    });
+  }
+
+  alCambiarIntangible(valor: ResultadoIntangibleValor): void {
+    this.marcarExtensiones({
+      resultadosIntangibles: valor.resultadosIntangibles,
+      evidenciaRecepcionSocial: valor.evidenciaRecepcionSocial,
+    });
+  }
+
+  alCambiarExpectativa(valor: string | null): void {
+    this.marcarExtension('expectativaConfianza', valor);
+  }
+
+  async guardarExtensiones(): Promise<void> {
+    const id = this.cabecera().id;
+    if (!id || this.guardandoExtensiones() || !this.tieneCambiosExtensiones()) return;
+    this.guardandoExtensiones.set(true);
+    this.extensionesError.set(null);
+    try {
+      await this.servicio.actualizar(id, {
+        version: this.cabecera().version,
+        ...this.cambiosExtensiones(),
+      });
+      this.cambiosExtensiones.set({});
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.extensionesError.set(
+        aErrorApi(fallo, 'No se pudieron guardar las extensiones internas.').message,
+      );
+    } finally {
+      this.guardandoExtensiones.set(false);
+    }
+  }
+
+  aplicarDescripcionInicial(texto: string): void {
+    this.formulario.update((actual) => ({ ...actual, descripcionInicial: texto }));
   }
 
   recargarHistorial(): void {
@@ -1879,6 +2025,9 @@ export class CompromisoPanelComponent {
           tipo: borrador.tipo,
           atiendeGenero: borrador.atiendeGenero,
         };
+        if (borrador.descripcionInicial.trim()) {
+          cuerpo['descripcionInicial'] = borrador.descripcionInicial.trim();
+        }
         if (borrador.unidad.trim()) cuerpo['unidad'] = borrador.unidad.trim();
         if (borrador.demandaId) cuerpo['demandaId'] = borrador.demandaId;
         await firstValueFrom(
@@ -2004,6 +2153,7 @@ export class CompromisoPanelComponent {
 
         const cuerpo: Record<string, unknown> = {
           accion,
+          descripcionInicial: form.descripcionInicial.trim() || null,
           tipo: form.tipo,
           clasificacionAlcance: form.clasificacionAlcance || null,
           formalVerbal: form.formalVerbal || null,
@@ -2068,6 +2218,9 @@ export class CompromisoPanelComponent {
       asumidoMinistro: form.asumidoMinistro,
     };
 
+    if (form.descripcionInicial.trim()) {
+      cuerpo['descripcionInicial'] = form.descripcionInicial.trim();
+    }
     if (form.demandaId) cuerpo['demandaId'] = form.demandaId;
 
     const unidad = form.unidad.trim();

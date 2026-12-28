@@ -18,6 +18,11 @@ import {
   insertarConflicto,
 } from "./commitments-conflictos";
 import {
+  calcularEsTardia,
+  evaluarCalidadRespuesta,
+  type CalidadRespuesta,
+} from "./commitments-extensiones-reglas";
+import {
   CAMPOS_PROPUESTA_DEFAULT,
   PropuestaReglaError,
   compararPropuestasContradictorias,
@@ -58,6 +63,8 @@ export type PropuestaItem = {
   reportadoPorCargo: string | null;
   creadoEn: string | null;
   conflictoId: string | null;
+  esTardia: boolean;
+  calidadRespuesta: CalidadRespuesta;
   resueltoPor: string | null;
   resueltoEn: string | null;
   notaResolucion: string | null;
@@ -278,6 +285,18 @@ function mapPropuesta(row: Record<string, any>): PropuestaItem {
     reportadoPorCargo: row.reportado_por_cargo ?? null,
     creadoEn: isoOrNull(row.creado_en),
     conflictoId: row.conflicto_id ?? null,
+    esTardia:
+      row.es_tardia === undefined || row.es_tardia === null
+        ? calcularEsTardia({
+            corteId: row.corte_id,
+            versionBase: row.version_base,
+            versionActual: row.version_actual,
+          })
+        : Boolean(row.es_tardia),
+    calidadRespuesta: evaluarCalidadRespuesta(
+      row.texto_anterior,
+      row.texto_propuesto,
+    ),
     resueltoPor: row.resuelto_por ?? null,
     resueltoEn: isoOrNull(row.resuelto_en),
     notaResolucion: row.nota_resolucion ?? null,
@@ -301,6 +320,19 @@ const PROPUESTA_SELECT = `
          p.reportado_por,
          p.reportado_por_cargo,
          p.creado_en,
+         c.version as version_actual,
+         case
+           when p.corte_id is not null
+             and p.corte_id is distinct from (
+               select a.id
+                 from core.compromiso_actualizaciones a
+                where a.compromiso_id = p.compromiso_id
+                order by a.version desc
+                limit 1
+             ) then true
+           when p.version_base is not null and p.version_base < c.version then true
+           else false
+         end as es_tardia,
          coalesce(
            p.conflicto_id,
            (
@@ -317,6 +349,7 @@ const PROPUESTA_SELECT = `
          p.nota_resolucion
     from core.compromiso_propuestas p
     left join core.cat_unidades_organicas uo on uo.id = p.area_id
+    left join core.compromisos c on c.id = p.compromiso_id
 `;
 
 /**
@@ -432,6 +465,8 @@ type ResultadoPropuestaPublica = {
   estado: string;
   diff: unknown;
   conflictoId: string | null;
+  esTardia: boolean;
+  calidadRespuesta: CalidadRespuesta;
 };
 
 /**
@@ -638,6 +673,16 @@ export async function submitPropuestasPublicas(
           estado: row.estado,
           diff: row.diff ?? null,
           conflictoId: row.conflicto_id ?? null,
+          esTardia: calcularEsTardia({
+            corteId: row.corte_id,
+            ultimoCorteId: ultimoCorte?.id ?? null,
+            versionBase: row.version_base,
+            versionActual: Number(current.version ?? 1),
+          }),
+          calidadRespuesta: evaluarCalidadRespuesta(
+            row.texto_anterior,
+            row.texto_propuesto,
+          ),
         });
         if (row.conflicto_id) conflictoIds.add(row.conflicto_id);
         continue;
@@ -762,6 +807,16 @@ export async function submitPropuestasPublicas(
             estado: row.estado,
             diff: row.diff ?? null,
             conflictoId: row.conflicto_id ?? null,
+            esTardia: calcularEsTardia({
+              corteId: row.corte_id,
+              ultimoCorteId: ultimoCorte?.id ?? null,
+              versionBase: row.version_base,
+              versionActual: Number(current.version ?? 1),
+            }),
+            calidadRespuesta: evaluarCalidadRespuesta(
+              row.texto_anterior,
+              row.texto_propuesto,
+            ),
           });
           if (row.conflicto_id) conflictoIds.add(row.conflicto_id);
           continue;
@@ -813,6 +868,11 @@ export async function submitPropuestasPublicas(
       estado: estadoPropuesta,
       diff: inserted.diff ?? diff,
       conflictoId,
+      esTardia: !corteEsUltimo,
+      calidadRespuesta: evaluarCalidadRespuesta(
+        textoAnterior,
+        textoPropuesto,
+      ),
     });
   }
 

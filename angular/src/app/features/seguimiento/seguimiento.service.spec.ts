@@ -266,4 +266,251 @@ describe('SeguimientoService', () => {
     expect(resultado.ok).toBe(true);
     expect(resultado.propuestas[0].estado).toBe('pendiente');
   });
+
+  it('listarEscalamientos y crearEscalamiento usan /escalamientos', async () => {
+    const lista = servicio.listarEscalamientos('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/escalamientos').flush({
+      items: [{ id: 'e-1', motivo: 'Bloqueo', destinatario: 'Alta Dirección' }],
+    });
+    expect((await lista)[0].motivo).toBe('Bloqueo');
+
+    const creado = servicio.crearEscalamiento('comp-1', {
+      motivo: 'Riesgo político',
+      oficio: 'Oficio 1',
+    });
+    const req = http.expectOne('/api/v1/commitments/comp-1/escalamientos');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.motivo).toBe('Riesgo político');
+    req.flush({ escalamiento: { id: 'e-2', motivo: 'Riesgo político' } });
+    expect((await creado).id).toBe('e-2');
+  });
+
+  it('sesiones de mediación: listar, crear y actualizar', async () => {
+    const lista = servicio.listarSesionesMediacion('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/sesiones-mediacion').flush({
+      items: [{ id: 's-1', convocados: ['DCI'], asistentes: ['DCI'] }],
+    });
+    expect((await lista)[0].convocados).toEqual(['DCI']);
+
+    const creada = servicio.crearSesionMediacion('comp-1', {
+      fecha: '2026-12-20',
+      participantes: [
+        { nombre: 'DCI', asistio: true },
+        { nombre: 'DAM', asistio: false },
+      ],
+    });
+    const reqCrear = http.expectOne('/api/v1/commitments/comp-1/sesiones-mediacion');
+    expect(reqCrear.request.method).toBe('POST');
+    reqCrear.flush({
+      sesion: {
+        id: 's-2',
+        participantes: [
+          { nombre: 'DCI', asistio: true },
+          { nombre: 'DAM', asistio: false },
+        ],
+      },
+    });
+    const sesionCreada = await creada;
+    expect(sesionCreada.id).toBe('s-2');
+    expect(sesionCreada.convocados).toEqual(['DCI', 'DAM']);
+    expect(sesionCreada.asistentes).toEqual(['DCI']);
+
+    const actualizada = servicio.actualizarSesionMediacion('comp-1', 's-2', {
+      estado: 'realizada',
+    });
+    const reqPatch = http.expectOne('/api/v1/commitments/comp-1/sesiones-mediacion/s-2');
+    expect(reqPatch.request.method).toBe('PATCH');
+    reqPatch.flush({ sesion: { id: 's-2', estado: 'realizada' } });
+    expect((await actualizada).estado).toBe('realizada');
+  });
+
+  it('devoluciones: listar, crear y actualizar', async () => {
+    const lista = servicio.listarDevoluciones('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/devoluciones').flush({
+      items: [{ id: 'd-1', mensaje: 'Avance', canal: 'correo', estado: 'enviado' }],
+    });
+    expect((await lista)[0].canal).toBe('correo');
+
+    const creada = servicio.crearDevolucion('comp-1', {
+      mensaje: 'Avance',
+      canal: 'whatsapp',
+    });
+    const reqCrear = http.expectOne('/api/v1/commitments/comp-1/devoluciones');
+    expect(reqCrear.request.method).toBe('POST');
+    reqCrear.flush({ devolucion: { id: 'd-2', canal: 'whatsapp', estado: 'enviado' } });
+    expect((await creada).id).toBe('d-2');
+
+    const actualizada = servicio.actualizarDevolucion('comp-1', 'd-2', {
+      estado: 'recibido',
+      recepcionConfirmada: true,
+    });
+    const reqPatch = http.expectOne('/api/v1/commitments/comp-1/devoluciones/d-2');
+    expect(reqPatch.request.method).toBe('PATCH');
+    reqPatch.flush({ devolucion: { id: 'd-2', estado: 'recibido', recepcionConfirmada: true } });
+    expect((await actualizada).estado).toBe('recibido');
+  });
+
+  it('sensemaking: listar, crear y actualizar acuse', async () => {
+    const lista = servicio.listarSensemaking('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({
+      items: [{ id: 'n-1', area: 'DCI', acuse: 'pendiente' }],
+    });
+    expect((await lista)[0].acuse).toBe('pendiente');
+
+    const creada = servicio.crearSensemaking('comp-1', {
+      areaTexto: 'DCI',
+      nota: 'Se entendió',
+      queEntendio: 'Se entendió',
+      estado: 'confirmado',
+      acuse: true,
+    });
+    const reqCrear = http.expectOne('/api/v1/commitments/comp-1/sensemaking');
+    expect(reqCrear.request.method).toBe('POST');
+    reqCrear.flush({ nota: { id: 'n-2', area: 'DCI', estado: 'confirmado' } });
+    expect((await creada).id).toBe('n-2');
+
+    const actualizada = servicio.actualizarSensemaking('comp-1', 'n-2', {
+      estado: 'con_reservas',
+      acuse: false,
+    });
+    const reqPatch = http.expectOne('/api/v1/commitments/comp-1/sensemaking/n-2');
+    expect(reqPatch.request.method).toBe('PATCH');
+    reqPatch.flush({ nota: { id: 'n-2', estado: 'con_reservas' } });
+    expect((await actualizada).acuse).toBe('con_reservas');
+  });
+
+  it('percepciones, clima-historial y actores', async () => {
+    const percepciones = servicio.listarPercepciones('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/percepciones').flush({
+      items: [{ id: 'p-1', actor: 'Comunidad', percepcion: 'favorable' }],
+    });
+    expect((await percepciones)[0].percepcion).toBe('favorable');
+
+    const creada = servicio.crearPercepcion('comp-1', {
+      actorNombre: 'Comunidad',
+      percepcion: 'desfavorable',
+    });
+    const reqCrear = http.expectOne('/api/v1/commitments/comp-1/percepciones');
+    expect(reqCrear.request.method).toBe('POST');
+    reqCrear.flush({ percepcion: { id: 'p-2', percepcion: 'desfavorable' } });
+    expect((await creada).id).toBe('p-2');
+
+    const historial = servicio.listarClimaHistorial('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/clima-historial').flush({
+      historial: [{ fecha: '2026-12-01', climaSocial: 'cuestionado' }],
+    });
+    expect((await historial)[0].climaSocial).toBe('cuestionado');
+
+    const actores = servicio.listarActoresVinculados('comp-1');
+    http.expectOne('/api/v1/commitments/comp-1/actores').flush({
+      items: [{ id: 'a-1', actorNombre: 'Comunidad', expectativaConfianza: 'alta' }],
+    });
+    expect((await actores)[0].nombre).toBe('Comunidad');
+
+    const vinculado = servicio.vincularActor('comp-1', {
+      actorId: '11111111-1111-1111-1111-111111111111',
+    });
+    const reqVincular = http.expectOne('/api/v1/commitments/comp-1/actores');
+    expect(reqVincular.request.method).toBe('POST');
+    reqVincular.flush({ actor: { id: 'a-2', actorNombre: 'Comunidad' } });
+    expect((await vinculado).id).toBe('a-2');
+
+    const desvinculado = servicio.desvincularActor('comp-1', 'a-2');
+    const reqDesvincular = http.expectOne('/api/v1/commitments/comp-1/actores/a-2');
+    expect(reqDesvincular.request.method).toBe('DELETE');
+    reqDesvincular.flush({ ok: true });
+    await desvinculado;
+  });
+
+  it('sugerirDescripcionInicial y listarFeatureFlags', async () => {
+    const sugerida = servicio.sugerirDescripcionInicial({
+      accion: 'Instalar mesa técnica',
+      titulo: 'Compromiso',
+    });
+    const reqIa = http.expectOne('/api/v1/commitments/ia/descripcion-inicial');
+    expect(reqIa.request.method).toBe('POST');
+    reqIa.flush({ descripcion: 'Descripción sugerida', fuentes: ['Relatoría'] });
+    expect((await sugerida).descripcion).toBe('Descripción sugerida');
+
+    const flags = servicio.listarFeatureFlags();
+    const reqFlags = http.expectOne('/api/v1/feature-flags');
+    expect(reqFlags.request.method).toBe('GET');
+    reqFlags.flush({
+      flags: [{ clave: 'ia_chat', activo: true, descripcion: 'Chat IA' }],
+    });
+    const lista = await flags;
+    expect(lista[0].codigo).toBe('ia_chat');
+    expect(lista[0].activo).toBe(true);
+  });
+
+  it('actualiza escalamiento y agrega posición/acuerdo a una sesión', async () => {
+    const actualizado = servicio.actualizarEscalamiento('comp-1', 'e-1', {
+      motivo: 'Bloqueo',
+      estado: 'atendido',
+      respuesta: 'Atendido por Alta Dirección',
+    });
+    const reqEsc = http.expectOne('/api/v1/commitments/comp-1/escalamientos/e-1');
+    expect(reqEsc.request.method).toBe('PATCH');
+    reqEsc.flush({ id: 'e-1', estado: 'atendido', respuesta: 'Atendido por Alta Dirección' });
+    expect((await actualizado).estado).toBe('atendido');
+
+    const posicion = servicio.agregarPosicionSesion('comp-1', 's-1', {
+      areaTexto: 'DCI',
+      posicion: 'Avance parcial',
+    });
+    const reqPos = http.expectOne(
+      '/api/v1/commitments/comp-1/sesiones-mediacion/s-1/posiciones',
+    );
+    expect(reqPos.request.method).toBe('POST');
+    reqPos.flush({ posicion: { id: 'pos-1', area: 'DCI', posicion: 'Avance parcial' } });
+    await posicion;
+
+    const acuerdo = servicio.agregarAcuerdoSesion('comp-1', 's-1', {
+      descripcion: 'Revisar expediente',
+      estado: 'acordado',
+    });
+    const reqAcu = http.expectOne(
+      '/api/v1/commitments/comp-1/sesiones-mediacion/s-1/acuerdos',
+    );
+    expect(reqAcu.request.method).toBe('POST');
+    reqAcu.flush({ acuerdo: { id: 'acu-1', descripcion: 'Revisar expediente' } });
+    await acuerdo;
+  });
+
+  it('registra consentimiento, percepción pública y rendición de cuentas', async () => {
+    const consentimiento = servicio.registrarConsentimientoSesion('comp-1', 's-1', {
+      areaTexto: 'DCI',
+      estado: 'confirmado',
+    });
+    const reqCons = http.expectOne(
+      '/api/v1/commitments/comp-1/sesiones-mediacion/s-1/consentimientos',
+    );
+    expect(reqCons.request.method).toBe('POST');
+    reqCons.flush({ consentimiento: { area: 'DCI', estado: 'confirmado' } });
+    expect((await consentimiento).estado).toBe('confirmado');
+
+    const publica = servicio.enviarPercepcionPublica('tok-1', {
+      compromisoId: 'comp-1',
+      actorNombre: 'Comunidad',
+      percepcion: 'favorable',
+    });
+    const reqPub = http.expectOne('/api/v1/formularios/compromisos/tok-1/percepcion');
+    expect(reqPub.request.method).toBe('POST');
+    reqPub.flush({ ok: true, percepcion: { id: 'p-3', percepcion: 'favorable' } });
+    expect((await publica).id).toBe('p-3');
+
+    const rendicion = servicio.obtenerRendicionCuentas('comp-1');
+    const reqRend = http.expectOne('/api/v1/commitments/comp-1/rendicion-cuentas');
+    expect(reqRend.request.method).toBe('GET');
+    reqRend.flush({
+      compromiso: { id: 'comp-1', codigo: 'CS-1', titulo: 'Compromiso', legitimidad: 'alta' },
+      devoluciones: [],
+      percepciones: [],
+      resumen: { devoluciones: 0, percepciones: 0 },
+      bucle: 'abierto',
+    });
+    const resultado = await rendicion;
+    expect(resultado.compromiso.codigo).toBe('CS-1');
+    expect(resultado.bucle).toBe('abierto');
+  });
 });

@@ -12,6 +12,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { DiffViewComponent } from './diff-view.component';
+import { SesionMediacionComponent } from './sesion-mediacion.component';
 import {
   etiquetaCampo,
   type Conflicto,
@@ -30,7 +31,7 @@ import { SeguimientoService } from './seguimiento.service';
  */
 @Component({
   selector: 'app-mediacion-panel',
-  imports: [DiffViewComponent],
+  imports: [DiffViewComponent, SesionMediacionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mediacion" aria-label="Preparador de mediación">
@@ -167,6 +168,17 @@ import { SeguimientoService } from './seguimiento.service';
               (input)="sintesis.set(valorDe($event))"
             ></textarea>
           </div>
+        </div>
+      }
+
+      @if (mostrarSesion()) {
+        <div class="mediacion-bloque">
+          <app-sesion-mediacion
+            [compromisoId]="compromisoId()"
+            [conflictoId]="conflicto().id"
+            [soloLectura]="soloLectura()"
+            (cambio)="sesionCambiada.emit()"
+          />
         </div>
       }
 
@@ -338,8 +350,11 @@ export class MediacionPanelComponent {
   readonly version = input<number | null>(null);
   /** Valores canónicos actuales para mostrar el «antes» real en el diff. */
   readonly valoresActuales = input<Readonly<Record<string, string | null>> | null>(null);
+  /** Muestra la convocatoria/sesión simétrica con posiciones y consentimiento. */
+  readonly mostrarSesion = input(true);
 
   readonly resuelto = output<Conflicto>();
+  readonly sesionCambiada = output<void>();
 
   readonly mediacion = signal<Conflicto | null>(null);
   readonly intereses = signal<readonly InteresArea[]>([]);

@@ -13,11 +13,17 @@ import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
+import {
+  FEATURE_FLAGS_BACKEND,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
 import { aErrorApi } from '../../core/http/errores';
-import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
+import { formatearFecha } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
+import { DiffPreviewPublicoComponent } from '../seguimiento/diff-preview-publico.component';
 import { DiffViewComponent } from '../seguimiento/diff-view.component';
+import { PercepcionPublicaComponent } from '../seguimiento/percepcion-publica.component';
 import {
   aFormularioPublicoMultisectorial,
   claseClima,
@@ -48,6 +54,8 @@ type CompromisoPublico = {
   id: string;
   codigo: string;
   accion: string;
+  descripcionInicial: string | null;
+  descripcionActual: string | null;
   tipo: string | null;
   estado: string | null;
   region: string | null;
@@ -73,16 +81,9 @@ type FormularioPublico = {
   total: number;
 };
 
-type HitoEditable = {
-  hito: HitoPublico;
-  estado: EstadoHito;
-  comentario: string;
-};
-
 type CompromisoEditable = {
   compromiso: CompromisoPublico;
   nuevaActualizacion: string;
-  hitos: HitoEditable[];
 };
 
 type HitoPayload = {
@@ -103,16 +104,16 @@ type RespuestaEnvio = {
   formularioId: string;
 };
 
-const ESTADOS_POR_DEFECTO: readonly EstadoHito[] = [
-  'Pendiente',
-  'Vencido',
-  'Cumplido',
-  'Desestimado',
-];
 
 @Component({
   selector: 'app-formulario-publico',
-  imports: [IconoComponent, ActualizacionFormComponent, DiffViewComponent],
+  imports: [
+    IconoComponent,
+    ActualizacionFormComponent,
+    DiffPreviewPublicoComponent,
+    DiffViewComponent,
+    PercepcionPublicaComponent,
+  ],
   templateUrl: './formulario-publico.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -360,6 +361,10 @@ const ESTADOS_POR_DEFECTO: readonly EstadoHito[] = [
       min-width: 0;
     }
 
+    .meta .meta-ancho {
+      grid-column: 1 / -1;
+    }
+
     .meta dt {
       margin-bottom: 3px;
       color: var(--muted, #647487);
@@ -376,87 +381,30 @@ const ESTADOS_POR_DEFECTO: readonly EstadoHito[] = [
       overflow-wrap: anywhere;
     }
 
-    .hitos {
+    .descripcion-ancha {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .hitos h3 {
-      margin: 0;
-      font-size: 0.95rem;
-    }
-
-    .hito {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.9fr);
-      gap: 14px;
+      gap: 12px;
       padding: 14px;
       border: 1px solid var(--line, #dbe3ea);
-      border-radius: 11px;
-      background: var(--paper, #fff);
+      border-radius: 10px;
+      background: #f8fafc;
     }
 
-    .hito-modificado {
-      border-color: var(--blue, #1d4b86);
-      box-shadow: 0 0 0 1px var(--blue, #1d4b86) inset;
-    }
-
-    .hito-info {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .hito-titulo {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .hito-codigo {
-      flex: none;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: #eef4fb;
-      color: var(--blue, #1d4b86);
+    .descripcion-ancha h3 {
+      margin: 0 0 3px;
+      color: var(--muted, #647487);
       font-size: 0.72rem;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
-    .hito-descripcion {
+    .descripcion-ancha p {
       margin: 0;
       font-size: 0.92rem;
       line-height: 1.45;
-    }
-
-    .hito-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
-      margin: 0;
-      color: var(--muted, #647487);
-      font-size: 0.82rem;
-      line-height: 1.4;
-    }
-
-    .hito-meta strong {
-      color: var(--ink, #1c2a38);
-      font-weight: 600;
-    }
-
-    .hito-actualizacion {
-      margin: 0;
-      color: var(--muted, #647487);
-      font-size: 0.78rem;
-    }
-
-    .hito-controles {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .envio {
@@ -552,10 +500,6 @@ const ESTADOS_POR_DEFECTO: readonly EstadoHito[] = [
       .panel {
         padding: 16px;
       }
-
-      .hito {
-        grid-template-columns: 1fr;
-      }
     }
   `,
 })
@@ -563,6 +507,13 @@ export class FormularioPublicoPage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly ruta = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly flags = inject(FeatureFlagsService);
+
+  /** Captura de percepción pública (extensión interna, migración 115). */
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly percepcionRegistrada = signal(false);
 
   private token: string | null = null;
 
@@ -589,18 +540,19 @@ export class FormularioPublicoPage implements OnInit {
   readonly errorEnvio = signal('');
   readonly exito = signal<{ reportes: number } | null>(null);
 
-  readonly estadosHito = computed<readonly EstadoHito[]>(() => {
-    const lista = this.formulario()?.estadosHito;
-    return lista && lista.length > 0 ? lista : ESTADOS_POR_DEFECTO;
-  });
 
   ngOnInit(): void {
+    void this.flags.cargar();
     this.ruta.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const token = params.get('token') ?? '';
       if (token === this.token) return;
       this.token = token;
       void this.cargar(token);
     });
+  }
+
+  alPercepcionEnviada(): void {
+    this.percepcionRegistrada.set(true);
   }
 
   recargar(): void {
@@ -643,11 +595,6 @@ export class FormularioPublicoPage implements OnInit {
         datos.compromisos.map((compromiso) => ({
           compromiso,
           nuevaActualizacion: '',
-          hitos: compromiso.hitos.map((hito) => ({
-            hito,
-            estado: hito.estadoReporte,
-            comentario: '',
-          })),
         })),
       );
     } catch (fallo) {
@@ -686,6 +633,16 @@ export class FormularioPublicoPage implements OnInit {
     this.propuestasEnviadas.set(resultado);
   }
 
+  /** Etiqueta legible del estado de la propuesta para el área remitente. */
+  estadoPropuesta(estado: string): string {
+    const normalizado = (estado ?? '').toLowerCase();
+    if (normalizado === 'pendiente') return 'Pendiente de revisión OAIPCS';
+    if (normalizado === 'conflicto') return 'En mediación por conflicto';
+    if (normalizado === 'consolidada') return 'Consolidada';
+    if (normalizado === 'rechazada') return 'Rechazada';
+    return estado || 'Registrada';
+  }
+
   etiquetaEstado = etiquetaEstadoSeguimiento;
   etiquetaClima = etiquetaClima;
   etiquetaMadurez = etiquetaMadurez;
@@ -697,43 +654,6 @@ export class FormularioPublicoPage implements OnInit {
     this.marcarCambio();
   }
 
-  cambiarEstado(compromisoIdx: number, hitoIdx: number, evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    if (!this.estadosHito().includes(valor as EstadoHito)) return;
-    const estado = valor as EstadoHito;
-
-    this.marcarCambio();
-    this.compromisos.update((lista) =>
-      lista.map((compromiso, ci) =>
-        ci !== compromisoIdx
-          ? compromiso
-          : {
-              ...compromiso,
-              hitos: compromiso.hitos.map((hito, hi) =>
-                hi !== hitoIdx ? hito : { ...hito, estado },
-              ),
-            },
-      ),
-    );
-  }
-
-  cambiarComentario(compromisoIdx: number, hitoIdx: number, evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-
-    this.marcarCambio();
-    this.compromisos.update((lista) =>
-      lista.map((compromiso, ci) =>
-        ci !== compromisoIdx
-          ? compromiso
-          : {
-              ...compromiso,
-              hitos: compromiso.hitos.map((hito, hi) =>
-                hi !== hitoIdx ? hito : { ...hito, comentario: valor },
-              ),
-            },
-      ),
-    );
-  }
 
   cambiarActualizacion(compromisoIdx: number, evento: Event): void {
     const valor = (evento.target as HTMLTextAreaElement).value;
@@ -758,34 +678,18 @@ export class FormularioPublicoPage implements OnInit {
 
     for (const item of this.compromisos()) {
       const nuevaActualizacion = item.nuevaActualizacion.trim();
-      const hitos: HitoPayload[] = [];
+      if (!nuevaActualizacion) continue;
 
-      for (const hito of item.hitos) {
-        const comentario = hito.comentario.trim();
-        const cambioEstado = hito.estado !== hito.hito.estadoReporte;
-        if (!cambioEstado && !comentario) continue;
-
-        const hitoPayload: HitoPayload = {
-          hitoId: hito.hito.id,
-          estado: hito.estado,
-        };
-        if (comentario) hitoPayload.comentario = comentario;
-        hitos.push(hitoPayload);
-      }
-
-      if (!nuevaActualizacion && hitos.length === 0) continue;
-
-      const compromisoPayload: CompromisoPayload = {
+      payloadCompromisos.push({
         compromisoId: item.compromiso.id,
-        hitos,
-      };
-      if (nuevaActualizacion) compromisoPayload.nuevaActualizacion = nuevaActualizacion;
-      payloadCompromisos.push(compromisoPayload);
+        nuevaActualizacion,
+        hitos: [],
+      });
     }
 
     if (payloadCompromisos.length === 0) {
       this.validacion.set(
-        'No hay cambios ni comentarios para enviar. Modifica el estado de un hito o escribe una actualización.',
+        'No hay actualizaciones para enviar. Escriba una actualización en al menos un compromiso.',
       );
       return;
     }
@@ -823,11 +727,6 @@ export class FormularioPublicoPage implements OnInit {
       lista.map((compromiso) => ({
         ...compromiso,
         nuevaActualizacion: '',
-        hitos: compromiso.hitos.map((hito) => ({
-          ...hito,
-          hito: { ...hito.hito, estadoReporte: hito.estado },
-          comentario: '',
-        })),
       })),
     );
   }
@@ -838,9 +737,6 @@ export class FormularioPublicoPage implements OnInit {
     if (this.errorEnvio()) this.errorEnvio.set('');
   }
 
-  esHitoModificado(hito: HitoEditable): boolean {
-    return hito.estado !== hito.hito.estadoReporte || hito.comentario.trim().length > 0;
-  }
 
   areaResponsable(compromiso: CompromisoPublico): string {
     const partes = [compromiso.unidad, compromiso.institucion].filter(
@@ -870,9 +766,5 @@ export class FormularioPublicoPage implements OnInit {
 
   fecha(valor: string | null): string {
     return formatearFecha(valor);
-  }
-
-  fechaHora(valor: string | null): string {
-    return formatearFechaHora(valor);
   }
 }

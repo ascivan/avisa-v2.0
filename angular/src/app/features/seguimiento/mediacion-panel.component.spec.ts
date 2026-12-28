@@ -1,5 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -40,6 +43,9 @@ function montar() {
     descripcionActual: 'Texto canónico vigente',
   });
   fixture.detectChanges();
+  const http = TestBed.inject(HttpTestingController);
+  const reqSesiones = http.expectOne('/api/v1/commitments/comp-1/sesiones-mediacion');
+  reqSesiones.flush({ items: [] });
   return fixture;
 }
 

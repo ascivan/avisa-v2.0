@@ -47,6 +47,54 @@ import {
   recalcularEstadoSeguimiento,
 } from "./commitments-hitos";
 import { listVinculos, type VinculoItem } from "./commitments-vinculos";
+import {
+  calcularBloqueoCronico,
+  calcularCumplidoEnPapel,
+  calcularLegitimidad,
+  calcularRiesgoPolitico,
+  evaluarCalidadRespuesta,
+  normalizarExpectativaConfianza,
+  normalizarLegitimidad,
+  normalizarPercepcionActores,
+  normalizarRespaldoDirectivo,
+  normalizarRiesgoRecurrencia,
+  type CalidadRespuesta,
+  type ExpectativaConfianza,
+  type Legitimidad,
+  type PercepcionActores,
+  type RespaldoDirectivo,
+  type RiesgoRecurrencia,
+} from "./commitments-extensiones-reglas";
+import {
+  listEscalamientos,
+  type EscalamientoItem,
+} from "./commitments-escalamientos";
+import {
+  listSesionesMediacion,
+  type SesionMediacionItem,
+} from "./commitments-mediacion";
+import {
+  getRendicionCuentas,
+  listDevoluciones,
+  listPercepciones,
+  type DevolucionItem,
+  type PercepcionItem,
+  type RendicionCuentas,
+} from "./commitments-devoluciones";
+import {
+  listSensemaking,
+  type SensemakingItem,
+} from "./commitments-sensemaking";
+import {
+  getClimaHistorial,
+  listActoresVinculo,
+  type ActorVinculoItem,
+} from "./commitments-actores";
+import {
+  calcularTendenciaClima,
+  type ClimaHistorialItem,
+  type TendenciaClima,
+} from "./commitments-extensiones-reglas";
 
 /**
  * Columnas de un compromiso compartidas por list y detail.
@@ -77,6 +125,46 @@ const ALERTA_ACTUALIZACION_SQL = `case
         <= now(),
       false
     )
+end`;
+
+const BLOQUEO_CRONICO_SQL = `(
+  cmp.clase = 'accion_sensible'
+  and ${DIAS_SIN_ACTUALIZACION_SQL} is not null
+  and ${DIAS_SIN_ACTUALIZACION_SQL} >= 2 * coalesce(cmp.cadencia_dias, 21)
+)`;
+
+const CUMPLIDO_EN_PAPEL_SQL = `(
+  es.codigo = 'cumplido'
+  and (
+    cmp.clima_social in ('cuestionado', 'tension_latente')
+    or coalesce(btrim(cmp.evidencia_recepcion_social), '') = ''
+    or cmp.riesgo_recurrencia = 'alto'
+  )
+)`;
+
+const RIESGO_POLITICO_SQL = `(
+  cmp.priorizado = true
+  or (${ALERTA_ACTUALIZACION_SQL}) = true
+  or exists (
+    select 1 from core.compromiso_conflictos cf
+     where cf.compromiso_id = cmp.id
+       and cf.estado in ('abierto', 'en_mediacion')
+  )
+  or core.normalizar_ref(coalesce(nr.codigo, '')) = core.normalizar_ref('Alto')
+)`;
+
+const LEGITIMIDAD_SQL = `case
+  when cmp.legitimidad_territorial is not null then cmp.legitimidad_territorial
+  when cmp.clima_social = 'cuestionado'
+    or cmp.expectativa_confianza = 'baja'
+    or cmp.percepcion_actores = 'desfavorable'
+    or (${CUMPLIDO_EN_PAPEL_SQL})
+    then 'baja'
+  when cmp.clima_social = 'tension_latente'
+    or cmp.expectativa_confianza = 'media'
+    or cmp.percepcion_actores = 'neutra'
+    then 'media'
+  else 'alta'
 end`;
 
 const COMMITMENT_COLUMNS = `
@@ -160,6 +248,25 @@ const COMMITMENT_COLUMNS = `
   cmp.clima_social_nota as clima_social_nota,
   cmp.version as version,
   cmp.es_legado as es_legado,
+  cmp.respaldo_directivo as respaldo_directivo,
+  cmp.requerimiento_oficio as requerimiento_oficio,
+  to_char(cmp.requerimiento_fecha, 'YYYY-MM-DD') as requerimiento_fecha,
+  cmp.requerimiento_destinatario as requerimiento_destinatario,
+  cmp.causa_raiz as causa_raiz,
+  cmp.medida_preventiva as medida_preventiva,
+  cmp.riesgo_recurrencia as riesgo_recurrencia,
+  to_char(cmp.proxima_revision_recurrencia, 'YYYY-MM-DD') as proxima_revision_recurrencia,
+  cmp.resultados_intangibles as resultados_intangibles,
+  cmp.evidencia_recepcion_social as evidencia_recepcion_social,
+  cmp.expectativa_confianza as expectativa_confianza,
+  cmp.percepcion_actores as percepcion_actores,
+  cmp.percepcion_actores_nota as percepcion_actores_nota,
+  cmp.legitimidad_territorial as legitimidad_territorial,
+  nr.codigo as caso_nivel_riesgo,
+  ${BLOQUEO_CRONICO_SQL} as bloqueo_cronico,
+  ${CUMPLIDO_EN_PAPEL_SQL} as cumplido_en_papel,
+  ${RIESGO_POLITICO_SQL} as riesgo_politico,
+  ${LEGITIMIDAD_SQL} as legitimidad,
   -- Última actualización: el cambio más reciente del compromiso, de sus hitos
   -- o de sus adjuntos (migración 94 añade hitos_compromiso.actualizado_en).
   greatest(
@@ -172,6 +279,7 @@ const COMMITMENT_COLUMNS = `
 const COMMITMENT_FROM = `
   from core.compromisos cmp
   left join core.casos c on c.id = cmp.caso_id
+  left join core.cat_niveles_riesgo nr on nr.id = c.nivel_riesgo_id
   left join core.regiones rp on rp.id = c.region_principal_id
   left join lateral (
     select rg.nombre
@@ -350,6 +458,22 @@ export type CommitmentListQuery = {
   madurezProbatoria?: string;
   /** Booleano tolerante para filtrar por alerta de cadencia. */
   alertaActualizacion?: string;
+  /** Respaldo directivo: ninguno, sectorista, direccion o alta_direccion. */
+  respaldoDirectivo?: string;
+  /** Booleano tolerante: acción sensible con dos ciclos sin movimiento. */
+  bloqueoCronico?: string;
+  /** Booleano tolerante: cumplido con clima en riesgo o sin evidencia social. */
+  cumplidoEnPapel?: string;
+  /** Booleano tolerante: priorizado, alerta, conflicto abierto o caso de riesgo alto. */
+  riesgoPolitico?: string;
+  /** Semáforo de legitimidad: alta, media o baja. */
+  legitimidad?: string;
+  /** Riesgo de recurrencia: bajo, medio o alto. */
+  riesgoRecurrencia?: string;
+  /** Expectativa/confianza de actores: alta, media o baja. */
+  expectativaConfianza?: string;
+  /** Percepción de actores: favorable, neutra o desfavorable. */
+  percepcionActores?: string;
   /** UUID de la mesa de origen (compromisos multisectoriales). */
   mesaId?: string;
   /** Siglas del área responsable (alias de `unidad`). */
@@ -498,6 +622,25 @@ export type CommitmentListItem = {
   climaSocialNota: string | null;
   version: number;
   esLegado: boolean;
+  respaldoDirectivo: RespaldoDirectivo;
+  requerimientoOficio: string | null;
+  requerimientoFecha: string | null;
+  requerimientoDestinatario: string | null;
+  causaRaiz: string | null;
+  medidaPreventiva: string | null;
+  riesgoRecurrencia: RiesgoRecurrencia | null;
+  proximaRevisionRecurrencia: string | null;
+  resultadosIntangibles: string | null;
+  evidenciaRecepcionSocial: string | null;
+  expectativaConfianza: ExpectativaConfianza | null;
+  percepcionActores: PercepcionActores | null;
+  percepcionActoresNota: string | null;
+  legitimidadTerritorial: Legitimidad | null;
+  bloqueoCronico: boolean;
+  cumplidoEnPapel: boolean;
+  riesgoPolitico: boolean;
+  legitimidad: Legitimidad;
+  calidadRespuesta: CalidadRespuesta;
   /** Mesa de origen del compromiso multisectorial (`core.compromisos.mesa_id`). */
   mesaOrigenId: string | null;
   hitos: CommitmentHito[];
@@ -536,6 +679,15 @@ export type CommitmentDetail = {
   actualizaciones?: ActualizacionCorte[];
   propuestas?: Record<string, unknown>[];
   conflictos?: Record<string, unknown>[];
+  climaHistorial?: ClimaHistorialItem[];
+  tendenciaClima?: TendenciaClima;
+  escalamientos?: EscalamientoItem[];
+  sesionesMediacion?: SesionMediacionItem[];
+  devoluciones?: DevolucionItem[];
+  sensemaking?: SensemakingItem[];
+  percepciones?: PercepcionItem[];
+  actores?: ActorVinculoItem[];
+  rendicionCuentas?: RendicionCuentas;
   alertaActualizacion?: boolean;
   politicaFuente?: {
     clase: ClaseCompromiso;
@@ -627,6 +779,60 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
       ? null
       : Number(row.cadencia_dias);
 
+  const respaldoDirectivo =
+    normalizarRespaldoDirectivo(row.respaldo_directivo) ?? "ninguno";
+  const riesgoRecurrencia = normalizarRiesgoRecurrencia(
+    row.riesgo_recurrencia,
+  );
+  const expectativaConfianza = normalizarExpectativaConfianza(
+    row.expectativa_confianza,
+  );
+  const percepcionActores = normalizarPercepcionActores(
+    row.percepcion_actores,
+  );
+  const legitimidadTerritorial = normalizarLegitimidad(
+    row.legitimidad_territorial,
+  );
+  const bloqueoCronico =
+    row.bloqueo_cronico === null || row.bloqueo_cronico === undefined
+      ? calcularBloqueoCronico({
+          clase,
+          diasSinActualizacion,
+          cadenciaDias,
+        })
+      : Boolean(row.bloqueo_cronico);
+  const cumplidoEnPapel =
+    row.cumplido_en_papel === null || row.cumplido_en_papel === undefined
+      ? calcularCumplidoEnPapel({
+          estadoSeguimiento,
+          climaSocial: row.clima_social,
+          evidenciaRecepcionSocial: row.evidencia_recepcion_social,
+          riesgoRecurrencia,
+        })
+      : Boolean(row.cumplido_en_papel);
+  const riesgoPolitico =
+    row.riesgo_politico === null || row.riesgo_politico === undefined
+      ? calcularRiesgoPolitico({
+          priorizado: row.priorizado,
+          alertaActualizacion: row.alerta_actualizacion,
+          conflictoAbierto: false,
+          nivelRiesgoCaso: row.caso_nivel_riesgo,
+        })
+      : Boolean(row.riesgo_politico);
+  const legitimidad =
+    normalizarLegitimidad(row.legitimidad) ??
+    calcularLegitimidad({
+      legitimidadTerritorial,
+      climaSocial: row.clima_social,
+      expectativaConfianza,
+      percepcionActores,
+      cumplidoEnPapel,
+    });
+  const calidadRespuesta = evaluarCalidadRespuesta(
+    row.descripcion_inicial,
+    row.descripcion_actual,
+  );
+
   return {
     id: row.id,
     codigo: row.codigo,
@@ -706,6 +912,25 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     climaSocialNota: row.clima_social_nota ?? null,
     version: Number(row.version ?? 1),
     esLegado: Boolean(row.es_legado),
+    respaldoDirectivo,
+    requerimientoOficio: row.requerimiento_oficio ?? null,
+    requerimientoFecha: row.requerimiento_fecha ?? null,
+    requerimientoDestinatario: row.requerimiento_destinatario ?? null,
+    causaRaiz: row.causa_raiz ?? null,
+    medidaPreventiva: row.medida_preventiva ?? null,
+    riesgoRecurrencia,
+    proximaRevisionRecurrencia: row.proxima_revision_recurrencia ?? null,
+    resultadosIntangibles: row.resultados_intangibles ?? null,
+    evidenciaRecepcionSocial: row.evidencia_recepcion_social ?? null,
+    expectativaConfianza,
+    percepcionActores,
+    percepcionActoresNota: row.percepcion_actores_nota ?? null,
+    legitimidadTerritorial,
+    bloqueoCronico,
+    cumplidoEnPapel,
+    riesgoPolitico,
+    legitimidad,
+    calidadRespuesta,
     mesaOrigenId: row.mesa_origen_id ?? null,
     hitos,
     proximoHito,
@@ -733,6 +958,10 @@ const SORTS_COMPROMISOS: Record<string, string> = {
   estadoSeguimiento: ordenTexto("coalesce(es.codigo, '')"),
   clima: ordenTexto("coalesce(cmp.clima_social, '')"),
   actualizacion: "cmp.fecha_ultima_actualizacion",
+  respaldo: ordenTexto("coalesce(cmp.respaldo_directivo, '')"),
+  legitimidad: ordenTexto("coalesce(cmp.legitimidad_territorial, '')"),
+  riesgoRecurrencia: ordenTexto("coalesce(cmp.riesgo_recurrencia, '')"),
+  expectativa: ordenTexto("coalesce(cmp.expectativa_confianza, '')"),
 };
 
 function ordenCompromisos(sort: string | undefined): string {
@@ -856,6 +1085,61 @@ export async function listCommitments(
     if (alerta !== undefined) {
       where.push(`(${ALERTA_ACTUALIZACION_SQL}) = ${bind(alerta)}`);
     }
+  }
+  if (query.respaldoDirectivo) {
+    const respaldo = normalizarRespaldoDirectivo(query.respaldoDirectivo);
+    if (!respaldo) {
+      throw new ApiError(422, "Respaldo directivo inválido.", "INVALID_INPUT");
+    }
+    where.push(`cmp.respaldo_directivo = ${bind(respaldo)}`);
+  }
+  if (query.bloqueoCronico !== undefined) {
+    const bloqueo = parseBool(query.bloqueoCronico);
+    if (bloqueo !== undefined) {
+      where.push(`(${BLOQUEO_CRONICO_SQL}) = ${bind(bloqueo)}`);
+    }
+  }
+  if (query.cumplidoEnPapel !== undefined) {
+    const cumplido = parseBool(query.cumplidoEnPapel);
+    if (cumplido !== undefined) {
+      where.push(`(${CUMPLIDO_EN_PAPEL_SQL}) = ${bind(cumplido)}`);
+    }
+  }
+  if (query.riesgoPolitico !== undefined) {
+    const riesgo = parseBool(query.riesgoPolitico);
+    if (riesgo !== undefined) {
+      where.push(`(${RIESGO_POLITICO_SQL}) = ${bind(riesgo)}`);
+    }
+  }
+  if (query.legitimidad) {
+    const legitimidad = normalizarLegitimidad(query.legitimidad);
+    if (!legitimidad) {
+      throw new ApiError(422, "Legitimidad inválida.", "INVALID_INPUT");
+    }
+    where.push(`(${LEGITIMIDAD_SQL}) = ${bind(legitimidad)}`);
+  }
+  if (query.riesgoRecurrencia) {
+    const riesgo = normalizarRiesgoRecurrencia(query.riesgoRecurrencia);
+    if (!riesgo) {
+      throw new ApiError(422, "Riesgo de recurrencia inválido.", "INVALID_INPUT");
+    }
+    where.push(`cmp.riesgo_recurrencia = ${bind(riesgo)}`);
+  }
+  if (query.expectativaConfianza) {
+    const expectativa = normalizarExpectativaConfianza(
+      query.expectativaConfianza,
+    );
+    if (!expectativa) {
+      throw new ApiError(422, "Expectativa inválida.", "INVALID_INPUT");
+    }
+    where.push(`cmp.expectativa_confianza = ${bind(expectativa)}`);
+  }
+  if (query.percepcionActores) {
+    const percepcion = normalizarPercepcionActores(query.percepcionActores);
+    if (!percepcion) {
+      throw new ApiError(422, "Percepción inválida.", "INVALID_INPUT");
+    }
+    where.push(`cmp.percepcion_actores = ${bind(percepcion)}`);
   }
   if (query.vinculo) {
     const tipo = query.vinculo.trim().toLowerCase();
@@ -1068,6 +1352,29 @@ export async function getCommitmentById(
     generatedAt: new Date().toISOString(),
   };
 
+  const climaResult = await client.query(
+    `select a.version,
+            a.creado_en,
+            a.clima_social,
+            a.clima_social_nota,
+            es.codigo as estado_seguimiento
+       from core.compromiso_actualizaciones a
+       left join core.cat_estados_seguimiento es
+         on es.id = a.estado_seguimiento_id
+      where a.compromiso_id = $1::uuid
+      order by a.version asc`,
+    [row.id],
+  );
+  const climaHistorial: ClimaHistorialItem[] = climaResult.rows.map((c) => ({
+    version: Number(c.version),
+    fecha: isoOrNull(c.creado_en),
+    climaSocial: normalizarClimaSocial(c.clima_social),
+    climaSocialNota: c.clima_social_nota ?? null,
+    estadoSeguimiento: normalizarEstadoSeguimiento(c.estado_seguimiento),
+  }));
+  detail.climaHistorial = climaHistorial;
+  detail.tendenciaClima = calcularTendenciaClima(climaHistorial);
+
   if (incluir.has("vinculos")) {
     const vinculos = await listVinculos(client, String(row.id));
     detail.vinculos = vinculos.items;
@@ -1075,6 +1382,48 @@ export async function getCommitmentById(
   if (incluir.has("actualizaciones")) {
     const actualizaciones = await listActualizaciones(client, String(row.id));
     detail.actualizaciones = actualizaciones.items;
+    if (actualizaciones.items.length >= 2) {
+      detail.commitment.calidadRespuesta = evaluarCalidadRespuesta(
+        actualizaciones.items[1].descripcionActual,
+        actualizaciones.items[0].descripcionActual,
+      );
+    }
+  }
+  if (incluir.has("escalamientos")) {
+    detail.escalamientos = (
+      await listEscalamientos(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("sesiones") || incluir.has("sesionesMediacion")) {
+    detail.sesionesMediacion = (
+      await listSesionesMediacion(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("devoluciones")) {
+    detail.devoluciones = (
+      await listDevoluciones(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("sensemaking")) {
+    detail.sensemaking = (
+      await listSensemaking(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("percepciones")) {
+    detail.percepciones = (
+      await listPercepciones(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("actores")) {
+    detail.actores = (
+      await listActoresVinculo(client, String(row.id))
+    ).items;
+  }
+  if (incluir.has("rendicionCuentas") || incluir.has("rendicion-cuentas")) {
+    detail.rendicionCuentas = await getRendicionCuentas(
+      client,
+      String(row.id),
+    );
   }
   if (incluir.has("alerta")) {
     detail.alertaActualizacion = base.alertaActualizacion;
@@ -1999,6 +2348,71 @@ export async function createCommitment(
     }
     const climaNota = optionalText(input, "climaSocialNota") ?? null;
 
+    const respaldoRaw = optionalText(input, "respaldoDirectivo");
+    const respaldoDirectivo: RespaldoDirectivo =
+      respaldoRaw === undefined || respaldoRaw === null
+        ? "ninguno"
+        : (normalizarRespaldoDirectivo(respaldoRaw) ?? null) ??
+          (() => {
+            throw new ApiError(
+              422,
+              "Respaldo directivo inválido.",
+              "INVALID_INPUT",
+            );
+          })();
+    const requerimientoOficio =
+      optionalText(input, "requerimientoOficio") ?? null;
+    const requerimientoFecha =
+      optionalDate(input, "requerimientoFecha") ?? null;
+    const requerimientoDestinatario =
+      optionalText(input, "requerimientoDestinatario") ?? null;
+    const causaRaiz = optionalText(input, "causaRaiz") ?? null;
+    const medidaPreventiva = optionalText(input, "medidaPreventiva") ?? null;
+    const riesgoRecurrenciaRaw = optionalText(input, "riesgoRecurrencia");
+    let riesgoRecurrencia: RiesgoRecurrencia | null = null;
+    if (riesgoRecurrenciaRaw !== undefined && riesgoRecurrenciaRaw !== null) {
+      riesgoRecurrencia = normalizarRiesgoRecurrencia(riesgoRecurrenciaRaw);
+      if (!riesgoRecurrencia) {
+        throw new ApiError(
+          422,
+          "Riesgo de recurrencia inválido.",
+          "INVALID_INPUT",
+        );
+      }
+    }
+    const proximaRevisionRecurrencia =
+      optionalDate(input, "proximaRevisionRecurrencia") ?? null;
+    const resultadosIntangibles =
+      optionalText(input, "resultadosIntangibles") ?? null;
+    const evidenciaRecepcionSocial =
+      optionalText(input, "evidenciaRecepcionSocial") ?? null;
+    const expectativaRaw = optionalText(input, "expectativaConfianza");
+    let expectativaConfianza: ExpectativaConfianza | null = null;
+    if (expectativaRaw !== undefined && expectativaRaw !== null) {
+      expectativaConfianza = normalizarExpectativaConfianza(expectativaRaw);
+      if (!expectativaConfianza) {
+        throw new ApiError(422, "Expectativa inválida.", "INVALID_INPUT");
+      }
+    }
+    const percepcionRaw = optionalText(input, "percepcionActores");
+    let percepcionActores: PercepcionActores | null = null;
+    if (percepcionRaw !== undefined && percepcionRaw !== null) {
+      percepcionActores = normalizarPercepcionActores(percepcionRaw);
+      if (!percepcionActores) {
+        throw new ApiError(422, "Percepción inválida.", "INVALID_INPUT");
+      }
+    }
+    const percepcionActoresNota =
+      optionalText(input, "percepcionActoresNota") ?? null;
+    const legitimidadRaw = optionalText(input, "legitimidadTerritorial");
+    let legitimidadTerritorial: Legitimidad | null = null;
+    if (legitimidadRaw !== undefined && legitimidadRaw !== null) {
+      legitimidadTerritorial = normalizarLegitimidad(legitimidadRaw);
+      if (!legitimidadTerritorial) {
+        throw new ApiError(422, "Legitimidad inválida.", "INVALID_INPUT");
+      }
+    }
+
     validarCadencia(clase, cadenciaMeses, cadenciaDias);
     validarClima(clima ? normalizarClimaSocial(clima) : null, climaNota);
     validarMadurez(madurez ? normalizarMadurezProbatoria(madurez) : null);
@@ -2034,12 +2448,20 @@ export async function createCommitment(
          fuente_tipo, fuente_actualizacion, documento_fuente_id,
          cadencia_meses, cadencia_dias, madurez_probatoria,
          clima_social, clima_social_nota, estado_seguimiento_id,
-         mesa_id, es_legado, version)
+         mesa_id, es_legado, version,
+         respaldo_directivo, requerimiento_oficio, requerimiento_fecha,
+         requerimiento_destinatario, causa_raiz, medida_preventiva,
+         riesgo_recurrencia, proxima_revision_recurrencia,
+         resultados_intangibles, evidencia_recepcion_social,
+         expectativa_confianza, percepcion_actores, percepcion_actores_nota,
+         legitimidad_territorial)
       values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
               $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
               $16, $17, $18, $19, $20, $21, $22, $23,
               $24, $25, $26, $27, $28, $29, $30::uuid,
-              $31, $32, $33, $34, $35, $36, $37::uuid, $38, $39)
+              $31, $32, $33, $34, $35, $36, $37::uuid, $38, $39,
+              $40, $41, $42::date, $43, $44, $45, $46, $47::date,
+              $48, $49, $50, $51, $52, $53)
       returning *
     `;
 
@@ -2091,6 +2513,20 @@ export async function createCommitment(
         mesa?.id ?? null,
         false,
         1,
+        respaldoDirectivo,
+        requerimientoOficio,
+        requerimientoFecha,
+        requerimientoDestinatario,
+        causaRaiz,
+        medidaPreventiva,
+        riesgoRecurrencia,
+        proximaRevisionRecurrencia,
+        resultadosIntangibles,
+        evidenciaRecepcionSocial,
+        expectativaConfianza,
+        percepcionActores,
+        percepcionActoresNota,
+        legitimidadTerritorial,
       ]);
       return result.rows[0] as Record<string, any>;
     });
@@ -2320,6 +2756,121 @@ export async function updateCommitment(
     if (climaNota !== undefined) {
       add("clima_social_nota", climaNota);
       nuevosCampos.climaSocialNota = climaNota;
+    }
+
+    if (has(input, "respaldoDirectivo")) {
+      const raw = optionalText(input, "respaldoDirectivo");
+      if (raw === null) {
+        add("respaldo_directivo", "ninguno");
+      } else if (raw !== undefined) {
+        const respaldo = normalizarRespaldoDirectivo(raw);
+        if (!respaldo) {
+          throw new ApiError(
+            422,
+            "Respaldo directivo inválido.",
+            "INVALID_INPUT",
+          );
+        }
+        add("respaldo_directivo", respaldo);
+      }
+    }
+    const requerimientoOficio = optionalText(input, "requerimientoOficio");
+    if (requerimientoOficio !== undefined) {
+      add("requerimiento_oficio", requerimientoOficio);
+    }
+    const requerimientoFecha = optionalDate(input, "requerimientoFecha");
+    if (requerimientoFecha !== undefined) {
+      add("requerimiento_fecha", requerimientoFecha, "::date");
+    }
+    const requerimientoDestinatario = optionalText(
+      input,
+      "requerimientoDestinatario",
+    );
+    if (requerimientoDestinatario !== undefined) {
+      add("requerimiento_destinatario", requerimientoDestinatario);
+    }
+    const causaRaiz = optionalText(input, "causaRaiz");
+    if (causaRaiz !== undefined) add("causa_raiz", causaRaiz);
+    const medidaPreventiva = optionalText(input, "medidaPreventiva");
+    if (medidaPreventiva !== undefined) {
+      add("medida_preventiva", medidaPreventiva);
+    }
+    const riesgoRecurrenciaRaw = optionalText(input, "riesgoRecurrencia");
+    if (riesgoRecurrenciaRaw !== undefined) {
+      let riesgo: RiesgoRecurrencia | null = null;
+      if (riesgoRecurrenciaRaw !== null) {
+        riesgo = normalizarRiesgoRecurrencia(riesgoRecurrenciaRaw);
+        if (!riesgo) {
+          throw new ApiError(
+            422,
+            "Riesgo de recurrencia inválido.",
+            "INVALID_INPUT",
+          );
+        }
+      }
+      add("riesgo_recurrencia", riesgo);
+    }
+    const proximaRevisionRecurrencia = optionalDate(
+      input,
+      "proximaRevisionRecurrencia",
+    );
+    if (proximaRevisionRecurrencia !== undefined) {
+      add(
+        "proxima_revision_recurrencia",
+        proximaRevisionRecurrencia,
+        "::date",
+      );
+    }
+    const resultadosIntangibles = optionalText(input, "resultadosIntangibles");
+    if (resultadosIntangibles !== undefined) {
+      add("resultados_intangibles", resultadosIntangibles);
+    }
+    const evidenciaRecepcionSocial = optionalText(
+      input,
+      "evidenciaRecepcionSocial",
+    );
+    if (evidenciaRecepcionSocial !== undefined) {
+      add("evidencia_recepcion_social", evidenciaRecepcionSocial);
+    }
+    const expectativaRaw = optionalText(input, "expectativaConfianza");
+    if (expectativaRaw !== undefined) {
+      let expectativa: ExpectativaConfianza | null = null;
+      if (expectativaRaw !== null) {
+        expectativa = normalizarExpectativaConfianza(expectativaRaw);
+        if (!expectativa) {
+          throw new ApiError(422, "Expectativa inválida.", "INVALID_INPUT");
+        }
+      }
+      add("expectativa_confianza", expectativa);
+    }
+    const percepcionRaw = optionalText(input, "percepcionActores");
+    if (percepcionRaw !== undefined) {
+      let percepcion: PercepcionActores | null = null;
+      if (percepcionRaw !== null) {
+        percepcion = normalizarPercepcionActores(percepcionRaw);
+        if (!percepcion) {
+          throw new ApiError(422, "Percepción inválida.", "INVALID_INPUT");
+        }
+      }
+      add("percepcion_actores", percepcion);
+    }
+    const percepcionActoresNota = optionalText(
+      input,
+      "percepcionActoresNota",
+    );
+    if (percepcionActoresNota !== undefined) {
+      add("percepcion_actores_nota", percepcionActoresNota);
+    }
+    const legitimidadRaw = optionalText(input, "legitimidadTerritorial");
+    if (legitimidadRaw !== undefined) {
+      let legitimidad: Legitimidad | null = null;
+      if (legitimidadRaw !== null) {
+        legitimidad = normalizarLegitimidad(legitimidadRaw);
+        if (!legitimidad) {
+          throw new ApiError(422, "Legitimidad inválida.", "INVALID_INPUT");
+        }
+      }
+      add("legitimidad_territorial", legitimidad);
     }
 
     const mesaRef = optionalText(input, "mesaId");
@@ -3716,7 +4267,15 @@ export type CommitmentSummary = {
   porClase: { clase: string; total: number }[];
   porEstadoSeguimiento: { estado: string; total: number }[];
   alertasActualizacion: number;
+  bloqueoCronico: number;
+  cumplidoEnPapel: number;
+  riesgoPolitico: number;
   porClima: { clima: string; total: number }[];
+  porLegitimidad: { legitimidad: string; total: number }[];
+  porRespaldoDirectivo: { respaldo: string; total: number }[];
+  escalamientos: number;
+  devoluciones: number;
+  percepciones: number;
   generatedAt: string;
 };
 
@@ -3728,9 +4287,17 @@ type CommitmentSummaryRow = {
   hitos_cumplidos_con_fecha: number;
   compromisos_con_plazo: number;
   alertas_actualizacion: number;
+  bloqueo_cronico: number;
+  cumplido_en_papel: number;
+  riesgo_politico: number;
+  escalamientos: number;
+  devoluciones: number;
+  percepciones: number;
   por_clase: { clase: string; total: number }[] | null;
   por_estado_seguimiento: { estado: string; total: number }[] | null;
   por_clima: { clima: string; total: number }[] | null;
+  por_legitimidad: { legitimidad: string; total: number }[] | null;
+  por_respaldo_directivo: { respaldo: string; total: number }[] | null;
 };
 
 export async function getCommitmentsSummary(
@@ -3775,6 +4342,20 @@ export async function getCommitmentsSummary(
              c.fecha_ultima_actualizacion,
              c.cadencia_meses,
              c.cadencia_dias,
+             c.respaldo_directivo,
+             c.riesgo_recurrencia,
+             c.expectativa_confianza,
+             c.percepcion_actores,
+             c.legitimidad_territorial,
+             c.evidencia_recepcion_social,
+             c.priorizado,
+             es.codigo as estado_seguimiento,
+             nr.codigo as nivel_riesgo,
+             exists (
+               select 1 from core.compromiso_conflictos cf
+                where cf.compromiso_id = c.id
+                  and cf.estado in ('abierto', 'en_mediacion')
+             ) as conflicto_abierto,
              greatest(
                c.fecha_ultima_actualizacion,
                (
@@ -3786,6 +4367,8 @@ export async function getCommitmentsSummary(
              ) as fecha_efectiva
         from core.compromisos c
         left join core.casos cs on cs.id = c.caso_id
+        left join core.cat_niveles_riesgo nr on nr.id = cs.nivel_riesgo_id
+        left join core.cat_estados_seguimiento es on es.id = c.estado_seguimiento_id
         left join core.regiones rp on rp.id = cs.region_principal_id
         left join lateral (
           select rg.nombre
@@ -3798,28 +4381,10 @@ export async function getCommitmentsSummary(
        where c.anulado_en is null
          ${filtroRegiones}
          ${filtroClase}
-    )
-    select
-      (select count(*)::int from filtrados) as compromisos,
-      (select count(*)::int
-         from core.hitos_compromiso h
-         join filtrados f on f.id = h.compromiso_id
-        where h.anulado_en is null) as hitos,
-      0::int as hitos_con_fecha,
-      (select count(*)::int
-         from core.hitos_compromiso h
-         join filtrados f on f.id = h.compromiso_id
-         join core.cat_estados_hito e on e.id = h.estado_id
-        where h.anulado_en is null
-          and e.codigo = 'Cumplido') as hitos_cumplidos,
-      0::int as hitos_cumplidos_con_fecha,
-      (select count(*)::int
-         from core.compromisos c
-         join filtrados f on f.id = c.id
-        where c.fecha_vencimiento is not null) as compromisos_con_plazo,
-      (select count(*)::int
-         from filtrados f
-        where case
+    ),
+    marcados as (
+      select f.*,
+        case
           when f.clase = 'accion_sensible' then
             coalesce(
               case
@@ -3835,12 +4400,81 @@ export async function getCommitmentsSummary(
                 <= now(),
               false
             )
-        end) as alertas_actualizacion,
+        end as alerta_actualizacion,
+        (
+          f.clase = 'accion_sensible'
+          and f.fecha_efectiva is not null
+          and greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= 2 * coalesce(f.cadencia_dias, 21)
+        ) as bloqueo_cronico,
+        (
+          f.estado_seguimiento = 'cumplido'
+          and (
+            f.clima_social in ('cuestionado', 'tension_latente')
+            or coalesce(btrim(f.evidencia_recepcion_social), '') = ''
+            or f.riesgo_recurrencia = 'alto'
+          )
+        ) as cumplido_en_papel
+      from filtrados f
+    ),
+    marcados2 as (
+      select m.*,
+        (
+          m.priorizado = true
+          or m.alerta_actualizacion = true
+          or m.conflicto_abierto = true
+          or core.normalizar_ref(coalesce(m.nivel_riesgo, '')) = core.normalizar_ref('Alto')
+        ) as riesgo_politico,
+        case
+          when m.legitimidad_territorial is not null then m.legitimidad_territorial
+          when m.clima_social = 'cuestionado'
+            or m.expectativa_confianza = 'baja'
+            or m.percepcion_actores = 'desfavorable'
+            or m.cumplido_en_papel
+            then 'baja'
+          when m.clima_social = 'tension_latente'
+            or m.expectativa_confianza = 'media'
+            or m.percepcion_actores = 'neutra'
+            then 'media'
+          else 'alta'
+        end as legitimidad
+      from marcados m
+    )
+    select
+      (select count(*)::int from marcados2) as compromisos,
+      (select count(*)::int
+         from core.hitos_compromiso h
+         join marcados2 f on f.id = h.compromiso_id
+        where h.anulado_en is null) as hitos,
+      0::int as hitos_con_fecha,
+      (select count(*)::int
+         from core.hitos_compromiso h
+         join marcados2 f on f.id = h.compromiso_id
+         join core.cat_estados_hito e on e.id = h.estado_id
+        where h.anulado_en is null
+          and e.codigo = 'Cumplido') as hitos_cumplidos,
+      0::int as hitos_cumplidos_con_fecha,
+      (select count(*)::int
+         from core.compromisos c
+         join marcados2 f on f.id = c.id
+        where c.fecha_vencimiento is not null) as compromisos_con_plazo,
+      (select count(*)::int from marcados2 f where f.alerta_actualizacion) as alertas_actualizacion,
+      (select count(*)::int from marcados2 f where f.bloqueo_cronico) as bloqueo_cronico,
+      (select count(*)::int from marcados2 f where f.cumplido_en_papel) as cumplido_en_papel,
+      (select count(*)::int from marcados2 f where f.riesgo_politico) as riesgo_politico,
+      (select count(*)::int
+         from core.compromiso_escalamientos e
+         join marcados2 f on f.id = e.compromiso_id) as escalamientos,
+      (select count(*)::int
+         from core.compromiso_devoluciones d
+         join marcados2 f on f.id = d.compromiso_id) as devoluciones,
+      (select count(*)::int
+         from core.compromiso_percepciones p
+         join marcados2 f on f.id = p.compromiso_id) as percepciones,
       coalesce((
         select json_agg(json_build_object('clase', x.clase, 'total', x.total) order by x.clase)
           from (
             select f.clase, count(*)::int as total
-              from filtrados f
+              from marcados2 f
              group by f.clase
           ) x
       ), '[]'::json) as por_clase,
@@ -3848,7 +4482,7 @@ export async function getCommitmentsSummary(
         select json_agg(json_build_object('estado', x.estado, 'total', x.total) order by x.orden)
           from (
             select es.codigo as estado, es.orden, count(*)::int as total
-              from filtrados f
+              from marcados2 f
               join core.cat_estados_seguimiento es on es.id = f.estado_seguimiento_id
              group by es.codigo, es.orden
           ) x
@@ -3857,10 +4491,26 @@ export async function getCommitmentsSummary(
         select json_agg(json_build_object('clima', x.clima, 'total', x.total) order by x.total desc, x.clima)
           from (
             select coalesce(f.clima_social, 'sin_dato') as clima, count(*)::int as total
-              from filtrados f
+              from marcados2 f
              group by 1
           ) x
-      ), '[]'::json) as por_clima
+      ), '[]'::json) as por_clima,
+      coalesce((
+        select json_agg(json_build_object('legitimidad', x.legitimidad, 'total', x.total) order by x.total desc, x.legitimidad)
+          from (
+            select f.legitimidad, count(*)::int as total
+              from marcados2 f
+             group by f.legitimidad
+          ) x
+      ), '[]'::json) as por_legitimidad,
+      coalesce((
+        select json_agg(json_build_object('respaldo', x.respaldo, 'total', x.total) order by x.total desc, x.respaldo)
+          from (
+            select coalesce(f.respaldo_directivo, 'ninguno') as respaldo, count(*)::int as total
+              from marcados2 f
+             group by 1
+          ) x
+      ), '[]'::json) as por_respaldo_directivo
   `,
     params,
   );
@@ -3878,7 +4528,15 @@ export async function getCommitmentsSummary(
     porClase: row?.por_clase ?? [],
     porEstadoSeguimiento: row?.por_estado_seguimiento ?? [],
     alertasActualizacion: row?.alertas_actualizacion ?? 0,
+    bloqueoCronico: row?.bloqueo_cronico ?? 0,
+    cumplidoEnPapel: row?.cumplido_en_papel ?? 0,
+    riesgoPolitico: row?.riesgo_politico ?? 0,
     porClima: row?.por_clima ?? [],
+    porLegitimidad: row?.por_legitimidad ?? [],
+    porRespaldoDirectivo: row?.por_respaldo_directivo ?? [],
+    escalamientos: row?.escalamientos ?? 0,
+    devoluciones: row?.devoluciones ?? 0,
+    percepciones: row?.percepciones ?? 0,
     generatedAt: new Date().toISOString(),
   };
 }
@@ -3958,6 +4616,14 @@ export type CommitmentsEstadisticas = {
     sinPlazo: number;
   };
   porEstadoHito: CommitmentEstadisticaEstadoHito[];
+  bloqueoCronico: number;
+  cumplidoEnPapel: number;
+  riesgoPolitico: number;
+  porLegitimidad: { legitimidad: string; total: number }[];
+  porRespaldoDirectivo: { respaldo: string; total: number }[];
+  escalamientos: number;
+  devoluciones: number;
+  percepciones: number;
   generatedAt: string;
 };
 
@@ -3974,6 +4640,12 @@ type CommitmentsEstadisticasRow = {
   plazo_vencidos: number;
   plazo_al_dia: number;
   plazo_sin_plazo: number;
+  bloqueo_cronico: number;
+  cumplido_en_papel: number;
+  riesgo_politico: number;
+  escalamientos: number;
+  devoluciones: number;
+  percepciones: number;
   por_estado: CommitmentEstadisticaEstado[] | null;
   por_area:
     | {
@@ -3987,6 +4659,8 @@ type CommitmentsEstadisticasRow = {
   por_tipo: { tipo: string; total: number }[] | null;
   por_tematica: { tematica: string; total: number }[] | null;
   por_estado_hito: CommitmentEstadisticaEstadoHito[] | null;
+  por_legitimidad: { legitimidad: string; total: number }[] | null;
+  por_respaldo_directivo: { respaldo: string; total: number }[] | null;
 };
 
 /**
@@ -4041,6 +4715,11 @@ export async function getCommitmentsEstadisticas(
       ? "c.anulado_en is not null"
       : "c.anulado_en is null",
   ];
+  const FECHA_EFECTIVA_C = `greatest(c.fecha_ultima_actualizacion, coalesce((select max(h.actualizado_en) from core.hitos_compromiso h where h.compromiso_id = c.id and h.anulado_en is null), c.fecha_ultima_actualizacion))`;
+  const DIAS_C = `case when ${FECHA_EFECTIVA_C} is null then null else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_C})) / 86400))::int end`;
+  const ALERTA_C = `case when c.clase = 'accion_sensible' then coalesce(case when ${FECHA_EFECTIVA_C} is null then false else ${DIAS_C} >= coalesce(c.cadencia_dias, 21) end, false) else coalesce(${FECHA_EFECTIVA_C} + make_interval(months => coalesce(c.cadencia_meses, 1)::int) <= now(), false) end`;
+  const CUMPLIDO_PAPEL_C = `(es.codigo = 'cumplido' and (c.clima_social in ('cuestionado', 'tension_latente') or coalesce(btrim(c.evidencia_recepcion_social), '') = '' or c.riesgo_recurrencia = 'alto'))`;
+  const LEGITIMIDAD_C = `case when c.legitimidad_territorial is not null then c.legitimidad_territorial when c.clima_social = 'cuestionado' or c.expectativa_confianza = 'baja' or c.percepcion_actores = 'desfavorable' or ${CUMPLIDO_PAPEL_C} then 'baja' when c.clima_social = 'tension_latente' or c.expectativa_confianza = 'media' or c.percepcion_actores = 'neutra' then 'media' else 'alta' end`;
 
   const claseRaw = filtros.clase?.trim().toLowerCase();
   let claseFiltro: string | null = null;
@@ -4130,6 +4809,65 @@ export async function getCommitmentsEstadisticas(
   if (filtros.excluirTerminales) {
     where.push("coalesce(ec.es_terminal, false) = false");
   }
+  if (filtros.respaldoDirectivo) {
+    const respaldo = normalizarRespaldoDirectivo(filtros.respaldoDirectivo);
+    if (!respaldo) {
+      throw new ApiError(422, "Respaldo directivo inválido.", "INVALID_INPUT");
+    }
+    where.push(`c.respaldo_directivo = ${bind(respaldo)}`);
+  }
+  if (filtros.bloqueoCronico !== undefined) {
+    const bloqueo = parseBool(filtros.bloqueoCronico);
+    if (bloqueo !== undefined) {
+      where.push(
+        `(c.clase = 'accion_sensible' and ${DIAS_C} is not null and ${DIAS_C} >= 2 * coalesce(c.cadencia_dias, 21)) = ${bind(bloqueo)}`,
+      );
+    }
+  }
+  if (filtros.cumplidoEnPapel !== undefined) {
+    const cumplido = parseBool(filtros.cumplidoEnPapel);
+    if (cumplido !== undefined) {
+      where.push(`(${CUMPLIDO_PAPEL_C}) = ${bind(cumplido)}`);
+    }
+  }
+  if (filtros.riesgoPolitico !== undefined) {
+    const riesgo = parseBool(filtros.riesgoPolitico);
+    if (riesgo !== undefined) {
+      where.push(
+        `(c.priorizado = true or (${ALERTA_C}) = true or exists (select 1 from core.compromiso_conflictos cf where cf.compromiso_id = c.id and cf.estado in ('abierto', 'en_mediacion')) or core.normalizar_ref(coalesce(nr.codigo, '')) = core.normalizar_ref('Alto')) = ${bind(riesgo)}`,
+      );
+    }
+  }
+  if (filtros.legitimidad) {
+    const legitimidad = normalizarLegitimidad(filtros.legitimidad);
+    if (!legitimidad) {
+      throw new ApiError(422, "Legitimidad inválida.", "INVALID_INPUT");
+    }
+    where.push(`(${LEGITIMIDAD_C}) = ${bind(legitimidad)}`);
+  }
+  if (filtros.riesgoRecurrencia) {
+    const riesgo = normalizarRiesgoRecurrencia(filtros.riesgoRecurrencia);
+    if (!riesgo) {
+      throw new ApiError(422, "Riesgo de recurrencia inválido.", "INVALID_INPUT");
+    }
+    where.push(`c.riesgo_recurrencia = ${bind(riesgo)}`);
+  }
+  if (filtros.expectativaConfianza) {
+    const expectativa = normalizarExpectativaConfianza(
+      filtros.expectativaConfianza,
+    );
+    if (!expectativa) {
+      throw new ApiError(422, "Expectativa inválida.", "INVALID_INPUT");
+    }
+    where.push(`c.expectativa_confianza = ${bind(expectativa)}`);
+  }
+  if (filtros.percepcionActores) {
+    const percepcion = normalizarPercepcionActores(filtros.percepcionActores);
+    if (!percepcion) {
+      throw new ApiError(422, "Percepción inválida.", "INVALID_INPUT");
+    }
+    where.push(`c.percepcion_actores = ${bind(percepcion)}`);
+  }
   const desde = filtros.vencimientoDesde?.trim();
   const hasta = filtros.vencimientoHasta?.trim();
   if (desde && isIsoDate(desde)) {
@@ -4151,6 +4889,25 @@ export async function getCommitmentsEstadisticas(
         ec.es_terminal as terminal,
         c.tipo_compromiso as tipo,
         te.nombre as tematica,
+        c.clase,
+        c.clima_social,
+        c.respaldo_directivo,
+        c.riesgo_recurrencia,
+        c.expectativa_confianza,
+        c.percepcion_actores,
+        c.legitimidad_territorial,
+        c.evidencia_recepcion_social,
+        c.priorizado,
+        c.fecha_ultima_actualizacion,
+        c.cadencia_meses,
+        c.cadencia_dias,
+        es.codigo as estado_seguimiento,
+        nr.codigo as nivel_riesgo,
+        exists (
+          select 1 from core.compromiso_conflictos cf
+           where cf.compromiso_id = c.id
+             and cf.estado in ('abierto', 'en_mediacion')
+        ) as conflicto_abierto,
         exists (
           select 1
             from core.hitos_compromiso h
@@ -4159,10 +4916,20 @@ export async function getCommitmentsEstadisticas(
              and h.anulado_en is null
              and core.normalizar_ref(eh.codigo) = core.normalizar_ref('Vencido')
         ) as vencido,
-        (c.fecha_vencimiento is not null) as con_plazo
+        (c.fecha_vencimiento is not null) as con_plazo,
+        greatest(
+          c.fecha_ultima_actualizacion,
+          coalesce(
+            (select max(h.actualizado_en) from core.hitos_compromiso h
+              where h.compromiso_id = c.id and h.anulado_en is null),
+            c.fecha_ultima_actualizacion
+          )
+        ) as fecha_efectiva
       from core.compromisos c
       join core.cat_estados_compromiso ec on ec.id = c.estado_id
+      left join core.cat_estados_seguimiento es on es.id = c.estado_seguimiento_id
       left join core.casos cs on cs.id = c.caso_id
+      left join core.cat_niveles_riesgo nr on nr.id = cs.nivel_riesgo_id
       left join core.regiones rp on rp.id = cs.region_principal_id
       left join lateral (
         select rg.nombre
@@ -4176,28 +4943,97 @@ export async function getCommitmentsEstadisticas(
       left join core.cat_unidades_organicas uo on uo.id = c.unidad_responsable_id
       left join core.cat_tematicas te on te.id = c.tematica_id
      where ${where.join(" and ")}
+    ),
+    marcados as (
+      select b.*,
+        case
+          when b.clase = 'accion_sensible' then
+            coalesce(
+              case
+                when b.fecha_efectiva is null then false
+                else greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= coalesce(b.cadencia_dias, 21)
+              end,
+              false
+            )
+          else
+            coalesce(
+              b.fecha_efectiva
+                + make_interval(months => coalesce(b.cadencia_meses, 1)::int)
+                <= now(),
+              false
+            )
+        end as alerta_actualizacion,
+        (
+          b.clase = 'accion_sensible'
+          and b.fecha_efectiva is not null
+          and greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= 2 * coalesce(b.cadencia_dias, 21)
+        ) as bloqueo_cronico,
+        (
+          b.estado_seguimiento = 'cumplido'
+          and (
+            b.clima_social in ('cuestionado', 'tension_latente')
+            or coalesce(btrim(b.evidencia_recepcion_social), '') = ''
+            or b.riesgo_recurrencia = 'alto'
+          )
+        ) as cumplido_en_papel
+      from base b
+    ),
+    marcados2 as (
+      select m.*,
+        (
+          m.priorizado = true
+          or m.alerta_actualizacion = true
+          or m.conflicto_abierto = true
+          or core.normalizar_ref(coalesce(m.nivel_riesgo, '')) = core.normalizar_ref('Alto')
+        ) as riesgo_politico,
+        case
+          when m.legitimidad_territorial is not null then m.legitimidad_territorial
+          when m.clima_social = 'cuestionado'
+            or m.expectativa_confianza = 'baja'
+            or m.percepcion_actores = 'desfavorable'
+            or m.cumplido_en_papel
+            then 'baja'
+          when m.clima_social = 'tension_latente'
+            or m.expectativa_confianza = 'media'
+            or m.percepcion_actores = 'neutra'
+            then 'media'
+          else 'alta'
+        end as legitimidad
+      from marcados m
     )
     select
-      (select count(*)::int from base) as total,
-      (select count(*)::int from base b where not b.terminal) as vigentes,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2) as total,
+      (select count(*)::int from marcados2 b where not b.terminal) as vigentes,
+      (select count(*)::int from marcados2 b
         where not b.terminal and not b.vencido) as vigentes_pendientes,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where not b.terminal and b.vencido) as vigentes_vencidos,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Cumplido')) as cumplidos,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Desestimado')) as desestimados,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where b.terminal and core.normalizar_ref(b.estado_codigo) <> core.normalizar_ref('Cumplido')) as no_cumplidos,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Vigente_Vencido')) as en_proceso,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b
         where core.normalizar_ref(b.estado_codigo) = core.normalizar_ref('Vigente_Pendiente')) as pendientes,
-      (select count(*)::int from base b where b.vencido) as plazo_vencidos,
-      (select count(*)::int from base b
+      (select count(*)::int from marcados2 b where b.vencido) as plazo_vencidos,
+      (select count(*)::int from marcados2 b
         where b.con_plazo and not b.vencido) as plazo_al_dia,
-      (select count(*)::int from base b where not b.con_plazo) as plazo_sin_plazo,
+      (select count(*)::int from marcados2 b where not b.con_plazo) as plazo_sin_plazo,
+      (select count(*)::int from marcados2 b where b.bloqueo_cronico) as bloqueo_cronico,
+      (select count(*)::int from marcados2 b where b.cumplido_en_papel) as cumplido_en_papel,
+      (select count(*)::int from marcados2 b where b.riesgo_politico) as riesgo_politico,
+      (select count(*)::int
+         from core.compromiso_escalamientos e
+         join marcados2 b on b.id = e.compromiso_id) as escalamientos,
+      (select count(*)::int
+         from core.compromiso_devoluciones d
+         join marcados2 b on b.id = d.compromiso_id) as devoluciones,
+      (select count(*)::int
+         from core.compromiso_percepciones p
+         join marcados2 b on b.id = p.compromiso_id) as percepciones,
       coalesce((
         select json_agg(json_build_object(
                  'estado', e.estado_codigo,
@@ -4210,7 +5046,7 @@ export async function getCommitmentsEstadisticas(
               b.estado_codigo,
               b.estado_categoria,
               count(*)::int as total
-              from base b
+              from marcados2 b
              group by b.estado_id, b.estado_codigo, b.estado_categoria
           ) e
       ), '[]'::json) as por_estado,
@@ -4233,7 +5069,7 @@ export async function getCommitmentsEstadisticas(
               (count(*) filter (
                  where b.terminal and core.normalizar_ref(b.estado_codigo) <> core.normalizar_ref('Cumplido')
                ))::int as no_cumplidos
-              from base b
+              from marcados2 b
               join core.cat_unidades_organicas uo
                 on uo.id = b.unidad_responsable_id
              group by uo.id, uo.siglas, uo.nombre_completo
@@ -4244,7 +5080,7 @@ export async function getCommitmentsEstadisticas(
                         order by t.total desc, t.tipo)
           from (
             select coalesce(b.tipo, '—') as tipo, count(*)::int as total
-              from base b
+              from marcados2 b
              group by 1
           ) t
       ), '[]'::json) as por_tipo,
@@ -4253,7 +5089,7 @@ export async function getCommitmentsEstadisticas(
                         order by t.total desc, t.tematica)
           from (
             select coalesce(b.tematica, '—') as tematica, count(*)::int as total
-              from base b
+              from marcados2 b
              group by 1
           ) t
       ), '[]'::json) as por_tematica,
@@ -4264,13 +5100,31 @@ export async function getCommitmentsEstadisticas(
                ) order by eh.id)
           from (
             select hh.estado_id, count(*)::int as total
-              from base b
+              from marcados2 b
               join core.hitos_compromiso hh on hh.compromiso_id = b.id
              where hh.anulado_en is null
              group by hh.estado_id
           ) h
           join core.cat_estados_hito eh on eh.id = h.estado_id
-      ), '[]'::json) as por_estado_hito
+      ), '[]'::json) as por_estado_hito,
+      coalesce((
+        select json_agg(json_build_object('legitimidad', x.legitimidad, 'total', x.total)
+                        order by x.total desc, x.legitimidad)
+          from (
+            select b.legitimidad, count(*)::int as total
+              from marcados2 b
+             group by b.legitimidad
+          ) x
+      ), '[]'::json) as por_legitimidad,
+      coalesce((
+        select json_agg(json_build_object('respaldo', x.respaldo, 'total', x.total)
+                        order by x.total desc, x.respaldo)
+          from (
+            select coalesce(b.respaldo_directivo, 'ninguno') as respaldo, count(*)::int as total
+              from marcados2 b
+             group by 1
+          ) x
+      ), '[]'::json) as por_respaldo_directivo
   `,
     params,
   );
@@ -4313,6 +5167,14 @@ export async function getCommitmentsEstadisticas(
       sinPlazo: row?.plazo_sin_plazo ?? 0,
     },
     porEstadoHito: row?.por_estado_hito ?? [],
+    bloqueoCronico: row?.bloqueo_cronico ?? 0,
+    cumplidoEnPapel: row?.cumplido_en_papel ?? 0,
+    riesgoPolitico: row?.riesgo_politico ?? 0,
+    porLegitimidad: row?.por_legitimidad ?? [],
+    porRespaldoDirectivo: row?.por_respaldo_directivo ?? [],
+    escalamientos: row?.escalamientos ?? 0,
+    devoluciones: row?.devoluciones ?? 0,
+    percepciones: row?.percepciones ?? 0,
     clase: claseRaw ?? "compromiso",
     generatedAt: new Date().toISOString(),
   };

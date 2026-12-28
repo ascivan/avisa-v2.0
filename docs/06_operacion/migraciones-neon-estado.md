@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **27/12/2026**, contra `core.migracion_log` de la base
+> Última verificación: **28/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -53,6 +53,7 @@
 | `92_capas_mapa_2026_11_29`                                        | Capas `territorio.region`, `territorio.provincia` y `territorio.anp_reserva_nacional` |
 | `94_formulario_compromisos_2026_12_18` … `110_validacion_compromisos_2026_12_23` | Serie de diciembre: formularios e hitos de compromisos, catálogos, actores priorizados, agenda por región, eventos, instituciones, herencia en cascada, espacio de diálogo y validación de compromisos (incluye `96_catalogos_compromisos` y `96_formulario_crear_cualquier_rol_2026_12_18`) |
 | `111_pesca_mayorista` y `112_pesca_mayorista_mercado` | Pesca mayorista: `pesca.mayorista_mensual`, `pesca.mayorista_sincronizacion` y `pesca.mayorista_mercado_mensual` (capa del mapa y bloque del dashboard) |
+| `114_compromisos_tres_clases` | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en el Anexo 14 y vista de alertas de actualización |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -65,15 +66,25 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 
 ### 2.2 Pendientes de aplicar
 
-| Clave / archivo | Tema | Estado |
-| --- | --- | --- |
-| `114_compromisos_tres_clases` (`migration/114_compromisos_tres_clases.sql`) | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en la vista del Anexo 14 y vista de alertas de actualización | **Pendiente.** Diseñada y en el árbol de trabajo; **no aplicada a Neon**. La base tiene como máximo aplicada la **112**. |
+No hay migraciones pendientes de aplicar.
 
+> **Compromisos de tres clases (28/12/2026).** La
+> `114_compromisos_tres_clases` se aplicó en Neon. Verificado: catálogo de 5
+> estados (`sin_informacion`, `en_proceso`, `incumplido`, `cumplido`,
+> `desestimado`), los 56 compromisos existentes quedaron con `clase='compromiso'`
+> y `es_legado=true` (18 `cumplido`, 19 `incumplido`, 18 `sin_informacion`, 1
+> `desestimado`), las cinco tablas nuevas
+> (`compromiso_actualizaciones`, `compromiso_propuestas`,
+> `compromiso_conflictos`, `compromiso_vinculos`, `compromiso_ia_propuestas`),
+> las vistas `analytics.vw_anexo_14_seguimiento_compromisos` y
+> `analytics.vw_compromisos_alertas_actualizacion`, y los privilegios de
+> `avisa_api`.
+>
 > **Numeración y conflicto con la 113.** En el árbol de trabajo existe además
 > `migration/113_extraccion_mensajes.sql` (extracción de mensajes WAHA/Gmail),
 > **sin seguimiento en git y no aplicado**. Por ese conflicto, el trabajo de
-> compromisos de tres clases usa el número **114** y no toca el archivo 113.
-> El siguiente número libre después de 114 es **115**.
+> compromisos de tres clases usó el número **114** y no tocó el archivo 113.
+> El siguiente número libre es **115**.
 >
 > **Pesca mayorista (27/12/2026).** Las `111_pesca_mayorista` y
 > `112_pesca_mayorista_mercado` se aplicaron en Neon y se hizo la carga inicial
@@ -81,9 +92,6 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 > 55 090 grupos por mercado, 96 meses (2019-01 … 2026-12), datos al
 > 2026-12-24. Las consultas de `/api/v1/pesca/mayorista` y
 > `/api/v1/pesca/dashboard` respondieron correctamente contra Neon.
->
-> El siguiente número disponible es **114** (compromisos de tres clases,
-> pendiente de aplicar); después de la 114, el siguiente libre es **115**.
 
 La `92_capas_mapa_2026_11_29` se aplicó el 29/11/2026 y **no introduce datos**: crea
 `territorio.region` (25 filas, unión de los distritos por prefijo de ubigeo con
@@ -144,19 +152,9 @@ casos `MD-2026-0001..0021`, 0 mesas sin ficha, 0 desalineadas y la clave
 
 ### 2.3 Diseñadas, no aplicadas
 
-- **`114_compromisos_tres_clases`** (`migration/114_compromisos_tres_clases.sql`):
-  diseñada y en el árbol de trabajo, **no aplicada a Neon**. Cubre las tres clases
-  (`compromiso`, `accion_sensible`, `multisectorial`), el catálogo de 5 estados de
-  seguimiento, los cortes inmutables (`core.compromiso_actualizaciones`), las
-  propuestas (`core.compromiso_propuestas`), los conflictos
-  (`core.compromiso_conflictos`), los vínculos (`core.compromiso_vinculos`), las
-  propuestas IA (`core.compromiso_ia_propuestas`), las extensiones a hitos,
-  historial, formularios y reportes de avance, las políticas RLS y privilegios de
-  `avisa_app`, el filtro de clase en la vista del Anexo 14 y la vista de alertas de
-  actualización. Ver §2.2.
 - **`113_extraccion_mensajes`** (`migration/113_extraccion_mensajes.sql`):
   archivo **sin seguimiento en git y no aplicado**; no se toca desde el trabajo
-  de compromisos de tres clases.
+  de compromisos de tres clases. El siguiente número libre es **115**.
 
 Las propuestas del Bloque C (riesgo concreto, tipologías de actor, artes de
 pesca, datos de organización, locales, motivo de descarte en el alta de alertas)

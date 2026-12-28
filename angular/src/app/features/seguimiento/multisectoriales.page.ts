@@ -20,6 +20,11 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -33,17 +38,29 @@ import {
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 import { ActualizacionFormComponent } from './actualizacion-form.component';
 import { AltaSeguimientoComponent } from './alta-seguimiento.component';
-import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
+import { BloqueoCronicoComponent } from './bloqueo-cronico.component';
+import { CalidadRespuestaComponent } from './calidad-respuesta.component';
+import { CumplidoEnPapelComponent } from './cumplido-en-papel.component';
+import { DevolucionActoresComponent } from './devolucion-actores.component';
 import { DiffViewComponent } from './diff-view.component';
+import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
+import { IndicadorLegitimidadComponent } from './indicador-legitimidad.component';
 import { MediacionPanelComponent } from './mediacion-panel.component';
 import { MensajeRetornoComponent } from './mensaje-retorno.component';
+import { PercepcionActoresComponent } from './percepcion-actores.component';
+import { RendicionCuentasComponent } from './rendicion-cuentas.component';
+import { RespaldoDirectivoComponent } from './respaldo-directivo.component';
+import { ResultadoIntangibleComponent } from './resultado-intangible.component';
+import { SensemakingPanelComponent } from './sensemaking-panel.component';
+import { TendenciaClimaComponent } from './tendencia-clima.component';
+import { VersionTardiaComponent } from './version-tardia.component';
+import { VinculoActoresComponent } from './vinculo-actores.component';
 import { VinculosPanelComponent } from './vinculos-panel.component';
 import {
   CLIMAS_SOCIALES,
   ESTADOS_SEGUIMIENTO,
   claseClima,
   claseEstadoSeguimiento,
-  etiquetaClase,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   type ClimaSocial,
@@ -53,16 +70,6 @@ import {
   type Propuesta,
 } from './seguimiento.mapeo';
 import { SeguimientoService } from './seguimiento.service';
-
-type Pestana =
-  | 'resumen'
-  | 'actualizacion'
-  | 'propuestas'
-  | 'conflictos'
-  | 'cortes'
-  | 'enlace'
-  | 'vinculos'
-  | 'mensaje';
 
 type GrupoMesa = {
   clave: string;
@@ -109,10 +116,23 @@ async function copiarTexto(texto: string): Promise<boolean> {
     PaginacionComponent,
     ActualizacionFormComponent,
     AltaSeguimientoComponent,
-    AlertaActualizacionComponent,
+    BloqueoCronicoComponent,
+    CalidadRespuestaComponent,
+    CumplidoEnPapelComponent,
+    DevolucionActoresComponent,
     DiffViewComponent,
+    ExpectativaConfianzaComponent,
+    IndicadorLegitimidadComponent,
     MediacionPanelComponent,
     MensajeRetornoComponent,
+    PercepcionActoresComponent,
+    RendicionCuentasComponent,
+    RespaldoDirectivoComponent,
+    ResultadoIntangibleComponent,
+    SensemakingPanelComponent,
+    TendenciaClimaComponent,
+    VersionTardiaComponent,
+    VinculoActoresComponent,
     VinculosPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -247,6 +267,9 @@ async function copiarTexto(texto: string): Promise<boolean> {
                     @if (item.alertaActualizacion) {
                       <span class="alerta-mini">Alerta</span>
                     }
+                    @if (item.esTardia) {
+                      <app-version-tardia [esTardia]="true" [mostrarAviso]="false" />
+                    }
                     <span class="mesa-item-meta">{{ item.unidad || '—' }}</span>
                   </button>
                 </li>
@@ -272,15 +295,6 @@ async function copiarTexto(texto: string): Promise<boolean> {
         <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="panel-multi-titulo">
           <header class="drawer-head">
             <div>
-              <div class="panel-badges">
-                <span [class]="'seg-badge ' + claseEstado(item.estadoSeguimiento)">
-                  {{ etiquetaEstado(item.estadoSeguimiento) }}
-                </span>
-                <span class="badge">{{ etiquetaClase(item.clase) }}</span>
-                @if (item.mesaCodigo) {
-                  <span class="badge">{{ item.mesaCodigo }}</span>
-                }
-              </div>
               <p class="micro-label">{{ item.codigo }}</p>
               <h2 id="panel-multi-titulo">{{ item.titulo || item.accion }}</h2>
             </div>
@@ -290,301 +304,421 @@ async function copiarTexto(texto: string): Promise<boolean> {
           </header>
 
           <div class="drawer-body">
-            <div class="seg-tabs" role="tablist" aria-label="Secciones del compromiso multisectorial">
-              @for (tab of tabs; track tab.valor) {
-                <button
-                  type="button"
-                  role="tab"
-                  [attr.aria-selected]="pestana() === tab.valor"
-                  [attr.aria-pressed]="pestana() === tab.valor"
-                  (click)="pestana.set(tab.valor)"
-                >
-                  {{ tab.etiqueta }}
-                </button>
-              }
-            </div>
-
             @if (detalle(); as datos) {
-              @switch (pestana()) {
-                @case ('resumen') {
-                  <section class="detail-section">
-                    <h3>Resumen</h3>
-                    <dl class="multi-datos">
-                      <div>
-                        <dt>Descripción inicial</dt>
-                        <dd>{{ datos.compromiso.descripcionInicial || '—' }}</dd>
-                      </div>
-                      <div>
-                        <dt>Descripción actual</dt>
-                        <dd>{{ datos.compromiso.descripcionActual || '—' }}</dd>
-                      </div>
-                      <div>
-                        <dt>Estado</dt>
-                        <dd>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</dd>
-                      </div>
-                      <div>
-                        <dt>Fuente</dt>
-                        <dd>{{ datos.compromiso.fuenteActualizacion || '—' }}</dd>
-                      </div>
-                      <div>
-                        <dt>Clima social</dt>
-                        <dd>{{ etiquetaClima(datos.compromiso.climaSocial) }}</dd>
-                      </div>
-                      <div>
-                        <dt>Cadencia</dt>
-                        <dd>{{ datos.compromiso.cadenciaMeses ?? 1 }} mes(es)</dd>
-                      </div>
-                      <div>
-                        <dt>Mesa de origen</dt>
-                        <dd>
-                          {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo || '—' }}
-                          {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo || '' }}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Área responsable</dt>
-                        <dd>{{ datos.compromiso.unidad || '—' }}</dd>
-                      </div>
-                    </dl>
-                    <app-alerta-actualizacion
-                      clase="multisectorial"
-                      [cadenciaMeses]="datos.compromiso.cadenciaMeses"
-                      [diasSinActualizacion]="datos.compromiso.diasSinActualizacion"
-                      [alerta]="datos.compromiso.alertaActualizacion"
-                      [fechaUltimaActualizacion]="datos.compromiso.fechaUltimaActualizacion"
-                    />
-                  </section>
-                }
-                @case ('actualizacion') {
-                  <app-actualizacion-form
-                    clase="multisectorial"
-                    [compromisoId]="item.id"
-                    [compromiso]="datos.compromiso"
-                    [politicaFuente]="datos.politicaFuente"
-                    [soloLectura]="!puedeEscribir()"
-                    [mostrarHitos]="false"
-                    [tieneHitos]="false"
-                    [mostrarVinculos]="false"
-                    [mostrarIa]="false"
-                    [mostrarMadurez]="false"
-                    [puedeGenerarIa]="puedeGenerarIa()"
-                    [puedeAplicarIa]="puedeAplicarIa()"
-                    (onGuardado)="alGuardar()"
-                    (recargar)="recargarDetalle()"
+              <section class="detail-section" aria-labelledby="resumen-multi">
+                <h3 id="resumen-multi">Resumen</h3>
+                <dl class="multi-datos">
+                  <div>
+                    <dt>Estado</dt>
+                    <dd>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Fuente</dt>
+                    <dd>{{ datos.compromiso.fuenteActualizacion || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Clima social</dt>
+                    <dd>{{ etiquetaClima(datos.compromiso.climaSocial) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Cadencia</dt>
+                    <dd>{{ datos.compromiso.cadenciaMeses ?? 1 }} mes(es)</dd>
+                  </div>
+                  <div>
+                    <dt>Mesa de origen</dt>
+                    <dd>
+                      {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo || '—' }}
+                      {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo || '' }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Área responsable</dt>
+                    <dd>{{ datos.compromiso.unidad || '—' }}</dd>
+                  </div>
+                </dl>
+                <div class="multi-descripcion">
+                  <span>Descripción inicial</span>
+                  <p>{{ datos.compromiso.descripcionInicial || '—' }}</p>
+                </div>
+                <div class="multi-descripcion">
+                  <span>Descripción actual</span>
+                  <p>{{ datos.compromiso.descripcionActual || '—' }}</p>
+                </div>
+
+                <div class="panel-bloque">
+                  <h4>Indicadores de extensión</h4>
+                  <app-respaldo-directivo
+                    [valor]="datos.compromiso.respaldoDirectivo"
+                    [soloLectura]="true"
                   />
+                  @if (datos.compromiso.bloqueoCronico) {
+                    <app-bloqueo-cronico
+                      [bloqueoCronico]="true"
+                      [diasSinActualizacion]="datos.compromiso.diasSinActualizacion"
+                    />
+                  }
+                  <app-cumplido-en-papel
+                    [estado]="datos.compromiso.estadoSeguimiento"
+                    [climaSocial]="datos.compromiso.climaSocial"
+                    [percepcionActores]="datos.compromiso.percepcionActores"
+                    [legitimidad]="datos.compromiso.legitimidad"
+                    [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
+                    [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
+                  />
+                  <app-indicador-legitimidad
+                    [legitimidad]="datos.compromiso.legitimidad"
+                    [climaSocial]="datos.compromiso.climaSocial"
+                    [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
+                    [expectativaConfianza]="datos.compromiso.expectativaConfianza"
+                    [riesgoPolitico]="datos.compromiso.riesgoPolitico"
+                  />
+                  <app-calidad-respuesta [calidad]="datos.compromiso.calidadRespuesta" />
+                  <app-version-tardia [esTardia]="datos.compromiso.esTardia" />
+                </div>
+              </section>
+
+              <app-actualizacion-form
+                clase="multisectorial"
+                [compromisoId]="item.id"
+                [compromiso]="datos.compromiso"
+                [politicaFuente]="datos.politicaFuente"
+                [soloLectura]="!puedeEscribir()"
+                [mostrarHitos]="false"
+                [tieneHitos]="false"
+                [mostrarVinculos]="false"
+                [mostrarIa]="false"
+                [mostrarMadurez]="false"
+                [puedeGenerarIa]="puedeGenerarIa()"
+                [puedeAplicarIa]="puedeAplicarIa()"
+                (onGuardado)="alGuardar()"
+                (recargar)="recargarDetalle()"
+              />
+
+              <section class="detail-section" aria-labelledby="propuestas-conflictos">
+                <h3 id="propuestas-conflictos">Propuestas y conflictos</h3>
+                <h4>Propuestas de las áreas</h4>
+                @if (errorPropuesta(); as mensaje) {
+                  <p class="form-error" role="alert">{{ mensaje }}</p>
                 }
-                @case ('propuestas') {
-                  <section class="detail-section">
-                    <h3>Propuestas de las áreas</h3>
-                    @if (errorPropuesta(); as mensaje) {
-                      <p class="form-error" role="alert">{{ mensaje }}</p>
-                    }
-                    @if (propuestas().length === 0) {
-                      <p class="form-hint">Sin propuestas registradas.</p>
-                    } @else {
-                      <ul class="multi-propuestas">
-                        @for (propuesta of propuestas(); track propuesta.id) {
-                          <li class="multi-propuesta">
-                            <header class="multi-propuesta-cabecera">
-                              <strong>
-                                {{
-                                  propuesta.area ||
-                                    propuesta.areaTexto ||
-                                    (propuesta.areaId ? 'Área #' + propuesta.areaId : 'Área')
-                                }}
-                              </strong>
-                              <span class="multi-estado">{{ propuesta.estado }}</span>
-                              <small>{{ fechaHora(propuesta.creadoEn) }}</small>
-                              @if (propuesta.corteId) {
-                                <small>Corte base: {{ propuesta.corteId }}</small>
-                              }
-                              @if (propuesta.conflictoId) {
-                                <span class="multi-conflicto">Conflicto</span>
-                              }
-                            </header>
-                            @if (propuesta.reportadoPor) {
-                              <small>
-                                Reportado por {{ propuesta.reportadoPor }}
-                                @if (propuesta.reportadoPorCargo) {
-                                  · {{ propuesta.reportadoPorCargo }}
-                                }
-                              </small>
+                @if (propuestas().length === 0) {
+                  <p class="form-hint">Sin propuestas registradas.</p>
+                } @else {
+                  <ul class="multi-propuestas">
+                    @for (propuesta of propuestas(); track propuesta.id) {
+                      <li class="multi-propuesta">
+                        <header class="multi-propuesta-cabecera">
+                          <strong>
+                            {{
+                              propuesta.area ||
+                                propuesta.areaTexto ||
+                                (propuesta.areaId ? 'Área #' + propuesta.areaId : 'Área')
+                            }}
+                          </strong>
+                          <span class="multi-estado">{{ propuesta.estado }}</span>
+                          <small>{{ fechaHora(propuesta.creadoEn) }}</small>
+                          @if (propuesta.corteId) {
+                            <small>Corte base: {{ propuesta.corteId }}</small>
+                          }
+                          @if (propuesta.conflictoId) {
+                            <span class="multi-conflicto">Conflicto</span>
+                          }
+                          <app-version-tardia
+                            [esTardia]="propuesta.esTardia"
+                            [fecha]="propuesta.creadoEn"
+                          />
+                        </header>
+                        @if (propuesta.reportadoPor) {
+                          <small>
+                            Reportado por {{ propuesta.reportadoPor }}
+                            @if (propuesta.reportadoPorCargo) {
+                              · {{ propuesta.reportadoPorCargo }}
                             }
-                            <app-diff-view
-                              [diff]="propuesta.diff"
-                              [valorAnterior]="propuesta.textoAnterior"
-                              [valorPropuesto]="propuesta.textoPropuesto"
-                            />
-                            @if (
-                              puedeConsolidar() &&
-                              (propuesta.estado === 'pendiente' || propuesta.estado === 'conflicto')
-                            ) {
-                              <div class="multi-propuesta-acciones">
-                                <button
-                                  type="button"
-                                  class="button-primary"
-                                  [disabled]="guardandoPropuesta()"
-                                  (click)="consolidar(propuesta)"
-                                >
-                                  Consolidar
-                                </button>
-                                <button
-                                  type="button"
-                                  class="button-secondary"
-                                  [disabled]="guardandoPropuesta()"
-                                  (click)="rechazar(propuesta)"
-                                >
-                                  Rechazar
-                                </button>
-                              </div>
-                            }
-                          </li>
+                          </small>
                         }
-                      </ul>
-                    }
-                  </section>
-                }
-                @case ('conflictos') {
-                  <section class="detail-section">
-                    <h3>Conflictos y mediación</h3>
-                    @if (conflictos().length === 0) {
-                      <p class="form-hint">Sin conflictos registrados.</p>
-                    } @else {
-                      @for (conflicto of conflictos(); track conflicto.id) {
-                        <app-mediacion-panel
-                          [compromisoId]="item.id"
-                          [conflicto]="conflicto"
-                          [soloLectura]="!puedeResolver()"
-                          [version]="datos.compromiso.version"
-                          [valoresActuales]="valoresActualesConflicto()"
-                          (resuelto)="alResolver()"
+                        <app-diff-view
+                          [diff]="propuesta.diff"
+                          [valorAnterior]="propuesta.textoAnterior"
+                          [valorPropuesto]="propuesta.textoPropuesto"
                         />
-                      }
+                        @if (
+                          puedeConsolidar() &&
+                          (propuesta.estado === 'pendiente' || propuesta.estado === 'conflicto')
+                        ) {
+                          <div class="multi-propuesta-acciones">
+                            <button
+                              type="button"
+                              class="button-primary"
+                              [disabled]="guardandoPropuesta()"
+                              (click)="consolidar(propuesta)"
+                            >
+                              Consolidar
+                            </button>
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              [disabled]="guardandoPropuesta()"
+                              (click)="rechazar(propuesta)"
+                            >
+                              Rechazar
+                            </button>
+                          </div>
+                        }
+                      </li>
                     }
-                  </section>
+                  </ul>
                 }
-                @case ('cortes') {
-                  <section class="detail-section">
-                    <h3>Cortes</h3>
-                    @if (datos.actualizaciones.length === 0) {
-                      <p class="form-hint">Sin cortes registrados.</p>
-                    } @else {
-                      <ol class="seg-cortes">
-                        @for (corte of datos.actualizaciones; track corte.id) {
-                          <li>
-                            <div class="seg-corte-cabecera">
-                              <strong>v{{ corte.version }}</strong>
-                              <span [class]="'seg-badge ' + claseEstado(corte.estadoSeguimiento)">
-                                {{ etiquetaEstado(corte.estadoSeguimiento) }}
-                              </span>
-                              <small>{{ fechaHora(corte.creadoEn) }}</small>
-                              <span class="seg-origen">{{ corte.origen }}</span>
-                            </div>
-                            @if (corte.descripcionActual) {
-                              <p>{{ corte.descripcionActual }}</p>
+
+                <h4>Conflictos y mediación</h4>
+                @if (conflictos().length === 0) {
+                  <p class="form-hint">Sin conflictos registrados.</p>
+                } @else {
+                  @for (conflicto of conflictos(); track conflicto.id) {
+                    <app-mediacion-panel
+                      [compromisoId]="item.id"
+                      [conflicto]="conflicto"
+                      [soloLectura]="!puedeResolver()"
+                      [version]="datos.compromiso.version"
+                      [valoresActuales]="valoresActualesConflicto()"
+                      [mostrarSesion]="extSesionMediacion()"
+                      (resuelto)="alResolver()"
+                    />
+                  }
+                }
+              </section>
+
+              <section class="detail-section" aria-labelledby="extensiones-multi">
+                <details class="panel-plegable" open>
+                  <summary id="extensiones-multi">Extensiones internas OAIPCS</summary>
+                  <p class="form-hint">
+                    Capa interna de seguimiento: resultados intangibles, percepción, expectativa,
+                    entendimiento compartido, devolución y rendición de cuentas.
+                  </p>
+                  <div class="panel-bloque">
+                    <h4>Resultados intangibles y recepción social</h4>
+                    <app-resultado-intangible
+                      [resultadosIntangibles]="datos.compromiso.resultadosIntangibles"
+                      [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
+                      [soloLectura]="true"
+                    />
+                  </div>
+                  <div class="panel-bloque">
+                    <h4>Expectativa y confianza</h4>
+                    <app-expectativa-confianza
+                      [valor]="datos.compromiso.expectativaConfianza"
+                      [soloLectura]="true"
+                    />
+                  </div>
+                </details>
+              </section>
+
+              @if (extPercepcion()) {
+                <section class="detail-section" aria-labelledby="percepcion-multi">
+                  <details class="panel-plegable">
+                    <summary id="percepcion-multi">Percepción de actores</summary>
+                    <app-percepcion-actores
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extTendenciaClima()) {
+                <section class="detail-section" aria-labelledby="tendencia-multi">
+                  <details class="panel-plegable">
+                    <summary id="tendencia-multi">Tendencia de clima social</summary>
+                    <app-tendencia-clima
+                      [compromisoId]="item.id"
+                      [historial]="datos.compromiso.climaHistorial"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extVinculoActores()) {
+                <section class="detail-section" aria-labelledby="actores-multi">
+                  <details class="panel-plegable">
+                    <summary id="actores-multi">Vínculo con actores</summary>
+                    <app-vinculo-actores
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extSensemaking()) {
+                <section class="detail-section" aria-labelledby="sensemaking-multi">
+                  <details class="panel-plegable">
+                    <summary id="sensemaking-multi">Entendimiento compartido</summary>
+                    <app-sensemaking-panel
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extDevolucion()) {
+                <section class="detail-section" aria-labelledby="devolucion-multi">
+                  <details class="panel-plegable">
+                    <summary id="devolucion-multi">Devolución a actores</summary>
+                    <app-devolucion-actores
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extRendicion()) {
+                <section class="detail-section" aria-labelledby="rendicion-multi">
+                  <details class="panel-plegable">
+                    <summary id="rendicion-multi">Rendición de cuentas</summary>
+                    <app-rendicion-cuentas
+                      [compromiso]="datos.compromiso"
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (percepcionEnviada)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (extFlujoInterno()) {
+              <section class="detail-section" aria-labelledby="enlace-multi">
+                <h3 id="enlace-multi">Enlace externo</h3>
+                <p class="form-hint">
+                  Genere un enlace para que las áreas propongan actualizaciones. El token se
+                  muestra una sola vez.
+                </p>
+                @if (puedeCrearEnlace()) {
+                  <div class="multi-enlace-form">
+                    <div class="form-field">
+                      <label class="form-label" for="multi-enlace-titulo">Título</label>
+                      <input
+                        id="multi-enlace-titulo"
+                        class="form-input"
+                        type="text"
+                        [value]="tituloEnlace()"
+                        (input)="tituloEnlace.set(valorDe($event))"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="multi-enlace-expira">Expira</label>
+                      <input
+                        id="multi-enlace-expira"
+                        class="form-input"
+                        type="date"
+                        [value]="expiraEnlace()"
+                        (input)="expiraEnlace.set(valorDe($event))"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      class="button-primary"
+                      [disabled]="creandoEnlace()"
+                      (click)="crearEnlace(item)"
+                    >
+                      {{ creandoEnlace() ? 'Creando…' : 'Crear enlace' }}
+                    </button>
+                  </div>
+                }
+                @if (errorEnlace(); as mensaje) {
+                  <p class="form-error" role="alert">{{ mensaje }}</p>
+                }
+                @if (enlace(); as actual) {
+                  <div class="multi-enlace-resultado">
+                    <p><strong>Enlace creado.</strong></p>
+                    <div class="multi-enlace-fila">
+                      <input
+                        class="form-input"
+                        type="text"
+                        readonly
+                        [value]="urlEnlace(actual)"
+                        (focus)="seleccionar($event)"
+                      />
+                      <button type="button" class="button-secondary" (click)="copiarEnlace(actual)">
+                        {{ copiado() ? 'Copiado' : 'Copiar' }}
+                      </button>
+                    </div>
+                    <small>
+                      Expira: {{ actual.expiraEn || 'sin expiración' }} · Activo:
+                      {{ actual.activo ? 'sí' : 'no' }}
+                    </small>
+                    @if (actual.activo) {
+                      <button
+                        type="button"
+                        class="button-secondary"
+                        [disabled]="revocando()"
+                        (click)="revocarEnlace(actual)"
+                      >
+                        Revocar enlace
+                      </button>
+                    }
+                  </div>
+                }
+              </section>
+              }
+
+              <section class="detail-section" aria-labelledby="cortes-multi">
+                <details class="panel-plegable">
+                  <summary id="cortes-multi">Cortes</summary>
+                  @if (datos.actualizaciones.length === 0) {
+                    <p class="form-hint">Sin cortes registrados.</p>
+                  } @else {
+                    <ol class="seg-cortes">
+                      @for (corte of datos.actualizaciones; track corte.id) {
+                        <li>
+                          <div class="seg-corte-cabecera">
+                            <strong>v{{ corte.version }}</strong>
+                            <span [class]="'seg-badge ' + claseEstado(corte.estadoSeguimiento)">
+                              {{ etiquetaEstado(corte.estadoSeguimiento) }}
+                            </span>
+                            <small>{{ fechaHora(corte.creadoEn) }}</small>
+                            <span class="seg-origen">{{ corte.origen }}</span>
+                          </div>
+                          @if (corte.descripcionActual) {
+                            <p>{{ corte.descripcionActual }}</p>
+                          }
+                          <small>
+                            Fuente: {{ corte.fuenteActualizacion || 'sin fuente' }}
+                            @if (corte.climaSocial) {
+                              · Clima: {{ etiquetaClima(corte.climaSocial) }}
                             }
-                            <small>
-                              Fuente: {{ corte.fuenteActualizacion || 'sin fuente' }}
-                              @if (corte.climaSocial) {
-                                · Clima: {{ etiquetaClima(corte.climaSocial) }}
-                              }
-                            </small>
-                          </li>
-                        }
-                      </ol>
-                    }
-                  </section>
-                }
-                @case ('enlace') {
-                  <section class="detail-section">
-                    <h3>Enlace externo</h3>
-                    <p class="form-hint">
-                      Genere un enlace para que las áreas propongan actualizaciones. El token se
-                      muestra una sola vez.
-                    </p>
-                    @if (puedeCrearEnlace()) {
-                      <div class="multi-enlace-form">
-                        <div class="form-field">
-                          <label class="form-label" for="multi-enlace-titulo">Título</label>
-                          <input
-                            id="multi-enlace-titulo"
-                            class="form-input"
-                            type="text"
-                            [value]="tituloEnlace()"
-                            (input)="tituloEnlace.set(valorDe($event))"
-                          />
-                        </div>
-                        <div class="form-field">
-                          <label class="form-label" for="multi-enlace-expira">Expira</label>
-                          <input
-                            id="multi-enlace-expira"
-                            class="form-input"
-                            type="date"
-                            [value]="expiraEnlace()"
-                            (input)="expiraEnlace.set(valorDe($event))"
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          class="button-primary"
-                          [disabled]="creandoEnlace()"
-                          (click)="crearEnlace(item)"
-                        >
-                          {{ creandoEnlace() ? 'Creando…' : 'Crear enlace' }}
-                        </button>
-                      </div>
-                    }
-                    @if (errorEnlace(); as mensaje) {
-                      <p class="form-error" role="alert">{{ mensaje }}</p>
-                    }
-                    @if (enlace(); as actual) {
-                      <div class="multi-enlace-resultado">
-                        <p><strong>Enlace creado.</strong></p>
-                        <div class="multi-enlace-fila">
-                          <input
-                            class="form-input"
-                            type="text"
-                            readonly
-                            [value]="urlEnlace(actual)"
-                            (focus)="seleccionar($event)"
-                          />
-                          <button type="button" class="button-secondary" (click)="copiarEnlace(actual)">
-                            {{ copiado() ? 'Copiado' : 'Copiar' }}
-                          </button>
-                        </div>
-                        <small>
-                          Expira: {{ actual.expiraEn || 'sin expiración' }} · Activo:
-                          {{ actual.activo ? 'sí' : 'no' }}
-                        </small>
-                        @if (actual.activo) {
-                          <button
-                            type="button"
-                            class="button-secondary"
-                            [disabled]="revocando()"
-                            (click)="revocarEnlace(actual)"
-                          >
-                            Revocar enlace
-                          </button>
-                        }
-                      </div>
-                    }
-                  </section>
-                }
-                @case ('vinculos') {
+                          </small>
+                        </li>
+                      }
+                    </ol>
+                  }
+                </details>
+              </section>
+
+              <section class="detail-section" aria-labelledby="vinculos-multi">
+                <details class="panel-plegable">
+                  <summary id="vinculos-multi">Vínculos</summary>
                   <app-vinculos-panel
                     [compromisoId]="item.id"
                     [editable]="puedeEscribir()"
                     (cambio)="recargarDetalle()"
                   />
-                }
-                @case ('mensaje') {
+                </details>
+              </section>
+
+              <section class="detail-section" aria-labelledby="mensaje-multi">
+                <details class="panel-plegable">
+                  <summary id="mensaje-multi">Mensaje de retorno</summary>
                   <app-mensaje-retorno
                     [compromisoId]="item.id"
                     [actualizacionId]="ultimoCorteId()"
                     [soloLectura]="!puedeEscribir()"
                   />
-                }
-              }
+                </details>
+              </section>
             } @else if (estadoDetalle() === 'error') {
               <div class="panel-aviso" role="alert">
                 <p>{{ errorDetalle()?.message }}</p>
@@ -760,27 +894,46 @@ async function copiarTexto(texto: string): Promise<boolean> {
       font-size: 10px;
       font-weight: 700;
     }
-    .seg-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 10px;
-    }
-    .seg-tabs button {
-      padding: 5px 10px;
+    .panel-plegable {
+      padding: 8px 10px;
       border: 1px solid var(--line, #dbe3ea);
-      border-radius: 999px;
-      background: var(--paper, #fff);
-      color: var(--muted, #5d6d7c);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 6px;
+      background: #fbfcfd;
     }
-    .seg-tabs button[aria-selected='true'] {
-      background: var(--blue-pale, #e8f0fb);
-      border-color: var(--blue, #2455a2);
-      color: var(--blue, #2455a2);
+    .panel-plegable > summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .panel-plegable[open] > summary {
+      margin-bottom: 8px;
+    }
+    .detail-section h4 {
+      margin: 12px 0 6px;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .multi-descripcion {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 10px;
+    }
+    .multi-descripcion span {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .multi-descripcion p {
+      margin: 0;
+      color: var(--ink-2, #33475b);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
     }
     .multi-datos {
       display: grid;
@@ -931,20 +1084,37 @@ export class MultisectorialesPage {
   private readonly http = inject(HttpClient);
   private readonly servicio = inject(SeguimientoService);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly flags = inject(FeatureFlagsService);
+
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly extVinculoActores = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
+  );
+  readonly extTendenciaClima = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima),
+  );
+  readonly extRendicion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
+  );
+  readonly extFlujoInterno = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  );
 
   readonly estados = ESTADOS_SEGUIMIENTO;
   readonly climas = CLIMAS_SOCIALES;
 
-  readonly tabs: readonly { valor: Pestana; etiqueta: string }[] = [
-    { valor: 'resumen', etiqueta: 'Resumen' },
-    { valor: 'actualizacion', etiqueta: 'Actualización' },
-    { valor: 'propuestas', etiqueta: 'Propuestas' },
-    { valor: 'conflictos', etiqueta: 'Conflictos' },
-    { valor: 'cortes', etiqueta: 'Cortes' },
-    { valor: 'enlace', etiqueta: 'Enlace externo' },
-    { valor: 'vinculos', etiqueta: 'Vínculos' },
-    { valor: 'mensaje', etiqueta: 'Mensaje de retorno' },
-  ];
 
   readonly q = signal('');
   readonly mesaId = signal('');
@@ -957,7 +1127,6 @@ export class MultisectorialesPage {
   readonly tamano = signal(TAMANO_PAGINA);
 
   readonly seleccionado = signal<Compromiso | null>(null);
-  readonly pestana = signal<Pestana>('resumen');
   readonly altaAbierta = signal(false);
 
   readonly puedeEscribir = this.capacidades.puedeEscribirSeguimiento;
@@ -1057,7 +1226,10 @@ export class MultisectorialesPage {
       if (!id) return null;
       return urlConParametros(
         urlApi(`/v1/commitments/${encodeURIComponent(id)}`),
-        { incluir: 'hitos,vinculos,actualizaciones,propuestas,conflictos,alerta' },
+        {
+          incluir:
+            'hitos,vinculos,actualizaciones,propuestas,conflictos,alerta,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
+        },
       );
     },
     esquema: aDetalleCompromiso,
@@ -1088,6 +1260,7 @@ export class MultisectorialesPage {
   });
 
   constructor() {
+    void this.flags.cargar();
     effect(() => {
       const datos = this.detalle();
       const id = this.seleccionado()?.id ?? '';
@@ -1129,7 +1302,6 @@ export class MultisectorialesPage {
 
   etiquetaEstado = etiquetaEstadoSeguimiento;
   etiquetaClima = etiquetaClima;
-  etiquetaClase = etiquetaClase;
   claseEstado = claseEstadoSeguimiento;
   claseClima = claseClima;
   fecha = formatearFecha;
@@ -1137,7 +1309,6 @@ export class MultisectorialesPage {
 
   abrir(item: Compromiso): void {
     this.seleccionado.set(item);
-    this.pestana.set('resumen');
     this.enlace.set(null);
     this.errorEnlace.set(null);
     this.errorPropuesta.set(null);
