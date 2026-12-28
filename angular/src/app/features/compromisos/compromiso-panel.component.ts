@@ -71,6 +71,7 @@ import { CumplidoEnPapelComponent } from '../seguimiento/cumplido-en-papel.compo
 import { DevolucionActoresComponent } from '../seguimiento/devolucion-actores.component';
 import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
 import { ExpectativaConfianzaComponent } from '../seguimiento/expectativa-confianza.component';
+import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
 import { IaChatComponent } from '../seguimiento/ia-chat.component';
 import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
 import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
@@ -173,11 +174,15 @@ type FormularioCompromiso = {
   puntoFocalTexto: string;
   /** Marca «Priorizado» editable sólo por la Dirección (migración 108). */
   priorizado: boolean;
+  /** Extracción IA de alta que originó los campos aprobados (migración 117). */
+  iaExtraccionId?: string | null;
+  /** Campos aprobados desde la extracción IA al guardar el alta. */
+  iaCamposAprobados?: string[];
 };
 
 type CampoTexto = Exclude<
   keyof FormularioCompromiso,
-  'atiendeGenero' | 'asumidoMinistro' | 'priorizado'
+  'atiendeGenero' | 'asumidoMinistro' | 'priorizado' | 'iaExtraccionId' | 'iaCamposAprobados'
 >;
 
 /** Elección del Bloque 1: espacio existente o espacio nuevo. */
@@ -376,6 +381,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     DevolucionActoresComponent,
     EscalamientoModalComponent,
     ExpectativaConfianzaComponent,
+    IaAltaComponent,
     IaChatComponent,
     IndicadorLegitimidadComponent,
     MensajeRetornoComponent,
@@ -1605,6 +1611,33 @@ export class CompromisoPanelComponent {
     );
   }
 
+  aplicarIaAltaBorrador(indice: number, evento: CamposIaAlta): void {
+    const valores = evento.valores;
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) => {
+        if (pos !== indice) return borrador;
+        const siguiente = { ...borrador };
+        if (valores['accion']) siguiente.accion = valores['accion'];
+        if (valores['descripcionInicial']) {
+          siguiente.descripcionInicial = valores['descripcionInicial'];
+        }
+        if (valores['unidad']) {
+          const buscado = valores['unidad'].trim().toLowerCase();
+          const unidad = this.unidadesFormulario().find(
+            (opcion) =>
+              opcion.valor.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase().includes(buscado),
+          );
+          if (unidad) siguiente.unidad = unidad.valor;
+        }
+        siguiente.iaExtraccionId = evento.extraccionId;
+        siguiente.iaCamposAprobados = evento.camposAprobados;
+        return siguiente;
+      }),
+    );
+  }
+
   actualizarBooleanoBorrador(indice: number, campo: 'atiendeGenero', evento: Event): void {
     const marcado = (evento.target as HTMLInputElement).checked;
     this.compromisosBorrador.update((lista) =>
@@ -2028,6 +2061,12 @@ export class CompromisoPanelComponent {
         }
         if (borrador.unidad.trim()) cuerpo['unidad'] = borrador.unidad.trim();
         if (borrador.demandaId) cuerpo['demandaId'] = borrador.demandaId;
+        if (borrador.iaExtraccionId) {
+          cuerpo['iaExtraccionId'] = borrador.iaExtraccionId;
+          if (borrador.iaCamposAprobados && borrador.iaCamposAprobados.length > 0) {
+            cuerpo['iaCamposAprobados'] = borrador.iaCamposAprobados;
+          }
+        }
         await firstValueFrom(
           this.http.post<unknown>(urlApi('/v1/commitments'), cuerpo),
         );

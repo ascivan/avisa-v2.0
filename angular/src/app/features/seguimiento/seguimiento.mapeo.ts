@@ -709,6 +709,28 @@ function aIaCampoPropuesta(bruto: unknown): IaCampoPropuesta {
   };
 }
 
+export type IaExtraccionAlta = {
+  extraccionId: string;
+  clase: ClaseCompromiso;
+  politicaFuente: PoliticaFuente;
+  propuestas: IaCampoPropuesta[];
+  modelo: string;
+  generadoEn: string | null;
+};
+
+export function aIaExtraccionAlta(bruto: unknown): IaExtraccionAlta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const base = aIaPropuesta(registro);
+  return {
+    extraccionId: texto(registro, ['extraccionId', 'extraccion_id', 'id']) ?? '',
+    clase: claseDe(texto(registro, ['clase']) ?? 'compromiso'),
+    politicaFuente: base.politicaFuente,
+    propuestas: base.propuestas,
+    modelo: base.modelo ?? '',
+    generadoEn: base.generadoEn,
+  };
+}
+
 export function aIaPropuesta(bruto: unknown): IaPropuesta {
   const registro = esRegistro(bruto) ? bruto : {};
   const politicaCruda = esRegistro(leer(registro, ['politicaFuente', 'politica_fuente']))
@@ -1032,7 +1054,10 @@ export const CAMPOS_PROPUESTA_MULTISECTORIAL = [
 /** Etiqueta legible de un campo del diff o de una propuesta. */
 export function etiquetaCampo(campo: string): string {
   const mapa: Record<string, string> = {
+    accion: 'Acción / compromiso',
     titulo: 'Título',
+    unidad: 'Unidad / área',
+    mesa: 'Mesa / espacio de diálogo',
     descripcionInicial: 'Descripción inicial',
     descripcionActual: 'Descripción actual',
     estadoSeguimiento: 'Estado de seguimiento',

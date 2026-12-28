@@ -153,17 +153,17 @@ const ESTADO_SIN_INFO_RE = new RegExp(
   "i",
 );
 
-function normalizarEspacios(texto: string): string {
+export function normalizarEspacios(texto: string): string {
   return texto.replace(/\s+/g, " ").trim();
 }
 
-function recortar(texto: string, max: number): string {
+export function recortar(texto: string, max: number): string {
   const limpio = texto.trim();
   if (limpio.length <= max) return limpio;
   return `${limpio.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
 }
 
-function dividirOraciones(
+export function dividirOraciones(
   texto: string,
 ): { texto: string; offset: number }[] {
   const resultado: { texto: string; offset: number }[] = [];
@@ -182,13 +182,13 @@ function dividirOraciones(
   return resultado;
 }
 
-type OracionFuente = {
+export type OracionFuente = {
   texto: string;
   offset: number;
   fuente: FuenteIaResuelta;
 };
 
-function oracionesDeFuentes(fuentes: FuenteIaResuelta[]): OracionFuente[] {
+export function oracionesDeFuentes(fuentes: FuenteIaResuelta[]): OracionFuente[] {
   const resultado: OracionFuente[] = [];
   for (const fuente of fuentes) {
     for (const oracion of dividirOraciones(fuente.texto)) {
@@ -198,7 +198,7 @@ function oracionesDeFuentes(fuentes: FuenteIaResuelta[]): OracionFuente[] {
   return resultado;
 }
 
-function citaDe(oracion: OracionFuente): CitaIa {
+export function citaDe(oracion: OracionFuente): CitaIa {
   return {
     texto: recortar(oracion.texto, MAX_TEXTO_CITA),
     fuente: oracion.fuente.titulo,
@@ -207,7 +207,7 @@ function citaDe(oracion: OracionFuente): CitaIa {
   };
 }
 
-function confianzaDeCitas(citas: CitaIa[], fuentes: FuenteIaResuelta[]): ConfianzaIa {
+export function confianzaDeCitas(citas: CitaIa[], fuentes: FuenteIaResuelta[]): ConfianzaIa {
   if (citas.length === 0) return "baja";
   const hayDocumento = citas.some((cita) => cita.documentoId !== null);
   if (hayDocumento) return "alta";
@@ -215,7 +215,7 @@ function confianzaDeCitas(citas: CitaIa[], fuentes: FuenteIaResuelta[]): Confian
   return hayTexto ? "media" : "baja";
 }
 
-function crearPropuesta(params: {
+export function crearPropuesta(params: {
   campo: string;
   valorAnterior: string | null;
   valorPropuesto: string | null;
@@ -529,7 +529,7 @@ function extraerDeterminista(
   };
 }
 
-function dedupeCitas(citas: CitaIa[]): CitaIa[] {
+export function dedupeCitas(citas: CitaIa[]): CitaIa[] {
   const vistas = new Set<string>();
   const resultado: CitaIa[] = [];
   for (const cita of citas) {

@@ -1770,6 +1770,19 @@
             <h4>Bloque 3 · Compromisos asumidos</h4>
             @for (borrador of compromisosBorrador(); track $index) {
               <div class="panel-hito-form">
+                @if (extIa()) {
+                  <details class="panel-plegable">
+                    <summary>Extraer con IA</summary>
+                    <app-ia-alta
+                      clase="compromiso"
+                      [soloLectura]="!puedeModificar()"
+                      [puedeGenerar]="puedeGenerarIa()"
+                      [puedeAplicar]="puedeModificar()"
+                      [camposPermitidos]="['accion', 'descripcionInicial', 'unidad']"
+                      (aplicado)="aplicarIaAltaBorrador($index, $event)"
+                    />
+                  </details>
+                }
                 <div class="form-grid">
                   <div class="form-field form-campo panel-campo-ancho">
                     <label class="form-label">Redacción</label>

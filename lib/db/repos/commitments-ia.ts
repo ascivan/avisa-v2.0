@@ -26,9 +26,9 @@ import { exigirFeatureFlag } from "./feature-flags";
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const MAX_FUENTES = 10;
-const MAX_TEXTO_FUENTE = 20_000;
-const MAX_INSTRUCCION = 2_000;
+export const MAX_FUENTES = 10;
+export const MAX_TEXTO_FUENTE = 20_000;
+export const MAX_INSTRUCCION = 2_000;
 
 export const ROLES_IA_GENERAR = new Set([
   "sectorista",
@@ -46,14 +46,14 @@ export function puedeGenerarIa(rol: string): boolean {
   return ROLES_IA_GENERAR.has(rol);
 }
 
-function convertirError(error: unknown): never {
+export function convertirError(error: unknown): never {
   if (error instanceof ReglaError) {
     throw new ApiError(error.status, error.message, error.code);
   }
   throw error;
 }
 
-function asObject(body: unknown): Record<string, unknown> {
+export function asObject(body: unknown): Record<string, unknown> {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new ApiError(400, "Solicitud inválida.", "INVALID_BODY");
   }
@@ -64,7 +64,7 @@ function has(body: Record<string, unknown>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(body, key);
 }
 
-function optionalText(
+export function optionalText(
   body: Record<string, unknown>,
   key: string,
 ): string | null | undefined {
@@ -281,7 +281,7 @@ async function leerOcrExtraccion(
   return result.rows[0]?.texto ?? null;
 }
 
-async function cargarDocumentoFuente(
+export async function cargarDocumentoFuente(
   client: PoolClient,
   ref: string,
 ): Promise<FuenteIaResuelta> {

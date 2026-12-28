@@ -18,6 +18,7 @@ import {
   aFormularioPublicoMultisectorial,
   aHitoHistorico,
   aHitoSeguimiento,
+  aIaExtraccionAlta,
   aIaPropuesta,
   aMensajeRetorno,
   aPercepcionActor,
@@ -40,6 +41,7 @@ import {
   type FormularioPublicoMultisectorial,
   type HitoHistoricoItem,
   type HitoSeguimiento,
+  type IaExtraccionAlta,
   type IaPropuesta,
   type MensajeRetorno,
   type ModoFormulario,
@@ -167,6 +169,20 @@ export type CuerpoAltaCompromiso = {
   percepcionActores?: string;
   percepcionActoresNota?: string;
   legitimidadTerritorial?: string;
+  iaExtraccionId?: string;
+  iaCamposAprobados?: string[];
+};
+
+export type CuerpoIaExtraccionAlta = {
+  clase: 'compromiso' | 'accion_sensible' | 'multisectorial';
+  instruccion?: string;
+  fuentes?: {
+    tipo: 'documento' | 'texto';
+    documentoId?: string;
+    titulo?: string;
+    texto?: string;
+    fecha?: string;
+  }[];
 };
 
 export type CuerpoIaPropuestas = {
@@ -603,6 +619,13 @@ export class SeguimientoService {
   /* ------------------------------------------------------------------ */
   /* IA y mensaje de retorno                                             */
   /* ------------------------------------------------------------------ */
+
+  generarExtraccionAltaIa(cuerpo: CuerpoIaExtraccionAlta): Promise<IaExtraccionAlta> {
+    return this.pedir(
+      this.http.post<unknown>(urlApi('/v1/commitments/ia/extraer-alta'), cuerpo),
+      'No se pudo generar la extracción de IA.',
+    ).then(aIaExtraccionAlta);
+  }
 
   generarPropuestasIa(compromisoId: string, cuerpo: CuerpoIaPropuestas): Promise<IaPropuesta> {
     return this.pedir(

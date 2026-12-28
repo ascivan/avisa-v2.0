@@ -151,6 +151,95 @@ describe('AltaSeguimientoComponent', () => {
     expect(plegable?.hasAttribute('open')).toBe(false);
   });
 
+  it('muestra la extracción IA en el alta cuando ia_chat está activo', async () => {
+    const fixture = montar('accion_sensible');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/feature-flags').flush({
+      flags: [{ clave: 'ia_chat', activo: true }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/catalogs').flush({ unidades: [] });
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Extraer con IA',
+    );
+  });
+
+  it('oculta la extracción IA cuando ia_chat está apagado', async () => {
+    const fixture = montar('accion_sensible');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/feature-flags').flush({
+      flags: [{ clave: 'ia_chat', activo: false }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/catalogs').flush({ unidades: [] });
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Extraer con IA',
+    );
+  });
+
+  it('aplica los campos aprobados de la extracción al formulario', () => {
+    const fixture = montar('accion_sensible');
+    const componente = fixture.componentInstance;
+    componente.aplicarIaAlta({
+      extraccionId: 'ex-1',
+      camposAprobados: [
+        'accion',
+        'descripcionInicial',
+        'cadenciaDias',
+        'estadoSeguimiento',
+        'climaSocial',
+        'madurezProbatoria',
+      ],
+      valores: {
+        accion: 'Nueva acción extraída',
+        descripcionInicial: 'Descripción extraída',
+        cadenciaDias: '14',
+        estadoSeguimiento: 'en_proceso',
+        climaSocial: 'tension_latente',
+        madurezProbatoria: 'borrador',
+      },
+    });
+
+    expect(componente.accion()).toBe('Nueva acción extraída');
+    expect(componente.descripcionInicial()).toBe('Descripción extraída');
+    expect(componente.cadenciaDias()).toBe(14);
+    expect(componente.estadoSeguimiento()).toBe('en_proceso');
+    expect(componente.climaSocial()).toBe('tension_latente');
+    expect(componente.madurezProbatoria()).toBe('borrador');
+    expect(componente.iaExtraccionId()).toBe('ex-1');
+    expect(componente.iaCamposAprobados()).toEqual([
+      'accion',
+      'descripcionInicial',
+      'cadenciaDias',
+      'estadoSeguimiento',
+      'climaSocial',
+      'madurezProbatoria',
+    ]);
+  });
+
+  it('envía la trazabilidad de la extracción IA al guardar el alta', async () => {
+    const fixture = montar('accion_sensible');
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/catalogs').flush({ unidades: [{ valor: 'DCI', etiqueta: 'DCI' }] });
+
+    componente.accion.set('Acción con IA');
+    componente.unidad.set('DCI');
+    componente.iaExtraccionId.set('ex-1');
+    componente.iaCamposAprobados.set(['accion', 'unidad']);
+
+    const promesa = componente.guardar();
+    const req = http.expectOne('/api/v1/commitments');
+    expect(req.request.body.iaExtraccionId).toBe('ex-1');
+    expect(req.request.body.iaCamposAprobados).toEqual(['accion', 'unidad']);
+    req.flush({ compromiso: { id: 'comp-4' } });
+    await promesa;
+  });
+
   it('exige mesa para un compromiso multisectorial', async () => {
     const fixture = montar('multisectorial');
     const componente = fixture.componentInstance;

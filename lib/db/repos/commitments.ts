@@ -256,6 +256,8 @@ const COMMITMENT_COLUMNS = `
   cmp.clima_social_nota as clima_social_nota,
   cmp.version as version,
   cmp.es_legado as es_legado,
+  cmp.ia_extraccion_id as ia_extraccion_id,
+  cmp.ia_campos_aprobados as ia_campos_aprobados,
   cmp.respaldo_directivo as respaldo_directivo,
   cmp.requerimiento_oficio as requerimiento_oficio,
   to_char(cmp.requerimiento_fecha, 'YYYY-MM-DD') as requerimiento_fecha,
@@ -630,6 +632,10 @@ export type CommitmentListItem = {
   climaSocialNota: string | null;
   version: number;
   esLegado: boolean;
+  /** Extracción IA de alta que originó los campos aprobados (migración 117). */
+  iaExtraccionId: string | null;
+  /** Campos aprobados desde la extracción IA al guardar el alta. */
+  iaCamposAprobados: string[] | null;
   respaldoDirectivo: RespaldoDirectivo;
   requerimientoOficio: string | null;
   requerimientoFecha: string | null;
@@ -697,6 +703,15 @@ export type CommitmentDetail = {
   actores?: ActorVinculoItem[];
   rendicionCuentas?: RendicionCuentas | null;
   alertaActualizacion?: boolean;
+  iaExtraccion?: {
+    id: string;
+    clase: string;
+    estado: string;
+    modelo: string | null;
+    creadoEn: string | null;
+    aprobadoEn: string | null;
+    camposAprobados: string[] | null;
+  } | null;
   politicaFuente?: {
     clase: ClaseCompromiso;
     requiereFuente: boolean;
@@ -923,6 +938,10 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     climaSocialNota: row.clima_social_nota ?? null,
     version: Number(row.version ?? 1),
     esLegado: Boolean(row.es_legado),
+    iaExtraccionId: row.ia_extraccion_id ?? null,
+    iaCamposAprobados: Array.isArray(row.ia_campos_aprobados)
+      ? row.ia_campos_aprobados.map(String)
+      : null,
     respaldoDirectivo,
     requerimientoOficio: row.requerimiento_oficio ?? null,
     requerimientoFecha: row.requerimiento_fecha ?? null,
@@ -1362,6 +1381,30 @@ export async function getCommitmentById(
       : null,
     generatedAt: new Date().toISOString(),
   };
+
+  if (row.ia_extraccion_id) {
+    const extraccion = await client.query(
+      `select id, clase, estado, modelo, creado_en, aprobado_en
+         from core.compromiso_ia_extracciones
+        where id = $1::uuid
+        limit 1`,
+      [row.ia_extraccion_id],
+    );
+    const ex = extraccion.rows[0];
+    if (ex) {
+      detail.iaExtraccion = {
+        id: ex.id,
+        clase: ex.clase,
+        estado: ex.estado,
+        modelo: ex.modelo ?? null,
+        creadoEn: isoOrNull(ex.creado_en),
+        aprobadoEn: isoOrNull(ex.aprobado_en),
+        camposAprobados: Array.isArray(row.ia_campos_aprobados)
+          ? row.ia_campos_aprobados.map(String)
+          : null,
+      };
+    }
+  }
 
   const { mapa: featureFlags } = await getFeatureFlags(client);
   const incluirHabilitado = resolverIncludesExtension(featureFlags, incluir);
@@ -2327,6 +2370,45 @@ export async function createCommitment(
     const evidenciaUri = optionalText(input, "evidenciaUri");
     const documentoOrigenId = optionalUuid(input, "documentoOrigenId");
 
+    const iaExtraccionId = optionalUuid(input, "iaExtraccionId") ?? null;
+    const iaCamposAprobadosRaw = optionalJson(input, "iaCamposAprobados");
+    let iaCamposAprobados: string[] | null = null;
+    if (iaCamposAprobadosRaw !== undefined && iaCamposAprobadosRaw !== null) {
+      if (
+        !Array.isArray(iaCamposAprobadosRaw) ||
+        !iaCamposAprobadosRaw.every((valor) => typeof valor === "string")
+      ) {
+        throw new ApiError(422, "iaCamposAprobados inválido.", "INVALID_INPUT");
+      }
+      iaCamposAprobados = iaCamposAprobadosRaw
+        .map((valor) => (valor as string).trim())
+        .filter(Boolean);
+    }
+    if (iaExtraccionId) {
+      const extraccion = await client.query<{ id: string; clase: string }>(
+        `select id, clase
+           from core.compromiso_ia_extracciones
+          where id = $1::uuid
+          limit 1`,
+        [iaExtraccionId],
+      );
+      const fila = extraccion.rows[0];
+      if (!fila) {
+        throw new ApiError(
+          422,
+          "La extracción IA indicada no existe.",
+          "INVALID_INPUT",
+        );
+      }
+      if (fila.clase !== clase) {
+        throw new ApiError(
+          422,
+          "La extracción IA no corresponde a la clase del compromiso.",
+          "INVALID_INPUT",
+        );
+      }
+    }
+
     const fechaInicio = optionalDate(input, "fechaInicio");
     if (fechaInicio === null) invalid();
     const fechaVencimiento = optionalDate(input, "fechaVencimiento");
@@ -2508,14 +2590,14 @@ export async function createCommitment(
          riesgo_recurrencia, proxima_revision_recurrencia,
          resultados_intangibles, evidencia_recepcion_social,
          expectativa_confianza, percepcion_actores, percepcion_actores_nota,
-         legitimidad_territorial)
+         legitimidad_territorial, ia_extraccion_id, ia_campos_aprobados)
       values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
               $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
               $16, $17, $18, $19, $20, $21, $22, $23,
               $24, $25, $26, $27, $28, $29, $30::uuid,
               $31, $32, $33, $34, $35, $36, $37::uuid, $38, $39,
               $40, $41, $42::date, $43, $44, $45, $46, $47::date,
-              $48, $49, $50, $51, $52, $53)
+              $48, $49, $50, $51, $52, $53, $54::uuid, $55::jsonb)
       returning *
     `;
 
@@ -2581,6 +2663,8 @@ export async function createCommitment(
         percepcionActores,
         percepcionActoresNota,
         legitimidadTerritorial,
+        iaExtraccionId,
+        jsonParam(iaCamposAprobados),
       ]);
       return result.rows[0] as Record<string, any>;
     });
@@ -2598,6 +2682,33 @@ export async function createCommitment(
       rolCodigo: ctx.rolCodigo,
       despues: inserted,
     });
+
+    if (iaExtraccionId) {
+      const antes = await client.query(
+        `select * from core.compromiso_ia_extracciones where id = $1::uuid`,
+        [iaExtraccionId],
+      );
+      const actualizada = await client.query(
+        `update core.compromiso_ia_extracciones
+            set estado = 'aplicada',
+                aprobado_por = $2::uuid,
+                aprobado_en = now()
+          where id = $1::uuid
+          returning *`,
+        [iaExtraccionId, ctx.usuarioId || null],
+      );
+      if (actualizada.rows[0]) {
+        await auditChange(client, {
+          tabla: "core.compromiso_ia_extracciones",
+          registroId: iaExtraccionId,
+          accion: "UPDATE",
+          usuarioId: ctx.usuarioId,
+          rolCodigo: ctx.rolCodigo,
+          antes: antes.rows[0] ?? null,
+          despues: actualizada.rows[0],
+        });
+      }
+    }
 
     const detail = await getCommitmentById(client, inserted.id as string);
     if (!detail) throw new Error("No se pudo leer el compromiso recién creado.");

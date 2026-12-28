@@ -28,6 +28,7 @@ import {
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 import { AutoDescripcionInicialComponent } from './auto-descripcion-inicial.component';
 import { CausaRaizComponent, type CausaRaizValor } from './causa-raiz.component';
+import { IaAltaComponent, type CamposIaAlta } from './ia-alta.component';
 import { ClimaSocialSelectorComponent } from './clima-social-selector.component';
 import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
@@ -47,9 +48,11 @@ import {
   PERCEPCIONES_ACTORES,
   RESPALDOS_DIRECTIVOS,
   RIESGOS_NIVEL,
+  climaSocialDe,
   estadoSeguimientoDe,
   expectativaConfianzaDe,
   fuenteTipoDe,
+  madurezProbatoriaDe,
   percepcionActoresDe,
   respaldoDirectivoDe,
   riesgoRecurrenciaDe,
@@ -76,6 +79,7 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
   imports: [
     AutoDescripcionInicialComponent,
     CausaRaizComponent,
+    IaAltaComponent,
     ClimaSocialSelectorComponent,
     ExpectativaConfianzaComponent,
     MadurezProbatoriaComponent,
@@ -102,6 +106,19 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
         <div class="drawer-body">
           @if (error(); as mensaje) {
             <p class="form-error" role="alert">{{ mensaje }}</p>
+          }
+
+          @if (extIaAlta()) {
+            <details class="panel-plegable">
+              <summary>Extraer con IA</summary>
+              <app-ia-alta
+                [clase]="clase()"
+                [soloLectura]="false"
+                [puedeGenerar]="true"
+                [puedeAplicar]="true"
+                (aplicado)="aplicarIaAlta($event)"
+              />
+            </details>
           }
 
           <section class="detail-section form-alta">
@@ -525,6 +542,9 @@ export class AltaSeguimientoComponent {
   readonly extDescripcionIa = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
   );
+  readonly extIaAlta = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.iaChat),
+  );
 
   readonly accion = signal('');
   readonly titulo = signal('');
@@ -558,6 +578,8 @@ export class AltaSeguimientoComponent {
   readonly legitimidadTerritorial = signal('');
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
+  readonly iaExtraccionId = signal<string | null>(null);
+  readonly iaCamposAprobados = signal<readonly string[]>([]);
 
   private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
     fuente: () => urlApi('/v1/catalogs'),
@@ -596,6 +618,71 @@ export class AltaSeguimientoComponent {
   alCambiarIntangible(valor: ResultadoIntangibleValor): void {
     this.resultadosIntangibles.set(valor.resultadosIntangibles);
     this.evidenciaRecepcionSocial.set(valor.evidenciaRecepcionSocial);
+  }
+
+  aplicarIaAlta(evento: CamposIaAlta): void {
+    const valores = evento.valores;
+    if (valores['accion']) this.accion.set(valores['accion']);
+    if (valores['titulo']) this.titulo.set(valores['titulo']);
+    if (valores['descripcionInicial']) {
+      this.descripcionInicial.set(valores['descripcionInicial']);
+    }
+    if (valores['descripcionActual']) {
+      this.descripcionActual.set(valores['descripcionActual']);
+    }
+    if (valores['estadoSeguimiento']) {
+      const estado = estadoSeguimientoDe(valores['estadoSeguimiento']);
+      if (estado) this.estadoSeguimiento.set(estado);
+    }
+    if (valores['fuenteTipo']) {
+      const tipo = fuenteTipoDe(valores['fuenteTipo']);
+      if (tipo) this.fuenteTipo.set(tipo);
+    }
+    if (valores['fuenteActualizacion']) {
+      this.fuenteActualizacion.set(valores['fuenteActualizacion']);
+    }
+    if (valores['climaSocial']) {
+      const clima = climaSocialDe(valores['climaSocial']);
+      if (clima) this.climaSocial.set(clima);
+    }
+    if (valores['climaSocialNota']) {
+      this.climaSocialNota.set(valores['climaSocialNota']);
+    }
+    if (valores['madurezProbatoria']) {
+      const madurez = madurezProbatoriaDe(valores['madurezProbatoria']);
+      if (madurez) this.madurezProbatoria.set(madurez);
+    }
+    if (valores['cadenciaMeses']) {
+      const meses = Number(valores['cadenciaMeses']);
+      if (Number.isFinite(meses)) this.cadenciaMeses.set(Math.trunc(meses));
+    }
+    if (valores['cadenciaDias']) {
+      const dias = Number(valores['cadenciaDias']);
+      if (Number.isFinite(dias)) this.cadenciaDias.set(Math.trunc(dias));
+    }
+    if (valores['unidad']) {
+      const buscado = valores['unidad'].trim().toLowerCase();
+      const unidad = this.unidades().find(
+        (opcion) =>
+          opcion.valor.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase().includes(buscado),
+      );
+      if (unidad) this.unidad.set(unidad.valor);
+    }
+    if (valores['mesa']) {
+      const buscado = valores['mesa'].trim().toLowerCase();
+      const mesa = this.mesas().find(
+        (opcion) =>
+          opcion.codigo.toLowerCase() === buscado ||
+          opcion.titulo.toLowerCase() === buscado ||
+          opcion.titulo.toLowerCase().includes(buscado) ||
+          buscado.includes(opcion.codigo.toLowerCase()),
+      );
+      if (mesa) this.mesaId.set(mesa.id);
+    }
+    this.iaExtraccionId.set(evento.extraccionId);
+    this.iaCamposAprobados.set(evento.camposAprobados);
   }
 
   percepcionDe(evento: Event): PercepcionActores | null {
@@ -674,6 +761,12 @@ export class AltaSeguimientoComponent {
     }
     if (this.documentoFuenteId().trim()) {
       cuerpo.documentoFuenteId = this.documentoFuenteId().trim();
+    }
+    if (this.iaExtraccionId()) {
+      cuerpo.iaExtraccionId = this.iaExtraccionId()!;
+      if (this.iaCamposAprobados().length > 0) {
+        cuerpo.iaCamposAprobados = [...this.iaCamposAprobados()];
+      }
     }
     if (this.extFlujoInterno()) {
       cuerpo.respaldoDirectivo = this.respaldoDirectivo();
