@@ -99,15 +99,15 @@ describe('IaAltaComponent', () => {
     expect(componente.propuesta()?.extraccionId).toBe('ex-1');
     expect(componente.seleccion().size).toBe(3);
 
-    let emitido: CamposIaAlta | null = null;
-    componente.aplicado.subscribe((evento) => (emitido = evento));
+    const emitidos: CamposIaAlta[] = [];
+    componente.aplicado.subscribe((evento) => emitidos.push(evento));
     componente.aplicar();
 
-    expect(emitido).not.toBeNull();
-    expect(emitido?.extraccionId).toBe('ex-1');
-    expect(emitido?.camposAprobados).toEqual(['accion', 'descripcionInicial', 'unidad']);
-    expect(emitido?.valores['accion']).toBe('Entregar el informe técnico');
-    expect(emitido?.valores['unidad']).toBe('DCI');
+    expect(emitidos).toHaveLength(1);
+    expect(emitidos[0]?.extraccionId).toBe('ex-1');
+    expect(emitidos[0]?.camposAprobados).toEqual(['accion', 'descripcionInicial', 'unidad']);
+    expect(emitidos[0]?.valores['accion']).toBe('Entregar el informe técnico');
+    expect(emitidos[0]?.valores['unidad']).toBe('DCI');
   });
 
   it('respeta los campos permitidos del formulario', async () => {
