@@ -49,6 +49,8 @@ import {
   climaSocialDe,
   esEstadoTerminal,
   estadoSeguimientoDe,
+  etiquetaClima,
+  etiquetaMadurez,
   expectativaConfianzaDe,
   fuenteTipoDe,
   madurezProbatoriaDe,
@@ -212,7 +214,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="detail-section act-form" aria-label="Actualización del compromiso">
+    <section class="detail-section form-alta act-form" aria-label="Actualización del compromiso">
       <h3>Actualización</h3>
 
       @if (compromiso(); as actual) {
@@ -250,11 +252,43 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
         </div>
       }
 
+      @if (mostrarInformacionPrevia() && compromiso(); as actual) {
+        <details class="panel-plegable act-info-previa">
+          <summary>Información previa (referencia)</summary>
+          <div class="panel-linea">
+            <span class="form-label">Descripción inicial</span>
+            <span>{{ actual.descripcionInicial || '—' }}</span>
+          </div>
+          <div class="panel-linea">
+            <span class="form-label">Descripción actual</span>
+            <span>{{ actual.descripcionActual || '—' }}</span>
+          </div>
+          <div class="detail-data-row">
+            <div>
+              <span>Fuente</span>
+              <strong>{{ actual.fuenteActualizacion || '—' }}</strong>
+            </div>
+            <div>
+              <span>Clima social</span>
+              <strong>{{ etiquetaClima(actual.climaSocial) }}</strong>
+            </div>
+            <div>
+              <span>Madurez probatoria</span>
+              <strong>{{ etiquetaMadurez(actual.madurezProbatoria) }}</strong>
+            </div>
+            <div>
+              <span>Última actualización</span>
+              <strong>{{ fecha(actual.fechaUltimaActualizacion) }}</strong>
+            </div>
+          </div>
+        </details>
+      }
+
       <div class="panel-bloque">
         <h4>Datos básicos</h4>
         <div class="form-grid">
           @if (permite('titulo')) {
-            <div class="form-field act-campo-ancho">
+            <div class="form-field form-campo form-campo-ancho">
               <label class="form-label" for="act-titulo">Título</label>
               <input
                 id="act-titulo"
@@ -268,7 +302,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           }
 
           @if (permite('descripcionInicial')) {
-            <div class="form-field act-campo-ancho">
+            <div class="form-field form-campo form-campo-ancho">
               <label class="form-label" for="act-desc-inicial">Descripción inicial</label>
               <textarea
                 id="act-desc-inicial"
@@ -285,14 +319,14 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           }
 
           @if (compromiso()?.accion; as acuerdoLiteral) {
-            <details class="act-plegable act-campo-ancho">
+            <details class="panel-plegable form-campo-ancho">
               <summary>Acuerdo literal original (solo lectura)</summary>
               <p>{{ acuerdoLiteral }}</p>
             </details>
           }
 
           @if (permite('descripcionActual')) {
-            <div class="form-field act-campo-ancho">
+            <div class="form-field form-campo form-campo-ancho">
               <label class="form-label" for="act-desc-actual">Descripción actual</label>
               <textarea
                 id="act-desc-actual"
@@ -306,7 +340,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           }
 
           @if (permite('estadoSeguimiento')) {
-            <div class="form-field">
+            <div class="form-field form-campo">
               <label class="form-label" for="act-estado">Estado de seguimiento</label>
               <select
                 id="act-estado"
@@ -327,7 +361,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 </small>
               }
               @if (esReapertura()) {
-                <div class="form-field">
+                <div class="form-field form-campo">
                   <label class="form-label" for="act-motivo-reapertura">Motivo de reapertura</label>
                   <input
                     id="act-motivo-reapertura"
@@ -340,7 +374,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 </div>
               }
               @if (hayHitos()) {
-                <div class="form-field act-hitos-check">
+                <div class="form-field form-campo act-hitos-check">
                   <label class="act-check">
                     <input
                       type="checkbox"
@@ -365,7 +399,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           }
 
           @if (campoCadencia(); as campo) {
-            <div class="form-field">
+            <div class="form-field form-campo">
               @if (campo === 'cadenciaDias') {
                 <label class="form-label" for="act-cadencia-dias">Cadencia (días, 1–21)</label>
                 <input
@@ -396,7 +430,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 
           @if (mostrarClimaEfectivo()) {
             <app-clima-social-selector
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [valor]="form().climaSocial"
               [nota]="form().climaSocialNota"
               [soloLectura]="soloLectura()"
@@ -410,7 +444,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 
           @if (mostrarMadurezEfectivo()) {
             <app-madurez-probatoria
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [valor]="form().madurezProbatoria"
               [soloLectura]="soloLectura()"
               [id]="'act-madurez'"
@@ -419,7 +453,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           }
 
           @if (modo() === 'interno') {
-            <div class="form-field act-campo-ancho">
+            <div class="form-field form-campo form-campo-ancho">
               <label class="form-label" for="act-nota">Nota del corte (opcional)</label>
               <input
                 id="act-nota"
@@ -441,7 +475,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
         </p>
         <div class="form-grid">
           @if (permite('fuenteTipo')) {
-            <div class="form-field">
+            <div class="form-field form-campo">
               <label class="form-label" for="act-fuente-tipo">Tipo de fuente</label>
               <select
                 id="act-fuente-tipo"
@@ -460,7 +494,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             </div>
           }
           @if (permite('fuenteActualizacion')) {
-            <div class="form-field">
+            <div class="form-field form-campo">
               <label class="form-label" for="act-fuente">Fuente (texto o URL)</label>
               <input
                 id="act-fuente"
@@ -474,7 +508,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             </div>
           }
           @if (permite('documentoFuenteId')) {
-            <div class="form-field act-campo-ancho">
+            <div class="form-field form-campo form-campo-ancho">
               <label class="form-label" for="act-doc-fuente">Documento fuente (UUID)</label>
               <input
                 id="act-doc-fuente"
@@ -499,7 +533,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       </div>
 
       @if (mostrarExtensiones()) {
-        <details class="act-plegable panel-bloque" open>
+        <details class="panel-plegable panel-bloque">
           <summary>Extensiones internas OAIPCS</summary>
           <p class="act-ayuda">
             Capa interna de seguimiento: respaldo directivo, requerimiento, causa raíz, resultados
@@ -507,7 +541,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           </p>
           <div class="form-grid">
             <app-respaldo-directivo
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [valor]="form().respaldoDirectivo"
               [soloLectura]="soloLectura()"
               [id]="'act-respaldo'"
@@ -515,7 +549,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             />
 
             <app-requerimiento-oaipcs
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [oficio]="form().requerimientoOficio"
               [fecha]="form().requerimientoFecha"
               [destinatario]="form().requerimientoDestinatario"
@@ -525,7 +559,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             />
 
             <app-causa-raiz
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [causaRaiz]="form().causaRaiz"
               [medidaPreventiva]="form().medidaPreventiva"
               [riesgoRecurrencia]="form().riesgoRecurrencia"
@@ -536,7 +570,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             />
 
             <app-resultado-intangible
-              class="act-campo-ancho"
+              class="form-campo-ancho"
               [resultadosIntangibles]="form().resultadosIntangibles"
               [evidenciaRecepcionSocial]="form().evidenciaRecepcionSocial"
               [soloLectura]="soloLectura()"
@@ -546,14 +580,14 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 
             @if (extPercepcion()) {
               <app-expectativa-confianza
-                class="act-campo-ancho"
+                class="form-campo-ancho"
                 [valor]="form().expectativaConfianza"
                 [soloLectura]="soloLectura()"
                 [id]="'act-expectativa'"
                 (valorCambio)="form.update((actual) => ({ ...actual, expectativaConfianza: $event }))"
               />
 
-              <div class="form-field">
+              <div class="form-field form-campo">
                 <label class="form-label" for="act-percepcion-actores">Percepción de actores</label>
                 <select
                   id="act-percepcion-actores"
@@ -574,7 +608,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 </select>
               </div>
 
-              <div class="form-field">
+              <div class="form-field form-campo">
                 <label class="form-label" for="act-legitimidad-territorial">Legitimidad territorial</label>
                 <input
                   id="act-legitimidad-territorial"
@@ -587,7 +621,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 />
               </div>
 
-              <div class="form-field act-campo-ancho">
+              <div class="form-field form-campo form-campo-ancho">
                 <label class="form-label" for="act-percepcion-nota">Nota de percepción de actores</label>
                 <input
                   id="act-percepcion-nota"
@@ -695,22 +729,28 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       padding: 14px 0;
       border-top: 1px solid #eef2f6;
     }
-    .act-form .form-field {
+    .form-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .detail-section.form-alta .form-field {
       gap: 6px;
       padding: 0;
       border: 0;
       border-radius: 0;
       background: transparent;
     }
-    .act-form .form-field > .form-label {
+    .detail-section.form-alta .form-field > .form-label {
       text-align: left;
     }
-    .act-form .form-grid {
+    .detail-section.form-alta .form-grid {
       gap: 18px 16px;
     }
-    :host-context(.drawer-body) .act-form .form-grid .form-input,
-    :host-context(.drawer-body) .act-form .form-grid .form-select,
-    :host-context(.drawer-body) .act-form .form-grid .form-textarea {
+    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-input,
+    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-select,
+    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-textarea {
       padding-left: 0;
       padding-right: 0;
       border: 0;
@@ -718,8 +758,19 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       background: transparent;
       color: var(--ink);
     }
-    .act-campo-ancho {
+    .form-campo-ancho {
       grid-column: 1 / -1;
+    }
+    .panel-linea {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #52677a;
+    }
+    .act-info-previa {
+      margin-bottom: 2px;
     }
     .act-alerta {
       display: flex;
@@ -748,18 +799,18 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       background: #e7f4ec;
       color: #1f6b3a;
     }
-    .act-plegable {
+    .panel-plegable {
       padding: 8px;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 8px;
     }
-    .act-plegable summary {
+    .panel-plegable summary {
       cursor: pointer;
       color: var(--muted, #5d6d7c);
       font-size: 12px;
       font-weight: 700;
     }
-    .act-plegable p {
+    .panel-plegable p {
       margin: 6px 0 0;
       color: var(--ink-2, #33475b);
       font-size: 12.5px;
@@ -801,6 +852,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-foot {
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
     }
     .act-foot-ayudas {
       display: flex;
@@ -832,6 +884,8 @@ export class ActualizacionFormComponent {
   readonly mostrarClima = input(true);
   readonly mostrarMadurez = input<boolean | null>(null);
   readonly mostrarCadencia = input(true);
+  /** Plegable de referencia con la información previa (multisectorial). */
+  readonly mostrarInformacionPrevia = input(false);
   readonly soloLectura = input(false);
   readonly compromiso = input<CompromisoActualizable | null>(null);
   readonly reportadoPor = input<string>('');
@@ -849,6 +903,9 @@ export class ActualizacionFormComponent {
 
   readonly estados = ESTADOS_SEGUIMIENTO;
   readonly fuentesTipo = FUENTES_TIPO;
+  readonly etiquetaClima = etiquetaClima;
+  readonly etiquetaMadurez = etiquetaMadurez;
+  readonly fecha = formatearFecha;
   readonly climas = CLIMAS_SOCIALES;
   readonly respaldos = RESPALDOS_DIRECTIVOS;
   readonly riesgos = RIESGOS_NIVEL;

@@ -62,14 +62,20 @@ function hitoVacio(): FormularioHito {
   imports: [MadurezProbatoriaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="hitos" aria-label="Hitos del compromiso">
+    <section
+      class="hitos"
+      [class.hitos-compacto]="compacto()"
+      aria-label="Hitos del compromiso"
+    >
       <header class="hitos-cabecera">
         <div>
           <h4>Hitos</h4>
-          <p class="hitos-ayuda">
-            Gestión de hitos y trazabilidad de estados. Un hito movido cuenta como movimiento para
-            la alerta de cadencia.
-          </p>
+          @if (!compacto()) {
+            <p class="hitos-ayuda">
+              Gestión de hitos y trazabilidad de estados. Un hito movido cuenta como movimiento para
+              la alerta de cadencia.
+            </p>
+          }
         </div>
         <button type="button" class="button-secondary" (click)="cargar()">Recargar</button>
       </header>
@@ -244,7 +250,7 @@ function hitoVacio(): FormularioHito {
         </ul>
       }
 
-      @if (editable()) {
+      @if (editable() && !compacto()) {
         <div class="hito-nuevo">
           <h5>Nuevo hito</h5>
           <div class="hito-campos">
@@ -337,6 +343,15 @@ function hitoVacio(): FormularioHito {
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+    .hitos-compacto {
+      gap: 8px;
+    }
+    .hitos-compacto .hito-fila {
+      padding: 8px;
+    }
+    .hitos-compacto .hito-campos {
+      gap: 6px;
     }
     .hitos-cabecera {
       display: flex;
@@ -461,6 +476,8 @@ export class HitosPanelComponent {
   readonly clase = input<ClaseCompromiso | string>('compromiso');
   readonly editable = input(false);
   readonly mostrarMadurez = input(false);
+  /** Variante compacta para filas expandibles: sin ayuda ni alta de hito. */
+  readonly compacto = input(false);
   readonly cambio = output<void>();
   readonly iaHito = output<HitoSeguimiento>();
 

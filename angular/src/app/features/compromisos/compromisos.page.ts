@@ -175,8 +175,6 @@ type FiltrosCompromisos = {
   cadencia: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
-  /** Recorte principal: compromisos de casos o de Espacios de Diálogo. */
-  espacio: 'casos' | 'espacios';
   ver: VerRegistros;
   /** Orden por columna en el servidor (`columna:asc|desc`). */
   sort: string;
@@ -1099,8 +1097,6 @@ export class CompromisosPage {
       riesgoRecurrencia: this.filtros().riesgoRecurrencia,
       expectativaConfianza: this.filtros().expectativaConfianza,
       percepcionActores: this.filtros().percepcionActores,
-      soloMesas: this.filtros().espacio === 'espacios' ? '1' : '',
-      soloCasos: this.filtros().espacio === 'casos' ? '1' : '',
     }),
   );
 
@@ -1248,7 +1244,6 @@ export class CompromisosPage {
         percepcionActores: params.get('percepcionActores') ?? '',
         cadencia: params.get('cadencia') ?? '',
         vencidos: params.get('vencidos') === '1',
-        espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
         sort: params.get('sort') ?? '',
       })),
@@ -1284,7 +1279,6 @@ export class CompromisosPage {
         percepcionActores: '',
         cadencia: '',
         vencidos: false,
-        espacio: 'casos',
         ver: 'activos',
         sort: '',
       } satisfies FiltrosCompromisos,
@@ -1362,8 +1356,6 @@ export class CompromisosPage {
       expectativaConfianza: filtros.expectativaConfianza,
       percepcionActores: filtros.percepcionActores,
       mesa: filtros.mesa,
-      soloMesas: filtros.espacio === 'espacios' ? '1' : '',
-      soloCasos: filtros.espacio === 'casos' ? '1' : '',
     };
 
     if (this.vistaCalendario()) {
@@ -1512,8 +1504,6 @@ export class CompromisosPage {
         riesgoRecurrencia: filtros.riesgoRecurrencia,
         expectativaConfianza: filtros.expectativaConfianza,
         percepcionActores: filtros.percepcionActores,
-        soloMesas: filtros.espacio === 'espacios' ? '1' : '',
-        soloCasos: filtros.espacio === 'casos' ? '1' : '',
         sort: filtros.sort,
         // «Vencidos» es el mismo corte que usa el semáforo de la fila:
         // vencimiento efectivo anterior a hoy (la API compara <= hasta).
@@ -1602,8 +1592,6 @@ export class CompromisosPage {
         riesgoRecurrencia: filtros.riesgoRecurrencia,
         expectativaConfianza: filtros.expectativaConfianza,
         percepcionActores: filtros.percepcionActores,
-        soloMesas: filtros.espacio === 'espacios' ? '1' : '',
-        soloCasos: filtros.espacio === 'casos' ? '1' : '',
       });
     },
     esquema: (bruto) => {
@@ -1826,10 +1814,6 @@ export class CompromisosPage {
 
   cambiarTab(tab: string): void {
     void this.actualizar({ tab, pagina: 1 });
-  }
-
-  cambiarEspacio(espacio: 'casos' | 'espacios'): void {
-    void this.actualizar({ espacio, pagina: 1 });
   }
 
   abrirCompartir(compromiso?: Compromiso): void {
@@ -2344,7 +2328,6 @@ export class CompromisosPage {
         percepcionActores: siguiente.percepcionActores || null,
         cadencia: siguiente.cadencia || null,
         vencidos: siguiente.vencidos ? '1' : null,
-        espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
         sort: siguiente.sort || null,
       },

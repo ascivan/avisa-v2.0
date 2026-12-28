@@ -283,8 +283,8 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
             </div>
 
             @if (extFlujoInterno()) {
-              <div class="panel-bloque">
-                <h4>Extensiones internas OAIPCS</h4>
+              <details class="panel-plegable">
+                <summary>Extensiones internas OAIPCS</summary>
                 <p class="form-hint">
                   Capa interna de seguimiento: respaldo directivo, requerimiento, causa raíz,
                   resultados intangibles, percepción y expectativa.
@@ -380,7 +380,7 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
                     </div>
                   }
                 </div>
-              </div>
+              </details>
             }
 
             <div class="panel-bloque">
@@ -482,6 +482,21 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
     }
     .form-campo-ancho {
       grid-column: 1 / -1;
+    }
+    .panel-plegable {
+      padding: 8px 10px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 6px;
+      background: #fbfcfd;
+    }
+    .panel-plegable > summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .panel-plegable[open] > summary {
+      margin-bottom: 8px;
     }
   `,
 })

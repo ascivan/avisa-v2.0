@@ -44,14 +44,11 @@ import { CalidadRespuestaComponent } from './calidad-respuesta.component';
 import { CumplidoEnPapelComponent } from './cumplido-en-papel.component';
 import { DevolucionActoresComponent } from './devolucion-actores.component';
 import { DiffViewComponent } from './diff-view.component';
-import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
 import { IndicadorLegitimidadComponent } from './indicador-legitimidad.component';
 import { MediacionPanelComponent } from './mediacion-panel.component';
 import { MensajeRetornoComponent } from './mensaje-retorno.component';
 import { PercepcionActoresComponent } from './percepcion-actores.component';
 import { RendicionCuentasComponent } from './rendicion-cuentas.component';
-import { RespaldoDirectivoComponent } from './respaldo-directivo.component';
-import { ResultadoIntangibleComponent } from './resultado-intangible.component';
 import { SensemakingPanelComponent } from './sensemaking-panel.component';
 import { TendenciaClimaComponent } from './tendencia-clima.component';
 import { VersionTardiaComponent } from './version-tardia.component';
@@ -124,14 +121,11 @@ async function copiarTexto(texto: string): Promise<boolean> {
     CumplidoEnPapelComponent,
     DevolucionActoresComponent,
     DiffViewComponent,
-    ExpectativaConfianzaComponent,
     IndicadorLegitimidadComponent,
     MediacionPanelComponent,
     MensajeRetornoComponent,
     PercepcionActoresComponent,
     RendicionCuentasComponent,
-    RespaldoDirectivoComponent,
-    ResultadoIntangibleComponent,
     SensemakingPanelComponent,
     TendenciaClimaComponent,
     VersionTardiaComponent,
@@ -307,50 +301,26 @@ async function copiarTexto(texto: string): Promise<boolean> {
             @if (detalle(); as datos) {
               <section class="detail-section" aria-labelledby="resumen-multi">
                 <h3 id="resumen-multi">Resumen</h3>
-                <dl class="multi-datos">
+                <div class="detail-data-row">
                   <div>
-                    <dt>Estado</dt>
-                    <dd>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</dd>
-                  </div>
-                  <div>
-                    <dt>Fuente</dt>
-                    <dd>{{ datos.compromiso.fuenteActualizacion || '—' }}</dd>
-                  </div>
-                  <div>
-                    <dt>Clima social</dt>
-                    <dd>{{ etiquetaClima(datos.compromiso.climaSocial) }}</dd>
-                  </div>
-                  <div>
-                    <dt>Cadencia</dt>
-                    <dd>{{ datos.compromiso.cadenciaMeses ?? 1 }} mes(es)</dd>
-                  </div>
-                  <div>
-                    <dt>Mesa de origen</dt>
-                    <dd>
+                    <span>Mesa de origen</span>
+                    <strong>
                       {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo || '—' }}
                       {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo || '' }}
-                    </dd>
+                    </strong>
                   </div>
                   <div>
-                    <dt>Área responsable</dt>
-                    <dd>{{ datos.compromiso.unidad || '—' }}</dd>
+                    <span>Área responsable</span>
+                    <strong>{{ datos.compromiso.unidad || '—' }}</strong>
                   </div>
-                </dl>
-                <div class="multi-descripcion">
-                  <span>Descripción inicial</span>
-                  <p>{{ datos.compromiso.descripcionInicial || '—' }}</p>
-                </div>
-                <div class="multi-descripcion">
-                  <span>Descripción actual</span>
-                  <p>{{ datos.compromiso.descripcionActual || '—' }}</p>
+                  <div>
+                    <span>Última actualización</span>
+                    <strong>{{ fecha(datos.compromiso.fechaUltimaActualizacion) }}</strong>
+                  </div>
                 </div>
 
                 <div class="panel-bloque">
                   <h4>Indicadores de extensión</h4>
-                  <app-respaldo-directivo
-                    [valor]="datos.compromiso.respaldoDirectivo"
-                    [soloLectura]="true"
-                  />
                   @if (datos.compromiso.bloqueoCronico) {
                     <app-bloqueo-cronico
                       [bloqueoCronico]="true"
@@ -388,6 +358,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 [mostrarVinculos]="false"
                 [mostrarIa]="false"
                 [mostrarMadurez]="false"
+                [mostrarInformacionPrevia]="true"
                 [puedeGenerarIa]="puedeGenerarIa()"
                 [puedeAplicarIa]="puedeAplicarIa()"
                 (onGuardado)="alGuardar()"
@@ -486,30 +457,6 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 }
               </section>
 
-              <section class="detail-section" aria-labelledby="extensiones-multi">
-                <details class="panel-plegable" open>
-                  <summary id="extensiones-multi">Extensiones internas OAIPCS</summary>
-                  <p class="form-hint">
-                    Capa interna de seguimiento: resultados intangibles, percepción, expectativa,
-                    entendimiento compartido, devolución y rendición de cuentas.
-                  </p>
-                  <div class="panel-bloque">
-                    <h4>Resultados intangibles y recepción social</h4>
-                    <app-resultado-intangible
-                      [resultadosIntangibles]="datos.compromiso.resultadosIntangibles"
-                      [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
-                      [soloLectura]="true"
-                    />
-                  </div>
-                  <div class="panel-bloque">
-                    <h4>Expectativa y confianza</h4>
-                    <app-expectativa-confianza
-                      [valor]="datos.compromiso.expectativaConfianza"
-                      [soloLectura]="true"
-                    />
-                  </div>
-                </details>
-              </section>
 
               @if (extPercepcion()) {
                 <section class="detail-section" aria-labelledby="percepcion-multi">

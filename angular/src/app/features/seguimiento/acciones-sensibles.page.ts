@@ -25,12 +25,7 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
-import {
-  CeldaTablaDirectiva,
-  TablaComponent,
-  type ClicFila,
-  type ColumnaTabla,
-} from '../../shared/ui/tabla.component';
+import { type ColumnaTabla } from '../../shared/ui/tabla.component';
 import {
   aCatalogosCompromiso,
   aCompromiso,
@@ -44,7 +39,6 @@ import { AltaSeguimientoComponent } from './alta-seguimiento.component';
 import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
 import { BloqueoCronicoComponent } from './bloqueo-cronico.component';
 import { CalidadRespuestaComponent } from './calidad-respuesta.component';
-import { CausaRaizComponent } from './causa-raiz.component';
 import { CumplidoEnPapelComponent } from './cumplido-en-papel.component';
 import { DevolucionActoresComponent } from './devolucion-actores.component';
 import { EscalamientoModalComponent } from './escalamiento-modal.component';
@@ -56,9 +50,7 @@ import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
 import { MensajeRetornoComponent } from './mensaje-retorno.component';
 import { PercepcionActoresComponent } from './percepcion-actores.component';
 import { RendicionCuentasComponent } from './rendicion-cuentas.component';
-import { RequerimientoOaipcsComponent } from './requerimiento-oaipcs.component';
 import { RespaldoDirectivoComponent } from './respaldo-directivo.component';
-import { ResultadoIntangibleComponent } from './resultado-intangible.component';
 import { RiesgoRecurrenciaComponent } from './riesgo-recurrencia.component';
 import { SensemakingPanelComponent } from './sensemaking-panel.component';
 import { SesionMediacionComponent } from './sesion-mediacion.component';
@@ -104,14 +96,11 @@ import {
   imports: [
     IconoComponent,
     PaginacionComponent,
-    TablaComponent,
-    CeldaTablaDirectiva,
     ActualizacionFormComponent,
     AltaSeguimientoComponent,
     AlertaActualizacionComponent,
     BloqueoCronicoComponent,
     CalidadRespuestaComponent,
-    CausaRaizComponent,
     CumplidoEnPapelComponent,
     DevolucionActoresComponent,
     EscalamientoModalComponent,
@@ -123,9 +112,7 @@ import {
     MensajeRetornoComponent,
     PercepcionActoresComponent,
     RendicionCuentasComponent,
-    RequerimientoOaipcsComponent,
     RespaldoDirectivoComponent,
-    ResultadoIntangibleComponent,
     RiesgoRecurrenciaComponent,
     SensemakingPanelComponent,
     SesionMediacionComponent,
@@ -327,116 +314,189 @@ import {
           <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
         </div>
       } @else {
-        <app-tabla
-          [columnas]="columnas()"
-          [filas]="filas()"
-          [cargando]="cargando()"
-          [clicable]="true"
-          vacio="No hay acciones sensibles para los filtros seleccionados."
-          (filaClic)="abrir($event)"
-        >
-          <ng-template appCeldaTabla="codigo" let-fila>
-            <button
-              type="button"
-              class="table-link"
-              (click)="abrirFila(fila); $event.stopPropagation()"
-            >
-              {{ fila.codigo }}
-            </button>
-          </ng-template>
-
-          <ng-template appCeldaTabla="titulo" let-fila>
-            <div class="seg-titulo">
-              <span>{{ fila.titulo || fila.accion || '—' }}</span>
-              <div class="seg-indicadores">
-                @if (fila.riesgoPolitico === 'alto') {
-                  <span class="seg-indicador seg-indicador-riesgo">Riesgo político</span>
+        <div class="table-wrap tabla-acciones">
+          <table class="data-table" aria-label="Acciones sensibles">
+            <thead>
+              <tr>
+                @for (col of columnas(); track col.clave) {
+                  <th scope="col" [style.width]="col.ancho ?? null">{{ col.titulo }}</th>
                 }
-                @if (fila.riesgoRecurrencia) {
-                  <app-riesgo-recurrencia
-                    [riesgo]="fila.riesgoRecurrencia"
-                    [mostrarFecha]="false"
-                  />
+              </tr>
+            </thead>
+            <tbody>
+              @if (cargando() && filas().length === 0) {
+                <tr>
+                  <td [attr.colspan]="columnas().length">
+                    <div class="tabla-estado" role="status">Cargando…</div>
+                  </td>
+                </tr>
+              } @else if (filas().length === 0) {
+                <tr>
+                  <td [attr.colspan]="columnas().length">
+                    <div class="tabla-estado" role="status">
+                      No hay acciones sensibles para los filtros seleccionados.
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (fila of filas(); track fila.id) {
+                  <tr
+                    class="fila-accion"
+                    [class.fila-expandida]="expandidaId() === fila.id"
+                    tabindex="0"
+                    (click)="alternarHitos(fila)"
+                    (keydown.enter)="alTeclaFila($event, fila)"
+                    (keydown.space)="alTeclaFila($event, fila)"
+                  >
+                    @for (col of columnas(); track col.clave) {
+                      <td [class.celda-principal]="$first">
+                        @switch (col.clave) {
+                          @case ('codigo') {
+                            <div class="codigo-celda">
+                              <button
+                                type="button"
+                                class="expandir-boton"
+                                [attr.aria-expanded]="expandidaId() === fila.id"
+                                [attr.aria-controls]="'hitos-fila-' + fila.id"
+                                [attr.aria-label]="
+                                  (expandidaId() === fila.id ? 'Ocultar' : 'Mostrar') +
+                                  ' hitos de ' +
+                                  fila.codigo
+                                "
+                                (click)="alternarHitos(fila, $event)"
+                              >
+                                <span
+                                  class="expandir-chevron"
+                                  [class.abierto]="expandidaId() === fila.id"
+                                  aria-hidden="true"
+                                >
+                                  ▸
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                class="table-link"
+                                (click)="abrirFila(fila); $event.stopPropagation()"
+                              >
+                                {{ fila.codigo }}
+                              </button>
+                            </div>
+                          }
+                          @case ('titulo') {
+                            <div class="seg-titulo">
+                              <button
+                                type="button"
+                                class="titulo-enlace"
+                                (click)="abrirFila(fila); $event.stopPropagation()"
+                              >
+                                {{ fila.titulo || fila.accion || '—' }}
+                              </button>
+                              <div class="seg-indicadores">
+                                @if (fila.riesgoPolitico === 'alto') {
+                                  <span class="seg-indicador seg-indicador-riesgo">Riesgo político</span>
+                                }
+                                @if (fila.riesgoRecurrencia) {
+                                  <app-riesgo-recurrencia
+                                    [riesgo]="fila.riesgoRecurrencia"
+                                    [mostrarFecha]="false"
+                                  />
+                                }
+                                @if (fila.expectativaConfianza) {
+                                  <app-expectativa-confianza
+                                    [valor]="fila.expectativaConfianza"
+                                    [soloLectura]="true"
+                                  />
+                                }
+                                @if (fila.percepcionActores) {
+                                  <span [class]="'seg-indicador ' + clasePercepcion(fila.percepcionActores)">
+                                    Percepción: {{ etiquetaPercepcion(fila.percepcionActores) }}
+                                  </span>
+                                }
+                              </div>
+                            </div>
+                          }
+                          @case ('unidad') {
+                            {{ fila.unidad || '—' }}
+                          }
+                          @case ('estado') {
+                            <span [class]="'seg-badge ' + claseEstado(fila.estadoSeguimiento)">
+                              {{ etiquetaEstado(fila.estadoSeguimiento) }}
+                            </span>
+                          }
+                          @case ('madurez') {
+                            <app-madurez-probatoria [valor]="fila.madurezProbatoria" [soloLectura]="true" />
+                          }
+                          @case ('clima') {
+                            <span [class]="'clima-badge ' + claseClima(fila.climaSocial)">
+                              {{ etiquetaClima(fila.climaSocial) }}
+                            </span>
+                          }
+                          @case ('legitimidad') {
+                            <app-indicador-legitimidad
+                              [legitimidad]="fila.legitimidad"
+                              [climaSocial]="fila.climaSocial"
+                              [cumplidoEnPapel]="fila.cumplidoEnPapel"
+                              [expectativaConfianza]="fila.expectativaConfianza"
+                              [riesgoPolitico]="fila.riesgoPolitico"
+                              [mostrarDetalle]="false"
+                            />
+                          }
+                          @case ('respaldo') {
+                            <app-respaldo-directivo
+                              [valor]="fila.respaldoDirectivo"
+                              [soloLectura]="true"
+                              [mostrarBanner]="false"
+                            />
+                          }
+                          @case ('bloqueo') {
+                            <app-bloqueo-cronico
+                              [bloqueoCronico]="fila.bloqueoCronico"
+                              [diasSinActualizacion]="fila.diasSinActualizacion"
+                            />
+                          }
+                          @case ('cumplido') {
+                            @if (fila.cumplidoEnPapel) {
+                              <span class="seg-indicador seg-indicador-riesgo">Cumplido en papel</span>
+                            } @else {
+                              <span class="seg-indicador">No</span>
+                            }
+                          }
+                          @case ('ultima') {
+                            <span>{{ fecha(fila.fechaUltimaActualizacion) }}</span>
+                          }
+                          @case ('alerta') {
+                            <app-alerta-actualizacion
+                              clase="accion_sensible"
+                              [cadenciaDias]="fila.cadenciaDias"
+                              [diasSinActualizacion]="fila.diasSinActualizacion"
+                              [alerta]="fila.alertaActualizacion"
+                              [fechaUltimaActualizacion]="fila.fechaUltimaActualizacion"
+                            />
+                          }
+                        }
+                      </td>
+                    }
+                  </tr>
+                  @if (expandidaId() === fila.id) {
+                    <tr class="fila-hitos" [id]="'hitos-fila-' + fila.id">
+                      <td [attr.colspan]="columnas().length">
+                        <app-hitos-panel
+                          [compromisoId]="fila.id"
+                          clase="accion_sensible"
+                          [editable]="puedeEscribir()"
+                          [mostrarMadurez]="true"
+                          [compacto]="true"
+                          (cambio)="recargarDetalle()"
+                          (iaHito)="abrirIaHitoDeFila(fila, $event)"
+                        />
+                      </td>
+                    </tr>
+                  }
                 }
-                @if (fila.expectativaConfianza) {
-                  <app-expectativa-confianza
-                    [valor]="fila.expectativaConfianza"
-                    [soloLectura]="true"
-                  />
-                }
-                @if (fila.percepcionActores) {
-                  <span [class]="'seg-indicador ' + clasePercepcion(fila.percepcionActores)">
-                    Percepción: {{ etiquetaPercepcion(fila.percepcionActores) }}
-                  </span>
-                }
-              </div>
-            </div>
-          </ng-template>
-
-          <ng-template appCeldaTabla="respaldo" let-fila>
-            <app-respaldo-directivo
-              [valor]="fila.respaldoDirectivo"
-              [soloLectura]="true"
-              [mostrarBanner]="false"
-            />
-          </ng-template>
-
-          <ng-template appCeldaTabla="legitimidad" let-fila>
-            <app-indicador-legitimidad
-              [legitimidad]="fila.legitimidad"
-              [climaSocial]="fila.climaSocial"
-              [cumplidoEnPapel]="fila.cumplidoEnPapel"
-              [expectativaConfianza]="fila.expectativaConfianza"
-              [riesgoPolitico]="fila.riesgoPolitico"
-              [mostrarDetalle]="false"
-            />
-          </ng-template>
-
-          <ng-template appCeldaTabla="bloqueo" let-fila>
-            <app-bloqueo-cronico
-              [bloqueoCronico]="fila.bloqueoCronico"
-              [diasSinActualizacion]="fila.diasSinActualizacion"
-            />
-          </ng-template>
-
-          <ng-template appCeldaTabla="cumplido" let-fila>
-            @if (fila.cumplidoEnPapel) {
-              <span class="seg-indicador seg-indicador-riesgo">Cumplido en papel</span>
-            } @else {
-              <span class="seg-indicador">No</span>
-            }
-          </ng-template>
-
-          <ng-template appCeldaTabla="estado" let-fila>
-            <span [class]="'seg-badge ' + claseEstado(fila.estadoSeguimiento)">
-              {{ etiquetaEstado(fila.estadoSeguimiento) }}
-            </span>
-          </ng-template>
-
-          <ng-template appCeldaTabla="madurez" let-fila>
-            <app-madurez-probatoria [valor]="fila.madurezProbatoria" [soloLectura]="true" />
-          </ng-template>
-
-          <ng-template appCeldaTabla="clima" let-fila>
-            <span [class]="'clima-badge ' + claseClima(fila.climaSocial)">
-              {{ etiquetaClima(fila.climaSocial) }}
-            </span>
-          </ng-template>
-
-          <ng-template appCeldaTabla="alerta" let-fila>
-            <app-alerta-actualizacion
-              clase="accion_sensible"
-              [cadenciaDias]="fila.cadenciaDias"
-              [diasSinActualizacion]="fila.diasSinActualizacion"
-              [alerta]="fila.alertaActualizacion"
-              [fechaUltimaActualizacion]="fila.fechaUltimaActualizacion"
-            />
-          </ng-template>
-
-          <ng-template appCeldaTabla="ultima" let-fila>
-            <span>{{ fecha(fila.fechaUltimaActualizacion) }}</span>
-          </ng-template>
-        </app-tabla>
+              }
+            </tbody>
+          </table>
+        </div>
 
         @if (total() > 0) {
           <app-paginacion
@@ -469,48 +529,17 @@ import {
                 <h3 id="resumen-accion">Resumen</h3>
                 <div class="detail-data-row">
                   <div>
-                    <span>Estado de seguimiento</span>
-                    <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
-                  </div>
-                  <div>
-                    <span>Fuente</span>
-                    <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
-                  </div>
-                  <div>
-                    <span>Clima social</span>
-                    <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
-                    @if (datos.compromiso.climaSocialNota) {
-                      <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
-                    }
-                  </div>
-                  <div>
-                    <span>Madurez probatoria</span>
-                    <strong>{{ etiquetaMadurez(datos.compromiso.madurezProbatoria) }}</strong>
-                  </div>
-                  <div>
-                    <span>Cadencia</span>
-                    <strong>{{ datos.compromiso.cadenciaDias ?? 21 }} día(s)</strong>
+                    <span>Área responsable</span>
+                    <strong>{{ datos.compromiso.unidad || '—' }}</strong>
                   </div>
                   <div>
                     <span>Última actualización</span>
                     <strong>{{ fecha(datos.compromiso.fechaUltimaActualizacion) }}</strong>
                   </div>
                 </div>
-                <div class="seg-descripcion">
-                  <span>Descripción inicial</span>
-                  <p>{{ datos.compromiso.descripcionInicial || '—' }}</p>
-                </div>
-                <div class="seg-descripcion">
-                  <span>Descripción actual</span>
-                  <p>{{ datos.compromiso.descripcionActual || '—' }}</p>
-                </div>
 
                 <div class="panel-bloque">
                   <h4>Indicadores de extensión</h4>
-                  <app-respaldo-directivo
-                    [valor]="datos.compromiso.respaldoDirectivo"
-                    [soloLectura]="true"
-                  />
                   @if (datos.compromiso.bloqueoCronico) {
                     <app-bloqueo-cronico
                       [bloqueoCronico]="true"
@@ -544,54 +573,6 @@ import {
                     </button>
                   }
                 </div>
-              </section>
-
-              <section class="detail-section" aria-labelledby="extensiones-accion">
-                <details class="panel-plegable" open>
-                  <summary id="extensiones-accion">Extensiones internas OAIPCS</summary>
-                  <p class="form-hint">
-                    Capa interna de seguimiento: requerimiento, causa raíz, resultados intangibles,
-                    percepción y expectativa. No forma parte del núcleo interoperable.
-                  </p>
-                  <div class="panel-bloque">
-                    <h4>Requerimiento OAIPCS</h4>
-                    <app-requerimiento-oaipcs
-                      [oficio]="datos.compromiso.requerimientoOficio"
-                      [fecha]="datos.compromiso.requerimientoFecha"
-                      [destinatario]="datos.compromiso.requerimientoDestinatario"
-                      [soloLectura]="true"
-                    />
-                  </div>
-                  <div class="panel-bloque">
-                    <h4>Causa raíz y riesgo de recurrencia</h4>
-                    <app-causa-raiz
-                      [causaRaiz]="datos.compromiso.causaRaiz"
-                      [medidaPreventiva]="datos.compromiso.medidaPreventiva"
-                      [riesgoRecurrencia]="datos.compromiso.riesgoRecurrencia"
-                      [proximaRevisionRecurrencia]="datos.compromiso.proximaRevisionRecurrencia"
-                      [soloLectura]="true"
-                    />
-                    <app-riesgo-recurrencia
-                      [riesgo]="datos.compromiso.riesgoRecurrencia"
-                      [proximaRevision]="datos.compromiso.proximaRevisionRecurrencia"
-                    />
-                  </div>
-                  <div class="panel-bloque">
-                    <h4>Resultados intangibles y recepción social</h4>
-                    <app-resultado-intangible
-                      [resultadosIntangibles]="datos.compromiso.resultadosIntangibles"
-                      [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
-                      [soloLectura]="true"
-                    />
-                  </div>
-                  <div class="panel-bloque">
-                    <h4>Expectativa y confianza</h4>
-                    <app-expectativa-confianza
-                      [valor]="datos.compromiso.expectativaConfianza"
-                      [soloLectura]="true"
-                    />
-                  </div>
-                </details>
               </section>
 
               @if (extPercepcion()) {
@@ -937,6 +918,94 @@ import {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      white-space: normal;
+    }
+    .tabla-acciones {
+      overflow-x: auto;
+    }
+    .tabla-acciones .data-table td {
+      vertical-align: middle;
+    }
+    .tabla-acciones .data-table td.celda-principal {
+      min-width: 220px;
+      white-space: normal;
+    }
+    .fila-accion {
+      cursor: pointer;
+    }
+    .fila-accion:hover td {
+      background: var(--blue-pale, #e8f0fb);
+    }
+    .fila-accion:focus-visible {
+      outline: 2px solid var(--blue, #2455a2);
+      outline-offset: -2px;
+    }
+    .fila-expandida td {
+      background: var(--blue-pale, #e8f0fb);
+    }
+    .codigo-celda {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .expandir-boton {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 4px;
+      background: var(--paper, #fff);
+      color: var(--ink-2, #33475b);
+      cursor: pointer;
+    }
+    .expandir-boton:hover {
+      background: var(--canvas, #f1f4f7);
+    }
+    .expandir-boton:focus-visible {
+      outline: 2px solid var(--blue, #2455a2);
+      outline-offset: 1px;
+    }
+    .expandir-chevron {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 1;
+      transition: transform 120ms ease;
+    }
+    .expandir-chevron.abierto {
+      transform: rotate(90deg);
+    }
+    .titulo-enlace {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2, #33475b);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .titulo-enlace:hover {
+      text-decoration: underline;
+    }
+    .titulo-enlace:focus-visible {
+      outline: 2px solid var(--blue, #2455a2);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .fila-hitos td {
+      height: auto;
+      padding: 12px 14px;
+      white-space: normal;
+      background: var(--canvas, #f1f4f7);
+    }
+    .tabla-estado {
+      padding: 26px 16px;
+      color: var(--muted, #5d6d7c);
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
     }
     .seg-indicadores {
       display: flex;
@@ -1094,6 +1163,8 @@ export class AccionesSensiblesPage {
   readonly tamano = signal(TAMANO_PAGINA);
 
   readonly seleccionado = signal<Compromiso | null>(null);
+  /** Fila expandida en la lista (una a la vez) para ver sus hitos. */
+  readonly expandidaId = signal<string | null>(null);
   readonly altaAbierta = signal(false);
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
@@ -1252,12 +1323,19 @@ export class AccionesSensiblesPage {
     this.recurso.recargar();
   }
 
-  abrir(evento: ClicFila): void {
-    const fila = evento.fila as unknown as Compromiso;
-    this.seleccionado.set(fila);
-    this.hitoIaId.set(null);
-    this.iaAbierto.set(false);
-    this.escalamientoAbierto.set(false);
+  /**
+   * Alterna la fila expandida de hitos. El clic en la fila expande/contrae;
+   * el detalle se abre desde el código o el título para no mezclar acciones.
+   */
+  alternarHitos(fila: Compromiso, evento?: Event): void {
+    evento?.stopPropagation();
+    this.expandidaId.update((actual) => (actual === fila.id ? null : fila.id));
+  }
+
+  alTeclaFila(evento: Event, fila: Compromiso): void {
+    if (evento.target !== evento.currentTarget) return;
+    evento.preventDefault();
+    this.alternarHitos(fila);
   }
 
   abrirFila(fila: unknown): void {
@@ -1277,6 +1355,14 @@ export class AccionesSensiblesPage {
   abrirIaHito(hito: HitoSeguimiento): void {
     this.hitoIaId.set(hito.id);
     this.iaAbierto.set(true);
+  }
+
+  /** Abre el detalle con el asistente IA enfocado en un hito de la fila expandida. */
+  abrirIaHitoDeFila(fila: Compromiso, hito: HitoSeguimiento): void {
+    this.seleccionado.set(fila);
+    this.hitoIaId.set(hito.id);
+    this.iaAbierto.set(true);
+    this.escalamientoAbierto.set(false);
   }
 
   alAlternarIa(evento: Event): void {
@@ -1327,6 +1413,7 @@ export class AccionesSensiblesPage {
     this.riesgoRecurrencia.set('');
     this.expectativa.set('');
     this.percepcion.set('');
+    this.expandidaId.set(null);
     this.pagina.set(1);
   }
 }

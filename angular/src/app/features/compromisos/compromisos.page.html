@@ -359,15 +359,6 @@
   }
   <div class="view-toolbar">
     @if (!verPapelera()) {
-    <div class="segmented" role="group" aria-label="Alternar entre casos y espacios de diálogo">
-      <button type="button" [attr.aria-pressed]="filtros().espacio === 'casos'" (click)="cambiarEspacio('casos')">
-        Casos
-      </button>
-      <button type="button" [attr.aria-pressed]="filtros().espacio === 'espacios'" (click)="cambiarEspacio('espacios')">
-        Espacios de Diálogo
-      </button>
-    </div>
-    } @if (!verPapelera()) {
     <div class="segmented" role="group" aria-label="Vista de compromisos">
       <button type="button" [attr.aria-pressed]="modo() === 'tabla'" (click)="cambiarModo('tabla')">
         Lista
