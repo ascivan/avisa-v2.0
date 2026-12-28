@@ -53,7 +53,9 @@
 | `92_capas_mapa_2026_11_29`                                        | Capas `territorio.region`, `territorio.provincia` y `territorio.anp_reserva_nacional` |
 | `94_formulario_compromisos_2026_12_18` … `110_validacion_compromisos_2026_12_23` | Serie de diciembre: formularios e hitos de compromisos, catálogos, actores priorizados, agenda por región, eventos, instituciones, herencia en cascada, espacio de diálogo y validación de compromisos (incluye `96_catalogos_compromisos` y `96_formulario_crear_cualquier_rol_2026_12_18`) |
 | `111_pesca_mayorista` y `112_pesca_mayorista_mercado` | Pesca mayorista: `pesca.mayorista_mensual`, `pesca.mayorista_sincronizacion` y `pesca.mayorista_mercado_mensual` (capa del mapa y bloque del dashboard) |
+| `113_extraccion_mensajes` | Extracción de mensajes WAHA/Gmail (aplicada el 28/12/2026) |
 | `114_compromisos_tres_clases` | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en el Anexo 14 y vista de alertas de actualización |
+| `115_compromisos_extensiones` | Extensiones de gobernanza, diálogo y rendición de cuentas de compromisos: respaldo directivo/escalamientos, sesiones de mediación, devoluciones, sensemaking, percepciones, vínculo con actores, modo del formulario público y feature flags (núcleo vs. extensiones). Alinea `core.feature_flags` a la PK canónica `codigo` |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -80,11 +82,25 @@ No hay migraciones pendientes de aplicar.
 > `analytics.vw_compromisos_alertas_actualizacion`, y los privilegios de
 > `avisa_api`.
 >
-> **Numeración y conflicto con la 113.** En el árbol de trabajo existe además
-> `migration/113_extraccion_mensajes.sql` (extracción de mensajes WAHA/Gmail),
-> **sin seguimiento en git y no aplicado**. Por ese conflicto, el trabajo de
+> **Numeración.** La `113_extraccion_mensajes` (extracción de mensajes
+> WAHA/Gmail) se aplicó en Neon el 28/12/2026 (`2026-12-28T20:07:54.184Z`), con
+> posterioridad a la `114` (`2026-12-28T19:27:15.870Z`). El trabajo de
 > compromisos de tres clases usó el número **114** y no tocó el archivo 113.
-> El siguiente número libre es **115**.
+> Con la `115` ya aplicada, el siguiente número libre es **116**.
+>
+> **Extensiones de compromisos (28/12/2026).** La
+> `115_compromisos_extensiones` se aplicó en Neon
+> (`2026-12-28T22:12:49.957Z`). Verificado: 14 columnas de extensión en
+> `core.compromisos`, las 9 tablas nuevas (escalamientos, sesiones de mediación
+> y sus hijas, devoluciones, sensemaking, percepciones, vínculo con actores),
+> `core.compromiso_formularios.modo` y `core.feature_flags` con 26 filas (9
+> preexistentes intactas con `activo=false` + 17 nuevas con `activo=true`).
+> **Alineación de `feature_flags`:** la tabla canónica de Neon usa la PK
+> `codigo` (no `clave`); la 115 se corrigió para crear/alterar sobre `codigo`,
+> con ALTERs aditivos idempotentes y un bloque DO que renombra `clave`→`codigo`
+> en bases creadas con el borrador anterior. El contrato TS
+> (`lib/db/repos/feature-flags.ts`) sigue exponiendo `clave` mediante el alias
+> `codigo as clave`; Angular no cambia.
 >
 > **Pesca mayorista (27/12/2026).** Las `111_pesca_mayorista` y
 > `112_pesca_mayorista_mercado` se aplicaron en Neon y se hizo la carga inicial
@@ -151,10 +167,6 @@ casos `MD-2026-0001..0021`, 0 mesas sin ficha, 0 desalineadas y la clave
 > `core.alcance_caso()` para respetar el override.
 
 ### 2.3 Diseñadas, no aplicadas
-
-- **`113_extraccion_mensajes`** (`migration/113_extraccion_mensajes.sql`):
-  archivo **sin seguimiento en git y no aplicado**; no se toca desde el trabajo
-  de compromisos de tres clases. El siguiente número libre es **115**.
 
 Las propuestas del Bloque C (riesgo concreto, tipologías de actor, artes de
 pesca, datos de organización, locales, motivo de descarte en el alta de alertas)

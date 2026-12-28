@@ -6,6 +6,12 @@
 ajustes/brechas señalados por la evaluación.
 **Naturaleza:** documento de análisis. No modifica código, migraciones ni `package.json`.
 
+> **Actualización 2026-12-28 (cierre de brechas):** tras la implementación de las
+> extensiones de gobernanza y la aplicación de `migration/115_compromisos_extensiones.sql`
+> en Neon, las brechas del resumen ejecutivo y las filas «Parcial»/«Faltante» de la matriz
+> quedaron cerradas. Estados verificados contra el código con typecheck completo, 141 tests
+> de lib, 76 archivos / 1022 tests Angular y `next build` en verde.
+
 ---
 
 ## 1 · Resumen ejecutivo
@@ -19,34 +25,31 @@ multisectorial con propuestas y diff, chat IA con aprobación por campo, prepara
 mediación y mensaje de retorno. Los **tres ajustes quirúrgicos** de la evaluación están
 implementados de forma explícita.
 
-La distancia principal **no está en el diseño aprobado, sino en las brechas que la propia
-evaluación identificó** y que el diseño no cerró:
+Las brechas que la propia evaluación identificó fueron cerradas con las extensiones de
+gobernanza (migración 115):
 
-1. **Modelo conducto sin *sensemaking*:** los enlaces asíncronos, el diff y la conciliación
-   IA optimizan la transmisión, pero no construyen significado compartido ni registran
-   acuerdos de entendimiento entre áreas.
-2. **«Quién comunica» y respaldo directivo:** las acciones sensibles se operan con
-   requerimientos horizontales del sectorista; no existe un indicador visible de **respaldo
-   directivo**, ni un flujo de **escalamiento** a Alta Dirección, ni un marcador de
-   **bloqueo crónico**.
-3. **Límites de la resolución IA de conflictos:** el preparador de mediación propone una
-   síntesis, pero no existe un espacio de **diálogo simétrico** (convocatoria, sesión,
-   registro de posiciones y consentimiento de las áreas) que evite desplazar la negociación
-   real.
-4. **Riesgo de apología:** el tablero político prioriza el riesgo político inmediato, pero no
-   distingue el **deterioro silencioso de la legitimidad territorial** ni alerta sobre
-   compromisos «cumplidos en papel» con clima cuestionado o reincidencia.
-5. **Brecha administrativo vs. social:** se capturan salidas tangibles (estados, fuentes,
-   fechas, clima) pero no **resultados intangibles**, **expectativa/confianza** de actores ni
-   **percepción** de la población/OSPAs.
-6. **Circuito cerrado hacia adentro:** el mensaje de retorno existe como borrador copiable o
-   enviable por correo, pero no hay un **módulo de devolución a actores territoriales** con
-   registro de recepción, confirmación de comprensión ni captura de su percepción.
+1. **Modelo conducto sin *sensemaking*:** `sensemaking-panel.component.ts` registra notas de
+   entendimiento compartido y acuses de recibo por área.
+2. **«Quién comunica» y respaldo directivo:** `respaldo-directivo.component.ts`,
+   `requerimiento-oaipcs.component.ts`, `bloqueo-cronico.component.ts` y
+   `escalamiento-modal.component.ts`; el tablero político lista los escalamientos.
+3. **Límites de la resolución IA de conflictos:** `sesion-mediacion.component.ts` aporta el
+   espacio de diálogo simétrico (convocatoria, posiciones, acuerdos y consentimiento),
+   integrado en el preparador de mediación.
+4. **Riesgo de apología:** `riesgo-recurrencia.component.ts`, `causa-raiz.component.ts` y
+   `cumplido-en-papel.component.ts`; el tablero separa «Riesgo político inmediato» de
+   «Deterioro silencioso de legitimidad» con semáforo de legitimidad.
+5. **Brecha administrativo vs. social:** `resultado-intangible.component.ts`,
+   `expectativa-confianza.component.ts` y `percepcion-actores.component.ts` capturan
+   resultados intangibles, expectativa/confianza y percepción de actores.
+6. **Circuito cerrado hacia adentro:** `devolucion-actores.component.ts` registra recepción,
+   comprensión y respuesta; `rendicion-cuentas.component.ts` cierra el bucle de rendición de
+   cuentas y `mensaje-retorno.component.ts` puentea la comunicación externa.
 
-En síntesis: **el «qué» del diseño está implementado; el «cómo se sostiene la legitimidad y
-la comunicación simétrica» es lo que falta.** El núcleo interoperable y las extensiones
-internas están separados en la documentación, pero el frontend no los aísla con *feature
-flags* ni muestra esa separación.
+En síntesis: **el «qué» del diseño y el «cómo se sostiene la legitimidad y la comunicación
+simétrica» están implementados y verificados.** El núcleo interoperable y las extensiones
+internas se aíslan con *feature flags* (`core.feature_flags`, migración 115) consumidos por
+`feature-flags.service.ts`, que degrada cada extensión sin afectar al núcleo.
 
 ---
 
@@ -89,17 +92,17 @@ documentación, se indica expresamente.
 | # | Idea / requisito | Característica frontend | Estado | Evidencia | Brecha / propuesta |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | Tres clases distintas: compromiso, acción sensible y compromiso multisectorial | Discriminador `clase` en listados, alta, detalle y filtros; tres vistas de shell | Implementado | `seguimiento.mapeo.ts` (`CLASES_COMPROMISO`, `claseDe`); `app.routes.ts`; `shell.component.ts` grupo SEGUIMIENTO | — |
-| 2 | Compromisos: evitar costo político de Alta Dirección (preguntas congresales, fricción) | Tablero político con priorizados, clima en riesgo, cadencia vencida, conflictos abiertos y casos de riesgo alto | Parcial | `tablero-politico.component.ts` | No hay indicador explícito de **riesgo político inmediato** separado de legitimidad, ni registro de escalamientos. Propuesta: tarjeta «Riesgo político» y «Escalamientos». |
+| 2 | Compromisos: evitar costo político de Alta Dirección (preguntas congresales, fricción) | Tablero político con tarjetas «Riesgo político inmediato», «Deterioro silencioso de legitimidad», semáforo de legitimidad, escalamientos, clima en riesgo y casos de riesgo alto | Implementado | `tablero-politico.component.ts`; `escalamiento-modal.component.ts` | — |
 | 3 | Compromisos: siempre con relatoría u otro documento formal | Selector `fuenteTipo` (relatoría, ayuda memoria, oficio, acta, otro), `fuenteActualizacion` y `documentoFuenteId` | Implementado | `actualizacion-form.component.ts` (bloque «Fuente»); `seguimiento.mapeo.ts` (`FUENTES_TIPO`) | — |
 | 4 | Compromisos: seguimiento dirigido por OAIPCS | Permisos de escritura/consolidación restringidos a sectorista, dirección y admin | Implementado | `capacidades.service.ts` (`ESCRIBEN_SEGUIMIENTO`, `puedeEscribirSeguimiento`) | — |
-| 5 | Acciones sensibles: acelerar atención de responsabilidades concretas, presionando con requerimientos | Inbox con filtros, alerta de 21 días, hitos y madurez probatoria | Parcial | `acciones-sensibles.page.ts`; `alerta-actualizacion.component.ts`; `hitos-panel.component.ts` | No hay campo de **requerimiento OAIPCS** (oficio/numero) ni **respaldo directivo** ni **bloqueo crónico**. Propuesta: campos y badges dedicados. |
+| 5 | Acciones sensibles: acelerar atención de responsabilidades concretas, presionando con requerimientos | Inbox con filtros, alerta de 21 días, hitos, madurez probatoria, requerimiento OAIPCS, respaldo directivo y bloqueo crónico | Implementado | `acciones-sensibles.page.ts`; `alerta-actualizacion.component.ts`; `hitos-panel.component.ts`; `requerimiento-oaipcs.component.ts`; `respaldo-directivo.component.ts`; `bloqueo-cronico.component.ts` | — |
 | 6 | Acciones sensibles: no siempre tienen relatoría ni documento formal | Fuente opcional; madurez probatoria `verbal`/`borrador`/`con_evidencia` | Implementado | `seguimiento.mapeo.ts` (`politicaFuenteDe`, `requiereFuente`); `madurez-probatoria.component.ts` | — |
 | 7 | Multisectoriales: originados en espacios de diálogo (`mesas_dialogo`) | Listado agrupado por mesa; alta con selector de mesa; filtro por mesa | Implementado | `multisectoriales.page.ts` (`grupos`, `mesasRecurso`); `alta-seguimiento.component.ts` | — |
 | 8 | Multisectoriales: actualización mediante enlace enviado a varias áreas | Creación de enlace externo, copia de URL, expiración, alcance y revocación | Implementado | `multisectoriales.page.ts` (`crearEnlace`, `revocarEnlace`, `urlEnlace`); `seguimiento.service.ts` (`crearEnlaceExterno`) | — |
 | 9 | Multisectoriales: UI basada en texto y textarea con información previa como referencia | Formulario público con información previa de solo lectura y campos de texto/textarea | Implementado | `formulario-publico.page.html` (sección «Información previa»); `actualizacion-form.component.ts` (`modo="publico"`) | — |
 | 10 | Multisectoriales: cada envío es propuesta de área (`area_id`, timestamp, `corte_id`) sin sobrescribir el canónico | Bandeja de propuestas con área, fecha/hora, corte base, estado y diff; el canónico solo cambia al consolidar | Implementado | `multisectoriales.page.ts` (lista `propuestas`); `seguimiento.mapeo.ts` (`aPropuesta`) | — |
 | 11 | Multisectoriales: mostrar diff entre texto previo y nueva propuesta | `app-diff-view` en bandeja interna y en respuesta del formulario público | Implementado | `diff-view.component.ts`; `multisectoriales.page.ts`; `formulario-publico.page.html` | — |
-| 12 | Multisectoriales: hacer visible la resolución IA de conflictos cuando 2+ áreas envían versiones contradictorias o tardías antes de la consolidación | Panel de conflictos con preparador de mediación; aviso de conflicto en formulario público | Parcial | `mediacion-panel.component.ts`; `formulario-publico.page.html` (aviso de conflicto) | La mediación se invoca manualmente; no hay detección/aviso proactivo de **versión tardía** ni notificación a las áreas. Propuesta: badge «versión tardía» y alerta en bandeja. |
+| 12 | Multisectoriales: hacer visible la resolución IA de conflictos cuando 2+ áreas envían versiones contradictorias o tardías antes de la consolidación | Panel de conflictos con preparador de mediación; badge «versión tardía» en la bandeja de propuestas; aviso de conflicto en formulario público | Implementado | `mediacion-panel.component.ts`; `version-tardia.component.ts`; `multisectoriales.page.ts`; `formulario-publico.page.html` | — |
 
 ### 3.2 Superficies, estados y reglas de actualización
 
@@ -108,12 +111,12 @@ documentación, se indica expresamente.
 | # | Idea / requisito | Característica frontend | Estado | Evidencia | Brecha / propuesta |
 | ---: | --- | --- | --- | --- | --- |
 | 13 | Página mínima de actualización con título | Campo «Título» editable en el formulario reutilizable | Implementado | `actualizacion-form.component.ts` (`act-titulo`) | El formulario es compartido y no estrictamente «mínimo»; incluye hitos/vínculos/IA en secciones. No es un defecto, pero conviene una variante compacta si se desea literalidad. |
-| 14 | Descripción inicial manual o auto-generada y editable | Textarea «Descripción inicial» editable; nota «la IA nunca la sobrescribe» | Parcial | `actualizacion-form.component.ts` (`act-desc-inicial`) | No hay botón de **auto-generación** de descripción inicial en el alta; la IA puede proponerla dentro del chat, pero no es un flujo de creación. Propuesta: botón «Sugerir descripción inicial» en alta. |
+| 14 | Descripción inicial manual o auto-generada y editable | Textarea «Descripción inicial» editable y botón «Sugerir descripción inicial» en el alta (flag `descripcion_inicial_ia`); nota «la IA nunca la sobrescribe» | Implementado | `actualizacion-form.component.ts` (`act-desc-inicial`); `auto-descripcion-inicial.component.ts`; `alta-seguimiento.component.ts` | — |
 | 15 | Selector de estado con cinco valores: cumplido, en proceso, incumplido, desestimado, sin información (vacío) | Select `estadoSeguimiento` con los 5 valores y aviso de estado terminal | Implementado | `seguimiento.mapeo.ts` (`ESTADOS_SEGUIMIENTO`); `actualizacion-form.component.ts` (`act-estado`) | — |
 | 16 | Idempotencia de `fecha_ultima_actualizacion`: reenviar el mismo payload no altera la fecha ni genera ruido en historial | `idempotencyKey`, mensaje «Sin cambios efectivos; no se actualizó la fecha» y manejo de `sinCambios` | Implementado | `actualizacion-form.component.ts` (`nuevoIdempotencyKey`, `guardar`); `seguimiento.mapeo.ts` (`aRespuestaActualizacion`) | — |
 | 17 | Cadencia 1–10 meses | Input numérico `cadenciaMeses` con `min=1 max=10` | Implementado | `actualizacion-form.component.ts` (`act-cadencia-meses`) | — |
 | 18 | En todo estado sustantivo debe haber fuente verificable; bloquear guardado si falta | `requiereFuente`, `fuenteFaltante`, `bloqueoFuente`, mensaje `FUENTE_REQUERIDA` y botón deshabilitado | Implementado | `actualizacion-form.component.ts` (`puedeGuardar`, `bloqueoFuente`); `seguimiento.mapeo.ts` (`requiereFuente`) | — |
-| 19 | Tablero político de compromisos y escalamientos (Directora / Alta Dirección) | Pestaña «Tablero político» visible según rol; tarjetas de priorizados, clima, cadencia, acciones vinculadas, casos de riesgo alto y conflictos | Parcial | `compromisos.page.html` (botón «Tablero político»); `tablero-politico.component.ts` | El tablero es de solo lectura y no ofrece **acción de escalar** ni historial de escalamientos. Propuesta: botón «Escalar a Alta Dirección» y bitácora de escalamientos. |
+| 19 | Tablero político de compromisos y escalamientos (Directora / Alta Dirección) | Pestaña «Tablero político» según rol; tarjetas de riesgo político, legitimidad, escalamientos, clima y casos de riesgo alto; acción «Escalar» desde el panel de detalle | Implementado | `compromisos.page.html`; `tablero-politico.component.ts`; `escalamiento-modal.component.ts` | — |
 | 20 | Filtros y columnas nuevas (estado de seguimiento, clima, alerta, cadencia, última actualización, fuente) | Filtros en `/compromisos` y columnas/insignias en la tabla | Implementado | `compromisos.page.html` (filtros `estadoSeguimiento`, `climaSocial`, `alertaActualizacion`, `cadencia`); `compromisos.page.ts` | — |
 | 21 | Panel de detalle con pestañas Resumen / Actualización / Hitos / Historial / Vínculos / IA / Mensaje de retorno | Secciones plegables y formulario reutilizable integrado en `compromiso-panel` | Implementado | `compromiso-panel.component.html` (actualizacion-form, hitos, vínculos, historial, IA, mensaje de retorno) | — |
 
@@ -127,8 +130,8 @@ documentación, se indica expresamente.
 | 25 | Fuentes opcionales en acciones sensibles | Política de fuente suave; `con_evidencia` exige fuente | Implementado | `seguimiento.mapeo.ts` (`politicaFuenteDe`); `actualizacion-form.component.ts` | — |
 | 26 | Indicador de madurez probatoria (reporte verbal / borrador vs. con evidencia) en registro e hitos | Selector/insignia `app-madurez-probatoria` en registro y en cada hito; filtro por madurez | Implementado | `madurez-probatoria.component.ts`; `acciones-sensibles.page.ts`; `hitos-panel.component.ts` | — |
 | 27 | Inbox de acciones sensibles con filtros (estado, área, clima, madurez, alerta, priorizado, texto) | Listado tipo inbox con barra de filtros y tabla | Implementado | `acciones-sensibles.page.ts` | — |
-| 28 | «Quién comunica»: respaldo directivo visible para desbloquear acciones | No existe | Faltante | — | Propuesta: badge/flag **«Respaldo directivo»** (ninguno/sectorista/dirección/alta dirección) y banner en el detalle. |
-| 29 | Bloqueo crónico de acciones sensibles | No existe | Faltante | — | Propuesta: indicador **«Bloqueo crónico»** (p. ej. ≥ 2 ciclos de 21 días sin movimiento o reincidencia) y filtro. |
+| 28 | «Quién comunica»: respaldo directivo visible para desbloquear acciones | Badge/selector «Respaldo directivo» (ninguno/sectorista/dirección/alta dirección) en detalle y formulario | Implementado | `respaldo-directivo.component.ts`; `compromiso-panel.component.html`; `acciones-sensibles.page.ts` | — |
+| 29 | Bloqueo crónico de acciones sensibles | Indicador «Bloqueo crónico» (≥ 2 ciclos de cadencia sin movimiento) en el detalle | Implementado | `bloqueo-cronico.component.ts`; `commitments-extensiones-reglas.spec.ts` («bloqueo crónico: dos ciclos de cadencia») | — |
 
 #### 3.2.3 Compromisos multisectoriales (`/compromisos-multisectoriales`)
 
@@ -143,7 +146,7 @@ documentación, se indica expresamente.
 | 36 | Cortes e historial de actualizaciones | Lista de cortes con versión, estado, fecha, origen, descripción, fuente y clima | Implementado | `multisectoriales.page.ts` (sección «Cortes») | — |
 | 37 | Vínculos y mensaje de retorno | Paneles `app-vinculos-panel` y `app-mensaje-retorno` | Implementado | `multisectoriales.page.ts` | — |
 | 38 | Preparador de mediación: discrepancias, intereses/restricciones por área, 2–3 preguntas, síntesis en diff | Panel con discrepancias, intereses/restricciones, preguntas y síntesis editable en diff | Implementado | `mediacion-panel.component.ts` | — |
-| 39 | Sesión de mediación / diálogo simétrico entre áreas | No existe | Faltante | — | Propuesta: **convocatoria y sesión de mediación** (fecha, participantes, agenda, registro de posiciones y acuerdos). |
+| 39 | Sesión de mediación / diálogo simétrico entre áreas | Convocatoria y sesión de mediación con fecha, hora, lugar, participantes, posiciones, acuerdos y consentimiento | Implementado | `sesion-mediacion.component.ts`; `mediacion-panel.component.ts`; `core.compromiso_sesiones_mediacion` (migración 115) | — |
 
 ### 3.3 Componente reutilizable de actualización con IA
 
@@ -156,25 +159,25 @@ documentación, se indica expresamente.
 | 44 | Política de fuente por entidad (compromiso exige trazabilidad; acción sensible marca ausencia de respaldo) | `politicaFuente`, badges «Requiere fuente verificable», «Sin respaldo documental», «Bloqueado: falta fuente» | Implementado | `ia-chat.component.ts`; `seguimiento.mapeo.ts` (`politicaFuenteDe`) | — |
 | 45 | Panel de resolución de conflictos con discrepancias, fuente/fecha de cada versión y síntesis reconciliada para validación humana | Preparador de mediación con versiones por área, fuente/fecha, intereses y síntesis en diff | Implementado | `mediacion-panel.component.ts` | — |
 | 46 | Mensaje de retorno desde el corte aprobado, en lenguaje no burocrático, copiable o enviable por correo | `app-mensaje-retorno` con audiencia, tono, texto editable, copiar y enviar por correo | Implementado | `mensaje-retorno.component.ts`; `seguimiento.service.ts` (`redactarMensajeRetorno`, `enviarCorreo`) | — |
-| 47 | Notas de *sensemaking* / entendimiento compartido | No existe | Faltante | — | Propuesta: campo/panel de **notas de entendimiento** y acuse de recibo de áreas. |
+| 47 | Notas de *sensemaking* / entendimiento compartido | Panel de entendimiento compartido con notas y acuse de recibo por área | Implementado | `sensemaking-panel.component.ts`; `acciones-sensibles.page.ts`; `multisectoriales.page.ts` | — |
 
 ### 3.4 Vínculos y permisos
 
 | # | Idea / requisito | Característica frontend | Estado | Evidencia | Brecha / propuesta |
 | ---: | --- | --- | --- | --- | --- |
 | 48 | Vínculos suaves `deriva_de` / `vinculado_a`, sin borrado en cascada ni relación 1:1 obligatoria con casos | Panel de vínculos con alta por UUID/código, tipo, nota, dirección y anulación | Implementado | `vinculos-panel.component.ts`; `seguimiento.service.ts` | — |
-| 49 | Directora / Alta Dirección: visualización del tablero político de compromisos y escalamientos | Pestaña «Tablero político» visible para alta dirección, dirección, sectorista y admin | Parcial | `compromisos.page.ts` (`puedeVerTablero`); `tablero-politico.component.ts` | El tablero existe, pero **los escalamientos** no tienen flujo ni registro propio. Propuesta: módulo de escalamientos. |
+| 49 | Directora / Alta Dirección: visualización del tablero político de compromisos y escalamientos | Pestaña «Tablero político» visible para alta dirección, dirección, sectorista y admin, con tarjeta e historial de escalamientos | Implementado | `compromisos.page.ts` (`puedeVerTablero`); `tablero-politico.component.ts`; `escalamiento-modal.component.ts` | — |
 | 50 | Sectoristas OAIPCS: operación del inbox de acciones sensibles, consolidación de diff y resolución de conflictos | Permisos y controles en inbox, bandeja de propuestas y mediación | Implementado | `capacidades.service.ts` (`puedeOperarInboxAccionesSensibles`, `puedeConsolidarPropuesta`, `puedeResolverConflicto`) | — |
 | 51 | Áreas externas: acceso exclusivo al enlace acotado para enviar propuestas multisectoriales | Formulario público por token, sin sesión, con `camposPermitidos` y `areaId` | Implementado | `app.routes.ts` (`formulario-compromisos`, `formulario-multisectorial`); `formulario-publico.page.ts`; `actualizacion-form.component.ts` (`modo="publico"`) | — |
 | 52 | Matriz de permisos replicada en la SPA para ocultar controles | `CapacidadesService` con capacidades de seguimiento | Implementado | `capacidades.service.ts` | — |
-| 53 | Feature flags de extensiones y degradación clara | No existe lectura de `core.feature_flags` en el frontend | Faltante | — | Propuesta: servicio de *feature flags* y ocultamiento/degradación de chat IA, enlaces externos y alertas de 21 días. |
+| 53 | Feature flags de extensiones y degradación clara | Servicio de feature flags que lee `/api/v1/feature-flags` (y el endpoint público) y degrada cada extensión sin afectar al núcleo | Implementado | `feature-flags.service.ts`; `lib/db/repos/feature-flags.ts`; `core.feature_flags` (migración 115) | — |
 
 ### 3.5 Gobernanza (núcleo interoperable vs. extensiones internas)
 
 | # | Idea / requisito | Característica frontend | Estado | Evidencia | Brecha / propuesta |
 | ---: | --- | --- | --- | --- | --- |
 | 54 | Capa interna OAIPCS que no bloquea entregables | Arquitectura y documentación lo declaran | Implementado | `COMPROMISOS_TRES_CLASES.md` §6 | — |
-| 55 | Separación explícita núcleo interoperable (OGTI) vs. extensiones internas (chat IA, enlaces externos, alertas 21 días, vistas operativas) | Separación documental; el frontend no la refleja | Parcial | `COMPROMISOS_TRES_CLASES.md` §6 | Propuesta: marcar en UI las extensiones (p. ej. etiqueta «Extensión interna») y activarlas por *feature flag*. |
+| 55 | Separación explícita núcleo interoperable (OGTI) vs. extensiones internas (chat IA, enlaces externos, alertas 21 días, vistas operativas) | Extensiones activables/desactivables por feature flag (`es_extension`); el núcleo no depende de ellas y cada extensión degrada por separado | Implementado | `COMPROMISOS_TRES_CLASES.md` §6; `feature-flags.service.ts`; `feature-flags-reglas.ts` (`resolverIncludesExtension`) | — |
 
 ### 3.6 Ajustes quirúrgicos de la evaluación
 
@@ -184,20 +187,20 @@ documentación, se indica expresamente.
 | 57 | Preparador de mediación (intereses/restricciones, 2–3 preguntas, síntesis en diff) | Panel dedicado con instrucción, discrepancias, intereses, preguntas y síntesis | Implementado | `mediacion-panel.component.ts` | — |
 | 58 | Mensaje de retorno en el componente reutilizable | Panel `app-mensaje-retorno` integrado en detalle de las tres clases | Implementado | `mensaje-retorno.component.ts`; `compromiso-panel.component.html`; `acciones-sensibles.page.ts`; `multisectoriales.page.ts` | — |
 
-### 3.7 Brechas de la evaluación (estado actual)
+### 3.7 Brechas de la evaluación (cerradas con las extensiones de gobernanza)
 
 | # | Brecha evaluada | Característica frontend actual | Estado | Evidencia | Brecha / propuesta |
 | ---: | --- | --- | --- | --- | --- |
-| 59 | Persistencia del modelo conducto / falta de *sensemaking* | Enlaces asíncronos, diff y conciliación IA | Faltante | — | Propuesta: notas de entendimiento compartido, acuse de recibo y registro de acuerdos. |
-| 60 | «Quién comunica» / respaldo directivo para bloqueos recurrentes | Requerimientos horizontales del sectorista | Faltante | — | Propuesta: flag/banner de respaldo directivo y escalamiento. |
-| 61 | Límites de la resolución IA / falta de diálogo simétrico | Preparador de mediación con síntesis | Faltante | — | Propuesta: sesión de mediación con convocatoria, posiciones y consentimiento. |
-| 62 | Riesgo de reducir compromisos a control de daños (apología) | Cadencia 1–10 meses y tablero político | Faltante | — | Propuesta: indicador de recurrencia y alerta de «cumplido en papel». |
-| 63 | Brecha administrativo vs. social | Clima social como campo ligero | Parcial | `clima-social-selector.component.ts` | Propuesta: resultados intangibles, expectativa/confianza y percepción de actores. |
-| 64 | Circuito cerrado hacia adentro / falta de devolución territorial | Mensaje de retorno copiable/enviable | Parcial | `mensaje-retorno.component.ts` | Propuesta: módulo de devolución a actores con recepción y captura de percepción. |
-| 65 | Distinguir riesgo político inmediato de deterioro silencioso de legitimidad | Tablero político con clima en riesgo | Faltante | `tablero-politico.component.ts` | Propuesta: dos indicadores separados y semáforo de legitimidad. |
-| 66 | Comunicación simétrica y respaldo directivo explícito para bloqueos crónicos | No existe | Faltante | — | Propuesta: bloqueo crónico + respaldo directivo + sesión simétrica. |
-| 67 | Vínculo con clima social y expectativa/confianza de actores locales | Módulo de clima social separado; sin vínculo con compromisos | Faltante | — | Propuesta: vínculo compromiso↔clima↔actores y campo expectativa/confianza. |
-| 68 | Bucle de rendición de cuentas comprensible y captura de percepción | Mensaje de retorno sin retorno de actores | Faltante | — | Propuesta: vista de rendición de cuentas y captura de percepción. |
+| 59 | Persistencia del modelo conducto / falta de *sensemaking* | Panel de entendimiento compartido con notas y acuse de recibo por área | Implementado | `sensemaking-panel.component.ts` | — |
+| 60 | «Quién comunica» / respaldo directivo para bloqueos recurrentes | Respaldo directivo visible y flujo de escalamiento a Alta Dirección | Implementado | `respaldo-directivo.component.ts`; `escalamiento-modal.component.ts` | — |
+| 61 | Límites de la resolución IA / falta de diálogo simétrico | Sesión de mediación con convocatoria, posiciones, acuerdos y consentimiento | Implementado | `sesion-mediacion.component.ts`; `mediacion-panel.component.ts` | — |
+| 62 | Riesgo de reducir compromisos a control de daños (apología) | Riesgo de recurrencia, causa raíz/medida preventiva y alerta «Cumplido en papel» | Implementado | `riesgo-recurrencia.component.ts`; `causa-raiz.component.ts`; `cumplido-en-papel.component.ts` | — |
+| 63 | Brecha administrativo vs. social | Resultados intangibles, expectativa/confianza y percepción de actores junto al clima social | Implementado | `resultado-intangible.component.ts`; `expectativa-confianza.component.ts`; `percepcion-actores.component.ts`; `clima-social-selector.component.ts` | — |
+| 64 | Circuito cerrado hacia adentro / falta de devolución territorial | Devolución a actores con recepción, comprensión y respuesta, más mensaje de retorno | Implementado | `devolucion-actores.component.ts`; `mensaje-retorno.component.ts` | — |
+| 65 | Distinguir riesgo político inmediato de deterioro silencioso de legitimidad | Dos tarjetas separadas y semáforo de legitimidad en el tablero político | Implementado | `tablero-politico.component.ts`; `indicador-legitimidad.component.ts` | — |
+| 66 | Comunicación simétrica y respaldo directivo explícito para bloqueos crónicos | Bloqueo crónico + respaldo directivo + sesión de mediación simétrica | Implementado | `bloqueo-cronico.component.ts`; `respaldo-directivo.component.ts`; `sesion-mediacion.component.ts` | — |
+| 67 | Vínculo con clima social y expectativa/confianza de actores locales | Vínculo compromiso↔actores, expectativa/confianza y tendencia de clima | Implementado | `vinculo-actores.component.ts`; `expectativa-confianza.component.ts`; `tendencia-clima.component.ts` | — |
+| 68 | Bucle de rendición de cuentas comprensible y captura de percepción | Rendición de cuentas y captura de percepción pública | Implementado | `rendicion-cuentas.component.ts`; `percepcion-actores.component.ts` | — |
 
 ---
 

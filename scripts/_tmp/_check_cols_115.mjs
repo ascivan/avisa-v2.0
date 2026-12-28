@@ -1,0 +1,12 @@
+import { Client } from 'pg';
+process.loadEnvFile('.env');
+const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
+await c.connect();
+const esperadas = ['respaldo_directivo','requerimiento_oficio','requerimiento_fecha','requerimiento_destinatario','causa_raiz','medida_preventiva','riesgo_recurrencia','proxima_revision_recurrencia','resultados_intangibles','evidencia_recepcion_social','expectativa_confianza','percepcion_actores','percepcion_actores_nota','legitimidad_territorial'];
+const { rows } = await c.query(`select column_name from information_schema.columns where table_schema='core' and table_name='compromisos'`);
+const presentes = new Set(rows.map(r => r.column_name));
+const faltan = esperadas.filter(x => !presentes.has(x));
+console.log(faltan.length === 0 ? `OK · las 14 columnas de 115 presentes en core.compromisos` : `FALTAN: ${faltan.join(', ')}`);
+const modo = await c.query(`select column_name, column_default from information_schema.columns where table_schema='core' and table_name='compromiso_formularios' and column_name='modo'`);
+console.log('modo:', JSON.stringify(modo.rows));
+await c.end();
