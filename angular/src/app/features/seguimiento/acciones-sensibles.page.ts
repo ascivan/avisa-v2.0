@@ -1041,26 +1041,7 @@ import {
       background: #fdeceb;
       color: #a3402f;
     }
-    .seg-descripcion {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-top: 10px;
-    }
-    .seg-descripcion span {
-      color: var(--muted, #5d6d7c);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .seg-descripcion p {
-      margin: 0;
-      color: var(--ink-2, #33475b);
-      font-size: 12.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
+
     .seg-cortes {
       margin: 0;
       padding: 0;

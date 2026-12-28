@@ -12,6 +12,7 @@
 | Fecha      | Script                                                     | Efecto                                                                                                                                                                                               | Reversible                                                   |
 | ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 2026-11-28 | `scripts/_marcar_alertas_atendidas_2026-11-28.mjs --apply` | `paso_actual = 5` en las 53 alertas activas con `fecha_reporte < 2026-11-01`, para que el filtro binario Atendidas/Pendientes deje como pendiente sólo el mes en curso (89 atendidas / 1 pendiente). | Sí: `--rollback backups/alertas_paso_actual_2026-11-28.json` |
+| 2026-12-28 | `scripts/division_compromisos/apply.ts --apply` | Reclasificación de **36** filas de `core.compromisos` de `clase='compromiso'` a `clase='accion_sensible'` (`cadencia_dias=21`, `madurez_probatoria='verbal'`). Distribución final: **20 `compromiso` / 36 `accion_sensible` / 0 `multisectorial`**. 3 filas anuladas excluidas e intactas. | Sí: `node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json` |
 
 ## 1. Reglas
 
@@ -291,3 +292,26 @@ check_ (los `SELECT` principales de los listados) para detectar `42703`.
   `casos_actores_posicion_guia_check`.
 - **Estado final verificado:** 1572 actores, 597 con región, 238 vínculos
   `casos_actores`, 31 casos, 150 actores vinculados.
+
+## 8. Operaciones de datos aplicadas el 2026-12-28
+
+| Fecha      | Script                                              | Filas afectadas | Cómo revertir |
+| ---------- | --------------------------------------------------- | --------------- | ------------- |
+| 2026-12-28 | `scripts/division_compromisos/apply.ts --apply`     | **36** filas de `core.compromisos`: `clase` `compromiso → accion_sensible`, `cadencia_dias=21`, `madurez_probatoria='verbal'`. Quedan 20 `compromiso` / 36 `accion_sensible` / 0 `multisectorial`. 3 anuladas excluidas. | `node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json` |
+
+- **Respaldo:** `scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json`
+  (36 filas completas de `core.compromisos` + datos asociados + manifiesto).
+- **Auditoría:** 36 filas nuevas en `audit.cambios` (`tabla='core.compromisos'`,
+  `accion='UPDATE'`, `rol_codigo='administrador'`).
+- **Metadatos preservados:** `es_legado=true`, `version=1`,
+  `fecha_ultima_actualizacion` y `updated_at` sin cambios en las 36 filas.
+- **Datos asociados:** sin cambios (118 hitos, 118 historial, 18 demandas,
+  9 formularios; el resto 0).
+- **Filas anuladas:** `CS-2025-0011_COMP001/002/003` excluidas del lote e
+  intactas (siguen `compromiso`, `cadencia_dias` NULL, `es_legado=true`,
+  `version=1`).
+- **Verificación:** 0 violaciones de CHECK; `listCommitments` con GUC de
+  administrador devuelve `compromiso=20`, `accion_sensible=36`,
+  `multisectorial=0`, `all=56`; rollback simulado revirtió 36/36 y volvió a
+  56 `compromiso` dentro de la transacción.
+- **Diseño y detalle:** `docs/06_operacion/HERRAMIENTA_DIVISION_COMPROMISOS.md`.

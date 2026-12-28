@@ -452,6 +452,52 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
   });
 });
 
+describe('ActualizacionFormComponent: presentación canónica', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('usa form-alta, información previa plegable y extensiones cerradas', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(ActualizacionFormComponent);
+    fixture.componentRef.setInput('clase', 'multisectorial');
+    fixture.componentRef.setInput('compromisoId', 'comp-1');
+    fixture.componentRef.setInput('mostrarIa', false);
+    fixture.componentRef.setInput('mostrarHitos', false);
+    fixture.componentRef.setInput('mostrarVinculos', false);
+    fixture.componentRef.setInput('mostrarInformacionPrevia', true);
+    fixture.componentRef.setInput('compromiso', {
+      id: 'comp-1',
+      codigo: 'MS-2026-0001',
+      titulo: 'Compromiso multisectorial',
+      descripcionInicial: 'Inicial',
+      descripcionActual: 'Actual',
+      estadoSeguimiento: 'sin_informacion',
+      version: 1,
+    });
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/feature-flags').flush({
+      flags: [{ codigo: 'flujo_interno', activo: true }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('section')?.classList.contains('form-alta')).toBe(true);
+    const infoPrevia = Array.from(host.querySelectorAll('details')).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Información previa'),
+    );
+    expect(infoPrevia).toBeDefined();
+    expect(infoPrevia?.hasAttribute('open')).toBe(false);
+    const extensiones = Array.from(host.querySelectorAll('details')).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Extensiones internas OAIPCS'),
+    );
+    expect(extensiones).toBeDefined();
+    expect(extensiones?.hasAttribute('open')).toBe(false);
+  });
+});
+
 describe('ClimaSocialSelectorComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 

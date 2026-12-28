@@ -880,50 +880,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
       font-size: 12.5px;
       font-weight: 700;
     }
-    .multi-descripcion {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-top: 10px;
-    }
-    .multi-descripcion span {
-      color: var(--muted, #5d6d7c);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .multi-descripcion p {
-      margin: 0;
-      color: var(--ink-2, #33475b);
-      font-size: 12.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .multi-datos {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 16px;
-      margin: 10px 0;
-    }
-    .multi-datos > div {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    .multi-datos dt {
-      color: var(--muted, #5d6d7c);
-      font-size: 11.5px;
-    }
-    .multi-datos dd {
-      margin: 0;
-      color: var(--ink-2, #33475b);
-      font-size: 12.5px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+
     .multi-propuestas {
       margin: 0;
       padding: 0;
@@ -1038,11 +995,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
       color: var(--muted, #5d6d7c);
       font-size: 11px;
     }
-    @media (max-width: 640px) {
-      .multi-datos {
-        grid-template-columns: 1fr;
-      }
-    }
+
   `,
 })
 export class MultisectorialesPage {

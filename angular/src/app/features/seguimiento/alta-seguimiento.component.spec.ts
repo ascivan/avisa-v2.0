@@ -133,6 +133,24 @@ describe('AltaSeguimientoComponent', () => {
     );
   });
 
+  it('presenta las extensiones internas como plegable cerrado por defecto', async () => {
+    const fixture = montar('accion_sensible');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/feature-flags').flush({
+      flags: [{ clave: 'flujo_interno', activo: true }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/catalogs').flush({ unidades: [] });
+
+    const host = fixture.nativeElement as HTMLElement;
+    const plegable = Array.from(host.querySelectorAll('details')).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Extensiones internas OAIPCS'),
+    );
+    expect(plegable).toBeDefined();
+    expect(plegable?.hasAttribute('open')).toBe(false);
+  });
+
   it('exige mesa para un compromiso multisectorial', async () => {
     const fixture = montar('multisectorial');
     const componente = fixture.componentInstance;

@@ -1,11 +1,13 @@
 # Herramienta de división / reclasificación de compromisos
 
-> Estado: **DISEÑO + DRY-RUN READ-ONLY implementado**. La escritura (aplicación
-> transaccional) está **diseñada pero NO implementada** y queda pendiente de
-> aprobación explícita del usuario.
+> Estado: **DISEÑO + DRY-RUN + APLICACIÓN implementados**. La aplicación
+> transaccional se ejecutó en Neon el 2026-12-28 (ver §10).
 >
 > Fecha de verificación de datos: 2026-12-28.
-> Script: `scripts/division_compromisos/dry_run.ts` (autocontenido, solo `pg`).
+> Scripts: `scripts/division_compromisos/dry_run.ts` (read-only),
+> `scripts/division_compromisos/apply.ts` (simulación por defecto; `--apply`
+> escribe; `--rollback` revierte) y `scripts/division_compromisos/reglas.ts`
+> (lógica compartida). Solo `pg`.
 > Ontología de referencia: `docs/02_arquitectura/COMPROMISOS_TRES_CLASES.md`.
 > Reglas de negocio: `lib/db/repos/commitments-reglas.ts` y
 > `lib/db/repos/commitments-extensiones-reglas.ts`.
@@ -38,6 +40,10 @@ Flujo: **dry-run (read-only) → reporte de advertencias → confirmación expl�
 
 Todos los números de esta sección salen de consultas reales (`SELECT`) contra
 `NEON_OWNER_URL` con `app.rol_codigo='administrador'`. No son estimaciones.
+
+> Nota: esta sección describe el estado **previo** a la aplicación del
+> 2026-12-28. Tras aplicar la reclasificación, la distribución es 20
+> `compromiso` / 36 `accion_sensible` / 0 `multisectorial` (ver §10).
 
 ### 1.1 Discriminador y constraints
 
@@ -353,33 +359,54 @@ Antes de aplicar, serializar a JSON (en `scripts/division_compromisos/respaldos/
   ia_propuestas, y las 9 tablas de extensión 115,
 - metadatos: fecha, usuario, rol, lote, clase_origen/destino por fila.
 
-### 4.5 Aplicación transaccional con auditoría (NO implementada)
+### 4.5 Aplicación transaccional con auditoría (implementada)
 
-Diseño propuesto (pendiente de aprobación):
-1. `BEGIN`.
-2. `SELECT … FOR UPDATE` de cada fila del lote (bloqueo optimista, verifica
-   `version` para no pisar cambios concurrentes).
-3. Por fila: `UPDATE core.compromisos SET clase=$destino` + conversiones
-   (`cadencia_dias`/`cadencia_meses`/`madurez_probatoria`) **preservando
-   `es_legado`, `version`, `fecha_ultima_actualizacion`** (la reclasificación no
-   es un cambio efectivo de seguimiento; no debe disparar el trigger de versión
-   ni crear un corte).
-4. Escribir `audit.cambios` (tabla, registro_id, acción, antes/despues, usuario,
-   rol) por fila.
-5. Verificar constraints y políticas de fuente; si algo falla → `ROLLBACK` total.
-6. `COMMIT` solo si todo el lote es válido (atomicidad de lote).
+Implementada en `scripts/division_compromisos/apply.ts`. Por defecto ejecuta
+**simulación read-only**; con `--apply` escribe. Pasos reales:
 
-> Nota: el trigger `core.fn_compromisos_seguimiento()` solo avanza `version` y
-> `fecha_ultima_actualizacion` ante cambios en campos efectivos de seguimiento;
-> `clase`/`cadencia_dias`/`madurez_probatoria` deben tratarse con cuidado para no
-> generar cortes espurios. Este punto requiere validación en la implementación.
+1. `BEGIN` y `set_config('app.rol_codigo','administrador',false)`.
+2. Carga las filas y calcula el plan con `reglas.ts` (misma heurística que el
+   dry-run). Excluye las filas anuladas salvo `--incluir-anuladas`; si hay
+   filas `bloqueada`, aborta el lote.
+3. `SELECT … FOR UPDATE` de cada fila del lote y verificación de `version` y
+   `clase` (bloqueo optimista).
+4. Escribe el respaldo JSON en `scripts/division_compromisos/respaldos/`
+   (filas completas de `core.compromisos` + datos asociados + manifiesto).
+5. Desactiva temporalmente `tg_compromisos_seguimiento`,
+   `trg_chk_compromiso` y `trg_audit` dentro de la transacción para preservar
+   `es_legado`, `version`, `fecha_ultima_actualizacion` y `updated_at` (la
+   reclasificación no es un cambio efectivo de seguimiento). Los `CHECK` de
+   Postgres siguen activos. Los triggers se reactivan antes del `COMMIT`; un
+   error hace `ROLLBACK` y restaura su estado.
+6. Por fila: `UPDATE core.compromisos SET clase=…` + conversiones
+   (`cadencia_dias=21`, `madurez_probatoria='verbal'` para `accion_sensible`;
+   `cadencia_meses=1` si faltara para `compromiso`/`multisectorial`), y
+   `INSERT` en `audit.cambios` con `datos_antes`/`datos_despues` completos.
+7. Verifica que los conteos de datos asociados no cambian y que ninguna fila
+   viola los `CHECK` condicionados por clase.
+8. `COMMIT` solo si todo el lote es válido.
+
+`--probar-escritura` ejecuta todo el camino de escritura dentro de
+`BEGIN … ROLLBACK` para validar `CHECK`s y triggers sin dejar cambios.
 
 ### 4.6 Rollback documentado
 
 - **Rollback automático**: cualquier error en la transacción revierte el lote.
 - **Rollback manual posterior**: restaurar desde el JSON de respaldo (§4.4)
   revirtiendo `clase` y campos convertidos a sus valores originales, con
-  auditoría inversa. Procedimiento documentado en el propio respaldo.
+  auditoría inversa.
+
+Comando real:
+
+```bash
+node --experimental-strip-types scripts/division_compromisos/apply.ts \
+  --rollback scripts/division_compromisos/respaldos/<respaldo>.json
+```
+
+Añade `--simular` para ejecutar el rollback dentro de `BEGIN … ROLLBACK` sin
+dejar cambios. El rollback solo revierte filas cuyos valores actuales siguen
+coincidiendo con los aplicados (si alguien las cambió después, las omite y lo
+reporta) y registra la auditoría inversa en `audit.cambios`.
 
 ---
 
@@ -541,10 +568,12 @@ CS-2026-0010_COMP001  compromiso → accion_sensible [media] (C=3 A=5 M=0) CONVE
 
 ---
 
-## 8 · Cómo ejecutar el dry-run
+## 8 · Cómo ejecutar el dry-run y la aplicación
 
 ```bash
 # Desde la raíz del repo (requiere NEON_OWNER_URL en .env):
+
+# Dry-run read-only:
 node --experimental-strip-types scripts/division_compromisos/dry_run.ts
 
 # Reporte JSON en ruta personalizada:
@@ -552,15 +581,30 @@ node --experimental-strip-types scripts/division_compromisos/dry_run.ts --json r
 
 # Una sola fila:
 node --experimental-strip-types scripts/division_compromisos/dry_run.ts --codigo CS-2017-0001_COMP001
+
+# Simulación de la aplicación (read-only, por defecto):
+node --experimental-strip-types scripts/division_compromisos/apply.ts
+
+# Prueba de escritura completa con ROLLBACK (valida CHECKs y triggers):
+node --experimental-strip-types scripts/division_compromisos/apply.ts --probar-escritura
+
+# Aplicar de verdad (respaldo JSON + transacción + auditoría):
+node --experimental-strip-types scripts/division_compromisos/apply.ts --apply
+
+# Rollback desde un respaldo:
+node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/<respaldo>.json
 ```
 
-El script es autocontenido (solo `pg`); no importa repos de `lib/` ni Angular.
-Node ≥ 22.12 (probado en v26). Salida: consola humana +
-`scripts/division_compromisos/reporte_dry_run.json`.
+Los scripts son autocontenidos (solo `pg`); no importan repos de `lib/` ni
+Angular. Node ≥ 22.12 (probado en v26). Salida: consola humana +
+`scripts/division_compromisos/reporte_dry_run.json` (dry-run) o respaldo JSON
+en `scripts/division_compromisos/respaldos/` (aplicación).
 
 ---
 
-## 9 · Pendiente de aprobación del usuario
+## 9 · Pendiente de aprobación del usuario (histórico)
+
+> Aprobado y ejecutado el 2026-12-28; ver §10.
 
 1. **Validar la heurística y los pesos** (§2) contra el criterio de negocio;
    ajustar frases/áreas ejecutoras si procede.
@@ -572,5 +616,29 @@ Node ≥ 22.12 (probado en v26). Salida: consola humana +
    `madurez_probatoria='verbal'`) o fijar otros por fila.
 5. **Confirmar inclusión de las 3 filas anuladas**.
 6. **Aprobar la implementación de la escritura** (§4.4–4.6: respaldo JSON,
-   aplicación transaccional con auditoría, rollback). Nada de esto está
-   implementado ni se ejecutará sin aprobación explícita.
+   aplicación transaccional con auditoría, rollback).
+
+---
+
+## 10 · Aplicación ejecutada (2026-12-28)
+
+- **Script:** `scripts/division_compromisos/apply.ts --apply`
+- **Resultado:** 36 filas `compromiso → accion_sensible` (`cadencia_dias=21`,
+  `madurez_probatoria='verbal'`). Distribución final: **20 `compromiso` /
+  36 `accion_sensible` / 0 `multisectorial`**.
+- **Filas anuladas:** las 3 (`CS-2025-0011_COMP001/002/003`) quedaron
+  excluidas del lote e intactas (siguen `compromiso`, `cadencia_dias` NULL,
+  `es_legado=true`, `version=1`).
+- **Metadatos preservados:** `es_legado=true`, `version=1`,
+  `fecha_ultima_actualizacion` y `updated_at` sin cambios en las 36 filas.
+- **Datos asociados:** sin cambios (118 hitos, 118 historial, 18 demandas,
+  9 formularios; el resto 0).
+- **Auditoría:** 36 filas nuevas en `audit.cambios` (`tabla='core.compromisos'`,
+  `accion='UPDATE'`, `rol_codigo='administrador'`).
+- **Respaldo:** `scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json`
+- **Rollback:**
+  `node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json`
+- **Verificación:** `listCommitments` con GUC de administrador devuelve
+  `compromiso=20`, `accion_sensible=36`, `multisectorial=0`, `all=56`; 0
+  violaciones de CHECK; rollback simulado revirtió 36/36 y volvió a 56
+  `compromiso` dentro de la transacción.
