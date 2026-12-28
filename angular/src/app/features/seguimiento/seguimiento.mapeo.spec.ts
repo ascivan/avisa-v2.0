@@ -43,6 +43,7 @@ import {
   expectativaConfianzaDe,
   legitimidadCalculada,
   madurezProbatoriaDe,
+  modoFormularioDe,
   participacionDeSesion,
   participacionSimetrica,
   percepcionActoresDe,
@@ -286,6 +287,7 @@ describe('mapeos de la API', () => {
         titulo: 'Actualización multisectorial',
         clase: 'multisectorial',
         tipo: 'multisectorial',
+        modo: 'minimo',
         area: { id: 12, siglas: 'DCI', nombre: 'Dirección' },
         mesa: { id: 'm-1', codigo: 'OAIPCS-005', titulo: 'Mesa' },
         camposPermitidos: ['descripcionActual', 'climaSocial'],
@@ -304,7 +306,11 @@ describe('mapeos de la API', () => {
       total: 1,
     });
     expect(formulario.formulario.clase).toBe('multisectorial');
+    expect(formulario.formulario.modo).toBe('minimo');
     expect(formulario.formulario.area?.siglas).toBe('DCI');
+    expect(modoFormularioDe('compacto')).toBe('minimo');
+    expect(modoFormularioDe('completo')).toBe('completo');
+    expect(modoFormularioDe(null)).toBe('completo');
     expect(formulario.compromisos[0].ultimoCorte?.id).toBe('corte-1');
 
     const respuesta = aRespuestaPropuestaPublica({
@@ -357,6 +363,22 @@ describe('extensiones internas (migración 115)', () => {
       }),
     ).toBe(false);
     expect(cumplidoEnPapelDe({ estado: 'en_proceso', climaSocial: 'cuestionado' })).toBe(false);
+    expect(
+      cumplidoEnPapelDe({
+        estado: 'cumplido',
+        climaSocial: 'alineado',
+        evidenciaRecepcionSocial: 'Acta de reunión',
+        riesgoRecurrencia: 'alto',
+      }),
+    ).toBe(true);
+    expect(
+      cumplidoEnPapelDe({
+        estado: 'cumplido',
+        climaSocial: 'alineado',
+        evidenciaRecepcionSocial: '   ',
+        riesgoRecurrencia: 'bajo',
+      }),
+    ).toBe(true);
     expect(
       legitimidadCalculada({ clima: 'alineado', percepcion: 'favorable', expectativa: 'alta' }),
     ).toBe('alta');
@@ -548,5 +570,210 @@ describe('extensiones internas (migración 115)', () => {
     expect(rendicion.devoluciones).toHaveLength(1);
     expect(rendicion.percepciones).toHaveLength(1);
     expect(rendicion.bucle).toBe('en_curso');
+  });
+
+  it('mapea campos explícitos de extensión, calidad y versión tardía', () => {
+    const extensiones = aCompromisoExtensiones({
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'alineado',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      respaldoDirectivo: 'alta_direccion',
+      requerimientoOficio: 'OFICIO-1',
+      requerimientoFecha: '2026-12-20',
+      requerimientoDestinatario: 'Dirección',
+      causaRaiz: 'Falta de presupuesto',
+      medidaPreventiva: 'Asignar partida',
+      riesgoRecurrencia: 'alto',
+      proximaRevisionRecurrencia: '2027-01-20',
+      resultadosIntangibles: 'Confianza recuperada',
+      expectativaConfianza: 'media',
+      percepcionActores: 'favorable',
+      percepcionActoresNota: 'Buena recepción',
+      legitimidadTerritorial: 'alta',
+      bloqueoCronico: true,
+      cumplidoEnPapel: false,
+      riesgoPolitico: 'alto',
+      legitimidad: 'media',
+      calidadRespuesta: 'cosmetica',
+      esTardia: true,
+      climaHistorial: [{ fecha: '2026-12-01', climaSocial: 'cuestionado' }],
+    });
+    expect(extensiones.respaldoDirectivo).toBe('alta_direccion');
+    expect(extensiones.requerimientoOficio).toBe('OFICIO-1');
+    expect(extensiones.requerimientoFecha).toBe('2026-12-20');
+    expect(extensiones.requerimientoDestinatario).toBe('Dirección');
+    expect(extensiones.causaRaiz).toBe('Falta de presupuesto');
+    expect(extensiones.medidaPreventiva).toBe('Asignar partida');
+    expect(extensiones.riesgoRecurrencia).toBe('alto');
+    expect(extensiones.proximaRevisionRecurrencia).toBe('2027-01-20');
+    expect(extensiones.resultadosIntangibles).toBe('Confianza recuperada');
+    expect(extensiones.expectativaConfianza).toBe('media');
+    expect(extensiones.percepcionActores).toBe('favorable');
+    expect(extensiones.percepcionActoresNota).toBe('Buena recepción');
+    expect(extensiones.legitimidadTerritorial).toBe('alta');
+    expect(extensiones.bloqueoCronico).toBe(true);
+    expect(extensiones.cumplidoEnPapel).toBe(false);
+    expect(extensiones.riesgoPolitico).toBe('alto');
+    expect(extensiones.legitimidad).toBe('media');
+    expect(extensiones.calidadRespuesta).toBe('cosmetica');
+    expect(extensiones.esTardia).toBe(true);
+    expect(extensiones.climaHistorial).toHaveLength(1);
+  });
+
+  it('calcula cumplido en papel y legitimidad si el backend no los envía', () => {
+    const extensiones = aCompromisoExtensiones({
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'cuestionado',
+      evidenciaRecepcionSocial: '',
+    });
+    expect(extensiones.cumplidoEnPapel).toBe(true);
+    expect(extensiones.legitimidad).toBe('baja');
+
+    const porRiesgo = aCompromisoExtensiones({
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'alineado',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      riesgoRecurrencia: 'alto',
+    });
+    expect(porRiesgo.cumplidoEnPapel).toBe(true);
+
+    const explicito = aCompromisoExtensiones({
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'cuestionado',
+      cumplidoEnPapel: false,
+    });
+    expect(explicito.cumplidoEnPapel).toBe(false);
+
+    const tendencia = aCompromisoExtensiones({ tendenciaClima: 'sin_dato' });
+    expect(tendencia.tendenciaClima).toBe('sin_datos');
+  });
+
+  it('mapea escalamiento con fecha de respaldo y sesión con lugar/hora', () => {
+    const escalamiento = aEscalamiento({
+      id: 'e-1',
+      motivo: 'Bloqueo',
+      creadoEn: '2026-12-20T10:00:00.000Z',
+    });
+    expect(escalamiento.fecha).toBe('2026-12-20T10:00:00.000Z');
+    expect(
+      aEscalamiento({ id: 'e-2', motivo: 'Bloqueo', fecha: '2026-12-01' }).fecha,
+    ).toBe('2026-12-01');
+
+    const sesion = aSesionMediacion({
+      id: 's-1',
+      fecha: '2026-12-20T10:30:00.000Z',
+      hora: '10:30',
+      lugar: 'Sala 1',
+      participantes: [
+        { nombre: 'DCI', asistio: true },
+        { nombre: 'DAM', asistio: false },
+      ],
+      participacion: { convocadas: 2, asistentes: 1, porcentaje: 50, simetrica: false },
+    });
+    expect(sesion.hora).toBe('10:30');
+    expect(sesion.lugar).toBe('Sala 1');
+    expect(sesion.convocados).toEqual(['DCI', 'DAM']);
+    expect(sesion.asistentes).toEqual(['DCI']);
+    expect(participacionDeSesion(sesion).etiqueta).toContain('1/2');
+  });
+
+  it('mapea devolución con comprensión, sensemaking con acuse y percepción con expectativa', () => {
+    const devolucion = aDevolucionActores({
+      id: 'd-1',
+      estado: 'respondido',
+      comprensionConfirmada: true,
+      respuesta: 'Recibido',
+    });
+    expect(devolucion.confirmacionComprension).toBe(true);
+    expect(devolucion.respuesta).toBe('Recibido');
+
+    const nota = aSensemakingNota({
+      id: 'n-1',
+      area: 'DCI',
+      acuse: 'con_reservas',
+      queSeAcordo: 'Revisar en enero',
+    });
+    expect(nota.acuse).toBe('con_reservas');
+    expect(nota.queSeAcordo).toBe('Revisar en enero');
+
+    const percepcion = aPercepcionActor({
+      id: 'p-1',
+      actorNombre: 'Comunidad',
+      percepcion: 'neutra',
+      expectativaConfianza: 'media',
+    });
+    expect(percepcion.expectativaConfianza).toBe('media');
+  });
+
+  it('mapea descripción sugerida y rendición con bucle por defecto', () => {
+    const sugerida = aDescripcionInicialSugerida({
+      descripcion: 'Texto sugerido',
+      fuentes: ['Relatoría', { titulo: 'Acta' }],
+      modelo: 'determinista',
+      generadoEn: '2026-12-28T10:00:00.000Z',
+    });
+    expect(sugerida.descripcion).toBe('Texto sugerido');
+    expect(sugerida.fuentes).toEqual(['Relatoría', 'Acta']);
+    expect(sugerida.modelo).toBe('determinista');
+
+    const rendicion = aRendicionCuentas({});
+    expect(rendicion.bucle).toBe('abierto');
+    expect(rendicion.resumen.devoluciones).toBe(0);
+  });
+
+  it('normaliza escalas, booleanos y catálogos de extensión', () => {
+    expect(expectativaConfianzaDe(5)).toBe('alta');
+    expect(expectativaConfianzaDe(4)).toBe('alta');
+    expect(expectativaConfianzaDe(3)).toBe('media');
+    expect(expectativaConfianzaDe(2)).toBe('baja');
+    expect(expectativaConfianzaDe(1)).toBe('baja');
+    expect(riesgoNivelDe(true)).toBe('alto');
+    expect(riesgoNivelDe(false)).toBe('bajo');
+    expect(riesgoNivelDe(3)).toBe('alto');
+    expect(riesgoNivelDe(2)).toBe('medio');
+    expect(riesgoNivelDe(1)).toBe('bajo');
+    expect(respaldoDirectivoDe('Dirección OAIPCS')).toBe('direccion');
+    expect(respaldoDirectivoDe('Alta Dirección')).toBe('alta_direccion');
+    expect(calidadRespuestaDe('cosmetico')).toBe('cosmetica');
+    expect(calidadRespuestaDe('sin_cambios')).toBe('sin_cambio');
+    expect(estadoAcuseDe('con_reservas')).toBe('con_reservas');
+    expect(estadoDevolucionDe('enviada')).toBe('enviado');
+    expect(canalDevolucionDe('email')).toBe('correo');
+    expect(estadoConsentimientoDe('confirmada')).toBe('confirmado');
+  });
+
+  it('calcula legitimidad nula sin datos y participación simétrica con bordes', () => {
+    expect(legitimidadCalculada({})).toBeNull();
+    expect(legitimidadCalculada({ clima: 'alineado', expectativa: 'alta' })).toBe('alta');
+    expect(legitimidadCalculada({ clima: 'tension_latente' })).toBe('baja');
+    expect(legitimidadCalculada({ clima: 'tension_latente', expectativa: 'media' })).toBe('media');
+    expect(legitimidadCalculada({ clima: 'cuestionado' })).toBe('baja');
+    expect(legitimidadCalculada({ clima: 'alineado', cumplidoEnPapel: true })).toBe('baja');
+
+    expect(participacionSimetrica({ convocados: [], asistentes: [] }).simetrica).toBe(false);
+    expect(participacionSimetrica({ convocados: ['A', 'B'], asistentes: ['A'] }).etiqueta).toContain(
+      '1/2',
+    );
+    expect(participacionSimetrica({ convocados: ['A'], asistentes: ['A'] }).simetrica).toBe(true);
+  });
+
+  it('calcula tendencia de clima con nulos y orden por fecha', () => {
+    expect(
+      tendenciaClimaDe([
+        { id: null, fecha: '2026-11-01', climaSocial: 'alineado', nota: null, corteId: null, version: null },
+        { id: null, fecha: '2026-12-01', climaSocial: null, nota: null, corteId: null, version: null },
+        { id: null, fecha: '2027-01-01', climaSocial: 'cuestionado', nota: null, corteId: null, version: null },
+      ]),
+    ).toBe('deterioro');
+    expect(
+      tendenciaClimaDe([
+        { id: null, fecha: '2026-11-01', climaSocial: 'cuestionado', nota: null, corteId: null, version: null },
+        { id: null, fecha: '2026-12-01', climaSocial: 'alineado', nota: null, corteId: null, version: null },
+      ]),
+    ).toBe('mejora');
+    expect(tendenciaClimaDe([])).toBe('sin_datos');
+    expect(tendenciaClimaDe('sin_dato')).toBe('sin_datos');
+    expect(tendenciaClimaDe('sin_datos')).toBe('sin_datos');
+    expect(tendenciaClimaDe('mejora')).toBe('mejora');
   });
 });

@@ -10,16 +10,18 @@ import {
   etiquetaPercepcionActores,
   legitimidadDe,
   percepcionActoresDe,
+  riesgoRecurrenciaDe,
   type ClimaSocial,
   type EstadoSeguimiento,
   type Legitimidad,
   type PercepcionActores,
+  type RiesgoRecurrencia,
 } from './seguimiento.mapeo';
 
 /**
  * Alerta «Cumplido en papel»: el estado administrativo dice `cumplido` pero el
- * clima, la percepción, la legitimidad o la falta de evidencia de recepción
- * social contradicen ese cierre.
+ * clima, el riesgo de recurrencia o la falta de evidencia de recepción social
+ * contradicen ese cierre.
  */
 @Component({
   selector: 'app-cumplido-en-papel',
@@ -81,6 +83,7 @@ export class CumplidoEnPapelComponent {
   readonly climaSocial = input<ClimaSocial | string | null>(null);
   readonly percepcionActores = input<PercepcionActores | string | null>(null);
   readonly legitimidad = input<Legitimidad | string | null>(null);
+  readonly riesgoRecurrencia = input<RiesgoRecurrencia | string | null>(null);
   readonly evidenciaRecepcionSocial = input<string | null>(null);
   readonly cumplidoEnPapel = input<boolean | null>(null);
 
@@ -90,8 +93,7 @@ export class CumplidoEnPapelComponent {
     return cumplidoEnPapelDe({
       estado: this.estado(),
       climaSocial: this.climaSocial(),
-      percepcionActores: this.percepcionActores(),
-      legitimidad: this.legitimidad(),
+      riesgoRecurrencia: this.riesgoRecurrencia(),
       evidenciaRecepcionSocial: this.evidenciaRecepcionSocial(),
     });
   });
@@ -114,6 +116,10 @@ export class CumplidoEnPapelComponent {
     const legitimidad = legitimidadDe(this.legitimidad());
     if (legitimidad === 'baja') {
       motivos.push(`Legitimidad: ${etiquetaLegitimidad(legitimidad)}.`);
+    }
+    const riesgo = riesgoRecurrenciaDe(this.riesgoRecurrencia());
+    if (riesgo === 'alto') {
+      motivos.push('Riesgo de recurrencia alto.');
     }
     if (!(this.evidenciaRecepcionSocial() ?? '').trim()) {
       motivos.push('Sin evidencia de recepción social registrada.');

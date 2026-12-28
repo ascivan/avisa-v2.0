@@ -60,6 +60,7 @@ import {
   FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
+  incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
 import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
 import { AutoDescripcionInicialComponent } from '../seguimiento/auto-descripcion-inicial.component';
@@ -88,7 +89,6 @@ import { RiesgoRecurrenciaComponent } from '../seguimiento/riesgo-recurrencia.co
 import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
 import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
 import { TendenciaClimaComponent } from '../seguimiento/tendencia-clima.component';
-import { VersionTardiaComponent } from '../seguimiento/version-tardia.component';
 import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
 import {
   etiquetaCadencia,
@@ -388,7 +388,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     SensemakingPanelComponent,
     SesionMediacionComponent,
     TendenciaClimaComponent,
-    VersionTardiaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
   ],
@@ -915,8 +914,7 @@ export class CompromisoPanelComponent {
       const id = this.compromiso()?.id;
       return id
         ? urlConParametros(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
-            incluir:
-              'hitos,vinculos,actualizaciones,alerta,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
+            incluir: incluirDetalleCompromiso(this.flags),
           })
         : null;
     },

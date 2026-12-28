@@ -134,6 +134,7 @@
               [climaSocial]="cabecera().climaSocial"
               [percepcionActores]="cabecera().percepcionActores"
               [legitimidad]="cabecera().legitimidad"
+              [riesgoRecurrencia]="cabecera().riesgoRecurrencia"
               [evidenciaRecepcionSocial]="cabecera().evidenciaRecepcionSocial"
               [cumplidoEnPapel]="cabecera().cumplidoEnPapel"
             />
@@ -145,7 +146,6 @@
               [riesgoPolitico]="cabecera().riesgoPolitico"
             />
             <app-calidad-respuesta [calidad]="cabecera().calidadRespuesta" />
-            <app-version-tardia [esTardia]="cabecera().esTardia" />
             @if (extEscalamientos()) {
               <button
                 type="button"
@@ -1036,39 +1036,41 @@
           </details>
         </section>
 
-        <section class="detail-section" aria-labelledby="ia-compromiso">
-          <details class="panel-plegable">
-            <summary id="ia-compromiso">Asistente IA</summary>
-            <div class="form-field">
-              <label class="form-label" for="compromiso-ia-hito">Aplicar propuesta a</label>
-              <select
-                id="compromiso-ia-hito"
-                class="form-select"
-                (change)="hitoIaId.set(valorDe($event) || null)"
-              >
-                <option value="" [selected]="!hitoIaId()">
-                  Actualización general del compromiso
-                </option>
-                @for (hito of hitos(); track hito.id) {
-                  <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
-                    {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
+        @if (extIa()) {
+          <section class="detail-section" aria-labelledby="ia-compromiso">
+            <details class="panel-plegable">
+              <summary id="ia-compromiso">Asistente IA</summary>
+              <div class="form-field">
+                <label class="form-label" for="compromiso-ia-hito">Aplicar propuesta a</label>
+                <select
+                  id="compromiso-ia-hito"
+                  class="form-select"
+                  (change)="hitoIaId.set(valorDe($event) || null)"
+                >
+                  <option value="" [selected]="!hitoIaId()">
+                    Actualización general del compromiso
                   </option>
-                }
-              </select>
-            </div>
-            <app-ia-chat
-              [compromisoId]="cabecera().id"
-              [clase]="cabecera().clase"
-              [politicaFuente]="politicaFuente()"
-              [soloLectura]="!puedeEscribirSeguimiento()"
-              [puedeGenerar]="puedeGenerarIa()"
-              [puedeAplicar]="puedeAplicarIa()"
-              [version]="cabecera().version"
-              [hitoId]="hitoIaId()"
-              (aplicado)="alAplicarIa()"
-            />
-          </details>
-        </section>
+                  @for (hito of hitos(); track hito.id) {
+                    <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
+                      {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <app-ia-chat
+                [compromisoId]="cabecera().id"
+                [clase]="cabecera().clase"
+                [politicaFuente]="politicaFuente()"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                [puedeGenerar]="puedeGenerarIa()"
+                [puedeAplicar]="puedeAplicarIa()"
+                [version]="cabecera().version"
+                [hitoId]="hitoIaId()"
+                (aplicado)="alAplicarIa()"
+              />
+            </details>
+          </section>
+        }
 
         <section class="detail-section" aria-labelledby="mensaje-compromiso">
           <details class="panel-plegable">

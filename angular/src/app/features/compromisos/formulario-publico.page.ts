@@ -513,6 +513,10 @@ export class FormularioPublicoPage implements OnInit {
   readonly extPercepcion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
+  /** Variante mínima del formulario público (extensión interna). */
+  readonly extFormularioMinimo = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.formularioMinimo),
+  );
   readonly percepcionRegistrada = signal(false);
 
   private token: string | null = null;
@@ -542,7 +546,7 @@ export class FormularioPublicoPage implements OnInit {
 
 
   ngOnInit(): void {
-    void this.flags.cargar();
+    void this.flags.cargarPublico();
     this.ruta.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const token = params.get('token') ?? '';
       if (token === this.token) return;

@@ -387,6 +387,22 @@ export type CamposEfectivos = {
   madurezProbatoria: string | null;
   climaSocial: string | null;
   climaSocialNota: string | null;
+  // Campos de extensión (migración 115). Participan del hash de contenido
+  // efectivo para que un cambio sólo de extensión no se trate como no-op.
+  respaldoDirectivo: string | null;
+  requerimientoOficio: string | null;
+  requerimientoFecha: string | null;
+  requerimientoDestinatario: string | null;
+  causaRaiz: string | null;
+  medidaPreventiva: string | null;
+  riesgoRecurrencia: string | null;
+  proximaRevisionRecurrencia: string | null;
+  resultadosIntangibles: string | null;
+  evidenciaRecepcionSocial: string | null;
+  expectativaConfianza: string | null;
+  percepcionActores: string | null;
+  percepcionActoresNota: string | null;
+  legitimidadTerritorial: string | null;
 };
 
 function textoNormalizado(value: unknown): string | null {
@@ -423,6 +439,26 @@ export function normalizarCamposEfectivos(
     madurezProbatoria: textoNormalizado(campos.madurezProbatoria),
     climaSocial: textoNormalizado(campos.climaSocial),
     climaSocialNota: textoNormalizado(campos.climaSocialNota),
+    respaldoDirectivo: textoNormalizado(campos.respaldoDirectivo),
+    requerimientoOficio: textoNormalizado(campos.requerimientoOficio),
+    requerimientoFecha: textoNormalizado(campos.requerimientoFecha),
+    requerimientoDestinatario: textoNormalizado(
+      campos.requerimientoDestinatario,
+    ),
+    causaRaiz: textoNormalizado(campos.causaRaiz),
+    medidaPreventiva: textoNormalizado(campos.medidaPreventiva),
+    riesgoRecurrencia: textoNormalizado(campos.riesgoRecurrencia),
+    proximaRevisionRecurrencia: textoNormalizado(
+      campos.proximaRevisionRecurrencia,
+    ),
+    resultadosIntangibles: textoNormalizado(campos.resultadosIntangibles),
+    evidenciaRecepcionSocial: textoNormalizado(
+      campos.evidenciaRecepcionSocial,
+    ),
+    expectativaConfianza: textoNormalizado(campos.expectativaConfianza),
+    percepcionActores: textoNormalizado(campos.percepcionActores),
+    percepcionActoresNota: textoNormalizado(campos.percepcionActoresNota),
+    legitimidadTerritorial: textoNormalizado(campos.legitimidadTerritorial),
   };
 }
 
@@ -445,8 +481,86 @@ export function hashContenido(campos: Partial<CamposEfectivos>): string {
     norm.madurezProbatoria,
     norm.climaSocial,
     norm.climaSocialNota,
+    norm.respaldoDirectivo,
+    norm.requerimientoOficio,
+    norm.requerimientoFecha,
+    norm.requerimientoDestinatario,
+    norm.causaRaiz,
+    norm.medidaPreventiva,
+    norm.riesgoRecurrencia,
+    norm.proximaRevisionRecurrencia,
+    norm.resultadosIntangibles,
+    norm.evidenciaRecepcionSocial,
+    norm.expectativaConfianza,
+    norm.percepcionActores,
+    norm.percepcionActoresNota,
+    norm.legitimidadTerritorial,
   ]);
   return createHash("sha256").update(canonico).digest("hex");
+}
+
+function numeroOrNull(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Normaliza una columna `date` de PostgreSQL a `YYYY-MM-DD`. `pg` entrega las
+ * fechas como `Date` a medianoche local; se usan los getters locales para no
+ * desplazar el día por zona horaria.
+ */
+function fechaOrNull(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, "0");
+    const d = String(value.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  const texto = String(value).trim();
+  return /^\d{4}-\d{2}-\d{2}/.test(texto) ? texto.slice(0, 10) : null;
+}
+
+/**
+ * Campos efectivos leídos de una fila de `core.compromisos`. Incluye los
+ * campos de extensión de la migración 115 para que el hash de contenido y la
+ * idempotencia detecten cambios sólo de extensión.
+ */
+export function camposEfectivosDesdeFila(
+  row: Record<string, any>,
+): CamposEfectivos {
+  return {
+    estadoSeguimientoId: numeroOrNull(row.estado_seguimiento_id),
+    titulo: row.titulo ?? null,
+    descripcionInicial: row.descripcion_inicial ?? null,
+    descripcionActual: row.descripcion_actual ?? null,
+    fuenteTipo: row.fuente_tipo ?? null,
+    fuenteActualizacion: row.fuente_actualizacion ?? null,
+    documentoFuenteId: row.documento_fuente_id ?? null,
+    cadenciaMeses: numeroOrNull(row.cadencia_meses),
+    cadenciaDias: numeroOrNull(row.cadencia_dias),
+    madurezProbatoria: row.madurez_probatoria ?? null,
+    climaSocial: row.clima_social ?? null,
+    climaSocialNota: row.clima_social_nota ?? null,
+    respaldoDirectivo: row.respaldo_directivo ?? null,
+    requerimientoOficio: row.requerimiento_oficio ?? null,
+    requerimientoFecha: fechaOrNull(row.requerimiento_fecha),
+    requerimientoDestinatario: row.requerimiento_destinatario ?? null,
+    causaRaiz: row.causa_raiz ?? null,
+    medidaPreventiva: row.medida_preventiva ?? null,
+    riesgoRecurrencia: row.riesgo_recurrencia ?? null,
+    proximaRevisionRecurrencia: fechaOrNull(
+      row.proxima_revision_recurrencia,
+    ),
+    resultadosIntangibles: row.resultados_intangibles ?? null,
+    evidenciaRecepcionSocial: row.evidencia_recepcion_social ?? null,
+    expectativaConfianza: row.expectativa_confianza ?? null,
+    percepcionActores: row.percepcion_actores ?? null,
+    percepcionActoresNota: row.percepcion_actores_nota ?? null,
+    legitimidadTerritorial: row.legitimidad_territorial ?? null,
+  };
 }
 
 export function tieneFuenteVerificable(params: {

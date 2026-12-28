@@ -22,6 +22,7 @@ import {
   evaluarCalidadRespuesta,
   type CalidadRespuesta,
 } from "./commitments-extensiones-reglas";
+import { exigirFeatureFlag } from "./feature-flags";
 import {
   CAMPOS_PROPUESTA_DEFAULT,
   PropuestaReglaError,
@@ -492,6 +493,7 @@ export async function submitPropuestasPublicas(
     creadoEn: string | null;
   }[];
 }> {
+  await exigirFeatureFlag(client, "enlaces_externos");
   const input = asObject(body);
   const reportadoPor = optionalText(input, "reportadoPor") ?? null;
   const reportadoPorCargo = optionalText(input, "reportadoPorCargo") ?? null;

@@ -21,6 +21,7 @@ import {
   type PropuestaCampoIa,
 } from "../../ia/extraccion-actualizacion";
 import { redactarMensajeRetorno } from "../../ia/mensaje-retorno";
+import { exigirFeatureFlag } from "./feature-flags";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -397,6 +398,7 @@ export async function crearPropuestaIa(
         "SIN_PERMISO",
       );
     }
+    await exigirFeatureFlag(client, "ia_chat");
     const compromisoId = await resolveCompromisoId(client, compromisoRef);
     const current = await cargarCompromisoIa(client, compromisoId);
     const clase: ClaseCompromiso =
@@ -569,6 +571,7 @@ export async function aplicarPropuestaIa(
 ): Promise<Record<string, unknown>> {
   try {
     exigirRolEscrituraSeguimiento(ctx);
+    await exigirFeatureFlag(client, "ia_chat");
     const compromisoId = await resolveCompromisoId(client, compromisoRef);
     const current = await cargarCompromisoIa(client, compromisoId);
     const clase: ClaseCompromiso =
@@ -830,6 +833,7 @@ export async function crearMensajeRetorno(
 }> {
   try {
     exigirRolEscrituraSeguimiento(ctx);
+    await exigirFeatureFlag(client, "ia_chat");
     const compromisoId = await resolveCompromisoId(client, compromisoRef);
     const current = await cargarCompromisoIa(client, compromisoId);
     const input = asObject(body);

@@ -54,6 +54,7 @@ async function montar() {
   const fixture = TestBed.createComponent(TableroPoliticoComponent);
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/v1/feature-flags').flush({ flags: [] });
 
   const params = (url: string) => new URL(url, 'http://localhost').searchParams;
   http

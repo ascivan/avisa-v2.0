@@ -45,6 +45,7 @@ export const FEATURE_FLAGS_BACKEND = {
   nucleoMultisectoriales: 'nucleo_multisectoriales',
   iaChat: 'ia_chat',
   enlacesExternos: 'enlaces_externos',
+  flujoInterno: 'flujo_interno',
   alertas21d: 'alertas_21_dias',
   escalamientos: 'escalamientos',
   sesionesMediacion: 'sesiones_mediacion',
@@ -64,7 +65,7 @@ export type CodigoFeatureFlag =
 
 const ALIASES: Readonly<Record<string, string>> = {
   'compromisos.tres_clases': FEATURE_FLAGS_BACKEND.nucleoCompromisos,
-  'compromisos.flujo_interno': FEATURE_FLAGS_BACKEND.enlacesExternos,
+  'compromisos.flujo_interno': FEATURE_FLAGS_BACKEND.flujoInterno,
   'compromisos.ia': FEATURE_FLAGS_BACKEND.iaChat,
   'compromisos.alertas_21d': FEATURE_FLAGS_BACKEND.alertas21d,
   'compromisos.devolucion_actores': FEATURE_FLAGS_BACKEND.devolucionActores,
@@ -72,6 +73,39 @@ const ALIASES: Readonly<Record<string, string>> = {
   'compromisos.sesion_mediacion': FEATURE_FLAGS_BACKEND.sesionesMediacion,
   'compromisos.escalamientos': FEATURE_FLAGS_BACKEND.escalamientos,
 };
+
+/** Includes del núcleo interoperable que siempre se piden en el detalle. */
+export const INCLUDES_NUCLEO = [
+  'hitos',
+  'vinculos',
+  'actualizaciones',
+  'conflictos',
+  'alerta',
+  'propuestas',
+] as const;
+
+/**
+ * Construye el parámetro `incluir` del detalle de un compromiso respetando los
+ * feature flags de las extensiones internas: las deshabilitadas no se piden.
+ */
+export function incluirDetalleCompromiso(
+  flags: FeatureFlagsService,
+  extras: readonly string[] = [],
+): string {
+  const incluir = new Set<string>([...INCLUDES_NUCLEO, ...extras]);
+  if (flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos)) incluir.add('escalamientos');
+  if (flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion)) incluir.add('sesiones');
+  if (flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores)) incluir.add('devoluciones');
+  if (flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking)) incluir.add('sensemaking');
+  if (flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores)) incluir.add('percepciones');
+  if (flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores)) incluir.add('actores');
+  if (flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima)) {
+    incluir.add('tendenciaClima');
+    incluir.add('climaHistorial');
+  }
+  if (flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas)) incluir.add('rendicionCuentas');
+  return [...incluir].join(',');
+}
 
 export function aFeatureFlag(bruto: unknown): FeatureFlag {
   const registro = esRegistro(bruto) ? bruto : {};
@@ -103,6 +137,7 @@ export class FeatureFlagsService {
   readonly error = signal<string | null>(null);
 
   private promesa: Promise<void> | null = null;
+  private origenCargado: 'privado' | 'publico' | null = null;
 
   /** `true` si el flag está activo; si aún no se cargó, se asume activo. */
   activo(codigo: string): boolean {
@@ -118,17 +153,34 @@ export class FeatureFlagsService {
   }
 
   async cargar(forzar = false): Promise<void> {
+    return this.cargarDesde('/v1/feature-flags', 'privado', forzar);
+  }
+
+  /**
+   * Carga los flags públicos (`GET /api/v1/feature-flags/publico`), sin sesión.
+   * Lo usa el formulario público para degradar sus extensiones.
+   */
+  async cargarPublico(forzar = false): Promise<void> {
+    return this.cargarDesde('/v1/feature-flags/publico', 'publico', forzar);
+  }
+
+  private async cargarDesde(
+    ruta: string,
+    origen: 'privado' | 'publico',
+    forzar: boolean,
+  ): Promise<void> {
     if (this.cargando()) return this.promesa ?? undefined;
-    if (this.cargado() && !forzar) return;
+    if (this.cargado() && this.origenCargado === origen && !forzar) return;
     this.cargando.set(true);
     this.error.set(null);
     this.promesa = (async () => {
       try {
-        const bruto = await firstValueFrom(this.http.get<unknown>(urlApi('/v1/feature-flags')));
+        const bruto = await firstValueFrom(this.http.get<unknown>(urlApi(ruta)));
         const items = this.itemsDe(bruto).map(aFeatureFlag);
         this.lista.set(items);
         this.flags.set(this.mapaDe(bruto, items));
         this.cargado.set(true);
+        this.origenCargado = origen;
       } catch (fallo) {
         this.error.set(aErrorApi(fallo, 'No se pudieron cargar los feature flags.').message);
       } finally {

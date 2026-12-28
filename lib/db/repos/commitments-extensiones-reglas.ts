@@ -74,7 +74,7 @@ export type RolActorVinculo =
 
 export type ModoFormulario = "minimo" | "completo";
 
-export type TendenciaClima = "mejora" | "deterioro" | "estable" | "sin_dato";
+export type TendenciaClima = "mejora" | "deterioro" | "estable" | "sin_datos";
 
 export const RESPALDOS_DIRECTIVOS: readonly RespaldoDirectivo[] = [
   "ninguno",
@@ -286,9 +286,14 @@ export function calcularBloqueoCronico(params: {
 }
 
 /**
- * «Cumplido en papel»: el estado administrativo dice cumplido, pero el clima
- * social es cuestionado/tensionado, no hay evidencia de recepción social o el
- * riesgo de recurrencia es alto.
+ * «Cumplido en papel»: regla canónica compartida con el frontend
+ * (`cumplidoEnPapelDe` en `seguimiento.mapeo.ts`). El estado administrativo
+ * dice cumplido, pero el clima social es cuestionado o tensionado, el riesgo
+ * de recurrencia es alto o no hay evidencia de recepción social.
+ *
+ * La percepción de actores y la legitimidad territorial no forman parte de
+ * esta regla: se muestran por separado y no convierten por sí solas un
+ * cumplimiento en «cumplido en papel».
  */
 export function calcularCumplidoEnPapel(params: {
   estadoSeguimiento: string | null | undefined;
@@ -437,18 +442,26 @@ const RANGO_CLIMA: Record<ClimaSocial, number> = {
   alineado: 2,
 };
 
-/** Tendencia del clima social a partir de los cortes (del más antiguo al último). */
+/**
+ * Tendencia del clima social a partir de los cortes. Regla alineada con el
+ * frontend (`tendenciaClimaDe`): exige al menos dos cortes, ordena por fecha y
+ * compara el primero con el último; si falta el clima en alguno de los extremos
+ * devuelve `sin_datos`.
+ */
 export function calcularTendenciaClima(
   historial: readonly ClimaHistorialItem[],
 ): TendenciaClima {
-  const valores = historial
-    .map((item) => normalizarClimaSocial(item.climaSocial))
-    .filter((clima): clima is ClimaSocial => clima !== null);
-  if (valores.length < 2) return "sin_dato";
-  const primero = RANGO_CLIMA[valores[0]];
-  const ultimo = RANGO_CLIMA[valores[valores.length - 1]];
-  if (ultimo > primero) return "mejora";
-  if (ultimo < primero) return "deterioro";
+  if (historial.length < 2) return "sin_datos";
+  const orden = [...historial].sort((a, b) =>
+    (a.fecha ?? "").localeCompare(b.fecha ?? ""),
+  );
+  const primero = normalizarClimaSocial(orden[0].climaSocial);
+  const ultimo = normalizarClimaSocial(orden[orden.length - 1].climaSocial);
+  if (!primero || !ultimo) return "sin_datos";
+  const rangoPrimero = RANGO_CLIMA[primero];
+  const rangoUltimo = RANGO_CLIMA[ultimo];
+  if (rangoUltimo > rangoPrimero) return "mejora";
+  if (rangoUltimo < rangoPrimero) return "deterioro";
   return "estable";
 }
 

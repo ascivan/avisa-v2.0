@@ -18,6 +18,8 @@ import {
   submitPropuestasPublicas,
   type FormularioAlcance,
 } from "./commitments-propuestas";
+import { exigirFeatureFlag, getFeatureFlags } from "./feature-flags";
+import { featureFlagActivo } from "./feature-flags-reglas";
 
 export type FormularioCompromiso = {
   id: string;
@@ -378,6 +380,15 @@ function aAlcance(formulario: FormularioLeido): FormularioAlcance {
   };
 }
 
+async function modoFormularioEfectivo(
+  client: PoolClient,
+  modo: ModoFormulario,
+): Promise<ModoFormulario> {
+  if (modo !== "minimo") return modo;
+  const { mapa } = await getFeatureFlags(client);
+  return featureFlagActivo(mapa, "formulario_minimo") ? "minimo" : "completo";
+}
+
 async function leerFormulario(
   client: PoolClient,
   token: string,
@@ -433,6 +444,8 @@ async function leerFormulario(
       delete filtros[key];
     }
   }
+  const modoLeido = normalizarModoFormulario(row.modo) ?? "completo";
+  const modo = await modoFormularioEfectivo(client, modoLeido);
   return {
     id: row.id,
     titulo: row.titulo,
@@ -449,7 +462,7 @@ async function leerFormulario(
         : Number(row.area_id),
     permite_propuestas: Boolean(row.permite_propuestas),
     campos_permitidos: camposPermitidosDe(row.campos_permitidos),
-    modo: normalizarModoFormulario(row.modo) ?? "completo",
+    modo,
     usos: Number(row.usos ?? 0),
     usos_maximos:
       row.usos_maximos === null || row.usos_maximos === undefined
@@ -491,6 +504,7 @@ export async function createFormulario(
   ctx: FormularioWriteContext,
   body: unknown,
 ): Promise<FormularioCompromiso> {
+  await exigirFeatureFlag(client, "enlaces_externos");
   const input = asObject(body);
   const titulo =
     textoOpcional(input, "titulo") ?? "Formulario de avance de compromisos";
@@ -584,6 +598,9 @@ export async function createFormulario(
       );
     }
     modo = normalizado;
+  }
+  if (modo === "minimo") {
+    await exigirFeatureFlag(client, "formulario_minimo");
   }
 
   const token = randomBytes(32).toString("base64url");

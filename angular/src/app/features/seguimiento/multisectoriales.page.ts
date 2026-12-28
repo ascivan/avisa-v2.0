@@ -24,6 +24,7 @@ import {
   FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
+  incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
@@ -63,10 +64,12 @@ import {
   claseEstadoSeguimiento,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
+  modoFormularioDe,
   type ClimaSocial,
   type Conflicto,
   type EnlaceExterno,
   type EstadoSeguimiento,
+  type ModoFormulario,
   type Propuesta,
 } from './seguimiento.mapeo';
 import { SeguimientoService } from './seguimiento.service';
@@ -267,9 +270,6 @@ async function copiarTexto(texto: string): Promise<boolean> {
                     @if (item.alertaActualizacion) {
                       <span class="alerta-mini">Alerta</span>
                     }
-                    @if (item.esTardia) {
-                      <app-version-tardia [esTardia]="true" [mostrarAviso]="false" />
-                    }
                     <span class="mesa-item-meta">{{ item.unidad || '—' }}</span>
                   </button>
                 </li>
@@ -362,6 +362,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
                     [climaSocial]="datos.compromiso.climaSocial"
                     [percepcionActores]="datos.compromiso.percepcionActores"
                     [legitimidad]="datos.compromiso.legitimidad"
+                    [riesgoRecurrencia]="datos.compromiso.riesgoRecurrencia"
                     [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
                     [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
                   />
@@ -373,7 +374,6 @@ async function copiarTexto(texto: string): Promise<boolean> {
                     [riesgoPolitico]="datos.compromiso.riesgoPolitico"
                   />
                   <app-calidad-respuesta [calidad]="datos.compromiso.calidadRespuesta" />
-                  <app-version-tardia [esTardia]="datos.compromiso.esTardia" />
                 </div>
               </section>
 
@@ -589,7 +589,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 </section>
               }
 
-              @if (extFlujoInterno()) {
+              @if (extEnlacesExternos()) {
               <section class="detail-section" aria-labelledby="enlace-multi">
                 <h3 id="enlace-multi">Enlace externo</h3>
                 <p class="form-hint">
@@ -618,6 +618,24 @@ async function copiarTexto(texto: string): Promise<boolean> {
                         (input)="expiraEnlace.set(valorDe($event))"
                       />
                     </div>
+                    @if (extFormularioMinimo()) {
+                      <div class="form-field">
+                        <label class="form-label" for="multi-enlace-modo">Modo del formulario</label>
+                        <select
+                          id="multi-enlace-modo"
+                          class="form-select"
+                          [value]="modoEnlace()"
+                          (change)="modoEnlace.set(modoDe($event))"
+                        >
+                          <option value="completo" [selected]="modoEnlace() === 'completo'">
+                            Completo
+                          </option>
+                          <option value="minimo" [selected]="modoEnlace() === 'minimo'">
+                            Mínimo
+                          </option>
+                        </select>
+                      </div>
+                    }
                     <button
                       type="button"
                       class="button-primary"
@@ -1108,8 +1126,11 @@ export class MultisectorialesPage {
   readonly extRendicion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
   );
-  readonly extFlujoInterno = computed(() =>
-    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  readonly extEnlacesExternos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.enlacesExternos),
+  );
+  readonly extFormularioMinimo = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.formularioMinimo),
   );
 
   readonly estados = ESTADOS_SEGUIMIENTO;
@@ -1143,6 +1164,7 @@ export class MultisectorialesPage {
 
   readonly tituloEnlace = signal('Actualización de compromisos multisectoriales');
   readonly expiraEnlace = signal('');
+  readonly modoEnlace = signal<ModoFormulario>('completo');
   readonly creandoEnlace = signal(false);
   readonly revocando = signal(false);
   readonly errorEnlace = signal<string | null>(null);
@@ -1226,10 +1248,7 @@ export class MultisectorialesPage {
       if (!id) return null;
       return urlConParametros(
         urlApi(`/v1/commitments/${encodeURIComponent(id)}`),
-        {
-          incluir:
-            'hitos,vinculos,actualizaciones,propuestas,conflictos,alerta,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
-        },
+        { incluir: incluirDetalleCompromiso(this.flags) },
       );
     },
     esquema: aDetalleCompromiso,
@@ -1284,6 +1303,10 @@ export class MultisectorialesPage {
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  modoDe(evento: Event): ModoFormulario {
+    return modoFormularioDe(this.valorDe(evento));
   }
 
   estadoDe(evento: Event): EstadoSeguimiento | '' {
@@ -1423,6 +1446,7 @@ export class MultisectorialesPage {
           mesa: item.mesaCodigo ?? undefined,
           compromisos: [item.id],
         },
+        modo: this.modoEnlace(),
         expiraEn: this.expiraEnlace().trim() || undefined,
       });
       this.enlace.set(resultado);

@@ -110,6 +110,12 @@ export const FEATURE_FLAG_DEFAULTS: readonly FeatureFlagDefault[] = [
     activo: true,
     esExtension: true,
   },
+  {
+    clave: "flujo_interno",
+    descripcion: "Flujo interno y campos de extensión de gobernanza",
+    activo: true,
+    esExtension: true,
+  },
 ];
 
 export const FEATURE_FLAG_DEFAULT_MAP: Record<string, FeatureFlagDefault> =

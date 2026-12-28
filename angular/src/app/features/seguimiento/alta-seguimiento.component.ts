@@ -328,55 +328,57 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
                     (cambio)="alCambiarIntangible($event)"
                   />
 
-                  <app-expectativa-confianza
-                    class="form-campo-ancho"
-                    [valor]="expectativaConfianza()"
-                    [soloLectura]="false"
-                    [id]="'alta-seg-expectativa'"
-                    (valorCambio)="expectativaConfianza.set($event)"
-                  />
-
-                  <div class="form-field form-campo">
-                    <label class="form-label" for="alta-seg-percepcion">Percepción de actores</label>
-                    <select
-                      id="alta-seg-percepcion"
-                      class="form-select"
-                      [value]="percepcionActores() ?? ''"
-                      (change)="percepcionActores.set(percepcionDe($event))"
-                    >
-                      <option value="" [selected]="!percepcionActores()">Sin registrar</option>
-                      @for (opcion of percepciones; track opcion.valor) {
-                        <option
-                          [value]="opcion.valor"
-                          [selected]="opcion.valor === percepcionActores()"
-                        >
-                          {{ opcion.etiqueta }}
-                        </option>
-                      }
-                    </select>
-                  </div>
-
-                  <div class="form-field form-campo">
-                    <label class="form-label" for="alta-seg-legitimidad">Legitimidad territorial</label>
-                    <input
-                      id="alta-seg-legitimidad"
-                      class="form-input"
-                      type="text"
-                      [value]="legitimidadTerritorial()"
-                      (input)="legitimidadTerritorial.set(valorDe($event))"
+                  @if (extPercepcion()) {
+                    <app-expectativa-confianza
+                      class="form-campo-ancho"
+                      [valor]="expectativaConfianza()"
+                      [soloLectura]="false"
+                      [id]="'alta-seg-expectativa'"
+                      (valorCambio)="expectativaConfianza.set($event)"
                     />
-                  </div>
 
-                  <div class="form-field form-campo form-campo-ancho">
-                    <label class="form-label" for="alta-seg-percepcion-nota">Nota de percepción</label>
-                    <input
-                      id="alta-seg-percepcion-nota"
-                      class="form-input"
-                      type="text"
-                      [value]="percepcionActoresNota()"
-                      (input)="percepcionActoresNota.set(valorDe($event))"
-                    />
-                  </div>
+                    <div class="form-field form-campo">
+                      <label class="form-label" for="alta-seg-percepcion">Percepción de actores</label>
+                      <select
+                        id="alta-seg-percepcion"
+                        class="form-select"
+                        [value]="percepcionActores() ?? ''"
+                        (change)="percepcionActores.set(percepcionDe($event))"
+                      >
+                        <option value="" [selected]="!percepcionActores()">Sin registrar</option>
+                        @for (opcion of percepciones; track opcion.valor) {
+                          <option
+                            [value]="opcion.valor"
+                            [selected]="opcion.valor === percepcionActores()"
+                          >
+                            {{ opcion.etiqueta }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+
+                    <div class="form-field form-campo">
+                      <label class="form-label" for="alta-seg-legitimidad">Legitimidad territorial</label>
+                      <input
+                        id="alta-seg-legitimidad"
+                        class="form-input"
+                        type="text"
+                        [value]="legitimidadTerritorial()"
+                        (input)="legitimidadTerritorial.set(valorDe($event))"
+                      />
+                    </div>
+
+                    <div class="form-field form-campo form-campo-ancho">
+                      <label class="form-label" for="alta-seg-percepcion-nota">Nota de percepción</label>
+                      <input
+                        id="alta-seg-percepcion-nota"
+                        class="form-input"
+                        type="text"
+                        [value]="percepcionActoresNota()"
+                        (input)="percepcionActoresNota.set(valorDe($event))"
+                      />
+                    </div>
+                  }
                 </div>
               </div>
             }
@@ -501,6 +503,9 @@ export class AltaSeguimientoComponent {
 
   readonly extFlujoInterno = computed(() =>
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  );
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
   readonly extDescripcionIa = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
@@ -680,15 +685,17 @@ export class AltaSeguimientoComponent {
       if (this.evidenciaRecepcionSocial().trim()) {
         cuerpo.evidenciaRecepcionSocial = this.evidenciaRecepcionSocial().trim();
       }
-      if (this.expectativaConfianza()) {
-        cuerpo.expectativaConfianza = this.expectativaConfianza()!;
-      }
-      if (this.percepcionActores()) cuerpo.percepcionActores = this.percepcionActores()!;
-      if (this.percepcionActoresNota().trim()) {
-        cuerpo.percepcionActoresNota = this.percepcionActoresNota().trim();
-      }
-      if (this.legitimidadTerritorial().trim()) {
-        cuerpo.legitimidadTerritorial = this.legitimidadTerritorial().trim();
+      if (this.extPercepcion()) {
+        if (this.expectativaConfianza()) {
+          cuerpo.expectativaConfianza = this.expectativaConfianza()!;
+        }
+        if (this.percepcionActores()) cuerpo.percepcionActores = this.percepcionActores()!;
+        if (this.percepcionActoresNota().trim()) {
+          cuerpo.percepcionActoresNota = this.percepcionActoresNota().trim();
+        }
+        if (this.legitimidadTerritorial().trim()) {
+          cuerpo.legitimidadTerritorial = this.legitimidadTerritorial().trim();
+        }
       }
     }
 

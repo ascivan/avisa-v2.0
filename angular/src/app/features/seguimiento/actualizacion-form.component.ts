@@ -12,6 +12,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import {
+  FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
 } from '../../core/feature-flags/feature-flags.service';
@@ -543,59 +544,61 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
               (cambio)="actualizarIntangible($event)"
             />
 
-            <app-expectativa-confianza
-              class="act-campo-ancho"
-              [valor]="form().expectativaConfianza"
-              [soloLectura]="soloLectura()"
-              [id]="'act-expectativa'"
-              (valorCambio)="form.update((actual) => ({ ...actual, expectativaConfianza: $event }))"
-            />
-
-            <div class="form-field">
-              <label class="form-label" for="act-percepcion-actores">Percepción de actores</label>
-              <select
-                id="act-percepcion-actores"
-                class="form-select"
-                [value]="form().percepcionActores ?? ''"
-                [disabled]="soloLectura()"
-                (change)="actualizarPercepcionActores($event)"
-              >
-                <option value="" [selected]="!form().percepcionActores">Sin registrar</option>
-                @for (opcion of percepciones; track opcion.valor) {
-                  <option
-                    [value]="opcion.valor"
-                    [selected]="opcion.valor === form().percepcionActores"
-                  >
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="act-legitimidad-territorial">Legitimidad territorial</label>
-              <input
-                id="act-legitimidad-territorial"
-                class="form-input"
-                type="text"
-                placeholder="Nota de legitimidad territorial"
-                [value]="form().legitimidadTerritorial"
-                [disabled]="soloLectura()"
-                (input)="actualizar('legitimidadTerritorial', $event)"
+            @if (extPercepcion()) {
+              <app-expectativa-confianza
+                class="act-campo-ancho"
+                [valor]="form().expectativaConfianza"
+                [soloLectura]="soloLectura()"
+                [id]="'act-expectativa'"
+                (valorCambio)="form.update((actual) => ({ ...actual, expectativaConfianza: $event }))"
               />
-            </div>
 
-            <div class="form-field act-campo-ancho">
-              <label class="form-label" for="act-percepcion-nota">Nota de percepción de actores</label>
-              <input
-                id="act-percepcion-nota"
-                class="form-input"
-                type="text"
-                [value]="form().percepcionActoresNota"
-                [disabled]="soloLectura()"
-                (input)="actualizar('percepcionActoresNota', $event)"
-              />
-            </div>
+              <div class="form-field">
+                <label class="form-label" for="act-percepcion-actores">Percepción de actores</label>
+                <select
+                  id="act-percepcion-actores"
+                  class="form-select"
+                  [value]="form().percepcionActores ?? ''"
+                  [disabled]="soloLectura()"
+                  (change)="actualizarPercepcionActores($event)"
+                >
+                  <option value="" [selected]="!form().percepcionActores">Sin registrar</option>
+                  @for (opcion of percepciones; track opcion.valor) {
+                    <option
+                      [value]="opcion.valor"
+                      [selected]="opcion.valor === form().percepcionActores"
+                    >
+                      {{ opcion.etiqueta }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="act-legitimidad-territorial">Legitimidad territorial</label>
+                <input
+                  id="act-legitimidad-territorial"
+                  class="form-input"
+                  type="text"
+                  placeholder="Nota de legitimidad territorial"
+                  [value]="form().legitimidadTerritorial"
+                  [disabled]="soloLectura()"
+                  (input)="actualizar('legitimidadTerritorial', $event)"
+                />
+              </div>
+
+              <div class="form-field act-campo-ancho">
+                <label class="form-label" for="act-percepcion-nota">Nota de percepción de actores</label>
+                <input
+                  id="act-percepcion-nota"
+                  class="form-input"
+                  type="text"
+                  [value]="form().percepcionActoresNota"
+                  [disabled]="soloLectura()"
+                  (input)="actualizar('percepcionActoresNota', $event)"
+                />
+              </div>
+            }
           </div>
         </details>
       }
@@ -868,6 +871,9 @@ export class ActualizacionFormComponent {
       this.modo() === 'interno' &&
       !this.compacto() &&
       this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  );
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
   readonly mostrarIaEfectivo = computed(() => {
     const explicito = this.mostrarIa();
@@ -1236,10 +1242,14 @@ export class ActualizacionFormComponent {
               proximaRevisionRecurrencia: form.proximaRevisionRecurrencia.trim() || null,
               resultadosIntangibles: form.resultadosIntangibles.trim() || null,
               evidenciaRecepcionSocial: form.evidenciaRecepcionSocial.trim() || null,
-              expectativaConfianza: form.expectativaConfianza,
-              percepcionActores: form.percepcionActores,
-              percepcionActoresNota: form.percepcionActoresNota.trim() || null,
-              legitimidadTerritorial: form.legitimidadTerritorial.trim() || null,
+              ...(this.extPercepcion()
+                ? {
+                    expectativaConfianza: form.expectativaConfianza,
+                    percepcionActores: form.percepcionActores,
+                    percepcionActoresNota: form.percepcionActoresNota.trim() || null,
+                    legitimidadTerritorial: form.legitimidadTerritorial.trim() || null,
+                  }
+                : {}),
             }
           : {}),
       });

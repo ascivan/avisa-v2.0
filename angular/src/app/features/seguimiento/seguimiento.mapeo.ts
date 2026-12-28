@@ -810,12 +810,21 @@ export type CompromisoPublicoMultisectorial = {
   ultimoCorte: { id: string | null; version: number | null; creadoEn: string | null } | null;
 };
 
+export type ModoFormulario = 'completo' | 'minimo';
+
+export function modoFormularioDe(valor: unknown): ModoFormulario {
+  const clave = normalizarClave(typeof valor === 'string' ? valor : null);
+  if (clave === 'minimo' || clave === 'minima' || clave === 'compacto') return 'minimo';
+  return 'completo';
+}
+
 export type FormularioPublicoMultisectorial = {
   formulario: {
     id: string;
     titulo: string;
     clase: ClaseCompromiso;
     tipo: string;
+    modo: ModoFormulario;
     creadoEn: string | null;
     expiraEn: string | null;
     area: { id: number | null; siglas: string | null; nombre: string | null } | null;
@@ -846,6 +855,7 @@ export function aFormularioPublicoMultisectorial(
       titulo: texto(formularioCrudo, ['titulo']) ?? 'Formulario de compromisos',
       clase: claseDe(texto(formularioCrudo, ['clase'])),
       tipo: texto(formularioCrudo, ['tipo']) ?? 'avance',
+      modo: modoFormularioDe(leer(formularioCrudo, ['modo'])),
       creadoEn: texto(formularioCrudo, ['creadoEn', 'creado_en']),
       expiraEn: texto(formularioCrudo, ['expiraEn', 'expira_en']),
       area: areaCruda
@@ -1530,8 +1540,20 @@ export function claseEstadoConsentimiento(
 
 export type TendenciaClima = 'mejora' | 'deterioro' | 'estable' | 'sin_datos';
 
-export function tendenciaClimaDe(historial: readonly ClimaHistorialItem[]): TendenciaClima {
-  if (historial.length < 2) return 'sin_datos';
+/** Acepta tanto `sin_dato` (backend antiguo) como `sin_datos` (canónico). */
+export function tendenciaClimaValorDe(valor: unknown): TendenciaClima {
+  const clave = normalizarClave(typeof valor === 'string' ? valor : null);
+  if (clave === 'mejora') return 'mejora';
+  if (clave === 'deterioro') return 'deterioro';
+  if (clave === 'estable') return 'estable';
+  return 'sin_datos';
+}
+
+export function tendenciaClimaDe(
+  historial: readonly ClimaHistorialItem[] | string | null | undefined,
+): TendenciaClima {
+  if (typeof historial === 'string') return tendenciaClimaValorDe(historial);
+  if (!historial || historial.length < 2) return 'sin_datos';
   const orden = [...historial].sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''));
   const valor = (clima: ClimaSocial | null): number => {
     if (clima === 'alineado') return 2;
@@ -2104,21 +2126,18 @@ export function aDescripcionInicialSugerida(bruto: unknown): DescripcionInicialS
 export function cumplidoEnPapelDe(compromiso: {
   estado?: EstadoSeguimiento | string | null;
   climaSocial?: ClimaSocial | string | null;
-  percepcionActores?: PercepcionActores | string | null;
-  legitimidad?: Legitimidad | string | null;
+  riesgoRecurrencia?: RiesgoRecurrencia | string | null;
   evidenciaRecepcionSocial?: string | null;
 }): boolean {
   const estado = estadoSeguimientoDe(compromiso.estado);
   if (estado !== 'cumplido') return false;
   const clima = climaSocialDe(compromiso.climaSocial);
-  const percepcion = percepcionActoresDe(compromiso.percepcionActores);
-  const legitimidad = legitimidadDe(compromiso.legitimidad);
+  const riesgo = riesgoRecurrenciaDe(compromiso.riesgoRecurrencia);
   const sinEvidencia = !(compromiso.evidenciaRecepcionSocial ?? '').trim();
   return (
     clima === 'cuestionado' ||
     clima === 'tension_latente' ||
-    percepcion === 'desfavorable' ||
-    legitimidad === 'baja' ||
+    riesgo === 'alto' ||
     sinEvidencia
   );
 }
@@ -2264,6 +2283,7 @@ export type CompromisoExtensiones = {
   legitimidad: Legitimidad | null;
   calidadRespuesta: CalidadRespuesta | null;
   esTardia: boolean;
+  tendenciaClima: TendenciaClima;
   climaHistorial: ClimaHistorialItem[];
 };
 
@@ -2286,13 +2306,25 @@ export function aCompromisoExtensiones(bruto: unknown): CompromisoExtensiones {
     'evidenciaRecepcionSocial',
     'evidencia_recepcion_social',
   ]);
+  const riesgo = riesgoRecurrenciaDe(
+    leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
+      | string
+      | number
+      | boolean
+      | null,
+  );
   const legitimidadCruda = legitimidadDe(
     texto(registro, ['legitimidad', 'legitimidadTerritorial', 'legitimidad_territorial']),
   );
   const cumplidoCrudo = leer(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
   const cumplidoEnPapel =
-    cumplidoCrudo === undefined
-      ? cumplidoEnPapelDe({ estado, climaSocial: clima, percepcionActores: percepcion, legitimidad: legitimidadCruda, evidenciaRecepcionSocial: evidencia })
+    cumplidoCrudo === undefined || cumplidoCrudo === null
+      ? cumplidoEnPapelDe({
+          estado,
+          climaSocial: clima,
+          riesgoRecurrencia: riesgo,
+          evidenciaRecepcionSocial: evidencia,
+        })
       : booleano(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
   const legitimidad =
     legitimidadCruda ??
@@ -2314,13 +2346,7 @@ export function aCompromisoExtensiones(bruto: unknown): CompromisoExtensiones {
     ]),
     causaRaiz: texto(registro, ['causaRaiz', 'causa_raiz']),
     medidaPreventiva: texto(registro, ['medidaPreventiva', 'medida_preventiva']),
-    riesgoRecurrencia: riesgoRecurrenciaDe(
-      leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
-        | string
-        | number
-        | boolean
-        | null,
-    ),
+    riesgoRecurrencia: riesgo,
     proximaRevisionRecurrencia: texto(registro, [
       'proximaRevisionRecurrencia',
       'proxima_revision_recurrencia',
@@ -2351,6 +2377,9 @@ export function aCompromisoExtensiones(bruto: unknown): CompromisoExtensiones {
       texto(registro, ['calidadRespuesta', 'calidad_respuesta']),
     ),
     esTardia: booleano(registro, ['esTardia', 'es_tardia']),
+    tendenciaClima: tendenciaClimaDe(
+      leer(registro, ['tendenciaClima', 'tendencia_clima']) as string | null,
+    ),
     climaHistorial: lista(registro, ['climaHistorial', 'clima_historial']).map(
       aClimaHistorialItem,
     ),

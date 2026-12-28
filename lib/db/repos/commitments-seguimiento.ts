@@ -5,6 +5,7 @@ import { ApiError } from "../errors";
 import {
   ESTADO_SEGUIMIENTO_META,
   ReglaError,
+  camposEfectivosDesdeFila,
   esEstadoTerminal,
   estadoSeguimientoDesdeLegado,
   estadoSeguimientoPorId,
@@ -27,10 +28,20 @@ import {
   type ClaseCompromiso,
   type EstadoSeguimientoCodigo,
 } from "./commitments-reglas";
+import {
+  normalizarExpectativaConfianza,
+  normalizarLegitimidad,
+  normalizarPercepcionActores,
+  normalizarRespaldoDirectivo,
+  normalizarRiesgoRecurrencia,
+} from "./commitments-extensiones-reglas";
 import { aplicarEstadoAHitosConHistorial } from "./commitments-hitos";
+
+export { camposEfectivosDesdeFila };
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type SeguimientoWriteContext = {
   usuarioId: string;
@@ -158,6 +169,34 @@ function optionalUuid(
   return value.trim();
 }
 
+function optionalDate(
+  body: Record<string, unknown>,
+  key: string,
+): string | null | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (value === null || value === "") return null;
+  if (typeof value !== "string") {
+    throw new ApiError(422, "Fecha inválida.", "INVALID_DATE");
+  }
+  const trimmed = value.trim();
+  if (!ISO_DATE.test(trimmed)) {
+    throw new ApiError(
+      422,
+      "La fecha debe tener formato YYYY-MM-DD.",
+      "INVALID_DATE",
+    );
+  }
+  const date = new Date(`${trimmed}T00:00:00Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== trimmed
+  ) {
+    throw new ApiError(422, "Fecha inválida.", "INVALID_DATE");
+  }
+  return trimmed;
+}
+
 function isoOrNull(value: unknown): string | null {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(String(value));
@@ -170,24 +209,6 @@ function numeroOrNull(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export function camposEfectivosDesdeFila(
-  row: Record<string, any>,
-): CamposEfectivos {
-  return {
-    estadoSeguimientoId: numeroOrNull(row.estado_seguimiento_id),
-    titulo: row.titulo ?? null,
-    descripcionInicial: row.descripcion_inicial ?? null,
-    descripcionActual: row.descripcion_actual ?? null,
-    fuenteTipo: row.fuente_tipo ?? null,
-    fuenteActualizacion: row.fuente_actualizacion ?? null,
-    documentoFuenteId: row.documento_fuente_id ?? null,
-    cadenciaMeses: numeroOrNull(row.cadencia_meses),
-    cadenciaDias: numeroOrNull(row.cadencia_dias),
-    madurezProbatoria: row.madurez_probatoria ?? null,
-    climaSocial: row.clima_social ?? null,
-    climaSocialNota: row.clima_social_nota ?? null,
-  };
-}
 
 function mapCorte(row: Record<string, any>): ActualizacionCorte {
   return {
@@ -586,6 +607,121 @@ export async function aplicarActualizacionCanonica(
       nuevosCampos.climaSocialNota = climaNota;
     }
 
+    const respaldoRaw = optionalText(input, "respaldoDirectivo");
+    if (respaldoRaw !== undefined) {
+      if (respaldoRaw === null) {
+        nuevosCampos.respaldoDirectivo = "ninguno";
+      } else {
+        const respaldo = normalizarRespaldoDirectivo(respaldoRaw);
+        if (!respaldo) {
+          throw new ApiError(
+            422,
+            "Respaldo directivo inválido.",
+            "INVALID_INPUT",
+          );
+        }
+        nuevosCampos.respaldoDirectivo = respaldo;
+      }
+    }
+    const requerimientoOficio = optionalText(input, "requerimientoOficio");
+    if (requerimientoOficio !== undefined) {
+      nuevosCampos.requerimientoOficio = requerimientoOficio;
+    }
+    const requerimientoFecha = optionalDate(input, "requerimientoFecha");
+    if (requerimientoFecha !== undefined) {
+      nuevosCampos.requerimientoFecha = requerimientoFecha;
+    }
+    const requerimientoDestinatario = optionalText(
+      input,
+      "requerimientoDestinatario",
+    );
+    if (requerimientoDestinatario !== undefined) {
+      nuevosCampos.requerimientoDestinatario = requerimientoDestinatario;
+    }
+    const causaRaiz = optionalText(input, "causaRaiz");
+    if (causaRaiz !== undefined) nuevosCampos.causaRaiz = causaRaiz;
+    const medidaPreventiva = optionalText(input, "medidaPreventiva");
+    if (medidaPreventiva !== undefined) {
+      nuevosCampos.medidaPreventiva = medidaPreventiva;
+    }
+    const riesgoRaw = optionalText(input, "riesgoRecurrencia");
+    if (riesgoRaw !== undefined) {
+      if (riesgoRaw === null) {
+        nuevosCampos.riesgoRecurrencia = null;
+      } else {
+        const riesgo = normalizarRiesgoRecurrencia(riesgoRaw);
+        if (!riesgo) {
+          throw new ApiError(
+            422,
+            "Riesgo de recurrencia inválido.",
+            "INVALID_INPUT",
+          );
+        }
+        nuevosCampos.riesgoRecurrencia = riesgo;
+      }
+    }
+    const proximaRevisionRecurrencia = optionalDate(
+      input,
+      "proximaRevisionRecurrencia",
+    );
+    if (proximaRevisionRecurrencia !== undefined) {
+      nuevosCampos.proximaRevisionRecurrencia = proximaRevisionRecurrencia;
+    }
+    const resultadosIntangibles = optionalText(input, "resultadosIntangibles");
+    if (resultadosIntangibles !== undefined) {
+      nuevosCampos.resultadosIntangibles = resultadosIntangibles;
+    }
+    const evidenciaRecepcionSocial = optionalText(
+      input,
+      "evidenciaRecepcionSocial",
+    );
+    if (evidenciaRecepcionSocial !== undefined) {
+      nuevosCampos.evidenciaRecepcionSocial = evidenciaRecepcionSocial;
+    }
+    const expectativaRaw = optionalText(input, "expectativaConfianza");
+    if (expectativaRaw !== undefined) {
+      if (expectativaRaw === null) {
+        nuevosCampos.expectativaConfianza = null;
+      } else {
+        const expectativa = normalizarExpectativaConfianza(expectativaRaw);
+        if (!expectativa) {
+          throw new ApiError(422, "Expectativa inválida.", "INVALID_INPUT");
+        }
+        nuevosCampos.expectativaConfianza = expectativa;
+      }
+    }
+    const percepcionRaw = optionalText(input, "percepcionActores");
+    if (percepcionRaw !== undefined) {
+      if (percepcionRaw === null) {
+        nuevosCampos.percepcionActores = null;
+      } else {
+        const percepcion = normalizarPercepcionActores(percepcionRaw);
+        if (!percepcion) {
+          throw new ApiError(422, "Percepción inválida.", "INVALID_INPUT");
+        }
+        nuevosCampos.percepcionActores = percepcion;
+      }
+    }
+    const percepcionActoresNota = optionalText(
+      input,
+      "percepcionActoresNota",
+    );
+    if (percepcionActoresNota !== undefined) {
+      nuevosCampos.percepcionActoresNota = percepcionActoresNota;
+    }
+    const legitimidadRaw = optionalText(input, "legitimidadTerritorial");
+    if (legitimidadRaw !== undefined) {
+      if (legitimidadRaw === null) {
+        nuevosCampos.legitimidadTerritorial = null;
+      } else {
+        const legitimidad = normalizarLegitimidad(legitimidadRaw);
+        if (!legitimidad) {
+          throw new ApiError(422, "Legitimidad inválida.", "INVALID_INPUT");
+        }
+        nuevosCampos.legitimidadTerritorial = legitimidad;
+      }
+    }
+
     validarCadencia(
       clase,
       nuevosCampos.cadenciaMeses,
@@ -663,8 +799,22 @@ export async function aplicarActualizacionCanonica(
               madurez_probatoria = $10,
               clima_social = $11,
               clima_social_nota = $12,
+              respaldo_directivo = $13,
+              requerimiento_oficio = $14,
+              requerimiento_fecha = $15::date,
+              requerimiento_destinatario = $16,
+              causa_raiz = $17,
+              medida_preventiva = $18,
+              riesgo_recurrencia = $19,
+              proxima_revision_recurrencia = $20::date,
+              resultados_intangibles = $21,
+              evidencia_recepcion_social = $22,
+              expectativa_confianza = $23,
+              percepcion_actores = $24,
+              percepcion_actores_nota = $25,
+              legitimidad_territorial = $26,
               es_legado = false
-        where id = $13
+        where id = $27
         returning *`,
       [
         nuevosCampos.estadoSeguimientoId,
@@ -679,6 +829,20 @@ export async function aplicarActualizacionCanonica(
         nuevosCampos.madurezProbatoria,
         nuevosCampos.climaSocial,
         nuevosCampos.climaSocialNota,
+        nuevosCampos.respaldoDirectivo ?? "ninguno",
+        nuevosCampos.requerimientoOficio,
+        nuevosCampos.requerimientoFecha,
+        nuevosCampos.requerimientoDestinatario,
+        nuevosCampos.causaRaiz,
+        nuevosCampos.medidaPreventiva,
+        nuevosCampos.riesgoRecurrencia,
+        nuevosCampos.proximaRevisionRecurrencia,
+        nuevosCampos.resultadosIntangibles,
+        nuevosCampos.evidenciaRecepcionSocial,
+        nuevosCampos.expectativaConfianza,
+        nuevosCampos.percepcionActores,
+        nuevosCampos.percepcionActoresNota,
+        nuevosCampos.legitimidadTerritorial,
         current.id,
       ],
     );

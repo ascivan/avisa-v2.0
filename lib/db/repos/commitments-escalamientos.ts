@@ -6,6 +6,7 @@ import { exigirRolEscrituraSeguimiento } from "./commitments-reglas";
 import {
   asObject,
   isoOrNull,
+  optionalDate,
   optionalText,
   requiredText,
   resolveCompromiso,
@@ -30,6 +31,7 @@ export type EscalamientoItem = {
   motivo: string;
   destinatario: string | null;
   oficio: string | null;
+  fecha: string | null;
   nivel: NivelEscalamiento;
   estado: EstadoEscalamiento;
   respuesta: string | null;
@@ -45,6 +47,7 @@ const ESCALAMIENTO_SELECT = `
          e.motivo,
          e.destinatario,
          e.oficio,
+         to_char(e.fecha, 'YYYY-MM-DD') as fecha,
          e.nivel,
          e.estado,
          e.respuesta,
@@ -63,6 +66,7 @@ function mapEscalamiento(row: Record<string, any>): EscalamientoItem {
     motivo: row.motivo,
     destinatario: row.destinatario ?? null,
     oficio: row.oficio ?? null,
+    fecha: row.fecha ?? null,
     nivel: normalizarNivelEscalamiento(row.nivel) ?? "alta_direccion",
     estado: normalizarEstadoEscalamiento(row.estado) ?? "registrado",
     respuesta: row.respuesta ?? null,
@@ -116,6 +120,7 @@ export async function createEscalamiento(
   const motivo = requiredText(input, "motivo");
   const destinatario = optionalText(input, "destinatario") ?? null;
   const oficio = optionalText(input, "oficio") ?? null;
+  const fecha = optionalDate(input, "fecha") ?? null;
   const respuesta = optionalText(input, "respuesta") ?? null;
 
   const nivelRaw = optionalText(input, "nivel");
@@ -152,15 +157,16 @@ export async function createEscalamiento(
   const inserted = (
     await client.query(
       `insert into core.compromiso_escalamientos
-         (compromiso_id, motivo, destinatario, oficio, nivel, estado,
+         (compromiso_id, motivo, destinatario, oficio, fecha, nivel, estado,
           respuesta, escalado_por, nivel_clasificacion)
-       values ($1::uuid, $2, $3, $4, $5, $6, $7, $8::uuid, $9)
+       values ($1::uuid, $2, $3, $4, $5::date, $6, $7, $8, $9::uuid, $10)
        returning *`,
       [
         compromiso.id,
         motivo,
         destinatario,
         oficio,
+        fecha,
         nivel,
         estado,
         respuesta,
@@ -210,9 +216,9 @@ export async function updateEscalamiento(
   const input = asObject(body);
   const sets: string[] = [];
   const params: unknown[] = [];
-  const add = (column: string, value: unknown) => {
+  const add = (column: string, value: unknown, cast = "") => {
     params.push(value);
-    sets.push(`${column} = $${params.length}`);
+    sets.push(`${column} = $${params.length}${cast}`);
   };
 
   const estadoRaw = optionalText(input, "estado");
@@ -243,6 +249,8 @@ export async function updateEscalamiento(
   if (destinatario !== undefined) add("destinatario", destinatario);
   const oficio = optionalText(input, "oficio");
   if (oficio !== undefined) add("oficio", oficio);
+  const fecha = optionalDate(input, "fecha");
+  if (fecha !== undefined) add("fecha", fecha, "::date");
 
   if (sets.length === 0) {
     throw new ApiError(422, "Datos inválidos.", "INVALID_INPUT");

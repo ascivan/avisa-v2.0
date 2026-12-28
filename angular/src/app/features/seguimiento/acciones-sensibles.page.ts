@@ -19,6 +19,7 @@ import {
   FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
+  incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
@@ -62,7 +63,6 @@ import { RiesgoRecurrenciaComponent } from './riesgo-recurrencia.component';
 import { SensemakingPanelComponent } from './sensemaking-panel.component';
 import { SesionMediacionComponent } from './sesion-mediacion.component';
 import { TendenciaClimaComponent } from './tendencia-clima.component';
-import { VersionTardiaComponent } from './version-tardia.component';
 import { VinculoActoresComponent } from './vinculo-actores.component';
 import { VinculosPanelComponent } from './vinculos-panel.component';
 import {
@@ -130,7 +130,6 @@ import {
     SensemakingPanelComponent,
     SesionMediacionComponent,
     TendenciaClimaComponent,
-    VersionTardiaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
   ],
@@ -523,6 +522,7 @@ import {
                     [climaSocial]="datos.compromiso.climaSocial"
                     [percepcionActores]="datos.compromiso.percepcionActores"
                     [legitimidad]="datos.compromiso.legitimidad"
+                    [riesgoRecurrencia]="datos.compromiso.riesgoRecurrencia"
                     [evidenciaRecepcionSocial]="datos.compromiso.evidenciaRecepcionSocial"
                     [cumplidoEnPapel]="datos.compromiso.cumplidoEnPapel"
                   />
@@ -534,7 +534,6 @@ import {
                     [riesgoPolitico]="datos.compromiso.riesgoPolitico"
                   />
                   <app-calidad-respuesta [calidad]="datos.compromiso.calidadRespuesta" />
-                  <app-version-tardia [esTardia]="datos.compromiso.esTardia" />
                   @if (extEscalamientos()) {
                     <button
                       type="button"
@@ -1178,10 +1177,7 @@ export class AccionesSensiblesPage {
       if (!id) return null;
       return urlConParametros(
         urlApi(`/v1/commitments/${encodeURIComponent(id)}`),
-        {
-          incluir:
-            'hitos,vinculos,actualizaciones,alerta,conflictos,escalamientos,sesiones,devoluciones,sensemaking,percepciones,actores,rendicionCuentas',
-        },
+        { incluir: incluirDetalleCompromiso(this.flags) },
       );
     },
     esquema: aDetalleCompromiso,

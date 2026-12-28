@@ -95,6 +95,11 @@ import {
   type ClimaHistorialItem,
   type TendenciaClima,
 } from "./commitments-extensiones-reglas";
+import { getFeatureFlags } from "./feature-flags";
+import {
+  featureFlagActivo,
+  resolverIncludesExtension,
+} from "./feature-flags-reglas";
 
 /**
  * Columnas de un compromiso compartidas por list y detail.
@@ -133,12 +138,15 @@ const BLOQUEO_CRONICO_SQL = `(
   and ${DIAS_SIN_ACTUALIZACION_SQL} >= 2 * coalesce(cmp.cadencia_dias, 21)
 )`;
 
+// Regla canónica compartida con el frontend (`cumplidoEnPapelDe`): clima en
+// riesgo, riesgo de recurrencia alto o ausencia de evidencia de recepción
+// social. La percepción y la legitimidad no forman parte de la regla.
 const CUMPLIDO_EN_PAPEL_SQL = `(
   es.codigo = 'cumplido'
   and (
     cmp.clima_social in ('cuestionado', 'tension_latente')
-    or coalesce(btrim(cmp.evidencia_recepcion_social), '') = ''
     or cmp.riesgo_recurrencia = 'alto'
+    or coalesce(btrim(cmp.evidencia_recepcion_social), '') = ''
   )
 )`;
 
@@ -687,7 +695,7 @@ export type CommitmentDetail = {
   sensemaking?: SensemakingItem[];
   percepciones?: PercepcionItem[];
   actores?: ActorVinculoItem[];
-  rendicionCuentas?: RendicionCuentas;
+  rendicionCuentas?: RendicionCuentas | null;
   alertaActualizacion?: boolean;
   politicaFuente?: {
     clase: ClaseCompromiso;
@@ -828,6 +836,9 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
       percepcionActores,
       cumplidoEnPapel,
     });
+  // Regla única para listado y detalle: calidad de la respuesta comparando la
+  // descripción inicial con la actual. El detalle no la recalcula con los
+  // últimos cortes para no divergir del listado.
   const calidadRespuesta = evaluarCalidadRespuesta(
     row.descripcion_inicial,
     row.descripcion_actual,
@@ -1352,28 +1363,58 @@ export async function getCommitmentById(
     generatedAt: new Date().toISOString(),
   };
 
-  const climaResult = await client.query(
-    `select a.version,
-            a.creado_en,
-            a.clima_social,
-            a.clima_social_nota,
-            es.codigo as estado_seguimiento
-       from core.compromiso_actualizaciones a
-       left join core.cat_estados_seguimiento es
-         on es.id = a.estado_seguimiento_id
-      where a.compromiso_id = $1::uuid
-      order by a.version asc`,
-    [row.id],
+  const { mapa: featureFlags } = await getFeatureFlags(client);
+  const incluirHabilitado = resolverIncludesExtension(featureFlags, incluir);
+  const tendenciaHabilitada = featureFlagActivo(
+    featureFlags,
+    "tendencia_clima",
   );
-  const climaHistorial: ClimaHistorialItem[] = climaResult.rows.map((c) => ({
-    version: Number(c.version),
-    fecha: isoOrNull(c.creado_en),
-    climaSocial: normalizarClimaSocial(c.clima_social),
-    climaSocialNota: c.clima_social_nota ?? null,
-    estadoSeguimiento: normalizarEstadoSeguimiento(c.estado_seguimiento),
-  }));
-  detail.climaHistorial = climaHistorial;
-  detail.tendenciaClima = calcularTendenciaClima(climaHistorial);
+
+  if (tendenciaHabilitada) {
+    const climaResult = await client.query(
+      `select a.version,
+              a.creado_en,
+              a.clima_social,
+              a.clima_social_nota,
+              es.codigo as estado_seguimiento
+         from core.compromiso_actualizaciones a
+         left join core.cat_estados_seguimiento es
+           on es.id = a.estado_seguimiento_id
+        where a.compromiso_id = $1::uuid
+        order by a.version asc`,
+      [row.id],
+    );
+    const climaHistorial: ClimaHistorialItem[] = climaResult.rows.map((c) => ({
+      version: Number(c.version),
+      fecha: isoOrNull(c.creado_en),
+      climaSocial: normalizarClimaSocial(c.clima_social),
+      climaSocialNota: c.clima_social_nota ?? null,
+      estadoSeguimiento: normalizarEstadoSeguimiento(c.estado_seguimiento),
+    }));
+    detail.climaHistorial = climaHistorial;
+    detail.tendenciaClima = calcularTendenciaClima(climaHistorial);
+  } else {
+    detail.climaHistorial = [];
+    detail.tendenciaClima = "sin_datos";
+  }
+
+  // Degradación por feature flag: si una extensión está apagada, el detalle
+  // devuelve su colección vacía (o `null`) en vez de fallar con 503.
+  const incluirExtension = async <T>(
+    include: string,
+    cargar: () => Promise<T>,
+    vacio: T,
+  ): Promise<T> => {
+    if (!incluirHabilitado.has(include)) return vacio;
+    try {
+      return await cargar();
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FEATURE_DISABLED") {
+        return vacio;
+      }
+      throw error;
+    }
+  };
 
   if (incluir.has("vinculos")) {
     const vinculos = await listVinculos(client, String(row.id));
@@ -1382,47 +1423,60 @@ export async function getCommitmentById(
   if (incluir.has("actualizaciones")) {
     const actualizaciones = await listActualizaciones(client, String(row.id));
     detail.actualizaciones = actualizaciones.items;
-    if (actualizaciones.items.length >= 2) {
-      detail.commitment.calidadRespuesta = evaluarCalidadRespuesta(
-        actualizaciones.items[1].descripcionActual,
-        actualizaciones.items[0].descripcionActual,
-      );
-    }
   }
   if (incluir.has("escalamientos")) {
-    detail.escalamientos = (
-      await listEscalamientos(client, String(row.id))
-    ).items;
+    detail.escalamientos = await incluirExtension(
+      "escalamientos",
+      async () => (await listEscalamientos(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("sesiones") || incluir.has("sesionesMediacion")) {
-    detail.sesionesMediacion = (
-      await listSesionesMediacion(client, String(row.id))
-    ).items;
+    const includeSesiones = incluir.has("sesiones")
+      ? "sesiones"
+      : "sesionesMediacion";
+    detail.sesionesMediacion = await incluirExtension(
+      includeSesiones,
+      async () => (await listSesionesMediacion(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("devoluciones")) {
-    detail.devoluciones = (
-      await listDevoluciones(client, String(row.id))
-    ).items;
+    detail.devoluciones = await incluirExtension(
+      "devoluciones",
+      async () => (await listDevoluciones(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("sensemaking")) {
-    detail.sensemaking = (
-      await listSensemaking(client, String(row.id))
-    ).items;
+    detail.sensemaking = await incluirExtension(
+      "sensemaking",
+      async () => (await listSensemaking(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("percepciones")) {
-    detail.percepciones = (
-      await listPercepciones(client, String(row.id))
-    ).items;
+    detail.percepciones = await incluirExtension(
+      "percepciones",
+      async () => (await listPercepciones(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("actores")) {
-    detail.actores = (
-      await listActoresVinculo(client, String(row.id))
-    ).items;
+    detail.actores = await incluirExtension(
+      "actores",
+      async () => (await listActoresVinculo(client, String(row.id))).items,
+      [],
+    );
   }
   if (incluir.has("rendicionCuentas") || incluir.has("rendicion-cuentas")) {
-    detail.rendicionCuentas = await getRendicionCuentas(
-      client,
-      String(row.id),
+    const includeRendicion = incluir.has("rendicionCuentas")
+      ? "rendicionCuentas"
+      : "rendicion-cuentas";
+    detail.rendicionCuentas = await incluirExtension(
+      includeRendicion,
+      () => getRendicionCuentas(client, String(row.id)),
+      null,
     );
   }
   if (incluir.has("alerta")) {
@@ -2762,6 +2816,7 @@ export async function updateCommitment(
       const raw = optionalText(input, "respaldoDirectivo");
       if (raw === null) {
         add("respaldo_directivo", "ninguno");
+        nuevosCampos.respaldoDirectivo = "ninguno";
       } else if (raw !== undefined) {
         const respaldo = normalizarRespaldoDirectivo(raw);
         if (!respaldo) {
@@ -2772,15 +2827,18 @@ export async function updateCommitment(
           );
         }
         add("respaldo_directivo", respaldo);
+        nuevosCampos.respaldoDirectivo = respaldo;
       }
     }
     const requerimientoOficio = optionalText(input, "requerimientoOficio");
     if (requerimientoOficio !== undefined) {
       add("requerimiento_oficio", requerimientoOficio);
+      nuevosCampos.requerimientoOficio = requerimientoOficio;
     }
     const requerimientoFecha = optionalDate(input, "requerimientoFecha");
     if (requerimientoFecha !== undefined) {
       add("requerimiento_fecha", requerimientoFecha, "::date");
+      nuevosCampos.requerimientoFecha = requerimientoFecha;
     }
     const requerimientoDestinatario = optionalText(
       input,
@@ -2788,12 +2846,17 @@ export async function updateCommitment(
     );
     if (requerimientoDestinatario !== undefined) {
       add("requerimiento_destinatario", requerimientoDestinatario);
+      nuevosCampos.requerimientoDestinatario = requerimientoDestinatario;
     }
     const causaRaiz = optionalText(input, "causaRaiz");
-    if (causaRaiz !== undefined) add("causa_raiz", causaRaiz);
+    if (causaRaiz !== undefined) {
+      add("causa_raiz", causaRaiz);
+      nuevosCampos.causaRaiz = causaRaiz;
+    }
     const medidaPreventiva = optionalText(input, "medidaPreventiva");
     if (medidaPreventiva !== undefined) {
       add("medida_preventiva", medidaPreventiva);
+      nuevosCampos.medidaPreventiva = medidaPreventiva;
     }
     const riesgoRecurrenciaRaw = optionalText(input, "riesgoRecurrencia");
     if (riesgoRecurrenciaRaw !== undefined) {
@@ -2809,6 +2872,7 @@ export async function updateCommitment(
         }
       }
       add("riesgo_recurrencia", riesgo);
+      nuevosCampos.riesgoRecurrencia = riesgo;
     }
     const proximaRevisionRecurrencia = optionalDate(
       input,
@@ -2820,10 +2884,12 @@ export async function updateCommitment(
         proximaRevisionRecurrencia,
         "::date",
       );
+      nuevosCampos.proximaRevisionRecurrencia = proximaRevisionRecurrencia;
     }
     const resultadosIntangibles = optionalText(input, "resultadosIntangibles");
     if (resultadosIntangibles !== undefined) {
       add("resultados_intangibles", resultadosIntangibles);
+      nuevosCampos.resultadosIntangibles = resultadosIntangibles;
     }
     const evidenciaRecepcionSocial = optionalText(
       input,
@@ -2831,6 +2897,7 @@ export async function updateCommitment(
     );
     if (evidenciaRecepcionSocial !== undefined) {
       add("evidencia_recepcion_social", evidenciaRecepcionSocial);
+      nuevosCampos.evidenciaRecepcionSocial = evidenciaRecepcionSocial;
     }
     const expectativaRaw = optionalText(input, "expectativaConfianza");
     if (expectativaRaw !== undefined) {
@@ -2842,6 +2909,7 @@ export async function updateCommitment(
         }
       }
       add("expectativa_confianza", expectativa);
+      nuevosCampos.expectativaConfianza = expectativa;
     }
     const percepcionRaw = optionalText(input, "percepcionActores");
     if (percepcionRaw !== undefined) {
@@ -2853,6 +2921,7 @@ export async function updateCommitment(
         }
       }
       add("percepcion_actores", percepcion);
+      nuevosCampos.percepcionActores = percepcion;
     }
     const percepcionActoresNota = optionalText(
       input,
@@ -2860,6 +2929,7 @@ export async function updateCommitment(
     );
     if (percepcionActoresNota !== undefined) {
       add("percepcion_actores_nota", percepcionActoresNota);
+      nuevosCampos.percepcionActoresNota = percepcionActoresNota;
     }
     const legitimidadRaw = optionalText(input, "legitimidadTerritorial");
     if (legitimidadRaw !== undefined) {
@@ -2871,6 +2941,7 @@ export async function updateCommitment(
         }
       }
       add("legitimidad_territorial", legitimidad);
+      nuevosCampos.legitimidadTerritorial = legitimidad;
     }
 
     const mesaRef = optionalText(input, "mesaId");

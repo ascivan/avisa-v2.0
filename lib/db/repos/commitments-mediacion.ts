@@ -71,6 +71,8 @@ export type SesionMediacionItem = {
   conflictoId: string | null;
   titulo: string | null;
   fecha: string | null;
+  hora: string | null;
+  lugar: string | null;
   agenda: string | null;
   enlaceReunion: string | null;
   participantes: unknown;
@@ -174,6 +176,8 @@ async function cargarSesionCompleta(
             s.conflicto_id,
             s.titulo,
             s.fecha,
+            s.hora,
+            s.lugar,
             s.agenda,
             s.enlace_reunion,
             s.participantes,
@@ -232,6 +236,8 @@ async function cargarSesionCompleta(
     conflictoId: row.conflicto_id ?? null,
     titulo: row.titulo ?? null,
     fecha: isoOrNull(row.fecha),
+    hora: row.hora ?? null,
+    lugar: row.lugar ?? null,
     agenda: row.agenda ?? null,
     enlaceReunion: row.enlace_reunion ?? null,
     participantes: row.participantes ?? null,
@@ -540,6 +546,8 @@ export async function createSesionMediacion(
   const compromiso = await resolveCompromiso(client, compromisoRef);
   const titulo = optionalText(input, "titulo") ?? null;
   const fecha = optionalTimestamp(input, "fecha") ?? null;
+  const hora = optionalText(input, "hora") ?? null;
+  const lugar = optionalText(input, "lugar") ?? null;
   const agenda = optionalText(input, "agenda") ?? null;
   const enlaceReunion = optionalText(input, "enlaceReunion") ?? null;
   const participantes = optionalJson(input, "participantes");
@@ -558,16 +566,19 @@ export async function createSesionMediacion(
   const inserted = (
     await client.query(
       `insert into core.compromiso_sesiones_mediacion
-         (compromiso_id, conflicto_id, titulo, fecha, agenda, enlace_reunion,
-          participantes, estado, convocada_por, nivel_clasificacion)
-       values ($1::uuid, $2::uuid, $3, $4::timestamptz, $5, $6,
-               $7::jsonb, $8, $9::uuid, $10)
+         (compromiso_id, conflicto_id, titulo, fecha, hora, lugar, agenda,
+          enlace_reunion, participantes, estado, convocada_por,
+          nivel_clasificacion)
+       values ($1::uuid, $2::uuid, $3, $4::timestamptz, $5, $6, $7, $8,
+               $9::jsonb, $10, $11::uuid, $12)
        returning *`,
       [
         compromiso.id,
         conflictoId,
         titulo,
         fecha,
+        hora,
+        lugar,
         agenda,
         enlaceReunion,
         participantes === undefined ? null : JSON.stringify(participantes),
@@ -662,6 +673,10 @@ export async function updateSesionMediacion(
   if (titulo !== undefined) add("titulo", titulo);
   const fecha = optionalTimestamp(input, "fecha");
   if (fecha !== undefined) add("fecha", fecha, "::timestamptz");
+  const hora = optionalText(input, "hora");
+  if (hora !== undefined) add("hora", hora);
+  const lugar = optionalText(input, "lugar");
+  if (lugar !== undefined) add("lugar", lugar);
   const agenda = optionalText(input, "agenda");
   if (agenda !== undefined) add("agenda", agenda);
   const enlaceReunion = optionalText(input, "enlace_reunion");

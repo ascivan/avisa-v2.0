@@ -11,6 +11,10 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
+import {
+  FeatureFlagsService,
+  incluirDetalleCompromiso,
+} from '../../core/feature-flags/feature-flags.service';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
@@ -510,8 +514,10 @@ type TendenciaItem = {
 export class TableroPoliticoComponent {
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly flags = inject(FeatureFlagsService);
 
   readonly puedeVer = this.capacidades.puedeVerTableroPolitico;
+  readonly incluirDetalle = computed(() => incluirDetalleCompromiso(this.flags));
 
   readonly conflictosAbiertos = signal<readonly ConflictoAbierto[]>([]);
   readonly escalamientos = signal<readonly EscalamientoAbierto[]>([]);
@@ -652,9 +658,11 @@ export class TableroPoliticoComponent {
   private ultimaCarga = '';
 
   constructor() {
+    void this.flags.cargar();
     effect(() => {
       const items = this.items();
-      const clave = items.map((item) => item.id).join(',');
+      const incluir = this.incluirDetalle();
+      const clave = `${items.map((item) => item.id).join(',')}|${incluir}`;
       if (!clave || clave === this.ultimaCarga) return;
       this.ultimaCarga = clave;
       untracked(() => void this.cargarDetalles(items));
@@ -700,7 +708,7 @@ export class TableroPoliticoComponent {
             const bruto = await firstValueFrom(
               this.http.get<unknown>(
                 urlApi(`/v1/commitments/${encodeURIComponent(compromiso.id)}`),
-                { params: { incluir: 'conflictos,escalamientos,devoluciones' } },
+                { params: { incluir: this.incluirDetalle() } },
               ),
             );
             const registro = bruto as Record<string, unknown>;

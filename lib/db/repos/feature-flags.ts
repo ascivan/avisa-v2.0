@@ -6,6 +6,12 @@ import {
   FEATURE_FLAG_DEFAULT_MAP,
   type FeatureFlagDefault,
 } from "./feature-flags-defaults";
+import {
+  featureFlagActivo,
+  filtrarFlagsPublicos,
+} from "./feature-flags-reglas";
+
+export { featureFlagActivo } from "./feature-flags-reglas";
 
 export type FeatureFlag = {
   clave: string;
@@ -112,12 +118,17 @@ export async function getFeatureFlags(
   };
 }
 
-/** `true` salvo que el flag exista explícitamente desactivado. */
-export function featureFlagActivo(
-  mapa: Record<string, boolean>,
-  clave: string,
-): boolean {
-  return mapa[clave] !== false;
+/**
+ * Flags públicos seguros para el formulario público (sin sesión). Devuelve
+ * sólo las claves de `PUBLIC_FEATURE_FLAG_KEYS` como `{ flags, mapa }`.
+ */
+export async function getPublicFeatureFlags(
+  client: PoolClient,
+): Promise<{ flags: FeatureFlag[]; mapa: Record<string, boolean> }> {
+  const flags = filtrarFlagsPublicos(await listFeatureFlags(client));
+  const mapa: Record<string, boolean> = {};
+  for (const flag of flags) mapa[flag.clave] = flag.activo;
+  return { flags, mapa };
 }
 
 /**

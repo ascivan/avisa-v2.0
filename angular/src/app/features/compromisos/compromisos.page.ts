@@ -112,6 +112,7 @@ import {
   type EstadoSeguimiento,
 } from '../seguimiento/seguimiento.mapeo';
 import {
+  FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
 } from '../../core/feature-flags/feature-flags.service';
@@ -1038,8 +1039,8 @@ export class CompromisosPage {
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
   );
   readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
-  readonly extFlujoInterno = computed(() =>
-    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
+  readonly extEnlacesExternos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.enlacesExternos),
   );
 
   readonly seleccionado = signal<Compromiso | null>(null);

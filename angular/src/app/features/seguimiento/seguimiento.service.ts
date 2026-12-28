@@ -42,6 +42,7 @@ import {
   type HitoSeguimiento,
   type IaPropuesta,
   type MensajeRetorno,
+  type ModoFormulario,
   type PercepcionActor,
   type Propuesta,
   type RendicionCuentas,
@@ -114,6 +115,7 @@ export type CuerpoEnlaceExterno = {
   permitePropuestas?: boolean;
   camposPermitidos?: string[];
   filtros?: Record<string, unknown>;
+  modo?: ModoFormulario;
   expiraEn?: string;
 };
 

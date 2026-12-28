@@ -698,17 +698,23 @@ function extensionesDe(registro: Registro): Pick<
     'evidenciaRecepcionSocial',
     'evidencia_recepcion_social',
   ]);
+  const riesgo = riesgoRecurrenciaDe(
+    leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
+      | string
+      | number
+      | boolean
+      | null,
+  );
   const legitimidadCruda = legitimidadDe(
     texto(registro, ['legitimidad', 'legitimidadTerritorial', 'legitimidad_territorial']),
   );
   const cumplidoCrudo = leer(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
   const cumplidoEnPapel =
-    cumplidoCrudo === undefined
+    cumplidoCrudo === undefined || cumplidoCrudo === null
       ? cumplidoEnPapelDe({
           estado,
           climaSocial: clima,
-          percepcionActores: percepcion,
-          legitimidad: legitimidadCruda,
+          riesgoRecurrencia: riesgo,
           evidenciaRecepcionSocial: evidencia,
         })
       : booleano(registro, ['cumplidoEnPapel', 'cumplido_en_papel']);
@@ -727,13 +733,7 @@ function extensionesDe(registro: Registro): Pick<
     ]),
     causaRaiz: texto(registro, ['causaRaiz', 'causa_raiz']),
     medidaPreventiva: texto(registro, ['medidaPreventiva', 'medida_preventiva']),
-    riesgoRecurrencia: riesgoRecurrenciaDe(
-      leer(registro, ['riesgoRecurrencia', 'riesgo_recurrencia']) as
-        | string
-        | number
-        | boolean
-        | null,
-    ),
+    riesgoRecurrencia: riesgo,
     proximaRevisionRecurrencia: texto(registro, [
       'proximaRevisionRecurrencia',
       'proxima_revision_recurrencia',
@@ -999,8 +999,16 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   const politicaCruda = leer(registro, ['politicaFuente', 'politica_fuente']);
   const politica = esRegistro(politicaCruda) ? politicaCruda : null;
 
+  const compromiso = aCompromiso(leer(registro, ['commitment', 'compromiso']) ?? registro);
+  const climaHistorial = lista(registro, ['climaHistorial', 'clima_historial']).map(
+    aClimaHistorialItem,
+  );
+  if (climaHistorial.length > 0 && compromiso.climaHistorial.length === 0) {
+    compromiso.climaHistorial = climaHistorial;
+  }
+
   return {
-    compromiso: aCompromiso(leer(registro, ['commitment', 'compromiso']) ?? registro),
+    compromiso,
     caso: caso
       ? {
           codigo: texto(caso, ['code', 'codigo']),

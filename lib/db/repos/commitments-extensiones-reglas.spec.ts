@@ -124,6 +124,15 @@ test("cumplido en papel: clima en riesgo, sin evidencia social o recurrencia alt
   );
   assert.equal(
     calcularCumplidoEnPapel({
+      estadoSeguimiento: "cumplido",
+      climaSocial: "alineado",
+      evidenciaRecepcionSocial: "Acta de reunión",
+      riesgoRecurrencia: "alto",
+    }),
+    true,
+  );
+  assert.equal(
+    calcularCumplidoEnPapel({
       estadoSeguimiento: "en_proceso",
       climaSocial: "cuestionado",
       evidenciaRecepcionSocial: null,
@@ -255,7 +264,7 @@ test("versión tardía y tendencia de clima", () => {
   );
   assert.equal(
     calcularTendenciaClima([{ version: 1, fecha: null, climaSocial: "alineado" }]),
-    "sin_dato",
+    "sin_datos",
   );
 });
 
@@ -281,6 +290,7 @@ test("participación simétrica y feature flags por defecto", () => {
     "percepcion_actores",
     "rendicion_cuentas",
     "formulario_minimo",
+    "flujo_interno",
   ]) {
     assert.ok(claves.has(clave), `falta el flag ${clave}`);
   }
@@ -295,4 +305,248 @@ test("participación simétrica y feature flags por defecto", () => {
       (flag) => flag.clave === "ia_chat" && flag.esExtension,
     ),
   );
+});
+
+test("bloqueo crónico: cadencia por defecto, límites y clase nula", () => {
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 42,
+      cadenciaDias: null,
+    }),
+    true,
+  );
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 41,
+      cadenciaDias: null,
+    }),
+    false,
+  );
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 59,
+      cadenciaDias: 30,
+    }),
+    false,
+  );
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 60,
+      cadenciaDias: 30,
+    }),
+    true,
+  );
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: null,
+      diasSinActualizacion: 100,
+      cadenciaDias: 21,
+    }),
+    false,
+  );
+});
+
+test("cumplido en papel: tensión latente, evidencia en blanco y riesgo medio", () => {
+  assert.equal(
+    calcularCumplidoEnPapel({
+      estadoSeguimiento: "cumplido",
+      climaSocial: "tension_latente",
+      evidenciaRecepcionSocial: "Acta de reunión",
+      riesgoRecurrencia: "bajo",
+    }),
+    true,
+  );
+  assert.equal(
+    calcularCumplidoEnPapel({
+      estadoSeguimiento: "cumplido",
+      climaSocial: "alineado",
+      evidenciaRecepcionSocial: "   ",
+      riesgoRecurrencia: "bajo",
+    }),
+    true,
+  );
+  assert.equal(
+    calcularCumplidoEnPapel({
+      estadoSeguimiento: "cumplido",
+      climaSocial: "alineado",
+      evidenciaRecepcionSocial: "Acta de reunión",
+      riesgoRecurrencia: "medio",
+    }),
+    false,
+  );
+});
+
+test("riesgo político por alerta o conflicto abierto", () => {
+  assert.equal(
+    calcularRiesgoPolitico({
+      priorizado: false,
+      alertaActualizacion: true,
+      conflictoAbierto: false,
+      nivelRiesgoCaso: null,
+    }),
+    true,
+  );
+  assert.equal(
+    calcularRiesgoPolitico({
+      priorizado: false,
+      alertaActualizacion: false,
+      conflictoAbierto: true,
+      nivelRiesgoCaso: null,
+    }),
+    true,
+  );
+  assert.equal(
+    calcularRiesgoPolitico({
+      priorizado: false,
+      alertaActualizacion: false,
+      conflictoAbierto: false,
+      nivelRiesgoCaso: null,
+    }),
+    false,
+  );
+});
+
+test("legitimidad derivada por expectativa, percepción y valor explícito", () => {
+  assert.equal(calcularLegitimidad({ expectativaConfianza: "baja" }), "baja");
+  assert.equal(calcularLegitimidad({ percepcionActores: "desfavorable" }), "baja");
+  assert.equal(calcularLegitimidad({ expectativaConfianza: "media" }), "media");
+  assert.equal(calcularLegitimidad({ percepcionActores: "neutra" }), "media");
+  assert.equal(calcularLegitimidad({}), "alta");
+  assert.equal(
+    calcularLegitimidad({
+      legitimidadTerritorial: "media",
+      climaSocial: "cuestionado",
+    }),
+    "media",
+  );
+});
+
+test("calidad de respuesta con tildes, signos y nulos", () => {
+  assert.equal(
+    evaluarCalidadRespuesta("Se realizo la reunion", "Se realizó la reunión."),
+    "cosmetica",
+  );
+  assert.equal(evaluarCalidadRespuesta("A", "B"), "sustantiva");
+  assert.equal(evaluarCalidadRespuesta(null, ""), "sin_cambio");
+  assert.equal(evaluarCalidadRespuesta("   ", ""), "sin_cambio");
+  assert.equal(evaluarCalidadRespuesta("Texto", null), "sustantiva");
+});
+
+test("versión tardía por corte o por versión base", () => {
+  assert.equal(
+    calcularEsTardia({ corteId: "corte-1", ultimoCorteId: "corte-2" }),
+    true,
+  );
+  assert.equal(
+    calcularEsTardia({ versionBase: 1, versionActual: 2 }),
+    true,
+  );
+  assert.equal(
+    calcularEsTardia({ versionBase: 2, versionActual: 2 }),
+    false,
+  );
+  assert.equal(calcularEsTardia({}), false);
+});
+
+test("tendencia de clima ignora nulos y ordena por fecha", () => {
+  assert.equal(
+    calcularTendenciaClima([
+      { version: 1, fecha: "2026-11-01", climaSocial: "alineado" },
+      { version: 2, fecha: "2026-12-01", climaSocial: null },
+      { version: 3, fecha: "2027-01-01", climaSocial: "cuestionado" },
+    ]),
+    "deterioro",
+  );
+  assert.equal(
+    calcularTendenciaClima([
+      { version: 1, fecha: "2026-11-01", climaSocial: "cuestionado" },
+      { version: 2, fecha: "2026-12-01", climaSocial: "alineado" },
+    ]),
+    "mejora",
+  );
+  assert.equal(
+    calcularTendenciaClima([
+      { version: 1, fecha: "2026-11-01", climaSocial: "alineado" },
+      { version: 2, fecha: "2026-12-01", climaSocial: "alineado" },
+    ]),
+    "estable",
+  );
+  assert.equal(calcularTendenciaClima([]), "sin_datos");
+  assert.equal(
+    calcularTendenciaClima([
+      { version: 1, fecha: null, climaSocial: null },
+      { version: 2, fecha: null, climaSocial: null },
+    ]),
+    "sin_datos",
+  );
+});
+
+test("participación simétrica acota asistentes y valores negativos", () => {
+  assert.deepEqual(calcularParticipacionSimetrica(3, 5), {
+    convocadas: 3,
+    asistentes: 5,
+    porcentaje: 100,
+    simetrica: true,
+  });
+  assert.deepEqual(calcularParticipacionSimetrica(-1, 2), {
+    convocadas: 0,
+    asistentes: 2,
+    porcentaje: 0,
+    simetrica: false,
+  });
+});
+
+test("normalización adicional de catálogos de extensión", () => {
+  assert.equal(normalizarRespaldoDirectivo("ninguna"), "ninguno");
+  assert.equal(normalizarRiesgoRecurrencia("baja"), "bajo");
+  assert.equal(normalizarExpectativaConfianza("alto"), "alta");
+  assert.equal(normalizarPercepcionActores("neutro"), "neutra");
+  assert.equal(normalizarNivelEscalamiento("direccion_oaipcs"), "direccion");
+  assert.equal(normalizarEstadoEscalamiento("en_atencion"), "en_atencion");
+  assert.equal(normalizarEstadoSesion("cancelada"), "cancelada");
+  assert.equal(normalizarEstadoConsentimiento("confirmada"), "confirmado");
+  assert.equal(normalizarEstadoSensemaking("con_reserva"), "con_reservas");
+  assert.equal(normalizarCanalDevolucion("email"), "correo");
+  assert.equal(normalizarEstadoDevolucion("enviada"), "enviado");
+  assert.equal(normalizarRolActorVinculo("lideres"), "lider");
+  assert.equal(normalizarModoFormulario("compacto"), "minimo");
+});
+
+test("feature flags por defecto: claves únicas, núcleo y extensiones", () => {
+  const claves = FEATURE_FLAG_DEFAULTS.map((flag) => flag.clave);
+  assert.equal(new Set(claves).size, claves.length);
+  assert.equal(claves.length, 17);
+  assert.equal(
+    FEATURE_FLAG_DEFAULTS.filter((flag) => !flag.esExtension).length,
+    3,
+  );
+  assert.equal(
+    FEATURE_FLAG_DEFAULTS.filter((flag) => flag.esExtension).length,
+    14,
+  );
+  for (const clave of [
+    "nucleo_compromisos",
+    "nucleo_acciones_sensibles",
+    "nucleo_multisectoriales",
+    "ia_chat",
+    "enlaces_externos",
+    "alertas_21_dias",
+    "escalamientos",
+    "sesiones_mediacion",
+    "devolucion_actores",
+    "sensemaking",
+    "percepcion_actores",
+    "vinculo_actores",
+    "tendencia_clima",
+    "rendicion_cuentas",
+    "descripcion_inicial_ia",
+    "formulario_minimo",
+    "flujo_interno",
+  ]) {
+    assert.ok(claves.includes(clave), `falta el flag ${clave}`);
+  }
 });

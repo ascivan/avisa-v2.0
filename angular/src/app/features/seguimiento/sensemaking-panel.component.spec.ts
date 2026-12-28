@@ -21,6 +21,98 @@ function montar() {
 describe('SensemakingPanelComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('exige qué se entendió y no envía el POST', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await componente.crear();
+    http.expectNone('/api/v1/commitments/comp-1/sensemaking');
+    expect(componente.error()).toContain('entendió');
+  });
+
+  it('envía acuse confirmado y conflicto asociado', async () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('conflictoId', 'conf-1');
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    componente.area.set('DCI');
+    componente.queSeEntendio.set('Se entendió el avance');
+    componente.acuse.set('confirmado');
+    const promesa = componente.crear();
+    const req = http.expectOne('/api/v1/commitments/comp-1/sensemaking');
+    expect(req.request.body).toMatchObject({
+      conflictoId: 'conf-1',
+      areaTexto: 'DCI',
+      nota: 'Se entendió el avance',
+      estado: 'confirmado',
+      acuse: true,
+    });
+    req.flush({ nota: { id: 'n-1', area: 'DCI', acuse: 'confirmado' } });
+    await promesa;
+    expect(componente.notas()).toHaveLength(1);
+  });
+
+  it('actualiza el acuse a con reservas sin marcar acuse', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({
+      items: [{ id: 'n-1', area: 'DCI', acuse: 'pendiente' }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const nota = componente.notas()[0];
+    const promesa = componente.actualizarAcuse(nota, {
+      target: { value: 'con_reservas' },
+    } as unknown as Event);
+    const req = http.expectOne('/api/v1/commitments/comp-1/sensemaking/n-1');
+    expect(req.request.body).toEqual({ estado: 'con_reservas', acuse: false });
+    req.flush({ nota: { id: 'n-1', area: 'DCI', acuse: 'con_reservas' } });
+    await promesa;
+    expect(componente.notas()[0].acuse).toBe('con_reservas');
+  });
+
+  it('en solo lectura oculta el formulario y muestra el badge de acuse', async () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('soloLectura', true);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({
+      items: [{ id: 'n-1', area: 'DCI', acuse: 'confirmado' }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#sensemaking-entendio')).toBeNull();
+    expect(host.querySelector('.acuse-select')).toBeNull();
+    expect(host.textContent).toContain('Confirmado');
+  });
+
+  it('muestra el error FEATURE_DISABLED al crear', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/sensemaking').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    componente.queSeEntendio.set('Se entendió');
+    const promesa = componente.crear();
+    const req = http.expectOne('/api/v1/commitments/comp-1/sensemaking');
+    req.flush(
+      { detail: 'La extensión «sensemaking» está deshabilitada.', code: 'FEATURE_DISABLED' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    await promesa;
+    expect(componente.error()).toContain('deshabilitada');
+  });
+
   it('registra una nota y actualiza el acuse', async () => {
     const fixture = montar();
     const componente = fixture.componentInstance;

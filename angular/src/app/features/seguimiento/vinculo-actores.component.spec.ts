@@ -21,6 +21,77 @@ function montar() {
 describe('VinculoActoresComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('exige actorId y no envía el POST', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/actores').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await componente.vincular();
+    http.expectNone('/api/v1/commitments/comp-1/actores');
+    expect(componente.error()).toContain('actor');
+  });
+
+  it('envía expectativa y nota al vincular', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/actores').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    componente.actorId.set('11111111-1111-1111-1111-111111111111');
+    componente.rol.set('lider');
+    componente.expectativa.set('baja');
+    componente.nota.set('Solicita reunión');
+    const promesa = componente.vincular();
+    const req = http.expectOne('/api/v1/commitments/comp-1/actores');
+    expect(req.request.body).toMatchObject({
+      actorId: '11111111-1111-1111-1111-111111111111',
+      rol: 'lider',
+      expectativaConfianza: 'baja',
+      nota: 'Solicita reunión',
+    });
+    req.flush({ actor: { id: 'a-1', actorNombre: 'Líder' } });
+    await promesa;
+    expect(componente.actores()).toHaveLength(1);
+  });
+
+  it('en solo lectura oculta el formulario y el botón de desvincular', async () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('soloLectura', true);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/actores').flush({
+      items: [{ id: 'a-1', actorId: '11111111-1111-1111-1111-111111111111', actorNombre: 'Comunidad' }],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#actor-id')).toBeNull();
+    expect(host.textContent).toContain('Comunidad');
+    expect(host.textContent).not.toContain('Desvincular');
+  });
+
+  it('muestra el error FEATURE_DISABLED al vincular', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/commitments/comp-1/actores').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    componente.actorId.set('11111111-1111-1111-1111-111111111111');
+    const promesa = componente.vincular();
+    const req = http.expectOne('/api/v1/commitments/comp-1/actores');
+    req.flush(
+      { detail: 'La extensión «vinculo_actores» está deshabilitada.', code: 'FEATURE_DISABLED' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    await promesa;
+    expect(componente.error()).toContain('deshabilitada');
+  });
+
   it('vincula y desvincula actores', async () => {
     const fixture = montar();
     const componente = fixture.componentInstance;

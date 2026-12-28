@@ -15,7 +15,7 @@
         Nuevo compromiso multisectorial
       </button>
       }
-      @if (extFlujoInterno() && seleccion.ids().size > 0) {
+      @if (extEnlacesExternos() && seleccion.ids().size > 0) {
       <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
         Compartir compromisos
       </button>
@@ -621,7 +621,7 @@
     </ng-template>
 
     <ng-template appCeldaTabla="compartir" let-fila>
-      @if (extFlujoInterno()) {
+      @if (extEnlacesExternos()) {
       <button
         type="button"
         class="icon-button"
@@ -829,7 +829,7 @@
   (anular)="abrirAnulacion(compromisoSel)"
   (compartir)="abrirCompartir(compromisoSel)"
 />
-} @if (compartirAbierto() && extFlujoInterno()) {
+} @if (compartirAbierto() && extEnlacesExternos()) {
 <app-compartir-formulario
   [filtros]="filtrosCompartir()"
   [compromisos]="compartirCompromisos()"

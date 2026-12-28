@@ -222,6 +222,7 @@ create table if not exists core.compromiso_escalamientos (
   motivo              text        not null,
   destinatario        varchar(200),
   oficio              varchar(120),
+  fecha               date,
   nivel               varchar(20) not null default 'alta_direccion'
                       check (nivel in ('direccion', 'alta_direccion')),
   estado              varchar(20) not null default 'registrado'
@@ -238,6 +239,13 @@ create table if not exists core.compromiso_escalamientos (
 comment on table core.compromiso_escalamientos is
   'Bitácora de escalamientos de un compromiso o acción sensible a Dirección o Alta Dirección.';
 
+-- Idempotencia para bases donde la tabla ya existía sin la columna.
+alter table core.compromiso_escalamientos
+  add column if not exists fecha date;
+
+comment on column core.compromiso_escalamientos.fecha is
+  'Fecha del escalamiento (distinta de la fecha de registro en la bitácora).';
+
 create index if not exists ix_compromiso_escalamientos_compromiso
   on core.compromiso_escalamientos (compromiso_id, creado_en desc);
 create index if not exists ix_compromiso_escalamientos_estado
@@ -252,6 +260,8 @@ create table if not exists core.compromiso_sesiones_mediacion (
                       references core.compromiso_conflictos(id) on delete set null,
   titulo              varchar(200),
   fecha               timestamptz,
+  hora                text,
+  lugar               text,
   agenda              text,
   enlace_reunion      varchar(500),
   participantes       jsonb,
@@ -267,6 +277,16 @@ create table if not exists core.compromiso_sesiones_mediacion (
 
 comment on table core.compromiso_sesiones_mediacion is
   'Convocatoria y sesión de mediación / diálogo simétrico entre áreas para un compromiso o conflicto.';
+
+-- Idempotencia para bases donde la tabla ya existía sin estas columnas.
+alter table core.compromiso_sesiones_mediacion
+  add column if not exists hora text,
+  add column if not exists lugar text;
+
+comment on column core.compromiso_sesiones_mediacion.hora is
+  'Hora de la sesión en texto libre (por ejemplo «10:30» o «15:00»).';
+comment on column core.compromiso_sesiones_mediacion.lugar is
+  'Lugar o modalidad presencial de la sesión de mediación.';
 
 create index if not exists ix_compromiso_sesiones_mediacion_compromiso
   on core.compromiso_sesiones_mediacion (compromiso_id, fecha desc nulls last);
@@ -517,7 +537,8 @@ values
   ('tendencia_clima', 'Historial y tendencia de clima social', true, true),
   ('rendicion_cuentas', 'Rendición de cuentas y captura de percepción pública', true, true),
   ('descripcion_inicial_ia', 'Auto-generación de descripción inicial', true, true),
-  ('formulario_minimo', 'Variante mínima del formulario público', true, true)
+  ('formulario_minimo', 'Variante mínima del formulario público', true, true),
+  ('flujo_interno', 'Flujo interno y campos de extensión de gobernanza', true, true)
 on conflict (clave) do nothing;
 
 -- 3.11 · Trigger de resumen de percepción/expectativa
