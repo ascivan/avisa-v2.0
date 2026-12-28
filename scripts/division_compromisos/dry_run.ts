@@ -544,112 +544,119 @@ function enlazarFormularios(filas: Fila[], formularios: Formulario[]): void {
 /* ------------------------------------------------------------------ */
 /* Main                                                                */
 /* ------------------------------------------------------------------ */
-const args = process.argv.slice(2);
-const jsonIdx = args.indexOf("--json");
-const jsonPath = jsonIdx >= 0 ? args[jsonIdx + 1] : "scripts/division_compromisos/reporte_dry_run.json";
-const codIdx = args.indexOf("--codigo");
-const filtroCodigo = codIdx >= 0 ? args[codIdx + 1] : null;
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const jsonIdx = args.indexOf("--json");
+  const jsonPath = jsonIdx >= 0 ? args[jsonIdx + 1] : "scripts/division_compromisos/reporte_dry_run.json";
+  const codIdx = args.indexOf("--codigo");
+  const filtroCodigo = codIdx >= 0 ? args[codIdx + 1] : null;
 
-const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
-await c.connect();
-// Snapshot consistente y CERO escrituras: todo termina en ROLLBACK.
-await c.query("begin");
-await c.query(`select set_config('app.rol_codigo','administrador',false)`);
+  const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
+  await c.connect();
+  // Snapshot consistente y CERO escrituras: todo termina en ROLLBACK.
+  await c.query("begin");
+  await c.query(`select set_config('app.rol_codigo','administrador',false)`);
 
-// Verificación de los valores exactos del check constraint de clase.
-const chk = await c.query(`
-  select pg_get_constraintdef(oid) as def from pg_constraint
-   where conrelid='core.compromisos'::regclass and conname='chk_compromisos_clase'`);
-const chkDef = chk.rows[0]?.def ?? "(no encontrado)";
+  // Verificación de los valores exactos del check constraint de clase.
+  const chk = await c.query(`
+    select pg_get_constraintdef(oid) as def from pg_constraint
+     where conrelid='core.compromisos'::regclass and conname='chk_compromisos_clase'`);
+  const chkDef = chk.rows[0]?.def ?? "(no encontrado)";
 
-const filas = await cargarFilas(c);
-const formularios = await cargarFormularios(c);
-enlazarFormularios(filas, formularios);
+  const filas = await cargarFilas(c);
+  const formularios = await cargarFormularios(c);
+  enlazarFormularios(filas, formularios);
 
-const resultados: ResultadoFila[] = [];
-for (const f of filas) {
-  if (filtroCodigo && f.codigo !== filtroCodigo) continue;
-  const { scores, motivos } = puntuar(f);
-  const { propuesta, confianza } = proponer(f, scores);
-  const { advertencias, requiere_conversion, bloqueada } = advertir(f, propuesta);
-  resultados.push({
-    codigo: f.codigo,
-    clase_actual: f.clase_actual,
-    clase_propuesta: propuesta,
-    confianza,
-    scores,
-    motivos,
-    requiere_conversion,
-    bloqueada,
-    advertencias,
-    conteos: {
-      hitos: f.hitos, hitos_historial: f.hitos_historial, cortes: f.cortes,
-      propuestas: f.propuestas, conflictos: f.conflictos, vinculos: f.vinculos,
-      demandas: f.demandas, formularios_ref: f.formularios_ref,
-      formularios_clase: f.formularios_clase, ext115_filas: f.ext115_filas,
-      ext115_columnas: f.ext115_columnas, avance_reportes: f.avance_reportes,
-      ia_propuestas: f.ia_propuestas,
+  const resultados: ResultadoFila[] = [];
+  for (const f of filas) {
+    if (filtroCodigo && f.codigo !== filtroCodigo) continue;
+    const { scores, motivos } = puntuar(f);
+    const { propuesta, confianza } = proponer(f, scores);
+    const { advertencias, requiere_conversion, bloqueada } = advertir(f, propuesta);
+    resultados.push({
+      codigo: f.codigo,
+      clase_actual: f.clase_actual,
+      clase_propuesta: propuesta,
+      confianza,
+      scores,
+      motivos,
+      requiere_conversion,
+      bloqueada,
+      advertencias,
+      conteos: {
+        hitos: f.hitos, hitos_historial: f.hitos_historial, cortes: f.cortes,
+        propuestas: f.propuestas, conflictos: f.conflictos, vinculos: f.vinculos,
+        demandas: f.demandas, formularios_ref: f.formularios_ref,
+        formularios_clase: f.formularios_clase, ext115_filas: f.ext115_filas,
+        ext115_columnas: f.ext115_columnas, avance_reportes: f.avance_reportes,
+        ia_propuestas: f.ia_propuestas,
+      },
+    });
+  }
+
+  // --- Agregados ---
+  const porClase: Record<string, number> = { compromiso: 0, accion_sensible: 0, multisectorial: 0 };
+  const porConfianza: Record<string, number> = { alta: 0, media: 0, baja: 0 };
+  const porAdvertencia: Record<string, number> = {};
+  let conAdvertencias = 0, bloqueadas = 0, requierenConversion = 0, cambian = 0;
+  for (const r of resultados) {
+    porClase[r.clase_propuesta]++;
+    porConfianza[r.confianza]++;
+    if (r.clase_propuesta !== r.clase_actual) cambian++;
+    if (r.bloqueada) bloqueadas++;
+    if (r.requiere_conversion) requierenConversion++;
+    if (r.advertencias.length) conAdvertencias++;
+    for (const a of r.advertencias) porAdvertencia[a.codigo] = (porAdvertencia[a.codigo] ?? 0) + 1;
+  }
+
+  const reporte = {
+    generado_en: new Date().toISOString(),
+    modo: "READ-ONLY (BEGIN ... ROLLBACK)",
+    check_constraint_clase: chkDef,
+    total_filas: filas.length,
+    filas_analizadas: resultados.length,
+    resumen: {
+      por_clase_propuesta: porClase,
+      por_confianza: porConfianza,
+      cambian_de_clase: cambian,
+      con_advertencias: conAdvertencias,
+      bloqueadas: bloqueadas,
+      requieren_conversion: requierenConversion,
+      por_tipo_advertencia: porAdvertencia,
     },
-  });
+    filas: resultados,
+  };
+
+  await c.query("rollback");
+  await c.end();
+
+  // --- Salida humana ---
+  console.log("=== DRY-RUN READ-ONLY · División/reclasificación de compromisos ===");
+  console.log(`CHECK clase: ${chkDef}`);
+  console.log(`Filas en core.compromisos: ${filas.length} | analizadas: ${resultados.length}`);
+  console.log("");
+  console.log("--- Resumen agregado ---");
+  console.log(`Clase propuesta: ${JSON.stringify(porClase)}`);
+  console.log(`Confianza:       ${JSON.stringify(porConfianza)}`);
+  console.log(`Cambian de clase: ${cambian} | con advertencias: ${conAdvertencias} | bloqueadas: ${bloqueadas} | requieren conversión: ${requierenConversion}`);
+  console.log(`Advertencias por tipo: ${JSON.stringify(porAdvertencia, null, 0)}`);
+  console.log("");
+  console.log("--- Por fila (clase actual → propuesta [confianza] scores; advertencias) ---");
+  for (const r of resultados) {
+    const s = `C=${r.scores.compromiso} A=${r.scores.accion_sensible} M=${r.scores.multisectorial}`;
+    const flags = [r.bloqueada ? "BLOQUEADA" : null, r.requiere_conversion ? "CONVERSIÓN" : null].filter(Boolean).join(" ");
+    console.log(`${r.codigo}  ${r.clase_actual} → ${r.clase_propuesta} [${r.confianza}] (${s}) ${flags}`);
+    for (const a of r.advertencias) console.log(`    [${a.severidad}] ${a.codigo}: ${a.detalle}`);
+  }
+
+  // --- JSON ---
+  const { writeFileSync } = await import("node:fs");
+  writeFileSync(jsonPath, JSON.stringify(reporte, null, 2));
+  console.log("");
+  console.log(`Reporte JSON escrito en: ${jsonPath}`);
 }
 
-// --- Agregados ---
-const porClase: Record<string, number> = { compromiso: 0, accion_sensible: 0, multisectorial: 0 };
-const porConfianza: Record<string, number> = { alta: 0, media: 0, baja: 0 };
-const porAdvertencia: Record<string, number> = {};
-let conAdvertencias = 0, bloqueadas = 0, requierenConversion = 0, cambian = 0;
-for (const r of resultados) {
-  porClase[r.clase_propuesta]++;
-  porConfianza[r.confianza]++;
-  if (r.clase_propuesta !== r.clase_actual) cambian++;
-  if (r.bloqueada) bloqueadas++;
-  if (r.requiere_conversion) requierenConversion++;
-  if (r.advertencias.length) conAdvertencias++;
-  for (const a of r.advertencias) porAdvertencia[a.codigo] = (porAdvertencia[a.codigo] ?? 0) + 1;
-}
-
-const reporte = {
-  generado_en: new Date().toISOString(),
-  modo: "READ-ONLY (BEGIN ... ROLLBACK)",
-  check_constraint_clase: chkDef,
-  total_filas: filas.length,
-  filas_analizadas: resultados.length,
-  resumen: {
-    por_clase_propuesta: porClase,
-    por_confianza: porConfianza,
-    cambian_de_clase: cambian,
-    con_advertencias: conAdvertencias,
-    bloqueadas: bloqueadas,
-    requieren_conversion: requierenConversion,
-    por_tipo_advertencia: porAdvertencia,
-  },
-  filas: resultados,
-};
-
-await c.query("rollback");
-await c.end();
-
-// --- Salida humana ---
-console.log("=== DRY-RUN READ-ONLY · División/reclasificación de compromisos ===");
-console.log(`CHECK clase: ${chkDef}`);
-console.log(`Filas en core.compromisos: ${filas.length} | analizadas: ${resultados.length}`);
-console.log("");
-console.log("--- Resumen agregado ---");
-console.log(`Clase propuesta: ${JSON.stringify(porClase)}`);
-console.log(`Confianza:       ${JSON.stringify(porConfianza)}`);
-console.log(`Cambian de clase: ${cambian} | con advertencias: ${conAdvertencias} | bloqueadas: ${bloqueadas} | requieren conversión: ${requierenConversion}`);
-console.log(`Advertencias por tipo: ${JSON.stringify(porAdvertencia, null, 0)}`);
-console.log("");
-console.log("--- Por fila (clase actual → propuesta [confianza] scores; advertencias) ---");
-for (const r of resultados) {
-  const s = `C=${r.scores.compromiso} A=${r.scores.accion_sensible} M=${r.scores.multisectorial}`;
-  const flags = [r.bloqueada ? "BLOQUEADA" : null, r.requiere_conversion ? "CONVERSIÓN" : null].filter(Boolean).join(" ");
-  console.log(`${r.codigo}  ${r.clase_actual} → ${r.clase_propuesta} [${r.confianza}] (${s}) ${flags}`);
-  for (const a of r.advertencias) console.log(`    [${a.severidad}] ${a.codigo}: ${a.detalle}`);
-}
-
-// --- JSON ---
-const { writeFileSync } = await import("node:fs");
-writeFileSync(jsonPath, JSON.stringify(reporte, null, 2));
-console.log("");
-console.log(`Reporte JSON escrito en: ${jsonPath}`);
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

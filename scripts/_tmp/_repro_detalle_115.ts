@@ -1,6 +1,6 @@
 // Reproduce GET /v1/commitments/{id}?incluir=… contra Neon con los GUC de
 // withSession, para aislar el 500 del panel de compromiso. Read-only (rollback).
-import { Client } from "pg";
+import { Client, type PoolClient } from "pg";
 import { getCommitmentById } from "../../lib/db/repos/commitments.ts";
 import { listEscalamientos } from "../../lib/db/repos/commitments-escalamientos.ts";
 import { listSesionesMediacion } from "../../lib/db/repos/commitments-mediacion.ts";
@@ -21,6 +21,9 @@ const INCLUIR = [
 ];
 
 const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
+const db = c as unknown as PoolClient;
+
+async function main() {
 await c.connect();
 await c.query("begin");
 
@@ -61,7 +64,7 @@ for (const rol of ["sectorista", "direccion_oaipcs", "alta_direccion", "administ
   await gucs(rol, uid);
   await c.query("savepoint s");
   try {
-    const d = await getCommitmentById(c, String(id), { incluir: INCLUIR });
+    const d = await getCommitmentById(db, String(id), { incluir: INCLUIR });
     console.log(`OK getCommitmentById rol=${rol} · escalamientos=${d?.escalamientos?.length} sesiones=${d?.sesionesMediacion?.length} devoluciones=${d?.devoluciones?.length} sensemaking=${d?.sensemaking?.length} percepciones=${d?.percepciones?.length} actores=${d?.actores?.length} rendicion=${d?.rendicionCuentas ? "sí" : "null"}`);
     await c.query("release savepoint s");
   } catch (e: any) {
@@ -69,13 +72,13 @@ for (const rol of ["sectorista", "direccion_oaipcs", "alta_direccion", "administ
     await c.query("rollback to savepoint s");
     // Bisect por extensión
     const pruebas: Array<[string, () => Promise<unknown>]> = [
-      ["escalamientos", () => listEscalamientos(c, String(id))],
-      ["sesiones", () => listSesionesMediacion(c, String(id))],
-      ["devoluciones", () => listDevoluciones(c, String(id))],
-      ["sensemaking", () => listSensemaking(c, String(id))],
-      ["percepciones", () => listPercepciones(c, String(id))],
-      ["actores", () => listActoresVinculo(c, String(id))],
-      ["rendicionCuentas", () => getRendicionCuentas(c, String(id))],
+      ["escalamientos", () => listEscalamientos(db, String(id))],
+      ["sesiones", () => listSesionesMediacion(db, String(id))],
+      ["devoluciones", () => listDevoluciones(db, String(id))],
+      ["sensemaking", () => listSensemaking(db, String(id))],
+      ["percepciones", () => listPercepciones(db, String(id))],
+      ["actores", () => listActoresVinculo(db, String(id))],
+      ["rendicionCuentas", () => getRendicionCuentas(db, String(id))],
     ];
     for (const [nombre, fn] of pruebas) {
       await c.query("savepoint b");
@@ -93,3 +96,9 @@ for (const rol of ["sectorista", "direccion_oaipcs", "alta_direccion", "administ
 
 await c.query("rollback");
 await c.end();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

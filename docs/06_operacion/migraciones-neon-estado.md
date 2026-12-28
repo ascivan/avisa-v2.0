@@ -56,6 +56,7 @@
 | `113_extraccion_mensajes` | Extracción de mensajes WAHA/Gmail (aplicada el 28/12/2026) |
 | `114_compromisos_tres_clases` | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en el Anexo 14 y vista de alertas de actualización |
 | `115_compromisos_extensiones` | Extensiones de gobernanza, diálogo y rendición de cuentas de compromisos: respaldo directivo/escalamientos, sesiones de mediación, devoluciones, sensemaking, percepciones, vínculo con actores, modo del formulario público y feature flags (núcleo vs. extensiones). Alinea `core.feature_flags` a la PK canónica `codigo` |
+| `116_sensemaking_que_acuerdo` | Renombra `core.compromiso_sensemaking.que_acordo` → `que_acuerdo` (typo de la 115). Corrige el 42703 que hacía fallar `GET /api/v1/commitments/{id}` con 500 para todos los roles |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -87,6 +88,15 @@ No hay migraciones pendientes de aplicar.
 > posterioridad a la `114` (`2026-12-28T19:27:15.870Z`). El trabajo de
 > compromisos de tres clases usó el número **114** y no tocó el archivo 113.
 > Con la `115` ya aplicada, el siguiente número libre es **116**.
+>
+> **Fix de sensemaking (28/12/2026).** La `116_sensemaking_que_acuerdo` se
+> aplicó en Neon (`2026-12-28T22:52:59.446Z`). La 115 creó la columna como
+> `que_acordo` (sin la «u») mientras el repositorio, la API y la SPA usan
+> `que_acuerdo`; el detalle del compromiso fallaba con 42703 y devolvía 500.
+> La 116 renombra la columna de forma condicional e idempotente (la tabla estaba
+> vacía) y la 115 quedó corregida para bases nuevas. Verificado: el detalle
+> responde OK para sectorista, dirección, alta dirección y administrador.
+> **Siguiente número libre: 117.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon
