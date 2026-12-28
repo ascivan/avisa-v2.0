@@ -238,7 +238,7 @@ function construirFiltros(
   bind: (valor: unknown) => string,
   incluirEstado: boolean,
 ): string[] {
-  const where: string[] = ["c.anulado_en is null"];
+  const where: string[] = ["c.anulado_en is null", "c.clase = 'compromiso'"];
 
   if (query.unidad?.trim()) {
     where.push(`uo.siglas = ${bind(query.unidad.trim())}`);
@@ -489,6 +489,7 @@ export async function registrarResultadoValidacion(
     from core.compromisos c
     where (c.id::text = $1 or c.codigo_compromiso = $1)
       and c.anulado_en is null
+      and c.clase = 'compromiso'
     for update
     `,
     [id],
@@ -640,6 +641,7 @@ export async function listarRecordatoriosValidacion(
     from core.compromisos c
     left join core.cat_unidades_organicas uo on uo.id = c.unidad_responsable_id
     where c.anulado_en is null
+      and c.clase = 'compromiso'
       and c.validacion_estado = 'PENDIENTE'
     order by
       uo.siglas nulls last,
@@ -788,6 +790,7 @@ export async function getReporteMensualValidacion(
     from core.compromisos c
     left join core.cat_unidades_organicas uo on uo.id = c.unidad_responsable_id
     where c.anulado_en is null
+      and c.clase = 'compromiso'
       and c.created_at >= make_timestamptz($1, $2, 1, 0, 0, 0, 'America/Lima')
       and c.created_at < make_timestamptz($1, $2, 1, 0, 0, 0, 'America/Lima') + interval '1 month'
     group by c.unidad_responsable_id, uo.siglas, uo.nombre_completo

@@ -16,7 +16,7 @@ discrepan, manda el código.
 | Modelo de datos v10   | 266 tablas lógicas, 3 334 columnas físicas, 2 161 columnas comentadas, 561 políticas RLS                                                        |
 | Carga del legado      | 35 casos, 83 alertas, 33 usuarios y 87 tablas de `legacy` cargadas y verificadas                                                                |
 | API actual            | 30 rutas Next.js en `app/api/**` (`/api/auth/**` y `/api/v1/**`)                                                                                |
-| Consola Angular       | 33 rutas con componente, 18 enlaces visibles en 8 grupos; paridad de lectura con los mockups                                                    |
+| Consola Angular       | 42 rutas de pantalla con componente, 28 enlaces visibles en 7 grupos; incluye las tres clases de compromisos (Compromisos, Acciones sensibles y Compromisos multisectoriales; migración 114) |
 | Destino de la entrega | SQL Server + API .NET + Angular en un servidor de PRODUCE; la migración la ejecuta el equipo entrante                                           |
 | Artefactos SQL Server | `docs/sql_server/` (esquema sin FK, claves ajenas, informe) y `migration/mssql/` (alcance, rol, tipos, mapa SSMA, chequeos)                     |
 | Limpieza del árbol    | 70 archivos retirados el 2026-11-24: `docs/_archivo/`, dos instantáneas de `migration/backup_*`, un volcado del 19-11 y 25 sondas de `scripts/` |
@@ -92,29 +92,40 @@ La barra se genera de `ENLACES_NAV` en
 `angular/src/app/app.routes.ts` (todo `loadComponent` perezoso). Cada `*.page`
 es un componente standalone con su `.html` al lado.
 
-**3.a · Barra lateral — 18 enlaces visibles en ocho grupos** (archivos relativos a
-`angular/src/app/`):
+**3.a · Barra lateral — 28 enlaces visibles en siete grupos** (29 entradas en
+`ENLACES_NAV`; «Reporte de actividad» lleva `oculto: true`). Archivos relativos a
+`angular/src/app/`:
 
 ```text
 ├─ PANORAMA TERRITORIAL
-│  └─ Panorama territorial        /mapa                        features/mapa/mapa.page
+│  ├─ Panorama territorial        /mapa                        features/mapa/mapa.page
+│  └─ Dashboard analítico         /dashboard                   features/dashboard/dashboard.page
 ├─ PREVENCIÓN
 │  ├─ Casos                       /casos                       features/casos/casos.page
 │  ├─ Alertas tempranas           /alertas                     features/alertas/alertas.page
+│  ├─ Bandeja RED-RADAR           /red-radar                   features/red-radar/red-radar.page
+│  ├─ Matriz de conflictividad    /matriz-conflictividad       features/matriz-conflictividad/matriz-conflictividad.page
 │  └─ Clima social                /clima-social                features/clima-social/clima-social.page
 ├─ INTERVENCIÓN
-│  └─ Productos del diálogo       /resultados                  features/resultados/resultados.page
-├─ SEGUIMIENTO
-│  └─ Compromisos                 /compromisos                 features/compromisos/compromisos.page
-├─ GESTIÓN DE IYC
-│  ├─ Documentos                  /documentos                  features/documentos/documentos.page
-│  ├─ Archivo de sugerencias      /gobierno-sugerencias        features/gobierno-sugerencias/gobierno-sugerencias.page
-│  └─ Plantillas                  /exportaciones               features/exportaciones/exportaciones.page
-├─ DIRECTORIOS
+│  ├─ Reporte de actividad        /reportes                    features/reportes/reportes.page        (oculto: true)
 │  ├─ Actores                     /directorio/personas         features/directorio/actores.page
 │  ├─ Organizaciones              /directorio/organizaciones   features/directorio/organizaciones.page
+│  ├─ Instituciones               /directorio/instituciones    features/directorio/instituciones.page
 │  ├─ Autoridades y agentes       /directorio/autoridades      features/directorio/autoridades.page
-│  └─ Locales                  /directorio/locales          features/directorio/locales.page
+│  ├─ Locales                     /directorio/locales          features/directorio/locales.page
+│  ├─ Reuniones                   /reuniones                   features/reuniones/reuniones.page
+│  └─ Productos del diálogo       /resultados                  features/resultados/resultados.page
+├─ SEGUIMIENTO
+│  ├─ Compromisos                 /compromisos                 features/compromisos/compromisos.page
+│  ├─ Acciones sensibles          /acciones-sensibles          features/seguimiento/acciones-sensibles.page
+│  ├─ Compromisos multisectoriales /compromisos-multisectoriales features/seguimiento/multisectoriales.page
+│  └─ Validación de compromisos   /compromisos/validacion      features/compromisos/validacion.page
+├─ GESTIÓN DE IYC
+│  ├─ Documentos                  /documentos                  features/documentos/documentos.page
+│  ├─ Extracción de mensajes      /extraccion                  features/extraccion/extraccion.page    (soloSiPuedeEditar)
+│  ├─ Archivo de sugerencias      /gobierno-sugerencias        features/gobierno-sugerencias/gobierno-sugerencias.page
+│  ├─ Plantillas                  /exportaciones               features/exportaciones/exportaciones.page
+│  └─ Anexos                      /anexos                      features/anexos/anexos.page
 ├─ MI ESPACIO
 │  ├─ Resumen operativo           /resumen                     features/resumen/resumen.page
 │  ├─ Bandeja de trabajo          /bandeja                     features/bandeja/bandeja.page
@@ -128,8 +139,11 @@ es un componente standalone con su `.html` al lado.
 
 ```text
 ├─ Inicio de sesión               /acceso                      layouts/acceso/acceso.page
+├─ Formulario público de avance   /formulario-compromisos/:token features/compromisos/formulario-publico.page
+├─ Formulario público multisectorial /formulario-multisectorial/:token features/compromisos/formulario-publico.page
 ├─ Ficha del caso                 /casos/:codigo               features/casos/caso-detalle.page
 ├─ Demandas sin caso              /casos/sin-caso              features/casos/demandas-sin-caso.page
+├─ Mesas de diálogo               /mesas                       features/mesas/mesas.page
 ├─ Portada del directorio         /directorio                  features/directorio/directorio.page
 ├─ Matriz completa de actores     /directorio/actores          features/directorio/actores.page
 ├─ Resumen de Dirección           /direccion                   features/direccion/direccion.page
@@ -139,23 +153,19 @@ es un componente standalone con su `.html` al lado.
 └─ Preferencias                   /preferencias                features/preferencias/preferencias.page
 ```
 
-**3.c · Retiradas del menú el 2026-11-24.** Cinco entradas siguen marcadas
+**3.c · Retirada del menú.** Sólo «Reporte de actividad» sigue marcada
 `oculto: true` en `ENLACES_NAV`: la ruta, el componente y el enrutado siguen
-vivos, pero no se dibujan en la barra.
+vivos, pero no se dibuja en la barra.
 
 ```text
-├─ Dashboard analítico            /dashboard                   features/dashboard/dashboard.page
-├─ Bandeja RED-RADAR              /red-radar                   features/red-radar/red-radar.page
-├─ Matriz de conflictividad       /matriz-conflictividad       features/matriz-conflictividad/matriz-conflictividad.page
-├─ Reuniones                      /reuniones                   features/reuniones/reuniones.page
 └─ Reporte de actividad           /reportes                    features/reportes/reportes.page
 ```
 
-En total: **33 rutas con componente** (32 hijas del shell más `/acceso`), **dos
-redirecciones** de compatibilidad (`/papelera` → `/archivo` y
-`/directorio/instituciones` → `/directorio/organizaciones`) y el comodín `/**` que
-vuelve al inicio. El shell (`layouts/shell/shell.component`) no es una ruta: es
-el marco con cabecera, barra lateral y el botón «Registrar ▾».
+En total: **42 rutas de pantalla con componente** (39 hijas del shell más
+`/acceso` y los dos alias públicos del formulario), las redirecciones
+`/papelera` → `/archivo`, `/**` → `/` y la hija `''` → `/mapa`. El shell
+(`layouts/shell/shell.component`) no es una ruta: es el marco con cabecera,
+barra lateral y el botón «Registrar ▾».
 
 El detalle de condiciones por rol y redirecciones está en
 [`docs/07_frontend/mapa-sitio.md`](docs/07_frontend/mapa-sitio.md); el estado

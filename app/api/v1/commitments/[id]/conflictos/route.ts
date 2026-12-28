@@ -1,0 +1,25 @@
+import { jsonError } from "@/lib/db/errors";
+import { jsonOk, requireSession } from "@/lib/db/http";
+import { listConflictos } from "@/lib/db/repos/commitments-conflictos";
+import { withSession } from "@/lib/db/tenant";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type RouteContext = { params: Promise<{ id: string }> };
+
+export async function GET(request: Request, context: RouteContext) {
+  try {
+    const session = requireSession(request);
+    const { id } = await context.params;
+
+    const resultado = await withSession(
+      { usuarioId: session.uid, rolCodigo: session.rol },
+      (client) => listConflictos(client, decodeURIComponent(id)),
+    );
+
+    return jsonOk(resultado);
+  } catch (error) {
+    return jsonError(error);
+  }
+}

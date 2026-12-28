@@ -21,6 +21,22 @@
             >
               {{ etiquetaEstadoCuatro(estadoCuatro()) }}
             </span>
+            <span class="badge">
+              Seguimiento: {{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}
+            </span>
+            @if (cabecera().climaSocial) {
+              <span class="badge">Clima: {{ etiquetaClima(cabecera().climaSocial) }}</span>
+            }
+            @if (cabecera().madurezProbatoria) {
+              <span class="badge">Madurez: {{ etiquetaMadurez(cabecera().madurezProbatoria) }}</span>
+            }
+            <span class="badge">
+              Cadencia:
+              {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
+            </span>
+            @if (cabecera().fuenteActualizacion) {
+              <span class="badge">Fuente: {{ cabecera().fuenteActualizacion }}</span>
+            }
             @if (cabecera().priorizado) {
               <span
                 class="badge badge-formal"
@@ -96,6 +112,21 @@
           </div>
         }
 
+        <div class="panel-tabs" role="tablist" aria-label="Secciones del compromiso">
+          @for (tab of tabs; track tab.valor) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="pestana() === tab.valor"
+              [attr.aria-pressed]="pestana() === tab.valor"
+              (click)="pestana.set(tab.valor)"
+            >
+              {{ tab.etiqueta }}
+            </button>
+          }
+        </div>
+
+        @if (pestana() === 'resumen') {
         <div class="panel-badges">
           @if (cabecera().priorizado) {
             <span
@@ -194,6 +225,39 @@
             <div>
               <span>Redacción</span>
               <strong>{{ cabecera().accion }}</strong>
+            </div>
+            <div>
+              <span>Descripción inicial</span>
+              <strong>{{ cabecera().descripcionInicial || '—' }}</strong>
+            </div>
+            <div>
+              <span>Descripción actual</span>
+              <strong>{{ cabecera().descripcionActual || '—' }}</strong>
+            </div>
+            <div>
+              <span>Estado de seguimiento</span>
+              <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
+            </div>
+            <div>
+              <span>Clima social</span>
+              <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
+              @if (cabecera().climaSocialNota) {
+                <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
+              }
+            </div>
+            <div>
+              <span>Madurez probatoria</span>
+              <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
+            </div>
+            <div>
+              <span>Cadencia</span>
+              <strong>
+                {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
+              </strong>
+            </div>
+            <div>
+              <span>Fuente de actualización</span>
+              <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
             </div>
             <div>
               <span>Fuente</span>
@@ -334,6 +398,77 @@
             [editable]="puedeAdjuntarCompromiso()"
           />
         </section>
+        } @else if (pestana() === 'actualizacion') {
+          <section class="detail-section" aria-labelledby="actualizacion-compromiso">
+            <h3 id="actualizacion-compromiso">Actualización</h3>
+            <app-actualizacion-form
+              [clase]="cabecera().clase"
+              [compromisoId]="cabecera().id"
+              [compromiso]="cabecera()"
+              [politicaFuente]="politicaFuente()"
+              [soloLectura]="!puedeEscribirSeguimiento()"
+              [mostrarHitos]="false"
+              [tieneHitos]="hitos().length > 0"
+              [mostrarVinculos]="false"
+              [mostrarIa]="false"
+              [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
+              [puedeGenerarIa]="puedeGenerarIa()"
+              [puedeAplicarIa]="puedeAplicarIa()"
+              (onGuardado)="alGuardarSeguimiento()"
+              (recargar)="recargarTodo()"
+            />
+          </section>
+        } @else if (pestana() === 'vinculos') {
+          <section class="detail-section" aria-labelledby="vinculos-compromiso">
+            <h3 id="vinculos-compromiso">Vínculos</h3>
+            <app-vinculos-panel
+              [compromisoId]="cabecera().id"
+              [editable]="puedeEscribirSeguimiento()"
+              (cambio)="recargarTodo()"
+            />
+          </section>
+        } @else if (pestana() === 'ia') {
+          <section class="detail-section" aria-labelledby="ia-compromiso">
+            <h3 id="ia-compromiso">Asistente IA</h3>
+            <div class="form-field">
+              <label class="form-label" for="compromiso-ia-hito">Aplicar propuesta a</label>
+              <select
+                id="compromiso-ia-hito"
+                class="form-select"
+                (change)="hitoIaId.set(valorDe($event) || null)"
+              >
+                <option value="" [selected]="!hitoIaId()">
+                  Actualización general del compromiso
+                </option>
+                @for (hito of hitos(); track hito.id) {
+                  <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
+                    {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
+                  </option>
+                }
+              </select>
+            </div>
+            <app-ia-chat
+              [compromisoId]="cabecera().id"
+              [clase]="cabecera().clase"
+              [politicaFuente]="politicaFuente()"
+              [soloLectura]="!puedeEscribirSeguimiento()"
+              [puedeGenerar]="puedeGenerarIa()"
+              [puedeAplicar]="puedeAplicarIa()"
+              [version]="cabecera().version"
+              [hitoId]="hitoIaId()"
+              (aplicado)="alAplicarIa()"
+            />
+          </section>
+        } @else if (pestana() === 'mensaje') {
+          <section class="detail-section" aria-labelledby="mensaje-compromiso">
+            <h3 id="mensaje-compromiso">Mensaje de retorno</h3>
+            <app-mensaje-retorno
+              [compromisoId]="cabecera().id"
+              [actualizacionId]="ultimoCorteId()"
+              [soloLectura]="!puedeEscribirSeguimiento()"
+            />
+          </section>
+        }
       }
 
       @if (formularioVisible() && modoAlta()) {
@@ -1164,7 +1299,7 @@
         </section>
       }
 
-      @if (!modoAlta()) {
+      @if (!modoAlta() && pestana() === 'hitos') {
         <section class="detail-section" aria-labelledby="hitos-compromiso">
           <div class="detail-section-title">
             <div>
@@ -1271,6 +1406,9 @@
           }
         </section>
 
+      }
+
+      @if (!modoAlta() && pestana() === 'historial') {
         <section class="detail-section" aria-labelledby="historial-compromiso">
           <div class="detail-section-title">
             <div>

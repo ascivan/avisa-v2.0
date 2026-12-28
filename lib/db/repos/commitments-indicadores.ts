@@ -381,7 +381,7 @@ export async function getCommitmentsIndicadores(
     return `$${params.length}`;
   };
 
-  const where: string[] = ["c.anulado_en is null"];
+  const where: string[] = ["c.anulado_en is null", "c.clase = 'compromiso'"];
   if (desde) where.push(`c.fecha_inicio >= ${bind(desde)}::date`);
   if (hasta) where.push(`c.fecha_inicio <= ${bind(hasta)}::date`);
 

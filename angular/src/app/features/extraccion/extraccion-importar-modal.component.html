@@ -1,0 +1,394 @@
+<div class="modal-scrim" (click)="alFondo($event)">
+  <section
+    #dialogo
+    class="modal"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="extraccion-importar-titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-head">
+      <div>
+        <h2 id="extraccion-importar-titulo">{{ titulo() }}</h2>
+        <p>{{ subtitulo() }}</p>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Cerrar la ventana de importación"
+        [disabled]="importando()"
+        (click)="cerrarConSalida()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="modal-body">
+      @if (!configurado()) {
+        <div class="extraccion-aviso" role="alert">
+          <app-icono nombre="alerta" [tamano]="18" />
+          <p>{{ textoNoConfigurado() }}</p>
+          @if (esAdmin()) {
+            <button type="button" class="button-primary" (click)="irAConfig()">
+              <app-icono nombre="ajustes" [tamano]="14" />
+              Configurar accesos
+            </button>
+          } @else {
+            <p class="extraccion-ayuda">Solicite a un administrador que configure el acceso.</p>
+          }
+        </div>
+      } @else {
+        <section class="extraccion-bloque" aria-labelledby="extraccion-selector-titulo">
+          <h3 id="extraccion-selector-titulo">{{ etiquetaOpcion() }}</h3>
+
+          @if (cargandoOpciones()) {
+            <p class="extraccion-estado" role="status">{{ textoCargandoOpciones() }}</p>
+          } @else if (errorOpciones(); as error) {
+            <div class="extraccion-error-acciones">
+              <p class="form-error" role="alert">{{ error }}</p>
+              <button type="button" class="button-secondary" (click)="cargarOpciones()">
+                Reintentar
+              </button>
+            </div>
+          } @else if (opciones().length === 0) {
+            <p class="extraccion-estado" role="status">{{ textoVacioOpciones() }}</p>
+          } @else {
+            <div class="form-field extraccion-opciones-busqueda">
+              <label class="form-label" for="extraccion-buscar-opcion">Buscar</label>
+              <input
+                id="extraccion-buscar-opcion"
+                class="form-input"
+                type="search"
+                [placeholder]="placeholderBuscarOpcion()"
+                [value]="busquedaOpcion()"
+                (input)="alCambiarBusquedaOpcion($event)"
+              />
+            </div>
+
+            <div class="extraccion-opciones" role="group" [attr.aria-label]="etiquetaOpcion()">
+              @for (opcion of opcionesFiltradas(); track opcion.id) {
+                <button
+                  type="button"
+                  class="extraccion-opcion"
+                  [attr.aria-pressed]="opcion.id === opcionSeleccionadaId()"
+                  (click)="alElegirOpcion(opcion.id)"
+                >
+                  <strong>{{ opcion.nombre }}</strong>
+                  <small>
+                    {{ opcion.detalle }}@if (opcion.meta) {
+                      · {{ opcion.meta }}
+                    }
+                  </small>
+                </button>
+              } @empty {
+                <p class="extraccion-estado">Sin coincidencias.</p>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="extraccion-bloque" aria-labelledby="extraccion-filtros-titulo">
+          <h3 id="extraccion-filtros-titulo">Filtros</h3>
+          <div class="extraccion-filtros">
+            <div class="form-field">
+              <label class="form-label" for="extraccion-desde">Desde</label>
+              <input
+                id="extraccion-desde"
+                class="form-input"
+                type="date"
+                [value]="desde()"
+                (input)="alCambiarDesde($event)"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="extraccion-hasta">Hasta</label>
+              <input
+                id="extraccion-hasta"
+                class="form-input"
+                type="date"
+                [value]="hasta()"
+                (input)="alCambiarHasta($event)"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="extraccion-q">Búsqueda</label>
+              <input
+                id="extraccion-q"
+                class="form-input"
+                type="search"
+                maxlength="200"
+                placeholder="Texto a buscar (máx. 200)"
+                [value]="q()"
+                (input)="alCambiarQ($event)"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="extraccion-limite">Límite</label>
+              <select
+                id="extraccion-limite"
+                class="form-select"
+                [value]="limite()"
+                (change)="alCambiarLimite($event)"
+              >
+                @for (opcion of opcionesLimite(); track opcion) {
+                  <option [value]="opcion" [selected]="opcion === limite()">{{ opcion }}</option>
+                }
+              </select>
+            </div>
+
+            @if (errorFechas(); as error) {
+              <p class="form-error" role="alert">{{ error }}</p>
+            }
+
+            <div class="extraccion-buscar">
+              <button
+                type="button"
+                class="button-primary"
+                [disabled]="!puedeBuscar()"
+                (click)="buscarMensajes()"
+              >
+                <app-icono nombre="buscar" [tamano]="14" />
+                Buscar mensajes
+              </button>
+              @if (opcionSeleccionada(); as opcion) {
+                <span class="extraccion-ayuda">Origen: {{ opcion.nombre }}</span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="extraccion-bloque" aria-labelledby="extraccion-keywords-titulo">
+          <h3 id="extraccion-keywords-titulo">Keywords</h3>
+          <p class="extraccion-ayuda">
+            Sugerencias por frecuencia sobre los mensajes cargados; usted decide qué guardar.
+          </p>
+
+          @if (cargandoKeywords()) {
+            <p class="extraccion-estado" role="status">Cargando keywords…</p>
+          } @else if (errorKeywords(); as error) {
+            <div class="extraccion-error-acciones">
+              <p class="form-error" role="alert">{{ error }}</p>
+              <button type="button" class="button-secondary" (click)="cargarKeywords()">
+                Reintentar
+              </button>
+            </div>
+          } @else {
+            @if (keywordsGuardadas().length === 0) {
+              <p class="extraccion-estado">
+                Aún no hay keywords guardadas para este ámbito.
+              </p>
+            } @else {
+              <div class="extraccion-chips" role="group" aria-label="Keywords guardadas">
+                @for (keyword of keywordsGuardadas(); track keyword.id) {
+                  <button
+                    type="button"
+                    class="extraccion-chip"
+                    [attr.aria-pressed]="estaActivo(keyword.terminoNormalizado)"
+                    (click)="alternarKeyword(keyword)"
+                  >
+                    {{ keyword.termino }}
+                  </button>
+                }
+              </div>
+            }
+
+            <div
+              class="extraccion-chips"
+              role="group"
+              aria-label="Modo de coincidencia y términos activos"
+            >
+              <div class="extraccion-modo">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="modo() === 'cualquiera'"
+                  (click)="alCambiarModo('cualquiera')"
+                >
+                  Cualquiera
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="modo() === 'todas'"
+                  (click)="alCambiarModo('todas')"
+                >
+                  Todas
+                </button>
+              </div>
+
+              @for (termino of terminosActivosLista(); track termino) {
+                <span class="extraccion-chip extraccion-chip-activo">
+                  {{ termino }}
+                  <button
+                    type="button"
+                    class="extraccion-chip-quitar"
+                    [attr.aria-label]="'Quitar ' + termino"
+                    (click)="alternarTermino(termino)"
+                  >
+                    ×
+                  </button>
+                </span>
+              }
+            </div>
+
+            <div>
+              <h4 class="form-label">Palabras repetidas</h4>
+              @if (estadoMensajes() !== 'listo' || mensajes().length === 0) {
+                <p class="extraccion-ayuda">Cargue mensajes para ver sugerencias por frecuencia.</p>
+              } @else if (sugerencias().length === 0) {
+                <p class="extraccion-ayuda">
+                  Sin palabras repetidas nuevas en los mensajes cargados.
+                </p>
+              } @else {
+                <div class="extraccion-sugerencias">
+                  @for (sugerencia of sugerencias(); track sugerencia.palabra) {
+                    <div class="extraccion-sugerencia">
+                      <strong>{{ sugerencia.palabra }}</strong>
+                      <small>
+                        {{ sugerencia.frecuencia }} veces · {{ sugerencia.mensajes }} mensajes
+                      </small>
+                      <button
+                        type="button"
+                        [attr.aria-label]="'Añadir ' + sugerencia.palabra + ' a la selección'"
+                        (click)="activarTermino(sugerencia.palabra)"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        [disabled]="guardandoSugerencia() === sugerencia.palabra"
+                        (click)="guardarSugerencia(sugerencia.palabra)"
+                      >
+                        {{ guardandoSugerencia() === sugerencia.palabra ? 'Guardando…' : 'Guardar' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="extraccion-bloque" aria-labelledby="extraccion-mensajes-titulo">
+          <h3 id="extraccion-mensajes-titulo">Mensajes</h3>
+
+          @if (estadoMensajes() === 'listo' && mensajesFiltrados().length > 0) {
+            <div class="extraccion-lista-cabecera">
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="todosVisiblesSeleccionados()"
+                  [indeterminate]="algunosVisiblesSeleccionados()"
+                  (change)="alternarTodosVisibles()"
+                />
+                Seleccionar todos los visibles
+              </label>
+              <span class="extraccion-contador" aria-live="polite">
+                {{ cantidadSeleccionados() }} seleccionados
+              </span>
+              @if (excedeLote()) {
+                <span class="form-error" role="alert">
+                  Puede importar como máximo 200 mensajes por lote.
+                </span>
+              }
+              @if (truncado()) {
+                <span class="extraccion-ayuda" role="note">{{ textoTruncado() }}</span>
+              }
+            </div>
+          }
+
+          @if (estadoMensajes() === 'inactivo') {
+            <p class="extraccion-estado">{{ textoInactivo() }}</p>
+          } @else if (estadoMensajes() === 'cargando') {
+            <p class="extraccion-estado" role="status">Cargando mensajes…</p>
+          } @else if (estadoMensajes() === 'error') {
+            <div class="extraccion-error-acciones">
+              <p class="form-error" role="alert">{{ errorMensajes() }}</p>
+              <button type="button" class="button-secondary" (click)="buscarMensajes()">
+                Reintentar
+              </button>
+            </div>
+          } @else if (mensajesFiltrados().length === 0) {
+            <p class="extraccion-estado" role="status">
+              Sin mensajes para los filtros seleccionados.
+            </p>
+          } @else {
+            <div class="extraccion-mensajes" role="list">
+              @for (mensaje of mensajesFiltrados(); track mensaje.id) {
+                <article class="extraccion-mensaje" role="listitem">
+                  <input
+                    type="checkbox"
+                    [checked]="seleccionados().has(mensaje.id)"
+                    [attr.aria-label]="'Seleccionar mensaje de ' + mensaje.autor"
+                    (change)="alternarSeleccion(mensaje.id)"
+                  />
+                  <div class="extraccion-mensaje-cuerpo">
+                    <div class="extraccion-mensaje-meta">
+                      <time [attr.datetime]="mensaje.fecha">{{ fechaHora(mensaje.fecha) }}</time>
+                      <span aria-hidden="true">·</span>
+                      <strong>{{ mensaje.autor || 'Autor sin dato' }}</strong>
+                    </div>
+
+                    @if (mensaje.asunto) {
+                      <strong>{{ mensaje.asunto }}</strong>
+                    }
+
+                    <p class="extraccion-mensaje-texto">{{ textoVisible(mensaje) }}</p>
+
+                    @if (esLargo(mensaje)) {
+                      <button
+                        type="button"
+                        class="extraccion-ver-mas"
+                        [attr.aria-expanded]="expandidos().has(mensaje.id)"
+                        (click)="alternarExpandido(mensaje.id)"
+                      >
+                        {{ expandidos().has(mensaje.id) ? 'Ver menos' : 'Ver más' }}
+                      </button>
+                    }
+
+                    @if (mensaje.tieneMedia || mensaje.tieneAdjuntos) {
+                      <div class="extraccion-mensaje-badges">
+                        @if (mensaje.tieneMedia) {
+                          <span class="extraccion-badge">Media</span>
+                        }
+                        @if (mensaje.tieneAdjuntos) {
+                          <span class="extraccion-badge">
+                            Adjuntos ({{ mensaje.cantidadAdjuntos }})
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (errorImportar(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <footer class="modal-foot">
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="importando()"
+        (click)="cerrarConSalida()"
+      >
+        Cerrar
+      </button>
+      @if (configurado()) {
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="cantidadSeleccionados() === 0 || importando() || excedeLote()"
+          (click)="importar()"
+        >
+          {{ importando() ? 'Importando…' : etiquetaImportar() }}
+        </button>
+      }
+    </footer>
+  </section>
+</div>

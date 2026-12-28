@@ -1,8 +1,11 @@
 # Pesca mayorista · parser automático y capa del panorama territorial
 
-**Estado (2026-12-27).** El parser, la API y la capa del mapa están
-implementados. La migración `111_pesca_mayorista` está **pendiente de aplicar**
-en Neon (ver [`migraciones-neon-estado.md`](migraciones-neon-estado.md) §2.2).
+**Estado (2026-12-27).** El parser, la API, la capa del mapa y el bloque del
+dashboard están implementados. Las migraciones `111_pesca_mayorista` y
+`112_pesca_mayorista_mercado` están **aplicadas en Neon** y la carga inicial se
+ejecutó: 804 436 filas leídas, 55 052 grupos mensuales, 55 090 grupos por
+mercado, 96 meses (2019-01 … 2026-12), datos al 2026-12-24 (ver
+[`migraciones-neon-estado.md`](migraciones-neon-estado.md) §2.2).
 
 ## 1 · Qué hace
 
@@ -72,7 +75,10 @@ volumen y precios en 0) se descartan en el parser y no llegan a la tabla.
 
 ## 4 · Ejecución
 
-### 4.1 Manual (recomendado para la primera carga)
+### 4.1 Manual
+
+Las migraciones `111` y `112` ya se aplicaron en Neon el 27/12/2026 y la carga
+inicial se ejecutó. Para una recarga manual:
 
 ```bash
 # Sólo lee y agrega; no escribe en la base
@@ -86,7 +92,8 @@ node --experimental-strip-types scripts/pesca_mayorista_sync.ts \
   --archivo=/ruta/pesca_mayorista.xlsx --dsn=postgresql://…
 ```
 
-Antes de la primera escritura hay que aplicar las dos migraciones:
+Si se reconstruye la base, hay que aplicar las dos migraciones antes de
+sincronizar:
 
 ```bash
 node scripts/_aplicar_migraciones.mjs neon \

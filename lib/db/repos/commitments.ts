@@ -8,6 +8,45 @@ import { anularRegistro, restaurarRegistro } from "./anulacion";
 import { createAdjunto } from "./adjuntos";
 import { createDocument } from "./documents";
 import { filtroRegionesSql } from "./regiones-filtro";
+import {
+  ESTADO_SEGUIMIENTO_META,
+  ReglaError,
+  esEstadoTerminal,
+  estadoLegadoDesdeSeguimiento,
+  estadoSeguimientoDesdeLegado,
+  estadoSeguimientoPorId,
+  exigirRolEscrituraSeguimiento,
+  hashContenido,
+  normalizarClase,
+  normalizarClimaSocial,
+  normalizarEstadoSeguimiento,
+  normalizarFuenteTipo,
+  normalizarMadurezProbatoria,
+  politicaFuente,
+  resolveEstadoLegadoId,
+  validarCadencia,
+  validarClima,
+  validarDocumentoFuenteId,
+  validarFuente,
+  validarFuenteTipo,
+  validarMadurez,
+  validarTransicion,
+  type CamposEfectivos,
+  type ClaseCompromiso,
+  type EstadoSeguimientoCodigo,
+} from "./commitments-reglas";
+import {
+  camposEfectivosDesdeFila,
+  insertarCorte,
+  listActualizaciones,
+  resolverEstadoSeguimientoBody,
+  type ActualizacionCorte,
+} from "./commitments-seguimiento";
+import {
+  aplicarEstadoAHitosConHistorial,
+  recalcularEstadoSeguimiento,
+} from "./commitments-hitos";
+import { listVinculos, type VinculoItem } from "./commitments-vinculos";
 
 /**
  * Columnas de un compromiso compartidas por list y detail.
@@ -16,6 +55,30 @@ import { filtroRegionesSql } from "./regiones-filtro";
  * efectivo combina esa fecha con el próximo hito no terminal: ver
  * `fechaVencimientoEfectiva` / `origenVencimiento` en mapItem.
  */
+const FECHA_EFECTIVA_SQL =
+  "greatest(cmp.fecha_ultima_actualizacion, hm.max_hito)";
+const DIAS_SIN_ACTUALIZACION_SQL = `case
+  when ${FECHA_EFECTIVA_SQL} is null then null
+  else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_SQL})) / 86400))::int
+end`;
+const ALERTA_ACTUALIZACION_SQL = `case
+  when cmp.clase = 'accion_sensible' then
+    coalesce(
+      case
+        when ${FECHA_EFECTIVA_SQL} is null then false
+        else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_SQL})) / 86400))::int >= coalesce(cmp.cadencia_dias, 21)
+      end,
+      false
+    )
+  else
+    coalesce(
+      ${FECHA_EFECTIVA_SQL}
+        + make_interval(months => coalesce(cmp.cadencia_meses, 1)::int)
+        <= now(),
+      false
+    )
+end`;
+
 const COMMITMENT_COLUMNS = `
   cmp.id,
   cmp.codigo_compromiso as codigo,
@@ -28,16 +91,24 @@ const COMMITMENT_COLUMNS = `
   coalesce(reg.nombre, rp.nombre) as region,
   -- Espacio de diálogo real del caso, derivado por la 1:1 mesas_dialogo.caso_id
   -- (migración 81). Un caso común no tiene mesa y estos campos vienen nulos.
-  m.id as mesa_id,
-  m.codigo as mesa_codigo,
-  m.titulo as mesa_titulo,
-  m.tipo_espacio_id as mesa_tipo_espacio_id,
-  te_esp.nombre as mesa_tipo_espacio,
+  m.id as mesa_caso_id,
+  m.codigo as mesa_caso_codigo,
+  m.titulo as mesa_caso_titulo,
+  m.tipo_espacio_id as mesa_caso_tipo_espacio_id,
+  te_esp.nombre as mesa_caso_tipo_espacio,
+  -- Mesa de origen del compromiso multisectorial (migración 114).
+  cmp.mesa_id as mesa_origen_id,
+  mo.codigo as mesa_origen_codigo,
+  mo.titulo as mesa_origen_titulo,
+  mo.tipo_espacio_id as mesa_origen_tipo_espacio_id,
+  te_mo.nombre as mesa_origen_tipo_espacio,
   cmp.tipo_compromiso as tipo,
   replace(cmp.nivel_gobierno, '_', ' ') as nivel_gobierno,
   ec.codigo as estado,
   ec.categoria as estado_categoria,
   ec.es_terminal as terminal,
+  es.codigo as estado_seguimiento,
+  es.es_terminal as estado_seguimiento_terminal,
   to_char(cmp.fecha_inicio, 'YYYY-MM-DD') as fecha_inicio,
   to_char(cmp.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
   uo.siglas as unidad,
@@ -71,6 +142,24 @@ const COMMITMENT_COLUMNS = `
   cmp.anulado_por as anulado_por,
   ua.nombre as anulado_por_nombre,
   cmp.anulacion_id as anulacion_id,
+  cmp.clase as clase,
+  cmp.titulo as titulo,
+  cmp.descripcion_inicial as descripcion_inicial,
+  cmp.descripcion_actual as descripcion_actual,
+  cmp.fecha_ultima_actualizacion as fecha_ultima_actualizacion,
+  ${FECHA_EFECTIVA_SQL} as fecha_ultima_actualizacion_efectiva,
+  ${DIAS_SIN_ACTUALIZACION_SQL} as dias_sin_actualizacion,
+  ${ALERTA_ACTUALIZACION_SQL} as alerta_actualizacion,
+  cmp.fuente_tipo as fuente_tipo,
+  cmp.fuente_actualizacion as fuente_actualizacion,
+  cmp.documento_fuente_id as documento_fuente_id,
+  cmp.cadencia_meses as cadencia_meses,
+  cmp.cadencia_dias as cadencia_dias,
+  cmp.madurez_probatoria as madurez_probatoria,
+  cmp.clima_social as clima_social,
+  cmp.clima_social_nota as clima_social_nota,
+  cmp.version as version,
+  cmp.es_legado as es_legado,
   -- Última actualización: el cambio más reciente del compromiso, de sus hitos
   -- o de sus adjuntos (migración 94 añade hitos_compromiso.actualizado_en).
   greatest(
@@ -94,7 +183,10 @@ const COMMITMENT_FROM = `
   ) reg on true
   left join core.mesas_dialogo m on m.caso_id = cmp.caso_id
   left join core.cat_tipos_espacio_dialogo te_esp on te_esp.id = m.tipo_espacio_id
+  left join core.mesas_dialogo mo on mo.id = cmp.mesa_id
+  left join core.cat_tipos_espacio_dialogo te_mo on te_mo.id = mo.tipo_espacio_id
   left join core.cat_estados_compromiso ec on ec.id = cmp.estado_id
+  left join core.cat_estados_seguimiento es on es.id = cmp.estado_seguimiento_id
   left join core.cat_unidades_organicas uo on uo.id = cmp.unidad_responsable_id
   left join core.entidades en on en.id = uo.entidad_id
   left join core.cat_alcances_geograficos ag on ag.id = cmp.alcance_id
@@ -102,6 +194,12 @@ const COMMITMENT_FROM = `
   left join core.demandas dm on dm.id = cmp.demanda_id
   left join core.usuarios pf on pf.id = cmp.punto_focal_usuario_id
   left join core.usuarios ua on ua.id = cmp.anulado_por
+  left join lateral (
+    select max(h.actualizado_en) as max_hito
+      from core.hitos_compromiso h
+     where h.compromiso_id = cmp.id
+       and h.anulado_en is null
+  ) hm on true
 `;
 
 /**
@@ -129,6 +227,12 @@ const HITOS_LIST_JSON = `
              'terminal', eh.es_terminal,
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
+             'unidadResponsableId', h.unidad_responsable_id,
+             'unidad', uo.siglas,
+             'madurezProbatoria', h.madurez_probatoria,
+             'fuenteTipo', h.fuente_tipo,
+             'fuenteActualizacion', h.fuente_actualizacion,
+             'documentoFuenteId', h.documento_fuente_id,
              'fechaTexto', null::text,
              'fechaRealTexto', null::text,
              'actualizadoEn', h.actualizado_en,
@@ -137,6 +241,7 @@ const HITOS_LIST_JSON = `
            ) order by h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
+      left join core.cat_unidades_organicas uo on uo.id = h.unidad_responsable_id
       left join core.usuarios hu on hu.id = h.actualizado_por
      where h.compromiso_id = cmp.id
   ), '[]'::json)
@@ -157,6 +262,12 @@ const HITOS_DETAIL_JSON = `
              'linkEvidencia', null::text,
              'responsableTexto', h.responsable_texto,
              'responsableUsuarioId', h.responsable_usuario_id,
+             'unidadResponsableId', h.unidad_responsable_id,
+             'unidad', uo.siglas,
+             'madurezProbatoria', h.madurez_probatoria,
+             'fuenteTipo', h.fuente_tipo,
+             'fuenteActualizacion', h.fuente_actualizacion,
+             'documentoFuenteId', h.documento_fuente_id,
              'fechaTexto', null::text,
              'fechaRealTexto', null::text,
              'actualizadoEn', h.actualizado_en,
@@ -165,6 +276,7 @@ const HITOS_DETAIL_JSON = `
            ) order by h.codigo_hito)
       from core.hitos_compromiso h
       left join core.cat_estados_hito eh on eh.id = h.estado_id
+      left join core.cat_unidades_organicas uo on uo.id = h.unidad_responsable_id
       left join core.usuarios hu on hu.id = h.actualizado_por
      where h.compromiso_id = cmp.id
   ), '[]'::json)
@@ -228,6 +340,24 @@ export type CommitmentListQuery = {
   incluirAnulados?: boolean;
   /** `true` excluye los compromisos en estado terminal (cumplido, desestimado…). */
   excluirTerminales?: boolean;
+  /** Clase del registro: `compromiso` (default), `accion_sensible`, `multisectorial` o `all`. */
+  clase?: string;
+  /** Estado de seguimiento de 5 valores. */
+  estadoSeguimiento?: string;
+  /** Clima social: alineado, tension_latente o cuestionado. */
+  climaSocial?: string;
+  /** Madurez probatoria: verbal, borrador o con_evidencia. */
+  madurezProbatoria?: string;
+  /** Booleano tolerante para filtrar por alerta de cadencia. */
+  alertaActualizacion?: string;
+  /** UUID de la mesa de origen (compromisos multisectoriales). */
+  mesaId?: string;
+  /** Siglas del área responsable (alias de `unidad`). */
+  area?: string;
+  /** Tipo de vínculo: deriva_de o vinculado_a. */
+  vinculo?: string;
+  /** Compromiso (id o código) con el que debe existir el vínculo. */
+  vinculoId?: string;
   page?: number;
   pageSize?: number;
 };
@@ -244,6 +374,13 @@ export type CommitmentHito = {
   responsableTexto: string | null;
   /** Usuario del equipo resuelto como responsable; excluyente con el texto. */
   responsableUsuarioId: string | null;
+  /** Unidad orgánica responsable del hito. */
+  unidadResponsableId?: number | null;
+  unidad?: string | null;
+  madurezProbatoria?: string | null;
+  fuenteTipo?: string | null;
+  fuenteActualizacion?: string | null;
+  documentoFuenteId?: string | null;
   /** Fecha sin tipar (`No aplica`, `Julio 2026`); convive con `fecha` nula. */
   fechaTexto: string | null;
   fechaRealTexto: string | null;
@@ -340,6 +477,29 @@ export type CommitmentListItem = {
   anulacionId: string | null;
   /** Fecha de última actualización del compromiso, sus hitos o adjuntos. */
   ultimaActualizacion: string | null;
+  /** Clase del registro (migración 114). */
+  clase: ClaseCompromiso;
+  titulo: string | null;
+  descripcionInicial: string | null;
+  descripcionActual: string | null;
+  estadoSeguimiento: EstadoSeguimientoCodigo;
+  estadoSeguimientoTerminal: boolean;
+  fechaUltimaActualizacion: string | null;
+  fechaUltimaActualizacionEfectiva: string | null;
+  diasSinActualizacion: number | null;
+  alertaActualizacion: boolean;
+  fuenteTipo: string | null;
+  fuenteActualizacion: string | null;
+  documentoFuenteId: string | null;
+  cadenciaMeses: number | null;
+  cadenciaDias: number | null;
+  madurezProbatoria: string | null;
+  climaSocial: string | null;
+  climaSocialNota: string | null;
+  version: number;
+  esLegado: boolean;
+  /** Mesa de origen del compromiso multisectorial (`core.compromisos.mesa_id`). */
+  mesaOrigenId: string | null;
   hitos: CommitmentHito[];
   proximoHito: CommitmentProximoHito | null;
   vencido: boolean;
@@ -371,6 +531,17 @@ export type CommitmentDetail = {
   commitment: CommitmentListItem & { hitos: CommitmentHitoDetail[] };
   caso: CommitmentCaso | null;
   documentoOrigen: CommitmentDocumento | null;
+  mesa: { id: string; codigo: string | null; titulo: string | null } | null;
+  vinculos?: VinculoItem[];
+  actualizaciones?: ActualizacionCorte[];
+  propuestas?: Record<string, unknown>[];
+  conflictos?: Record<string, unknown>[];
+  alertaActualizacion?: boolean;
+  politicaFuente?: {
+    clase: ClaseCompromiso;
+    requiereFuente: boolean;
+    mensaje: string;
+  };
   generatedAt: string;
 };
 
@@ -433,6 +604,29 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     String(row.estado ?? "").toLowerCase().includes("vencid") ||
     hitos.some((hito) => String(hito.estado ?? "").toLowerCase().includes("vencid"));
 
+  const clase = normalizarClase(row.clase) ?? "compromiso";
+  const estadoSeguimiento =
+    normalizarEstadoSeguimiento(row.estado_seguimiento) ??
+    estadoSeguimientoDesdeLegado(row.estado);
+  const estadoSeguimientoTerminal =
+    row.estado_seguimiento_terminal === null ||
+    row.estado_seguimiento_terminal === undefined
+      ? esEstadoTerminal(estadoSeguimiento)
+      : Boolean(row.estado_seguimiento_terminal);
+  const diasSinActualizacion =
+    row.dias_sin_actualizacion === null ||
+    row.dias_sin_actualizacion === undefined
+      ? null
+      : Number(row.dias_sin_actualizacion);
+  const cadenciaMeses =
+    row.cadencia_meses === null || row.cadencia_meses === undefined
+      ? null
+      : Number(row.cadencia_meses);
+  const cadenciaDias =
+    row.cadencia_dias === null || row.cadencia_dias === undefined
+      ? null
+      : Number(row.cadencia_dias);
+
   return {
     id: row.id,
     codigo: row.codigo,
@@ -441,11 +635,13 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     casoCode: row.caso_code,
     casoTitulo: row.caso_titulo,
     region: row.region ?? null,
-    mesaId: row.mesa_id ?? null,
-    mesaCodigo: row.mesa_codigo ?? null,
-    mesaTitulo: row.mesa_titulo ?? null,
-    mesaTipoEspacioId: row.mesa_tipo_espacio_id ?? null,
-    mesaTipoEspacio: row.mesa_tipo_espacio ?? null,
+    mesaId: row.mesa_origen_id ?? row.mesa_caso_id ?? null,
+    mesaCodigo: row.mesa_origen_codigo ?? row.mesa_caso_codigo ?? null,
+    mesaTitulo: row.mesa_origen_titulo ?? row.mesa_caso_titulo ?? null,
+    mesaTipoEspacioId:
+      row.mesa_origen_tipo_espacio_id ?? row.mesa_caso_tipo_espacio_id ?? null,
+    mesaTipoEspacio:
+      row.mesa_origen_tipo_espacio ?? row.mesa_caso_tipo_espacio ?? null,
     tipo: row.tipo,
     clasificacionAlcance: row.clasificacion_alcance ?? null,
     formalVerbal: row.formal_verbal ?? null,
@@ -488,6 +684,29 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     anuladoPorNombre: row.anulado_por_nombre,
     anulacionId: row.anulacion_id,
     ultimaActualizacion: isoOrNull(row.ultima_actualizacion),
+    clase,
+    titulo: row.titulo ?? null,
+    descripcionInicial: row.descripcion_inicial ?? null,
+    descripcionActual: row.descripcion_actual ?? null,
+    estadoSeguimiento,
+    estadoSeguimientoTerminal,
+    fechaUltimaActualizacion: isoOrNull(row.fecha_ultima_actualizacion),
+    fechaUltimaActualizacionEfectiva: isoOrNull(
+      row.fecha_ultima_actualizacion_efectiva,
+    ),
+    diasSinActualizacion,
+    alertaActualizacion: Boolean(row.alerta_actualizacion),
+    fuenteTipo: row.fuente_tipo ?? null,
+    fuenteActualizacion: row.fuente_actualizacion ?? null,
+    documentoFuenteId: row.documento_fuente_id ?? null,
+    cadenciaMeses,
+    cadenciaDias,
+    madurezProbatoria: row.madurez_probatoria ?? null,
+    climaSocial: row.clima_social ?? null,
+    climaSocialNota: row.clima_social_nota ?? null,
+    version: Number(row.version ?? 1),
+    esLegado: Boolean(row.es_legado),
+    mesaOrigenId: row.mesa_origen_id ?? null,
     hitos,
     proximoHito,
     vencido,
@@ -510,6 +729,10 @@ const SORTS_COMPROMISOS: Record<string, string> = {
   motivo: ordenTexto("coalesce(cmp.motivo_anulacion, '')"),
   anulo: ordenTexto("coalesce(ua.nombre, '')"),
   priorizado: "cmp.priorizado",
+  clase: ordenTexto("cmp.clase"),
+  estadoSeguimiento: ordenTexto("coalesce(es.codigo, '')"),
+  clima: ordenTexto("coalesce(cmp.clima_social, '')"),
+  actualizacion: "cmp.fecha_ultima_actualizacion",
 };
 
 function ordenCompromisos(sort: string | undefined): string {
@@ -519,6 +742,19 @@ function ordenCompromisos(sort: string | undefined): string {
     "cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso",
     { desempate: "cmp.codigo_compromiso asc" },
   );
+}
+
+async function resolveCompromisoIdOptional(
+  client: PoolClient,
+  ref: string,
+): Promise<string | null> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.compromisos
+      where id::text = $1 or codigo_compromiso = $1
+      limit 1`,
+    [ref],
+  );
+  return result.rows[0]?.id ?? null;
 }
 
 export async function listCommitments(
@@ -549,7 +785,17 @@ export async function listCommitments(
       `(cmp.id::text = any(${refs}::text[]) or cmp.codigo_compromiso = any(${refs}::text[]))`,
     );
   }
-  if (query.mesa) where.push(`m.codigo = ${bind(query.mesa)}`);
+  if (query.mesa) {
+    const ref = bind(query.mesa);
+    where.push(`(m.codigo = ${ref} or mo.codigo = ${ref})`);
+  }
+  if (query.mesaId) {
+    if (!UUID.test(query.mesaId)) {
+      throw new ApiError(422, "mesaId inválido.", "INVALID_INPUT");
+    }
+    const ref = bind(query.mesaId);
+    where.push(`(cmp.mesa_id = ${ref}::uuid or m.id = ${ref}::uuid)`);
+  }
   // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
   // left join a `core.mesas_dialogo` que ya forma parte de COMMITMENT_FROM.
   if (query.soloMesas) where.push("m.id is not null");
@@ -562,6 +808,83 @@ export async function listCommitments(
     );
   }
   if (query.unidad) where.push(`uo.siglas = ${bind(query.unidad)}`);
+  if (query.area) where.push(`uo.siglas = ${bind(query.area)}`);
+
+  // Clase: por defecto `compromiso`; `all` solo lo usa el tablero político.
+  const claseQuery = query.clase?.trim().toLowerCase();
+  if (claseQuery && claseQuery !== "all") {
+    const clase = normalizarClase(claseQuery);
+    if (!clase) {
+      throw new ApiError(422, "Clase inválida.", "INVALID_INPUT");
+    }
+    where.push(`cmp.clase = ${bind(clase)}`);
+  } else if (!claseQuery) {
+    where.push("cmp.clase = 'compromiso'");
+  }
+
+  if (query.estadoSeguimiento) {
+    const estado = normalizarEstadoSeguimiento(query.estadoSeguimiento);
+    if (!estado) {
+      throw new ApiError(
+        422,
+        "Estado de seguimiento inválido.",
+        "ESTADO_INVALIDO",
+      );
+    }
+    where.push(`es.codigo = ${bind(estado)}`);
+  }
+  if (query.climaSocial) {
+    const clima = normalizarClimaSocial(query.climaSocial);
+    if (!clima) {
+      throw new ApiError(422, "Clima social inválido.", "CLIMA_INVALIDO");
+    }
+    where.push(`cmp.clima_social = ${bind(clima)}`);
+  }
+  if (query.madurezProbatoria) {
+    const madurez = normalizarMadurezProbatoria(query.madurezProbatoria);
+    if (!madurez) {
+      throw new ApiError(
+        422,
+        "Madurez probatoria inválida.",
+        "MADUREZ_INVALIDA",
+      );
+    }
+    where.push(`cmp.madurez_probatoria = ${bind(madurez)}`);
+  }
+  if (query.alertaActualizacion !== undefined) {
+    const alerta = parseBool(query.alertaActualizacion);
+    if (alerta !== undefined) {
+      where.push(`(${ALERTA_ACTUALIZACION_SQL}) = ${bind(alerta)}`);
+    }
+  }
+  if (query.vinculo) {
+    const tipo = query.vinculo.trim().toLowerCase();
+    if (tipo !== "deriva_de" && tipo !== "vinculado_a") {
+      throw new ApiError(422, "Vínculo inválido.", "INVALID_INPUT");
+    }
+    let sinResultados = false;
+    let extra = "";
+    if (query.vinculoId) {
+      const resuelto = await resolveCompromisoIdOptional(
+        client,
+        query.vinculoId,
+      );
+      if (!resuelto) {
+        sinResultados = true;
+      } else {
+        const ref = bind(resuelto);
+        extra = ` and (v.origen_id = ${ref}::uuid or v.destino_id = ${ref}::uuid)`;
+      }
+    }
+    if (sinResultados) {
+      where.push("false");
+    } else {
+      const tipoRef = bind(tipo);
+      where.push(
+        `exists (select 1 from core.compromiso_vinculos v where v.anulado_en is null and v.tipo = ${tipoRef} and (v.origen_id = cmp.id or v.destino_id = cmp.id)${extra})`,
+      );
+    }
+  }
   if (query.tipo) where.push(`cmp.tipo_compromiso = ${bind(query.tipo)}`);
   if (query.nivelGobierno) {
     where.push(
@@ -595,7 +918,7 @@ export async function listCommitments(
   if (query.tab) {
     const tab = query.tab.trim().toLowerCase();
     if (tab === "vigentes") {
-      where.push("coalesce(ec.es_terminal, false) = false");
+      where.push("coalesce(es.es_terminal, ec.es_terminal, false) = false");
     } else if (tab === "cumplidos") {
       where.push(
         `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind("Cumplido")})`,
@@ -625,7 +948,7 @@ export async function listCommitments(
   }
   // Cola de vencidos: un compromiso terminal no se cuenta como pendiente.
   if (query.excluirTerminales) {
-    where.push("coalesce(ec.es_terminal, false) = false");
+    where.push("coalesce(es.es_terminal, ec.es_terminal, false) = false");
   }
 
   // Rango de vencimiento para la vista de calendario. Las fechas ya llegan
@@ -655,9 +978,9 @@ export async function listCommitments(
     : desdeValido || hastaValido
       ? `${VENCIMIENTO_EFECTIVO} asc nulls last, cmp.codigo_compromiso`
       : `case
-           when coalesce(ec.es_terminal, false) = false
+           when coalesce(es.es_terminal, ec.es_terminal, false) = false
             and ${VENCIMIENTO_EFECTIVO} < current_date then 0
-           when coalesce(ec.es_terminal, false) = false then 1
+           when coalesce(es.es_terminal, ec.es_terminal, false) = false then 1
            else 2
          end,
          cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso`;
@@ -687,6 +1010,7 @@ export async function listCommitments(
 export async function getCommitmentById(
   client: PoolClient,
   id: string,
+  opciones: { incluir?: string[] } = {},
 ): Promise<CommitmentDetail | null> {
   const result = await client.query(
     `select ${COMMITMENT_COLUMNS},
@@ -707,8 +1031,13 @@ export async function getCommitmentById(
   if (!row) return null;
 
   const base = mapItem(row);
+  const incluir = new Set(
+    opciones.incluir && opciones.incluir.length > 0
+      ? opciones.incluir
+      : ["hitos", "vinculos", "alerta"],
+  );
 
-  return {
+  const detail: CommitmentDetail = {
     commitment: {
       ...base,
       hitos: (row.hitos ?? []) as CommitmentHitoDetail[],
@@ -729,8 +1058,83 @@ export async function getCommitmentById(
           fecha: row.doc_fecha,
         }
       : null,
+    mesa: row.mesa_origen_id
+      ? {
+          id: row.mesa_origen_id,
+          codigo: row.mesa_origen_codigo ?? null,
+          titulo: row.mesa_origen_titulo ?? null,
+        }
+      : null,
     generatedAt: new Date().toISOString(),
   };
+
+  if (incluir.has("vinculos")) {
+    const vinculos = await listVinculos(client, String(row.id));
+    detail.vinculos = vinculos.items;
+  }
+  if (incluir.has("actualizaciones")) {
+    const actualizaciones = await listActualizaciones(client, String(row.id));
+    detail.actualizaciones = actualizaciones.items;
+  }
+  if (incluir.has("alerta")) {
+    detail.alertaActualizacion = base.alertaActualizacion;
+    detail.politicaFuente = politicaFuente(base.clase);
+  }
+  if (incluir.has("propuestas")) {
+    const propuestas = await client.query(
+      `select id, area_id, area_texto, corte_id, version_base, estado,
+              diff, texto_anterior, texto_propuesto, reportado_por,
+              reportado_por_cargo, creado_en, conflicto_id
+         from core.compromiso_propuestas
+        where compromiso_id = $1
+        order by creado_en desc, id`,
+      [row.id],
+    );
+    detail.propuestas = propuestas.rows.map((p) => ({
+      id: p.id,
+      areaId: p.area_id ?? null,
+      areaTexto: p.area_texto ?? null,
+      corteId: p.corte_id ?? null,
+      versionBase: p.version_base ?? null,
+      estado: p.estado,
+      diff: p.diff ?? null,
+      textoAnterior: p.texto_anterior ?? null,
+      textoPropuesto: p.texto_propuesto ?? null,
+      reportadoPor: p.reportado_por ?? null,
+      reportadoPorCargo: p.reportado_por_cargo ?? null,
+      creadoEn: isoOrNull(p.creado_en),
+      conflictoId: p.conflicto_id ?? null,
+    }));
+  }
+  if (incluir.has("conflictos")) {
+    const conflictos = await client.query(
+      `select id, corte_id, propuesta_ids, tipo, resumen, intereses,
+              preguntas, sintesis, sintesis_propuesta, estado, modelo,
+              creado_en, resuelto_en, resolucion
+         from core.compromiso_conflictos
+        where compromiso_id = $1
+        order by creado_en desc, id`,
+      [row.id],
+    );
+    detail.conflictos = conflictos.rows.map((c) => ({
+      id: c.id,
+      corteId: c.corte_id ?? null,
+      propuestaIds: c.propuesta_ids ?? [],
+      tipo: c.tipo,
+      resumen: c.resumen ?? null,
+      intereses: c.intereses ?? null,
+      preguntas: c.preguntas ?? null,
+      sintesis: c.sintesis ?? null,
+      sintesisPropuesta: c.sintesis_propuesta ?? null,
+      estado: c.estado,
+      modelo: c.modelo ?? null,
+      creadoEn: isoOrNull(c.creado_en),
+      resueltoEn: isoOrNull(c.resuelto_en),
+      resolucion: c.resolucion ?? null,
+    }));
+  }
+
+  return detail;
 }
 
 /* ------------------------------------------------------------------ */
@@ -794,6 +1198,13 @@ const CLASIFICACION_ALCANCE_POR_CLAVE: Record<string, ClasificacionAlcance> = {
 
 function invalid(): never {
   throw new ApiError(422, "Datos inválidos.", "INVALID_INPUT");
+}
+
+function convertirRegla(error: unknown): never {
+  if (error instanceof ReglaError) {
+    throw new ApiError(error.status, error.message, error.code);
+  }
+  throw error;
 }
 
 function asObject(body: unknown): Record<string, unknown> {
@@ -861,6 +1272,20 @@ function optionalBoolean(
   if (value === null || value === undefined) return undefined;
   if (typeof value !== "boolean") invalid();
   return value;
+}
+
+function optionalInt(
+  body: Record<string, unknown>,
+  key: string,
+): number | null | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value === "number" && Number.isInteger(value)) return value;
+  if (typeof value === "string" && /^-?\d+$/.test(value.trim())) {
+    return Number(value.trim());
+  }
+  invalid();
 }
 
 function optionalDate(
@@ -1035,6 +1460,62 @@ async function resolveUnidad(
   return row.id;
 }
 
+async function resolveUnidadPorDefecto(client: PoolClient): Promise<number> {
+  const result = await client.query<{ id: number }>(
+    `select id from core.cat_unidades_organicas
+      where core.normalizar_ref(siglas) = core.normalizar_ref('OAIPCS')
+         or core.normalizar_ref(nombre_completo) like '%OAIPCS%'
+      order by case
+        when core.normalizar_ref(siglas) = core.normalizar_ref('OAIPCS') then 0
+        else 1
+      end, id
+      limit 1`,
+  );
+  const id = result.rows[0]?.id;
+  if (id === undefined) invalid();
+  return Number(id);
+}
+
+async function resolveMesa(
+  client: PoolClient,
+  ref: string,
+): Promise<{
+  id: string;
+  codigo: string;
+  titulo: string | null;
+  casoId: string | null;
+}> {
+  const result = await client.query<{
+    id: string;
+    codigo: string;
+    titulo: string | null;
+    caso_id: string | null;
+  }>(
+    `select id, codigo, titulo, caso_id
+       from core.mesas_dialogo
+      where id::text = $1 or codigo = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(422, `Mesa inexistente: ${ref}.`, "INVALID_INPUT");
+  }
+  return {
+    id: row.id,
+    codigo: row.codigo,
+    titulo: row.titulo ?? null,
+    casoId: row.caso_id ?? null,
+  };
+}
+
+async function anioActualLima(client: PoolClient): Promise<string> {
+  const result = await client.query<{ anio: string }>(
+    `select to_char(now() at time zone 'America/Lima', 'YYYY') as anio`,
+  );
+  return result.rows[0]?.anio ?? String(new Date().getFullYear());
+}
+
 async function resolveEstadoCompromiso(
   client: PoolClient,
   codigo: string,
@@ -1170,13 +1651,7 @@ async function recalcularEstadoCompromiso(
   client: PoolClient,
   compromisoId: string,
 ): Promise<void> {
-  const hitos = await fetchHitosEstado(client, compromisoId);
-  const estado = calcularEstadoCompromiso(hitos);
-  const estadoId = await resolveEstadoCompromiso(client, estado);
-  await client.query(
-    `update core.compromisos set estado_id = $1 where id = $2`,
-    [estadoId, compromisoId],
-  );
+  await recalcularEstadoSeguimiento(client, compromisoId);
 }
 
 /**
@@ -1317,11 +1792,18 @@ function mapCommitmentTipo(value: string): string {
 async function fetchCommitmentRow(
   client: PoolClient,
   ref: string,
+  forUpdate = false,
 ): Promise<Record<string, any> | undefined> {
   const result = await client.query(
-    `select * from core.compromisos
-      where id::text = $1 or codigo_compromiso = $1
-      limit 1`,
+    `select c.*,
+            ec.codigo as estado_codigo,
+            es.codigo as estado_seguimiento_codigo
+       from core.compromisos c
+       left join core.cat_estados_compromiso ec on ec.id = c.estado_id
+       left join core.cat_estados_seguimiento es on es.id = c.estado_seguimiento_id
+      where c.id::text = $1 or c.codigo_compromiso = $1
+      limit 1
+      ${forUpdate ? "for update of c" : ""}`,
     [ref],
   );
   return result.rows[0] as Record<string, any> | undefined;
@@ -1332,162 +1814,307 @@ export async function createCommitment(
   ctx: CommitmentWriteContext,
   body: unknown,
 ): Promise<CommitmentDetail> {
-  const input = asObject(body);
+  try {
+    exigirRolEscrituraSeguimiento(ctx);
+    const input = asObject(body);
 
-  const accion = requiredText(input, "accion");
-  const casoRef =
-    optionalText(input, "casoCode") ?? optionalText(input, "casoId");
-  if (!casoRef) invalid();
-  const caso = await resolveCaso(client, casoRef);
+    const claseInput = optionalText(input, "clase");
+    const clase: ClaseCompromiso | null = claseInput
+      ? normalizarClase(claseInput)
+      : "compromiso";
+    if (!clase) {
+      throw new ApiError(422, "Clase inválida.", "INVALID_INPUT");
+    }
 
-  const unidadSiglas = optionalText(input, "unidad");
-  const unidadId = unidadSiglas
-    ? await resolveUnidad(client, unidadSiglas)
-    : caso.unidadId;
+    const accion =
+      optionalText(input, "accion") ??
+      optionalText(input, "descripcionInicial") ??
+      optionalText(input, "titulo");
+    if (!accion) invalid();
 
-  const estadoCodigo = optionalText(input, "estado");
-  const estadoId = await resolveEstadoCompromiso(
-    client,
-    estadoCodigo ?? "Vigente_Pendiente",
-  );
+    const casoRef =
+      optionalText(input, "casoCode") ?? optionalText(input, "casoId");
+    if (clase === "compromiso" && !casoRef) invalid();
 
-  const tipo = mapCommitmentTipo(optionalText(input, "tipo") ?? "Actividad");
+    const mesaRef =
+      optionalText(input, "mesaId") ?? optionalText(input, "mesa");
+    if (clase === "multisectorial" && !mesaRef) invalid();
 
-  const nivelRef = optionalText(input, "nivelGobierno");
-  const nivelGobierno = nivelRef ? normalizeEnum(nivelRef) : null;
-  if (
-    nivelGobierno &&
-    !(NIVELES_GOBIERNO as readonly string[]).includes(nivelGobierno)
-  ) {
-    invalid();
-  }
+    const mesa = mesaRef ? await resolveMesa(client, mesaRef) : null;
 
-  const clasificacionAlcance =
-    optionalClasificacionAlcance(input, "clasificacionAlcance") ?? null;
-  const formalVerbal = optionalFormalVerbal(input, "formalVerbal") ?? null;
-  const asumidoMinistro = optionalBoolean(input, "asumidoMinistro") ?? false;
+    let caso = casoRef ? await resolveCaso(client, casoRef) : null;
+    if (!caso && mesa?.casoId) {
+      caso = await resolveCaso(client, mesa.casoId);
+    }
 
-  const alcanceCodigo = optionalText(input, "alcance");
-  const alcanceId = alcanceCodigo
-    ? await resolveAlcance(client, alcanceCodigo)
-    : null;
+    const unidadSiglas = optionalText(input, "unidad");
+    let unidadId: number;
+    if (unidadSiglas) {
+      unidadId = await resolveUnidad(client, unidadSiglas);
+    } else if (caso) {
+      unidadId = caso.unidadId;
+    } else if (clase === "multisectorial") {
+      unidadId = await resolveUnidadPorDefecto(client);
+    } else {
+      invalid();
+    }
 
-  const tematicaIdRef = optionalRef(input, "tematicaId");
-  const tematicaNombreRef = optionalText(input, "tematica");
-  const tematicaRef =
-    tematicaIdRef !== undefined ? tematicaIdRef : tematicaNombreRef;
-  let tematicaId = tematicaRef
-    ? await resolveTematica(client, tematicaRef)
-    : null;
-
-  // Demanda vinculada y punto focal (usuario/texto son excluyentes).
-  const demandaRef = optionalText(input, "demandaId");
-  const demanda = demandaRef ? await resolveDemanda(client, demandaRef) : null;
-  const demandaId = demanda?.id ?? null;
-
-  const puntoFocalUsuarioRef = optionalUuid(input, "puntoFocalUsuarioId");
-  const puntoFocalTexto = optionalText(input, "puntoFocalTexto");
-  validarPuntoFocalExcluyente(puntoFocalUsuarioRef, puntoFocalTexto);
-  const puntoFocalUsuarioId = puntoFocalUsuarioRef
-    ? await resolveUsuario(client, puntoFocalUsuarioRef)
-    : null;
-  // Con usuario resuelto se guarda sólo el id; con texto, sólo el texto.
-  const puntoFocalTextoFinal = puntoFocalUsuarioId
-    ? null
-    : (puntoFocalTexto ?? null);
-
-  // B5: si llega demanda y no se declara temática, se hereda la de la demanda.
-  if (tematicaRef === undefined && demanda) {
-    tematicaId = demanda.tematicaId;
-  }
-
-  const atiendeGenero = optionalBoolean(input, "atiendeGenero") ?? false;
-  const criteriosSmart = optionalJson(input, "criteriosSmart");
-  const evidenciaUri = optionalText(input, "evidenciaUri");
-  const documentoOrigenId = optionalUuid(input, "documentoOrigenId");
-
-  const fechaInicio = optionalDate(input, "fechaInicio");
-  if (fechaInicio === null) invalid();
-  const fechaVencimiento = optionalDate(input, "fechaVencimiento");
-
-  // Marca «Priorizado» (migración 108): manual para la Dirección o automática
-  // si el caso/espacio está priorizado o tiene riesgo Alto.
-  const priorizadoInput = optionalBoolean(input, "priorizado");
-  if (priorizadoInput !== undefined && !ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
-    throw new ApiError(
-      403,
-      "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
-      "SIN_PERMISO",
-    );
-  }
-  const riesgoAlto = claveEnum(caso.nivelRiesgo ?? "") === "alto";
-  const priorizado = priorizadoInput ?? (caso.priorizado || riesgoAlto);
-  const priorizadoOrigen =
-    priorizadoInput !== undefined ? "MANUAL" : "AUTOMATICO";
-
-  const sql = `
-    insert into core.compromisos
-      (codigo_compromiso, caso_id, documento_origen_id, unidad_responsable_id,
-       alcance_id, tematica_id, fecha_inicio, fecha_vencimiento,
-       accion_compromiso, tipo_compromiso, nivel_gobierno, estado_id,
-       evidencia_cumplimiento_uri, atiende_brecha_genero, criterios_smart,
-       origen_dato, clasificacion_alcance, formal_verbal, asumido_ministro,
-       demanda_id, punto_focal_usuario_id, punto_focal_texto,
-       priorizado, priorizado_origen)
-    values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
-            $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
-            $16, $17, $18, $19, $20, $21, $22, $23)
-    returning *
-  `;
-
-  const inserted = await retryUnique(client, async () => {
-    const codigo = await nextSequentialCode(
+    const estadoEntrada = await resolverEstadoSeguimientoBody(
       client,
-      "core.compromisos",
-      "codigo_compromiso",
-      `${caso.codigo}_COMP`,
-      3,
+      input,
+      "sin_informacion",
     );
-    const result = await client.query(sql, [
-      codigo,
-      caso.id,
-      documentoOrigenId ?? null,
-      unidadId,
-      alcanceId,
-      tematicaId,
-      fechaInicio ?? null,
-      fechaVencimiento ?? null,
-      accion,
-      tipo,
-      nivelGobierno,
-      estadoId,
-      evidenciaUri ?? null,
-      atiendeGenero,
-      jsonParam(criteriosSmart),
-      clasificacionAlcance,
-      formalVerbal,
-      asumidoMinistro,
-      demandaId,
-      puntoFocalUsuarioId,
-      puntoFocalTextoFinal,
-      priorizado,
-      priorizadoOrigen,
-    ]);
-    return result.rows[0] as Record<string, any>;
-  });
+    if (!estadoEntrada) invalid();
+    const estadoCodigo = estadoEntrada.codigo;
+    const estadoSeguimientoId = estadoEntrada.id;
+    const estadoLegadoId = await resolveEstadoLegadoId(
+      client,
+      estadoLegadoDesdeSeguimiento(estadoCodigo),
+    );
 
-  await auditChange(client, {
-    tabla: "core.compromisos",
-    registroId: inserted.id as string,
-    accion: "INSERT",
-    usuarioId: ctx.usuarioId,
-    rolCodigo: ctx.rolCodigo,
-    despues: inserted,
-  });
+    const tipo = mapCommitmentTipo(optionalText(input, "tipo") ?? "Actividad");
 
-  const detail = await getCommitmentById(client, inserted.id as string);
-  if (!detail) throw new Error("No se pudo leer el compromiso recién creado.");
-  return detail;
+    const nivelRef = optionalText(input, "nivelGobierno");
+    const nivelGobierno = nivelRef ? normalizeEnum(nivelRef) : null;
+    if (
+      nivelGobierno &&
+      !(NIVELES_GOBIERNO as readonly string[]).includes(nivelGobierno)
+    ) {
+      invalid();
+    }
+
+    const clasificacionAlcance =
+      optionalClasificacionAlcance(input, "clasificacionAlcance") ?? null;
+    const formalVerbal = optionalFormalVerbal(input, "formalVerbal") ?? null;
+    const asumidoMinistro = optionalBoolean(input, "asumidoMinistro") ?? false;
+
+    const alcanceCodigo = optionalText(input, "alcance");
+    const alcanceId = alcanceCodigo
+      ? await resolveAlcance(client, alcanceCodigo)
+      : null;
+
+    const tematicaIdRef = optionalRef(input, "tematicaId");
+    const tematicaNombreRef = optionalText(input, "tematica");
+    const tematicaRef =
+      tematicaIdRef !== undefined ? tematicaIdRef : tematicaNombreRef;
+    let tematicaId = tematicaRef
+      ? await resolveTematica(client, tematicaRef)
+      : null;
+
+    const demandaRef = optionalText(input, "demandaId");
+    const demanda = demandaRef ? await resolveDemanda(client, demandaRef) : null;
+    const demandaId = demanda?.id ?? null;
+
+    const puntoFocalUsuarioRef = optionalUuid(input, "puntoFocalUsuarioId");
+    const puntoFocalTexto = optionalText(input, "puntoFocalTexto");
+    validarPuntoFocalExcluyente(puntoFocalUsuarioRef, puntoFocalTexto);
+    const puntoFocalUsuarioId = puntoFocalUsuarioRef
+      ? await resolveUsuario(client, puntoFocalUsuarioRef)
+      : null;
+    const puntoFocalTextoFinal = puntoFocalUsuarioId
+      ? null
+      : (puntoFocalTexto ?? null);
+
+    if (tematicaRef === undefined && demanda) {
+      tematicaId = demanda.tematicaId;
+    }
+
+    const atiendeGenero = optionalBoolean(input, "atiendeGenero") ?? false;
+    const criteriosSmart = optionalJson(input, "criteriosSmart");
+    const evidenciaUri = optionalText(input, "evidenciaUri");
+    const documentoOrigenId = optionalUuid(input, "documentoOrigenId");
+
+    const fechaInicio = optionalDate(input, "fechaInicio");
+    if (fechaInicio === null) invalid();
+    const fechaVencimiento = optionalDate(input, "fechaVencimiento");
+
+    const priorizadoInput = optionalBoolean(input, "priorizado");
+    if (priorizadoInput !== undefined && !ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+      throw new ApiError(
+        403,
+        "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
+        "SIN_PERMISO",
+      );
+    }
+    const riesgoAlto = caso
+      ? claveEnum(caso.nivelRiesgo ?? "") === "alto"
+      : false;
+    const priorizado = priorizadoInput ?? (caso?.priorizado || riesgoAlto);
+    const priorizadoOrigen =
+      priorizadoInput !== undefined ? "MANUAL" : "AUTOMATICO";
+
+    const titulo = optionalText(input, "titulo") ?? accion.slice(0, 160);
+    const descripcionInicial =
+      optionalText(input, "descripcionInicial") ?? accion;
+    const descripcionActual =
+      optionalText(input, "descripcionActual") ?? descripcionInicial;
+
+    const fuenteTipoRaw = optionalText(input, "fuenteTipo");
+    let fuenteTipo: string | null = null;
+    if (fuenteTipoRaw !== undefined && fuenteTipoRaw !== null) {
+      const tipoFuente = normalizarFuenteTipo(fuenteTipoRaw);
+      if (!tipoFuente) {
+        throw new ApiError(422, "Tipo de fuente inválido.", "INVALID_INPUT");
+      }
+      fuenteTipo = tipoFuente;
+    }
+    const fuenteActualizacion =
+      optionalText(input, "fuenteActualizacion") ?? null;
+    const documentoFuenteId = optionalUuid(input, "documentoFuenteId") ?? null;
+    await validarDocumentoFuenteId(client, documentoFuenteId);
+
+    const cadenciaMesesRaw = optionalInt(input, "cadenciaMeses");
+    const cadenciaDiasRaw = optionalInt(input, "cadenciaDias");
+    const cadenciaMeses =
+      clase === "accion_sensible" ? null : (cadenciaMesesRaw ?? 1);
+    const cadenciaDias =
+      clase === "accion_sensible" ? (cadenciaDiasRaw ?? 21) : null;
+
+    const madurezRaw = optionalText(input, "madurezProbatoria");
+    let madurez: string | null;
+    if (madurezRaw === undefined) {
+      madurez = clase === "accion_sensible" ? "verbal" : null;
+    } else if (madurezRaw === null) {
+      madurez = null;
+    } else {
+      const normalizada = normalizarMadurezProbatoria(madurezRaw);
+      if (!normalizada) {
+        throw new ApiError(
+          422,
+          "Madurez probatoria inválida.",
+          "MADUREZ_INVALIDA",
+        );
+      }
+      madurez = normalizada;
+    }
+
+    const climaRaw = optionalText(input, "climaSocial");
+    let clima: string | null = null;
+    if (climaRaw !== undefined && climaRaw !== null) {
+      const normalizado = normalizarClimaSocial(climaRaw);
+      if (!normalizado) {
+        throw new ApiError(422, "Clima social inválido.", "CLIMA_INVALIDO");
+      }
+      clima = normalizado;
+    }
+    const climaNota = optionalText(input, "climaSocialNota") ?? null;
+
+    validarCadencia(clase, cadenciaMeses, cadenciaDias);
+    validarClima(clima ? normalizarClimaSocial(clima) : null, climaNota);
+    validarMadurez(madurez ? normalizarMadurezProbatoria(madurez) : null);
+    validarFuenteTipo(fuenteTipo ? normalizarFuenteTipo(fuenteTipo) : null);
+    validarFuente({
+      clase,
+      estado: estadoCodigo,
+      fuenteActualizacion,
+      documentoFuenteId,
+      madurezProbatoria: madurez
+        ? normalizarMadurezProbatoria(madurez)
+        : null,
+      esLegado: false,
+    });
+
+    const codigoPrefix =
+      clase === "compromiso"
+        ? `${caso!.codigo}_COMP`
+        : clase === "multisectorial"
+          ? `${mesa!.codigo}_COMP`
+          : `AS-${await anioActualLima(client)}_COMP`;
+
+    const sql = `
+      insert into core.compromisos
+        (codigo_compromiso, caso_id, documento_origen_id, unidad_responsable_id,
+         alcance_id, tematica_id, fecha_inicio, fecha_vencimiento,
+         accion_compromiso, tipo_compromiso, nivel_gobierno, estado_id,
+         evidencia_cumplimiento_uri, atiende_brecha_genero, criterios_smart,
+         origen_dato, clasificacion_alcance, formal_verbal, asumido_ministro,
+         demanda_id, punto_focal_usuario_id, punto_focal_texto,
+         priorizado, priorizado_origen,
+         clase, titulo, descripcion_inicial, descripcion_actual,
+         fuente_tipo, fuente_actualizacion, documento_fuente_id,
+         cadencia_meses, cadencia_dias, madurez_probatoria,
+         clima_social, clima_social_nota, estado_seguimiento_id,
+         mesa_id, es_legado, version)
+      values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8::date,
+              $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
+              $16, $17, $18, $19, $20, $21, $22, $23,
+              $24, $25, $26, $27, $28, $29, $30::uuid,
+              $31, $32, $33, $34, $35, $36, $37::uuid, $38, $39)
+      returning *
+    `;
+
+    const inserted = await retryUnique(client, async () => {
+      const codigo = await nextSequentialCode(
+        client,
+        "core.compromisos",
+        "codigo_compromiso",
+        codigoPrefix,
+        3,
+      );
+      const result = await client.query(sql, [
+        codigo,
+        caso?.id ?? null,
+        documentoOrigenId ?? null,
+        unidadId,
+        alcanceId,
+        tematicaId,
+        fechaInicio ?? null,
+        fechaVencimiento ?? null,
+        accion,
+        tipo,
+        nivelGobierno,
+        estadoLegadoId,
+        evidenciaUri ?? null,
+        atiendeGenero,
+        jsonParam(criteriosSmart),
+        clasificacionAlcance,
+        formalVerbal,
+        asumidoMinistro,
+        demandaId,
+        puntoFocalUsuarioId,
+        puntoFocalTextoFinal,
+        priorizado,
+        priorizadoOrigen,
+        clase,
+        titulo,
+        descripcionInicial,
+        descripcionActual,
+        fuenteTipo,
+        fuenteActualizacion,
+        documentoFuenteId,
+        cadenciaMeses,
+        cadenciaDias,
+        madurez,
+        clima,
+        climaNota,
+        estadoSeguimientoId,
+        mesa?.id ?? null,
+        false,
+        1,
+      ]);
+      return result.rows[0] as Record<string, any>;
+    });
+
+    await insertarCorte(client, ctx, inserted, {
+      origen: "manual",
+      nota: "Alta del compromiso",
+    });
+
+    await auditChange(client, {
+      tabla: "core.compromisos",
+      registroId: inserted.id as string,
+      accion: "INSERT",
+      usuarioId: ctx.usuarioId,
+      rolCodigo: ctx.rolCodigo,
+      despues: inserted,
+    });
+
+    const detail = await getCommitmentById(client, inserted.id as string);
+    if (!detail) throw new Error("No se pudo leer el compromiso recién creado.");
+    return detail;
+  } catch (error) {
+    convertirRegla(error);
+  }
 }
 
 export async function updateCommitment(
@@ -1496,209 +2123,418 @@ export async function updateCommitment(
   ref: string,
   body: unknown,
 ): Promise<CommitmentDetail> {
-  const input = asObject(body);
-  const current = await fetchCommitmentRow(client, ref);
-  if (!current) {
-    throw new ApiError(404, "El compromiso no existe.", "NOT_FOUND");
-  }
-
-  const sets: string[] = [];
-  const params: unknown[] = [];
-  const add = (column: string, value: unknown, cast = "") => {
-    params.push(value);
-    sets.push(`${column} = $${params.length}${cast}`);
-  };
-
-  const accion = optionalText(input, "accion");
-  if (accion === null) invalid();
-  if (accion !== undefined) add("accion_compromiso", accion);
-
-  const fechaInicio = optionalDate(input, "fechaInicio");
-  if (fechaInicio === null) invalid();
-  if (fechaInicio !== undefined) add("fecha_inicio", fechaInicio, "::date");
-
-  const fechaVencimiento = optionalDate(input, "fechaVencimiento");
-  if (fechaVencimiento !== undefined) {
-    add("fecha_vencimiento", fechaVencimiento, "::date");
-  }
-
-  const tipo = optionalText(input, "tipo");
-  if (tipo === null) invalid();
-  if (tipo !== undefined) add("tipo_compromiso", mapCommitmentTipo(tipo));
-
-  if (has(input, "nivelGobierno")) {
-    const raw = optionalText(input, "nivelGobierno");
-    if (raw === null) {
-      add("nivel_gobierno", null);
-    } else if (raw !== undefined) {
-      const nivel = normalizeEnum(raw);
-      if (!(NIVELES_GOBIERNO as readonly string[]).includes(nivel)) invalid();
-      add("nivel_gobierno", nivel);
+  try {
+    exigirRolEscrituraSeguimiento(ctx);
+    const input = asObject(body);
+    const current = await fetchCommitmentRow(client, ref, true);
+    if (!current) {
+      throw new ApiError(404, "El compromiso no existe.", "NOT_FOUND");
     }
-  }
 
-  const estadoCodigo = optionalText(input, "estado");
-  if (estadoCodigo === null) invalid();
-  if (estadoCodigo !== undefined) {
-    const hitos = await fetchHitosEstado(client, String(current.id));
-    const aplicarHitos = optionalBoolean(input, "aplicarHitos") ?? false;
-    // Con hitos, el cambio manual sólo se aplica si el usuario confirma la
-    // propagación; si no, el compromiso conserva el estado calculado.
-    if (hitos.length === 0 || aplicarHitos) {
-      add("estado_id", await resolveEstadoCompromiso(client, estadoCodigo));
-      if (hitos.length > 0) {
-        await aplicarEstadoAHitos(
-          client,
-          ctx,
-          String(current.id),
-          estadoCodigo,
+    const versionInput = optionalInt(input, "version");
+    if (
+      versionInput !== undefined &&
+      versionInput !== null &&
+      versionInput !== Number(current.version)
+    ) {
+      throw new ApiError(
+        409,
+        `La versión actual es ${current.version}.`,
+        "VERSION_CONFLICTO",
+      );
+    }
+
+    const clase: ClaseCompromiso =
+      normalizarClase(current.clase) ?? "compromiso";
+    if (has(input, "clase")) {
+      const claseInput = normalizarClase(input.clase);
+      if (!claseInput || claseInput !== clase) {
+        throw new ApiError(
+          422,
+          "La clase del compromiso no se puede cambiar.",
+          "INVALID_INPUT",
         );
       }
     }
-  }
 
-  const unidadSiglas = optionalText(input, "unidad");
-  if (unidadSiglas === null) invalid();
-  if (unidadSiglas !== undefined) {
-    add("unidad_responsable_id", await resolveUnidad(client, unidadSiglas));
-  }
+    const estadoActual =
+      estadoSeguimientoPorId(Number(current.estado_seguimiento_id)) ??
+      estadoSeguimientoDesdeLegado(current.estado_codigo);
+    const camposActuales = camposEfectivosDesdeFila(current);
+    const nuevosCampos: CamposEfectivos = { ...camposActuales };
+    let estadoCambioAplicado = false;
+    let aplicarHitosFinal = false;
+    let estadoResultante = estadoActual;
 
-  const alcanceCodigo = optionalText(input, "alcance");
-  if (alcanceCodigo !== undefined) {
-    add(
-      "alcance_id",
-      alcanceCodigo === null
-        ? null
-        : await resolveAlcance(client, alcanceCodigo),
-    );
-  }
+    const sets: string[] = [];
+    const params: unknown[] = [];
+    const add = (column: string, value: unknown, cast = "") => {
+      params.push(value);
+      sets.push(`${column} = $${params.length}${cast}`);
+    };
 
-  // Vínculo a demanda: si llega y no se declara temática, se hereda (B5).
-  if (has(input, "demandaId")) {
-    const demandaRef = optionalText(input, "demandaId");
-    const demanda = demandaRef
-      ? await resolveDemanda(client, demandaRef)
-      : null;
-    add("demanda_id", demanda?.id ?? null);
-    if (demanda && !has(input, "tematicaId") && !has(input, "tematica")) {
-      add("tematica_id", demanda.tematicaId);
+    const accion = optionalText(input, "accion");
+    if (accion === null) invalid();
+    if (accion !== undefined) add("accion_compromiso", accion);
+
+    const fechaInicio = optionalDate(input, "fechaInicio");
+    if (fechaInicio === null) invalid();
+    if (fechaInicio !== undefined) add("fecha_inicio", fechaInicio, "::date");
+
+    const fechaVencimiento = optionalDate(input, "fechaVencimiento");
+    if (fechaVencimiento !== undefined) {
+      add("fecha_vencimiento", fechaVencimiento, "::date");
     }
-  }
 
-  const tematicaIdRef = optionalRef(input, "tematicaId");
-  const tematicaNombreRef = optionalText(input, "tematica");
-  const tematicaRef =
-    tematicaIdRef !== undefined ? tematicaIdRef : tematicaNombreRef;
-  if (tematicaRef !== undefined) {
-    add(
-      "tematica_id",
-      tematicaRef === null ? null : await resolveTematica(client, tematicaRef),
-    );
-  }
+    const tipo = optionalText(input, "tipo");
+    if (tipo === null) invalid();
+    if (tipo !== undefined) add("tipo_compromiso", mapCommitmentTipo(tipo));
 
-  // Punto focal: usuario / texto son excluyentes. Declarar uno limpia el otro,
-  // sin emitir dos asignaciones a la misma columna en el mismo UPDATE.
-  const puntoFocalUsuarioRef = optionalUuid(input, "puntoFocalUsuarioId");
-  const puntoFocalTexto = optionalText(input, "puntoFocalTexto");
-  validarPuntoFocalExcluyente(puntoFocalUsuarioRef, puntoFocalTexto);
-  const usuarioConValor =
-    puntoFocalUsuarioRef !== undefined && puntoFocalUsuarioRef !== null;
-  const textoConValor =
-    puntoFocalTexto !== undefined && puntoFocalTexto !== null;
-  if (puntoFocalUsuarioRef !== undefined && !textoConValor) {
-    add(
-      "punto_focal_usuario_id",
-      usuarioConValor
-        ? await resolveUsuario(client, puntoFocalUsuarioRef as string)
-        : null,
-    );
-    // Si el texto no viene en el cuerpo, declarar usuario lo retira.
-    if (usuarioConValor && puntoFocalTexto === undefined) {
-      add("punto_focal_texto", null);
+    if (has(input, "nivelGobierno")) {
+      const raw = optionalText(input, "nivelGobierno");
+      if (raw === null) {
+        add("nivel_gobierno", null);
+      } else if (raw !== undefined) {
+        const nivel = normalizeEnum(raw);
+        if (!(NIVELES_GOBIERNO as readonly string[]).includes(nivel)) invalid();
+        add("nivel_gobierno", nivel);
+      }
     }
-  }
-  if (puntoFocalTexto !== undefined) {
-    add("punto_focal_texto", puntoFocalTexto);
-    if (textoConValor) add("punto_focal_usuario_id", null);
-  }
 
-  const clasificacionAlcance = optionalClasificacionAlcance(
-    input,
-    "clasificacionAlcance",
-  );
-  if (clasificacionAlcance !== undefined) {
-    add("clasificacion_alcance", clasificacionAlcance);
-  }
+    const estadoEntrada = await resolverEstadoSeguimientoBody(client, input);
+    if (estadoEntrada) {
+      const hitos = await fetchHitosEstado(client, String(current.id));
+      const aplicarHitos = optionalBoolean(input, "aplicarHitos") ?? false;
+      const motivoReapertura = optionalText(input, "motivoReapertura") ?? null;
+      const nota = optionalText(input, "nota") ?? null;
+      if (hitos.length === 0 || aplicarHitos) {
+        validarTransicion(estadoActual, estadoEntrada.codigo, {
+          rolCodigo: ctx.rolCodigo,
+          motivoReapertura,
+          nota,
+          aplicarHitos,
+          tieneHitos: hitos.length > 0,
+        });
+        add("estado_seguimiento_id", estadoEntrada.id);
+        nuevosCampos.estadoSeguimientoId = estadoEntrada.id;
+        estadoResultante = estadoEntrada.codigo;
+        estadoCambioAplicado = true;
+        aplicarHitosFinal = hitos.length > 0 && aplicarHitos;
+      }
+    }
+    if (nuevosCampos.estadoSeguimientoId === null) {
+      nuevosCampos.estadoSeguimientoId =
+        ESTADO_SEGUIMIENTO_META[estadoResultante].id;
+    }
+    if (
+      nuevosCampos.estadoSeguimientoId !== camposActuales.estadoSeguimientoId &&
+      !sets.some((set) => set.startsWith("estado_seguimiento_id"))
+    ) {
+      add("estado_seguimiento_id", nuevosCampos.estadoSeguimientoId);
+    }
 
-  const formalVerbal = optionalFormalVerbal(input, "formalVerbal");
-  if (formalVerbal !== undefined) {
-    add("formal_verbal", formalVerbal);
-  }
+    const titulo = optionalText(input, "titulo");
+    if (titulo !== undefined) {
+      add("titulo", titulo);
+      nuevosCampos.titulo = titulo;
+    }
+    const descripcionInicial = optionalText(input, "descripcionInicial");
+    if (descripcionInicial !== undefined) {
+      add("descripcion_inicial", descripcionInicial);
+      nuevosCampos.descripcionInicial = descripcionInicial;
+    }
+    const descripcionActual = optionalText(input, "descripcionActual");
+    if (descripcionActual !== undefined) {
+      add("descripcion_actual", descripcionActual);
+      nuevosCampos.descripcionActual = descripcionActual;
+    }
 
-  const asumidoMinistro = optionalBoolean(input, "asumidoMinistro");
-  if (asumidoMinistro !== undefined) {
-    add("asumido_ministro", asumidoMinistro);
-  }
+    const fuenteTipoRaw = optionalText(input, "fuenteTipo");
+    if (fuenteTipoRaw !== undefined) {
+      let tipoFuente: string | null = null;
+      if (fuenteTipoRaw !== null) {
+        const normalizado = normalizarFuenteTipo(fuenteTipoRaw);
+        if (!normalizado) {
+          throw new ApiError(422, "Tipo de fuente inválido.", "INVALID_INPUT");
+        }
+        tipoFuente = normalizado;
+      }
+      add("fuente_tipo", tipoFuente);
+      nuevosCampos.fuenteTipo = tipoFuente;
+    }
+    const fuenteActualizacion = optionalText(input, "fuenteActualizacion");
+    if (fuenteActualizacion !== undefined) {
+      add("fuente_actualizacion", fuenteActualizacion);
+      nuevosCampos.fuenteActualizacion = fuenteActualizacion;
+    }
+    const documentoFuenteId = optionalUuid(input, "documentoFuenteId");
+    if (documentoFuenteId !== undefined) {
+      await validarDocumentoFuenteId(client, documentoFuenteId);
+      add("documento_fuente_id", documentoFuenteId, "::uuid");
+      nuevosCampos.documentoFuenteId = documentoFuenteId;
+    }
 
-  const atiendeGenero = optionalBoolean(input, "atiendeGenero");
-  if (atiendeGenero !== undefined) {
-    add("atiende_brecha_genero", atiendeGenero);
-  }
+    const cadenciaMeses = optionalInt(input, "cadenciaMeses");
+    if (cadenciaMeses !== undefined) {
+      add("cadencia_meses", cadenciaMeses);
+      nuevosCampos.cadenciaMeses = cadenciaMeses;
+    }
+    const cadenciaDias = optionalInt(input, "cadenciaDias");
+    if (cadenciaDias !== undefined) {
+      add("cadencia_dias", cadenciaDias);
+      nuevosCampos.cadenciaDias = cadenciaDias;
+    }
 
-  const criteriosSmart = optionalJson(input, "criteriosSmart");
-  if (criteriosSmart !== undefined) {
-    add("criterios_smart", jsonParam(criteriosSmart), "::jsonb");
-  }
+    const madurezRaw = optionalText(input, "madurezProbatoria");
+    if (madurezRaw !== undefined) {
+      let madurez: string | null = null;
+      if (madurezRaw !== null) {
+        const normalizada = normalizarMadurezProbatoria(madurezRaw);
+        if (!normalizada) {
+          throw new ApiError(
+            422,
+            "Madurez probatoria inválida.",
+            "MADUREZ_INVALIDA",
+          );
+        }
+        madurez = normalizada;
+      }
+      add("madurez_probatoria", madurez);
+      nuevosCampos.madurezProbatoria = madurez;
+    }
 
-  const evidenciaUri = optionalText(input, "evidenciaUri");
-  if (evidenciaUri !== undefined) {
-    add("evidencia_cumplimiento_uri", evidenciaUri);
-  }
+    const climaRaw = optionalText(input, "climaSocial");
+    if (climaRaw !== undefined) {
+      let clima: string | null = null;
+      if (climaRaw !== null) {
+        const normalizado = normalizarClimaSocial(climaRaw);
+        if (!normalizado) {
+          throw new ApiError(422, "Clima social inválido.", "CLIMA_INVALIDO");
+        }
+        clima = normalizado;
+      }
+      add("clima_social", clima);
+      nuevosCampos.climaSocial = clima;
+    }
+    const climaNota = optionalText(input, "climaSocialNota");
+    if (climaNota !== undefined) {
+      add("clima_social_nota", climaNota);
+      nuevosCampos.climaSocialNota = climaNota;
+    }
 
-  if (has(input, "priorizado")) {
-    const priorizado = optionalBoolean(input, "priorizado");
-    if (priorizado === undefined) invalid();
-    if (!ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
-      throw new ApiError(
-        403,
-        "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
-        "SIN_PERMISO",
+    const mesaRef = optionalText(input, "mesaId");
+    if (mesaRef !== undefined) {
+      if (mesaRef === null) {
+        if (clase === "multisectorial") {
+          throw new ApiError(
+            422,
+            "El compromiso multisectorial exige mesa de origen.",
+            "INVALID_INPUT",
+          );
+        }
+        add("mesa_id", null, "::uuid");
+      } else {
+        const mesa = await resolveMesa(client, mesaRef);
+        add("mesa_id", mesa.id, "::uuid");
+      }
+    }
+
+    const unidadSiglas = optionalText(input, "unidad");
+    if (unidadSiglas === null) invalid();
+    if (unidadSiglas !== undefined) {
+      add("unidad_responsable_id", await resolveUnidad(client, unidadSiglas));
+    }
+
+    const alcanceCodigo = optionalText(input, "alcance");
+    if (alcanceCodigo !== undefined) {
+      add(
+        "alcance_id",
+        alcanceCodigo === null
+          ? null
+          : await resolveAlcance(client, alcanceCodigo),
       );
     }
-    add("priorizado", priorizado);
-    // La decisión manual deja de ser automática y no se sobrescribe después.
-    add("priorizado_origen", "MANUAL");
+
+    if (has(input, "demandaId")) {
+      const demandaRef = optionalText(input, "demandaId");
+      const demanda = demandaRef
+        ? await resolveDemanda(client, demandaRef)
+        : null;
+      add("demanda_id", demanda?.id ?? null);
+      if (demanda && !has(input, "tematicaId") && !has(input, "tematica")) {
+        add("tematica_id", demanda.tematicaId);
+      }
+    }
+
+    const tematicaIdRef = optionalRef(input, "tematicaId");
+    const tematicaNombreRef = optionalText(input, "tematica");
+    const tematicaRef =
+      tematicaIdRef !== undefined ? tematicaIdRef : tematicaNombreRef;
+    if (tematicaRef !== undefined) {
+      add(
+        "tematica_id",
+        tematicaRef === null ? null : await resolveTematica(client, tematicaRef),
+      );
+    }
+
+    const puntoFocalUsuarioRef = optionalUuid(input, "puntoFocalUsuarioId");
+    const puntoFocalTexto = optionalText(input, "puntoFocalTexto");
+    validarPuntoFocalExcluyente(puntoFocalUsuarioRef, puntoFocalTexto);
+    const usuarioConValor =
+      puntoFocalUsuarioRef !== undefined && puntoFocalUsuarioRef !== null;
+    const textoConValor =
+      puntoFocalTexto !== undefined && puntoFocalTexto !== null;
+    if (puntoFocalUsuarioRef !== undefined && !textoConValor) {
+      add(
+        "punto_focal_usuario_id",
+        usuarioConValor
+          ? await resolveUsuario(client, puntoFocalUsuarioRef as string)
+          : null,
+      );
+      if (usuarioConValor && puntoFocalTexto === undefined) {
+        add("punto_focal_texto", null);
+      }
+    }
+    if (puntoFocalTexto !== undefined) {
+      add("punto_focal_texto", puntoFocalTexto);
+      if (textoConValor) add("punto_focal_usuario_id", null);
+    }
+
+    const clasificacionAlcance = optionalClasificacionAlcance(
+      input,
+      "clasificacionAlcance",
+    );
+    if (clasificacionAlcance !== undefined) {
+      add("clasificacion_alcance", clasificacionAlcance);
+    }
+
+    const formalVerbal = optionalFormalVerbal(input, "formalVerbal");
+    if (formalVerbal !== undefined) {
+      add("formal_verbal", formalVerbal);
+    }
+
+    const asumidoMinistro = optionalBoolean(input, "asumidoMinistro");
+    if (asumidoMinistro !== undefined) {
+      add("asumido_ministro", asumidoMinistro);
+    }
+
+    const atiendeGenero = optionalBoolean(input, "atiendeGenero");
+    if (atiendeGenero !== undefined) {
+      add("atiende_brecha_genero", atiendeGenero);
+    }
+
+    const criteriosSmart = optionalJson(input, "criteriosSmart");
+    if (criteriosSmart !== undefined) {
+      add("criterios_smart", jsonParam(criteriosSmart), "::jsonb");
+    }
+
+    const evidenciaUri = optionalText(input, "evidenciaUri");
+    if (evidenciaUri !== undefined) {
+      add("evidencia_cumplimiento_uri", evidenciaUri);
+    }
+
+    if (has(input, "priorizado")) {
+      const priorizado = optionalBoolean(input, "priorizado");
+      if (priorizado === undefined) invalid();
+      if (!ROLES_PRIORIZADO.has(ctx.rolCodigo)) {
+        throw new ApiError(
+          403,
+          "Sólo la Dirección OAIPCS puede marcar un compromiso como priorizado.",
+          "SIN_PERMISO",
+        );
+      }
+      add("priorizado", priorizado);
+      add("priorizado_origen", "MANUAL");
+    }
+
+    validarCadencia(
+      clase,
+      nuevosCampos.cadenciaMeses,
+      nuevosCampos.cadenciaDias,
+    );
+    validarClima(
+      nuevosCampos.climaSocial
+        ? normalizarClimaSocial(nuevosCampos.climaSocial)
+        : null,
+      nuevosCampos.climaSocialNota,
+    );
+    validarMadurez(
+      nuevosCampos.madurezProbatoria
+        ? normalizarMadurezProbatoria(nuevosCampos.madurezProbatoria)
+        : null,
+    );
+    validarFuenteTipo(
+      nuevosCampos.fuenteTipo
+        ? normalizarFuenteTipo(nuevosCampos.fuenteTipo)
+        : null,
+    );
+
+    const hashActual = hashContenido(camposActuales);
+    const hashNuevo = hashContenido(nuevosCampos);
+    const cambioEfectivo = hashNuevo !== hashActual;
+    if (cambioEfectivo) {
+      validarFuente({
+        clase,
+        estado: estadoResultante,
+        fuenteActualizacion: nuevosCampos.fuenteActualizacion,
+        documentoFuenteId: nuevosCampos.documentoFuenteId,
+        madurezProbatoria: nuevosCampos.madurezProbatoria
+          ? normalizarMadurezProbatoria(nuevosCampos.madurezProbatoria)
+          : null,
+        esLegado: false,
+      });
+      if (current.es_legado === true) add("es_legado", false);
+    }
+
+    if (sets.length === 0) invalid();
+
+    params.push(current.id);
+    const updated = (
+      await client.query(
+        `update core.compromisos
+            set ${sets.join(", ")}
+          where id = $${params.length}
+          returning *`,
+        params,
+      )
+    ).rows[0] as Record<string, any> | undefined;
+    if (!updated) {
+      throw new ApiError(404, "El compromiso no existe.", "NOT_FOUND");
+    }
+
+    if (estadoCambioAplicado && aplicarHitosFinal) {
+      await aplicarEstadoAHitosConHistorial(
+        client,
+        ctx,
+        String(current.id),
+        estadoResultante,
+      );
+    }
+
+    if (cambioEfectivo) {
+      await insertarCorte(client, ctx, updated, {
+        origen: "manual",
+        nota: optionalText(input, "nota") ?? null,
+        hashContenido: hashNuevo,
+      });
+    }
+
+    await auditChange(client, {
+      tabla: "core.compromisos",
+      registroId: current.id as string,
+      accion: "UPDATE",
+      usuarioId: ctx.usuarioId,
+      rolCodigo: ctx.rolCodigo,
+      antes: current,
+      despues: updated,
+    });
+
+    const detail = await getCommitmentById(client, current.id as string);
+    if (!detail) throw new Error("No se pudo leer el compromiso actualizado.");
+    return detail;
+  } catch (error) {
+    convertirRegla(error);
   }
-
-  if (sets.length === 0) invalid();
-
-  params.push(current.id);
-  const updated = (
-    await client.query(
-      `update core.compromisos
-          set ${sets.join(", ")}
-        where id = $${params.length}
-        returning *`,
-      params,
-    )
-  ).rows[0] as Record<string, any> | undefined;
-  if (!updated) {
-    throw new ApiError(404, "El compromiso no existe.", "NOT_FOUND");
-  }
-
-  await auditChange(client, {
-    tabla: "core.compromisos",
-    registroId: current.id as string,
-    accion: "UPDATE",
-    usuarioId: ctx.usuarioId,
-    rolCodigo: ctx.rolCodigo,
-    antes: current,
-    despues: updated,
-  });
-
-  const detail = await getCommitmentById(client, current.id as string);
-  if (!detail) throw new Error("No se pudo leer el compromiso actualizado.");
-  return detail;
 }
 
 export async function deleteCommitment(
@@ -2876,6 +3712,11 @@ export type CommitmentSummary = {
   hitosCumplidos: number;
   hitosCumplidosConFecha: number;
   compromisosConPlazo: number;
+  clase: string;
+  porClase: { clase: string; total: number }[];
+  porEstadoSeguimiento: { estado: string; total: number }[];
+  alertasActualizacion: number;
+  porClima: { clima: string; total: number }[];
   generatedAt: string;
 };
 
@@ -2886,11 +3727,16 @@ type CommitmentSummaryRow = {
   hitos_cumplidos: number;
   hitos_cumplidos_con_fecha: number;
   compromisos_con_plazo: number;
+  alertas_actualizacion: number;
+  por_clase: { clase: string; total: number }[] | null;
+  por_estado_seguimiento: { estado: string; total: number }[] | null;
+  por_clima: { clima: string; total: number }[] | null;
 };
 
 export async function getCommitmentsSummary(
   client: PoolClient,
   regiones?: readonly string[],
+  opciones: { clase?: string } = {},
 ): Promise<CommitmentSummary> {
   const params: unknown[] = [];
   const bind = (value: unknown) => {
@@ -2904,10 +3750,40 @@ export async function getCommitmentsSummary(
   );
   const filtroRegiones = porRegiones ? `and ${porRegiones}` : "";
 
+  const claseRaw = opciones.clase?.trim().toLowerCase();
+  let claseFiltro: string | null = null;
+  if (!claseRaw) {
+    claseFiltro = "compromiso";
+  } else if (claseRaw !== "all") {
+    const clase = normalizarClase(claseRaw);
+    if (!clase) {
+      throw new ApiError(422, "Clase inválida.", "INVALID_INPUT");
+    }
+    claseFiltro = clase;
+  }
+  const filtroClase = claseFiltro
+    ? `and c.clase = ${bind(claseFiltro)}`
+    : "";
+
   const result = await client.query<CommitmentSummaryRow>(
     `
     with filtrados as (
-      select c.id
+      select c.id,
+             c.clase,
+             c.estado_seguimiento_id,
+             c.clima_social,
+             c.fecha_ultima_actualizacion,
+             c.cadencia_meses,
+             c.cadencia_dias,
+             greatest(
+               c.fecha_ultima_actualizacion,
+               (
+                 select max(h.actualizado_en)
+                   from core.hitos_compromiso h
+                  where h.compromiso_id = c.id
+                    and h.anulado_en is null
+               )
+             ) as fecha_efectiva
         from core.compromisos c
         left join core.casos cs on cs.id = c.caso_id
         left join core.regiones rp on rp.id = cs.region_principal_id
@@ -2921,6 +3797,7 @@ export async function getCommitmentsSummary(
         ) reg on true
        where c.anulado_en is null
          ${filtroRegiones}
+         ${filtroClase}
     )
     select
       (select count(*)::int from filtrados) as compromisos,
@@ -2939,7 +3816,51 @@ export async function getCommitmentsSummary(
       (select count(*)::int
          from core.compromisos c
          join filtrados f on f.id = c.id
-        where c.fecha_vencimiento is not null) as compromisos_con_plazo
+        where c.fecha_vencimiento is not null) as compromisos_con_plazo,
+      (select count(*)::int
+         from filtrados f
+        where case
+          when f.clase = 'accion_sensible' then
+            coalesce(
+              case
+                when f.fecha_efectiva is null then false
+                else greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= coalesce(f.cadencia_dias, 21)
+              end,
+              false
+            )
+          else
+            coalesce(
+              f.fecha_efectiva
+                + make_interval(months => coalesce(f.cadencia_meses, 1)::int)
+                <= now(),
+              false
+            )
+        end) as alertas_actualizacion,
+      coalesce((
+        select json_agg(json_build_object('clase', x.clase, 'total', x.total) order by x.clase)
+          from (
+            select f.clase, count(*)::int as total
+              from filtrados f
+             group by f.clase
+          ) x
+      ), '[]'::json) as por_clase,
+      coalesce((
+        select json_agg(json_build_object('estado', x.estado, 'total', x.total) order by x.orden)
+          from (
+            select es.codigo as estado, es.orden, count(*)::int as total
+              from filtrados f
+              join core.cat_estados_seguimiento es on es.id = f.estado_seguimiento_id
+             group by es.codigo, es.orden
+          ) x
+      ), '[]'::json) as por_estado_seguimiento,
+      coalesce((
+        select json_agg(json_build_object('clima', x.clima, 'total', x.total) order by x.total desc, x.clima)
+          from (
+            select coalesce(f.clima_social, 'sin_dato') as clima, count(*)::int as total
+              from filtrados f
+             group by 1
+          ) x
+      ), '[]'::json) as por_clima
   `,
     params,
   );
@@ -2953,6 +3874,11 @@ export async function getCommitmentsSummary(
     hitosCumplidos: row?.hitos_cumplidos ?? 0,
     hitosCumplidosConFecha: row?.hitos_cumplidos_con_fecha ?? 0,
     compromisosConPlazo: row?.compromisos_con_plazo ?? 0,
+    clase: claseRaw ?? "compromiso",
+    porClase: row?.por_clase ?? [],
+    porEstadoSeguimiento: row?.por_estado_seguimiento ?? [],
+    alertasActualizacion: row?.alertas_actualizacion ?? 0,
+    porClima: row?.por_clima ?? [],
     generatedAt: new Date().toISOString(),
   };
 }
@@ -3005,6 +3931,8 @@ export type CommitmentEstadisticaEstadoHito = {
  */
 export type CommitmentsEstadisticas = {
   total: number;
+  /** Clase filtrada: compromiso (default), accion_sensible, multisectorial o all. */
+  clase: string;
   /** Métrica agregada: Desestimados + Cumplidos + Vigentes. */
   establecidos: number;
   vigentes: number;
@@ -3113,6 +4041,19 @@ export async function getCommitmentsEstadisticas(
       ? "c.anulado_en is not null"
       : "c.anulado_en is null",
   ];
+
+  const claseRaw = filtros.clase?.trim().toLowerCase();
+  let claseFiltro: string | null = null;
+  if (!claseRaw) {
+    claseFiltro = "compromiso";
+  } else if (claseRaw !== "all") {
+    const clase = normalizarClase(claseRaw);
+    if (!clase) {
+      throw new ApiError(422, "Clase inválida.", "INVALID_INPUT");
+    }
+    claseFiltro = clase;
+  }
+  if (claseFiltro) where.push(`c.clase = ${bind(claseFiltro)}`);
 
   if (opciones.soloMesas) where.push("m.id is not null");
   if (filtros.soloCasos) where.push("m.id is null");
@@ -3372,6 +4313,7 @@ export async function getCommitmentsEstadisticas(
       sinPlazo: row?.plazo_sin_plazo ?? 0,
     },
     porEstadoHito: row?.por_estado_hito ?? [],
+    clase: claseRaw ?? "compromiso",
     generatedAt: new Date().toISOString(),
   };
 }

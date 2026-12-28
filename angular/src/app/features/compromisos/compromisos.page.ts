@@ -77,6 +77,7 @@ import {
 } from './compromiso.mapeo';
 import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
+import { AltaSeguimientoComponent } from '../seguimiento/alta-seguimiento.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
 import {
   aEstadisticasCompromisos,
@@ -85,6 +86,17 @@ import {
 
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
+import {
+  CLIMAS_SOCIALES,
+  ESTADOS_SEGUIMIENTO,
+  claseClima,
+  claseEstadoSeguimiento,
+  etiquetaClima,
+  etiquetaEstadoSeguimiento,
+  type ClimaSocial,
+  type EstadoSeguimiento,
+} from '../seguimiento/seguimiento.mapeo';
+import { TableroPoliticoComponent } from '../seguimiento/tablero-politico.component';
 
 type FiltrosCompromisos = {
   q: string;
@@ -112,6 +124,14 @@ type FiltrosCompromisos = {
   origen: string;
   /** «Priorizado»: vacío = todos, `true` / `false` (migración 108). */
   priorizado: string;
+  /** Estado de seguimiento de 5 valores (migración 114). */
+  estadoSeguimiento: string;
+  /** Clima social: alineado, tension_latente o cuestionado. */
+  climaSocial: string;
+  /** Alerta de cadencia: vacío = todas, `true` / `false`. */
+  alertaActualizacion: string;
+  /** Cadencia en meses (1–10); filtro de UI sobre la página visible. */
+  cadencia: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
   /** Recorte principal: compromisos de casos o de Espacios de Diálogo. */
@@ -122,7 +142,7 @@ type FiltrosCompromisos = {
 };
 
 
-type ModoVista = 'tabla' | 'calendario' | 'estadisticas';
+type ModoVista = 'tabla' | 'calendario' | 'estadisticas' | 'tablero';
 
 /** La papelera lista sólo lo anulado; «activos» es la vista de siempre. */
 type VerRegistros = 'activos' | 'anulados';
@@ -229,10 +249,12 @@ function isoAyer(): string {
     IconoComponent,
     PaginacionComponent,
     CompromisoPanelComponent,
+    AltaSeguimientoComponent,
     CompartirFormularioComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
     EstadisticasCompromisosComponent,
+    TableroPoliticoComponent,
 
     TablaComponent,
     CeldaTablaDirectiva,
@@ -782,6 +804,96 @@ function isoAyer(): string {
       font-size: 12px;
       line-height: 1.5;
     }
+    .seg-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .seg-cumplido {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .seg-desestimado {
+      background: #f1f4f7;
+      color: #5d6d7c;
+    }
+    .seg-incumplido {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .seg-en-proceso {
+      background: #e8f0fb;
+      color: #2455a2;
+    }
+    .seg-sin-informacion {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .clima-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .clima-alineado {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .clima-tension {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .clima-cuestionado {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .clima-sin-dato {
+      background: var(--canvas, #f1f4f7);
+      color: var(--muted, #5d6d7c);
+    }
+    .alerta-mini {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: #a3402f;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .alerta-ok-mini {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e7f4ec;
+      color: #1f6b3a;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .legado-sin-fuente {
+      color: #8a5a12;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .celda-fuente {
+      max-width: 220px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class CompromisosPage {
@@ -817,11 +929,16 @@ export class CompromisosPage {
 
   readonly estados = ESTADOS_COMPROMISO as readonly string[];
   readonly tipos = TIPOS_COMPROMISO as readonly string[];
+  readonly estadosSeguimiento = ESTADOS_SEGUIMIENTO;
+  readonly climasSociales = CLIMAS_SOCIALES;
+  readonly puedeVerTablero = this.capacidades.puedeVerTableroPolitico;
 
   readonly seleccionado = signal<Compromiso | null>(null);
 
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
+  readonly altaAccionAbierta = signal(false);
+  readonly altaMultisectorialAbierta = signal(false);
 
   /** Modal para generar un enlace de formulario de avance. */
   readonly compartirAbierto = signal(false);
@@ -861,6 +978,9 @@ export class CompromisosPage {
       tab: this.filtros().tab,
       origen: this.filtros().origen,
       priorizado: this.filtros().priorizado,
+      estadoSeguimiento: this.filtros().estadoSeguimiento,
+      climaSocial: this.filtros().climaSocial,
+      alertaActualizacion: this.filtros().alertaActualizacion,
       soloMesas: this.filtros().espacio === 'espacios' ? '1' : '',
       soloCasos: this.filtros().espacio === 'casos' ? '1' : '',
     }),
@@ -870,8 +990,8 @@ export class CompromisosPage {
   /** Aviso posterior a un alta correcta. */
   readonly avisoCreacion = signal<string | null>(null);
 
-  /** El alta se ofrece a quien tiene permiso de escritura. */
-  readonly puedeRegistrar = this.capacidades.puedeEditar;
+  /** El alta se ofrece a quien puede escribir el seguimiento (migración 114). */
+  readonly puedeRegistrar = this.capacidades.puedeEscribirSeguimiento;
 
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
@@ -882,7 +1002,13 @@ export class CompromisosPage {
     escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
 
-  readonly filasVisibles = computed(() => this.compromisos());
+  readonly filasVisibles = computed(() => {
+    const cadencia = this.filtros().cadencia.trim();
+    if (!cadencia) return this.compromisos();
+    const meses = Number(cadencia);
+    if (!Number.isFinite(meses)) return this.compromisos();
+    return this.compromisos().filter((item) => (item.cadenciaMeses ?? 1) === meses);
+  });
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
@@ -917,9 +1043,13 @@ export class CompromisosPage {
     { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
     { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
     { clave: 'region', titulo: 'Región', ancho: '120px', ordenable: true },
-    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '300px', ordenable: true },
     { clave: 'tipo', titulo: 'Tipo de compromiso', ancho: '140px', ordenable: true },
-    { clave: 'estadoCuatro', titulo: 'Estado', ancho: '150px', ordenable: true },
+    { clave: 'estadoSeguimiento', titulo: 'Estado de seguimiento', ancho: '150px', ordenable: true },
+    { clave: 'clima', titulo: 'Clima social', ancho: '130px', ordenable: true },
+    { clave: 'alerta', titulo: 'Alerta de cadencia', ancho: '160px', ordenable: true },
+    { clave: 'ultima', titulo: 'Última actualización', ancho: '130px', ordenable: true },
+    { clave: 'fuente', titulo: 'Fuente', ancho: '180px', ordenable: true },
     { clave: 'area', titulo: 'Área responsable', ancho: '150px', ordenable: true },
     { clave: 'compartir', titulo: 'Compartir', ancho: '72px' },
   ];
@@ -984,6 +1114,10 @@ export class CompromisosPage {
         tab: params.get('tab') ?? '',
         origen: params.get('origen') ?? '',
         priorizado: params.get('priorizado') ?? '',
+        estadoSeguimiento: params.get('estadoSeguimiento') ?? '',
+        climaSocial: params.get('climaSocial') ?? '',
+        alertaActualizacion: params.get('alertaActualizacion') ?? '',
+        cadencia: params.get('cadencia') ?? '',
         vencidos: params.get('vencidos') === '1',
         espacio: params.get('espacio') === 'espacios' ? 'espacios' : 'casos',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
@@ -1008,6 +1142,10 @@ export class CompromisosPage {
         tab: '',
         origen: '',
         priorizado: '',
+        estadoSeguimiento: '',
+        climaSocial: '',
+        alertaActualizacion: '',
+        cadencia: '',
         vencidos: false,
         espacio: 'casos',
         ver: 'activos',
@@ -1075,6 +1213,9 @@ export class CompromisosPage {
       tab: filtros.tab,
       origen: filtros.origen,
       priorizado: filtros.priorizado,
+      estadoSeguimiento: filtros.estadoSeguimiento,
+      climaSocial: filtros.climaSocial,
+      alertaActualizacion: filtros.alertaActualizacion,
       mesa: filtros.mesa,
       soloMesas: filtros.espacio === 'espacios' ? '1' : '',
       soloCasos: filtros.espacio === 'casos' ? '1' : '',
@@ -1097,7 +1238,7 @@ export class CompromisosPage {
    */
   private readonly resumenRecurso = consulta<EstadisticasCompromisos>({
     fuente: () => {
-      if (this.verPapelera() || this.vistaEstadisticas()) return null;
+      if (this.verPapelera() || this.vistaEstadisticas() || this.vistaTablero()) return null;
       return urlConParametros(urlApi('/v1/commitments/estadisticas'), this.filtrosExportacion());
     },
     esquema: aEstadisticasCompromisos,
@@ -1176,6 +1317,11 @@ export class CompromisosPage {
     () => !this.verPapelera() && this.modo() === 'estadisticas',
   );
 
+  /** Tablero político: pestaña visible para Alta Dirección, Dirección, sectorista y admin. */
+  readonly vistaTablero = computed(
+    () => !this.verPapelera() && this.modo() === 'tablero' && this.puedeVerTablero(),
+  );
+
 
   /**
    * Rejilla del mes visible, de lunes a domingo. Incluye los días de los meses
@@ -1210,6 +1356,9 @@ export class CompromisosPage {
         tab: filtros.tab,
         origen: filtros.origen,
         priorizado: filtros.priorizado,
+        estadoSeguimiento: filtros.estadoSeguimiento,
+        climaSocial: filtros.climaSocial,
+        alertaActualizacion: filtros.alertaActualizacion,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
         sort: filtros.sort,
@@ -1289,6 +1438,9 @@ export class CompromisosPage {
         tab: filtros.tab,
         origen: filtros.origen,
         priorizado: filtros.priorizado,
+        estadoSeguimiento: filtros.estadoSeguimiento,
+        climaSocial: filtros.climaSocial,
+        alertaActualizacion: filtros.alertaActualizacion,
         soloMesas: filtros.espacio === 'espacios' ? '1' : '',
         soloCasos: filtros.espacio === 'casos' ? '1' : '',
       });
@@ -1447,6 +1599,27 @@ export class CompromisosPage {
   filtrarUnidad(evento: Event): void {
     void this.actualizar({ unidad: this.valorDe(evento), pagina: 1 });
   }
+
+  filtrarEstadoSeguimiento(evento: Event): void {
+    void this.actualizar({ estadoSeguimiento: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarClima(evento: Event): void {
+    void this.actualizar({ climaSocial: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarAlerta(evento: Event): void {
+    void this.actualizar({ alertaActualizacion: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarCadencia(evento: Event): void {
+    void this.actualizar({ cadencia: this.valorDe(evento), pagina: 1 });
+  }
+
+  readonly etiquetaEstadoSeg = etiquetaEstadoSeguimiento;
+  readonly etiquetaClimaSeg = etiquetaClima;
+  readonly claseEstadoSeg = claseEstadoSeguimiento;
+  readonly claseClimaSeg = claseClima;
 
   cambiarTab(tab: string): void {
     void this.actualizar({ tab, pagina: 1 });
@@ -1678,6 +1851,17 @@ export class CompromisosPage {
   alCrear(): void {
     this.altaAbierta.set(false);
     this.avisoCreacion.set('Compromiso registrado.');
+    if (this.verPapelera()) {
+      void this.actualizar({ ver: 'activos', pagina: 1 });
+      return;
+    }
+    this.alActualizar();
+  }
+
+  alCrearSeguimiento(): void {
+    this.altaAccionAbierta.set(false);
+    this.altaMultisectorialAbierta.set(false);
+    this.avisoCreacion.set('Registro creado.');
     if (this.verPapelera()) {
       void this.actualizar({ ver: 'activos', pagina: 1 });
       return;
@@ -1942,6 +2126,10 @@ export class CompromisosPage {
         tab: siguiente.tab || null,
         origen: siguiente.origen || null,
         priorizado: siguiente.priorizado || null,
+        estadoSeguimiento: siguiente.estadoSeguimiento || null,
+        climaSocial: siguiente.climaSocial || null,
+        alertaActualizacion: siguiente.alertaActualizacion || null,
+        cadencia: siguiente.cadencia || null,
         vencidos: siguiente.vencidos ? '1' : null,
         espacio: siguiente.espacio === 'espacios' ? 'espacios' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,

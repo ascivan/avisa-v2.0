@@ -1,10 +1,16 @@
 import { ApiError, jsonError } from "@/lib/db/errors";
-import { jsonOk, leerMotivo, requireSession } from "@/lib/db/http";
+import {
+  jsonOk,
+  leerMotivo,
+  queryParams,
+  requireSession,
+} from "@/lib/db/http";
 import {
   deleteCommitment,
   getCommitmentById,
   updateCommitment,
 } from "@/lib/db/repos/commitments";
+import { puedeEscribirSeguimiento } from "@/lib/db/repos/commitments-reglas";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -19,10 +25,16 @@ export async function GET(
     const session = requireSession(request);
     const { id } = await context.params;
     const decoded = decodeURIComponent(id);
+    const incluir = queryParams(request)
+      .get("incluir")
+      ?.split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
 
     const detail = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => getCommitmentById(client, decoded),
+      (client) =>
+        getCommitmentById(client, decoded, incluir ? { incluir } : {}),
     );
 
     if (!detail) {
@@ -41,6 +53,13 @@ export async function PATCH(
 ) {
   try {
     const session = requireSession(request);
+    if (!puedeEscribirSeguimiento(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sólo sectorista, Dirección OAIPCS o Administrador pueden editar compromisos.",
+        "SIN_PERMISO",
+      );
+    }
     const { id } = await context.params;
     const decoded = decodeURIComponent(id);
 

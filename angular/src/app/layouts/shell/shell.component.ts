@@ -38,6 +38,8 @@ type EnlaceNav = {
   grupo: string;
   exacto?: boolean;
   soloSiPuedeEliminar?: boolean;
+  /** Sólo se dibuja para roles con capacidad de escritura (`puedeEditar`). */
+  soloSiPuedeEditar?: boolean;
   /** Sólo se dibuja para el rol `administrador`. */
   soloSiEsAdmin?: boolean;
   /** Retirada del menú: la ruta sigue viva y se alcanza por URL. */
@@ -159,6 +161,20 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
   },
   {
     grupo: 'SEGUIMIENTO',
+    etiqueta: 'Acciones sensibles',
+    ruta: '/acciones-sensibles',
+    icono: 'alertas',
+    exacto: true,
+  },
+  {
+    grupo: 'SEGUIMIENTO',
+    etiqueta: 'Compromisos multisectoriales',
+    ruta: '/compromisos-multisectoriales',
+    icono: 'organizaciones',
+    exacto: true,
+  },
+  {
+    grupo: 'SEGUIMIENTO',
     etiqueta: 'Validación de compromisos',
     ruta: '/compromisos/validacion',
     icono: 'check',
@@ -171,6 +187,13 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
     ruta: '/documentos',
     icono: 'documentos',
     oculto: false,
+  },
+  {
+    grupo: 'GESTIÓN DE IYC',
+    etiqueta: 'Extracción de mensajes',
+    ruta: '/extraccion',
+    icono: 'bandeja',
+    soloSiPuedeEditar: true,
   },
   {
     grupo: 'GESTIÓN DE IYC',
@@ -682,6 +705,7 @@ export class ShellComponent {
       (enlace) =>
         !enlace.oculto &&
         (!enlace.soloSiPuedeEliminar || this.capacidades.puedeEliminar()) &&
+        (!enlace.soloSiPuedeEditar || this.capacidades.puedeEditar()) &&
         (!enlace.soloSiEsAdmin || this.capacidades.esAdmin()),
     ),
   );

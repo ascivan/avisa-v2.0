@@ -26,6 +26,14 @@ export const routes: Routes = [
       ),
   },
   {
+    // Alias del formulario público multisectorial: mismo componente.
+    path: 'formulario-multisectorial/:token',
+    loadComponent: () =>
+      import('./features/compromisos/formulario-publico.page').then(
+        (m) => m.FormularioPublicoPage,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () => import('./layouts/shell/shell.component').then((m) => m.ShellComponent),
@@ -91,6 +99,20 @@ export const routes: Routes = [
           import('./features/compromisos/compromisos.page').then((m) => m.CompromisosPage),
       },
       {
+        path: 'acciones-sensibles',
+        loadComponent: () =>
+          import('./features/seguimiento/acciones-sensibles.page').then(
+            (m) => m.AccionesSensiblesPage,
+          ),
+      },
+      {
+        path: 'compromisos-multisectoriales',
+        loadComponent: () =>
+          import('./features/seguimiento/multisectoriales.page').then(
+            (m) => m.MultisectorialesPage,
+          ),
+      },
+      {
         path: 'compromisos/validacion',
         loadComponent: () =>
           import('./features/compromisos/validacion.page').then((m) => m.ValidacionPage),
@@ -103,6 +125,12 @@ export const routes: Routes = [
         path: 'documentos',
         loadComponent: () =>
           import('./features/documentos/documentos.page').then((m) => m.DocumentosPage),
+      },
+      {
+        path: 'extraccion',
+        data: { titulo: 'Extracción de mensajes' },
+        loadComponent: () =>
+          import('./features/extraccion/extraccion.page').then((m) => m.ExtraccionPage),
       },
       {
         path: 'archivo',

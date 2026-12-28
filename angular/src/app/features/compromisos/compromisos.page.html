@@ -8,6 +8,12 @@
       <button type="button" class="button-primary" (click)="abrirAlta()">
         Registrar compromiso
       </button>
+      <button type="button" class="button-secondary" (click)="altaAccionAbierta.set(true)">
+        Nueva acción sensible
+      </button>
+      <button type="button" class="button-secondary" (click)="altaMultisectorialAbierta.set(true)">
+        Nuevo compromiso multisectorial
+      </button>
       }
       @if (seleccion.ids().size > 0) {
       <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
@@ -165,6 +171,54 @@
       </select>
     </label>
 
+    <label class="select-filter">
+      Estado de seguimiento
+      <select aria-label="Filtrar por estado de seguimiento" (change)="filtrarEstadoSeguimiento($event)">
+        <option value="" [selected]="!filtros().estadoSeguimiento">Todos</option>
+        @for (opcion of estadosSeguimiento; track opcion.valor) {
+        <option
+          [value]="opcion.valor"
+          [selected]="opcion.valor === filtros().estadoSeguimiento"
+        >
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Clima social
+      <select aria-label="Filtrar por clima social" (change)="filtrarClima($event)">
+        <option value="" [selected]="!filtros().climaSocial">Todos</option>
+        @for (opcion of climasSociales; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="opcion.valor === filtros().climaSocial">
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Alerta de cadencia
+      <select aria-label="Filtrar por alerta de cadencia" (change)="filtrarAlerta($event)">
+        <option value="" [selected]="!filtros().alertaActualizacion">Todas</option>
+        <option value="true" [selected]="filtros().alertaActualizacion === 'true'">Con alerta</option>
+        <option value="false" [selected]="filtros().alertaActualizacion === 'false'">Sin alerta</option>
+      </select>
+    </label>
+
+    <label class="select-filter" title="Filtro local sobre la página visible">
+      Cadencia (meses, filtro local)
+      <select aria-label="Filtrar por cadencia en meses" (change)="filtrarCadencia($event)">
+        <option value="" [selected]="!filtros().cadencia">Todas</option>
+        @for (meses of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track meses) {
+        <option [value]="meses" [selected]="filtros().cadencia === '' + meses">
+          {{ meses }} mes{{ meses === 1 ? '' : 'es' }}
+        </option>
+        }
+      </select>
+    </label>
+
     @if (mesas().length > 0) {
     <label class="select-filter">
       Espacio de Diálogo
@@ -235,6 +289,15 @@
       >
         Indicadores
       </button>
+      @if (puedeVerTablero()) {
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'tablero'"
+        (click)="cambiarModo('tablero')"
+      >
+        Tablero político
+      </button>
+      }
     </div>
     }
     @if (!verPapelera()) {
@@ -252,7 +315,9 @@
     }
   </div>
 
-  @if (vistaEstadisticas()) {
+  @if (vistaTablero()) {
+  <app-tablero-politico />
+  } @else if (vistaEstadisticas()) {
   <app-estadisticas-compromisos />
   } @else if (!vistaCalendario()) { @if (estado() === 'error') {
   <div class="empty-state" role="alert">
@@ -353,6 +418,42 @@
           · <strong class="estado-cuatro-vencidos">{{ hitosVencidos(fila) }} vencido{{ hitosVencidos(fila) === 1 ? '' : 's' }}</strong>
           }
         </small>
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="estadoSeguimiento" let-fila>
+      <span [class]="'seg-badge ' + claseEstadoSeg(fila.estadoSeguimiento)">
+        {{ etiquetaEstadoSeg(fila.estadoSeguimiento) }}
+      </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="clima" let-fila>
+      <span [class]="'clima-badge ' + claseClimaSeg(fila.climaSocial)">
+        {{ etiquetaClimaSeg(fila.climaSocial) }}
+      </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="alerta" let-fila>
+      @if (fila.alertaActualizacion) {
+      <span class="alerta-mini">Alerta de cadencia</span>
+      } @else {
+      <span class="alerta-ok-mini">Al día</span>
+      }
+    </ng-template>
+
+    <ng-template appCeldaTabla="ultima" let-fila>
+      <span>{{ fechaTexto(fila.fechaUltimaActualizacion) }}</span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="fuente" let-fila>
+      <div class="celda-fuente">
+        @if (fila.fuenteActualizacion) {
+        <span>{{ fila.fuenteActualizacion }}</span>
+        } @else if (fila.esLegado) {
+        <span class="legado-sin-fuente">Legado sin fuente</span>
+        } @else {
+        <span>—</span>
+        }
       </div>
     </ng-template>
 
@@ -550,6 +651,18 @@
 
 @if (altaAbierta()) {
 <app-compromiso-panel (cerrado)="cerrarAlta()" (creado)="alCrear()" />
+} @if (altaAccionAbierta()) {
+<app-alta-seguimiento
+  clase="accion_sensible"
+  (cerrado)="altaAccionAbierta.set(false)"
+  (creado)="alCrearSeguimiento()"
+/>
+} @if (altaMultisectorialAbierta()) {
+<app-alta-seguimiento
+  clase="multisectorial"
+  (cerrado)="altaMultisectorialAbierta.set(false)"
+  (creado)="alCrearSeguimiento()"
+/>
 } @if (seleccionado(); as compromisoSel) {
 <app-compromiso-panel
   [compromiso]="compromisoSel"

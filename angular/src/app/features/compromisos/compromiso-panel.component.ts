@@ -56,6 +56,18 @@ import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
+import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
+import { IaChatComponent } from '../seguimiento/ia-chat.component';
+import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
+import {
+  claseClima,
+  claseEstadoSeguimiento,
+  etiquetaCadencia,
+  etiquetaClima,
+  etiquetaEstadoSeguimiento,
+  etiquetaMadurez,
+} from '../seguimiento/seguimiento.mapeo';
+import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
@@ -320,12 +332,38 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     ActorPanelAltaComponent,
     TerritorioBuscadorComponent,
     NgTemplateOutlet,
+    ActualizacionFormComponent,
+    IaChatComponent,
+    MensajeRetornoComponent,
+    VinculosPanelComponent,
   ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
+    }
+    .panel-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 16px 0;
+    }
+    .panel-tabs button {
+      padding: 5px 10px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 999px;
+      background: var(--paper, #fff);
+      color: var(--muted, #5d6d7c);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .panel-tabs button[aria-selected='true'] {
+      background: var(--blue-pale, #e8f0fb);
+      border-color: var(--blue, #2455a2);
+      color: var(--blue, #2455a2);
     }
     .panel-badges {
       display: flex;
@@ -760,6 +798,33 @@ export class CompromisoPanelComponent {
   readonly editError = signal<string | null>(null);
   readonly formulario = signal<FormularioCompromiso>(formularioVacio());
 
+  /** Pestaña activa del detalle (migración 114). */
+  readonly pestana = signal<
+    'resumen' | 'actualizacion' | 'hitos' | 'historial' | 'vinculos' | 'ia' | 'mensaje'
+  >('resumen');
+  readonly tabs = [
+    { valor: 'resumen', etiqueta: 'Resumen' },
+    { valor: 'actualizacion', etiqueta: 'Actualización' },
+    { valor: 'hitos', etiqueta: 'Hitos' },
+    { valor: 'historial', etiqueta: 'Historial' },
+    { valor: 'vinculos', etiqueta: 'Vínculos' },
+    { valor: 'ia', etiqueta: 'IA' },
+    { valor: 'mensaje', etiqueta: 'Mensaje de retorno' },
+  ] as const;
+
+  readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
+  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
+  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+
+  readonly etiquetaEstadoSeguimiento = etiquetaEstadoSeguimiento;
+  readonly etiquetaClima = etiquetaClima;
+  readonly etiquetaMadurez = etiquetaMadurez;
+  readonly etiquetaCadencia = etiquetaCadencia;
+  readonly claseEstadoSeguimiento = claseEstadoSeguimiento;
+  readonly claseClima = claseClima;
+
+  readonly hitoIaId = signal<string | null>(null);
+
   /** Búsqueda del caso en el alta; se confirma con `casoElegido`. */
   readonly busquedaCaso = signal('');
   readonly casoElegido = signal<Caso | null>(null);
@@ -972,6 +1037,12 @@ export class CompromisoPanelComponent {
   readonly estadoCarga = this.recurso.estado;
   readonly errorCarga = this.recurso.error;
 
+  readonly politicaFuente = computed(() => this.detalle()?.politicaFuente ?? null);
+  readonly ultimoCorteId = computed(() => {
+    const cortes = this.detalle()?.actualizaciones ?? [];
+    return cortes.length > 0 ? cortes[0].id : null;
+  });
+
   /**
    * Historia del compromiso: eventos de `core.compromiso_evento`, hitos con su
    * estado y adjuntos del compromiso y de sus hitos, en una sola respuesta.
@@ -1082,9 +1153,10 @@ export class CompromisoPanelComponent {
   });
 
   readonly puedeModificar = computed(() =>
-    this.modoAlta()
-      ? this.capacidades.puedeEditar()
-      : this.capacidades.puedeModificar(this.cabecera().clasificacion),
+    this.capacidades.puedeEscribirSeguimiento() &&
+    (this.modoAlta()
+      ? true
+      : this.capacidades.puedeModificar(this.cabecera().clasificacion)),
   );
 
   /** Quien puede editar el compromiso escribe sus hitos. */
@@ -1169,6 +1241,8 @@ export class CompromisoPanelComponent {
       this.adjuntosHito.set(new Set());
       this.eventoTexto.set('');
       this.eventoError.set(null);
+      this.hitoIaId.set(null);
+      this.pestana.set('resumen');
 
       this.hitoNuevo.set({
         descripcion: '',
@@ -1530,6 +1604,22 @@ export class CompromisoPanelComponent {
     this.recurso.recargar();
   }
 
+  recargarTodo(): void {
+    this.recurso.recargar();
+    this.historialRecurso.recargar();
+    this.reportesRecurso.recargar();
+  }
+
+  alGuardarSeguimiento(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
+  alAplicarIa(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
   recargarHistorial(): void {
     this.historialRecurso.recargar();
   }
@@ -1623,6 +1713,10 @@ export class CompromisoPanelComponent {
 
   fechaHoraTexto(valor: string | null | undefined): string {
     return formatearFechaHora(valor);
+  }
+
+  valorDe(evento: Event): string {
+    return (evento.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
   abrirEdicion(): void {

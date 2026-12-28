@@ -11,6 +11,10 @@ import {
   listCommitments,
   type CommitmentListQuery,
 } from "@/lib/db/repos/commitments";
+import {
+  puedeEscribirSeguimiento,
+  puedeVerTableroPolitico,
+} from "@/lib/db/repos/commitments-reglas";
 import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
@@ -22,7 +26,16 @@ const FILTERS = [
   "caso",
   "compromiso",
   "mesa",
+  "mesaId",
   "estado",
+  "estadoSeguimiento",
+  "climaSocial",
+  "madurezProbatoria",
+  "alertaActualizacion",
+  "clase",
+  "area",
+  "vinculo",
+  "vinculoId",
   "unidad",
   "tipo",
   "nivelGobierno",
@@ -127,6 +140,17 @@ export async function GET(request: Request) {
     const regiones = leerRegionesParam(params.get("regiones"));
     if (regiones) query.regiones = regiones;
 
+    if (
+      query.clase?.trim().toLowerCase() === "all" &&
+      !puedeVerTableroPolitico(session.rol)
+    ) {
+      throw new ApiError(
+        403,
+        "Sin permiso para consultar el tablero político de todas las clases.",
+        "SIN_PERMISO",
+      );
+    }
+
     const vencimientoDesde = leerFecha(params, "vencimiento_desde");
     const vencimientoHasta = leerFecha(params, "vencimiento_hasta");
     if (
@@ -182,6 +206,13 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = requireSession(request);
+    if (!puedeEscribirSeguimiento(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sólo sectorista, Dirección OAIPCS o Administrador pueden crear compromisos.",
+        "SIN_PERMISO",
+      );
+    }
 
     let body: unknown;
     try {

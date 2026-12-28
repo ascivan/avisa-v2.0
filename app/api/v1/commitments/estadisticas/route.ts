@@ -1,4 +1,4 @@
-import { jsonError } from "@/lib/db/errors";
+import { ApiError, jsonError } from "@/lib/db/errors";
 import {
   jsonOk,
   leerBooleano,
@@ -9,6 +9,7 @@ import {
   getCommitmentsEstadisticas,
   type CommitmentListQuery,
 } from "@/lib/db/repos/commitments";
+import { puedeVerTableroPolitico } from "@/lib/db/repos/commitments-reglas";
 import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
@@ -29,6 +30,7 @@ const FILTERS = [
   "tematica",
   "tab",
   "origen",
+  "clase",
 ] as const;
 
 /**
@@ -64,6 +66,16 @@ export async function GET(request: Request) {
     }
     const regiones = leerRegionesParam(params.get("regiones"));
     if (regiones) filtros.regiones = regiones;
+    if (
+      filtros.clase?.trim().toLowerCase() === "all" &&
+      !puedeVerTableroPolitico(session.rol)
+    ) {
+      throw new ApiError(
+        403,
+        "Sin permiso para consultar el tablero político de todas las clases.",
+        "SIN_PERMISO",
+      );
+    }
     if (leerBooleano(params.get("excluir_terminales"))) {
       filtros.excluirTerminales = true;
     }

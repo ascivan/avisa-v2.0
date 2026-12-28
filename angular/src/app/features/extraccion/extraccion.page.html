@@ -1,0 +1,265 @@
+<section class="view-body" aria-labelledby="titulo-extraccion">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-extraccion">Extracción de mensajes</h1>
+      @if (puedeExtraer()) {
+        <p class="view-subtitle">
+          Importe mensajes de grupos de WhatsApp o de correos de Gmail para revisarlos y conservarlos
+          en AVISA. Las keywords guardadas filtran los mensajes antes de importar; las sugerencias por
+          frecuencia son sólo una ayuda y usted decide qué guardar.
+        </p>
+      }
+    </div>
+
+    @if (puedeExtraer()) {
+      <div class="view-actions extraccion-acciones">
+        <button
+          type="button"
+          class="button-primary"
+          [attr.title]="
+            !whatsappConfigurado() ? 'El acceso a WhatsApp no está configurado' : null
+          "
+          (click)="abrirImportar('whatsapp')"
+        >
+          <app-icono nombre="whatsapp" [tamano]="15" />
+          Importar datos de WhatsApp
+        </button>
+        <button
+          type="button"
+          class="button-primary"
+          [attr.title]="!correoConfigurado() ? 'El acceso a correo no está configurado' : null"
+          (click)="abrirImportar('correo')"
+        >
+          <app-icono nombre="correo" [tamano]="15" />
+          Importar correos
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (!puedeExtraer()) {
+    <div class="empty-state">
+      <strong>Sin permiso para la extracción de mensajes</strong>
+      <p>
+        Su rol no permite importar mensajes ni gestionar keywords. Esta vista está reservada a
+        los roles con capacidad de escritura.
+      </p>
+    </div>
+  } @else {
+  @if (errorConfig(); as error) {
+    <div class="extraccion-error-acciones">
+      <p class="form-error" role="alert">{{ error }}</p>
+      <button type="button" class="button-secondary" (click)="cargarConfig()">Reintentar</button>
+    </div>
+  }
+
+  <div class="extraccion-estado-grid">
+    <article class="extraccion-card" aria-labelledby="estado-whatsapp-titulo">
+      <div class="extraccion-card-head">
+        <h2 id="estado-whatsapp-titulo" class="extraccion-card-titulo">
+          <app-icono nombre="whatsapp" [tamano]="16" />
+          WhatsApp
+        </h2>
+        @if (cargandoConfig()) {
+          <span class="extraccion-badge">Cargando…</span>
+        } @else {
+          <span
+            [class]="
+              whatsappConfigurado()
+                ? 'extraccion-badge extraccion-badge-ok'
+                : 'extraccion-badge extraccion-badge-pendiente'
+            "
+          >
+            {{ whatsappConfigurado() ? 'Configurado' : 'No configurado' }}
+          </span>
+        }
+      </div>
+
+      <dl class="extraccion-datos">
+        <dt>Origen</dt>
+        <dd>{{ origenWhatsapp() }}</dd>
+        <dt>Faltantes</dt>
+        <dd>{{ faltantesWhatsapp() }}</dd>
+      </dl>
+
+      @if (capacidades.esAdmin()) {
+        <div class="extraccion-card-acciones">
+          <button type="button" class="button-secondary" (click)="abrirConfig()">
+            <app-icono nombre="ajustes" [tamano]="14" />
+            Configurar accesos
+          </button>
+        </div>
+      }
+    </article>
+
+    <article class="extraccion-card" aria-labelledby="estado-correo-titulo">
+      <div class="extraccion-card-head">
+        <h2 id="estado-correo-titulo" class="extraccion-card-titulo">
+          <app-icono nombre="correo" [tamano]="16" />
+          Correo
+        </h2>
+        @if (cargandoConfig()) {
+          <span class="extraccion-badge">Cargando…</span>
+        } @else {
+          <span
+            [class]="
+              correoConfigurado()
+                ? 'extraccion-badge extraccion-badge-ok'
+                : 'extraccion-badge extraccion-badge-pendiente'
+            "
+          >
+            {{ correoConfigurado() ? 'Configurado' : 'No configurado' }}
+          </span>
+        }
+      </div>
+
+      <dl class="extraccion-datos">
+        <dt>Origen</dt>
+        <dd>{{ origenCorreo() }}</dd>
+        <dt>Faltantes</dt>
+        <dd>{{ faltantesCorreo() }}</dd>
+      </dl>
+
+      @if (capacidades.esAdmin()) {
+        <div class="extraccion-card-acciones">
+          <button type="button" class="button-secondary" (click)="abrirConfig()">
+            <app-icono nombre="ajustes" [tamano]="14" />
+            Configurar accesos
+          </button>
+        </div>
+      }
+    </article>
+  </div>
+
+  <section class="surface" aria-labelledby="titulo-keywords">
+    <div class="surface-heading">
+      <div>
+        <h2 id="titulo-keywords">Keywords guardadas</h2>
+        <p>
+          Se usan para filtrar los mensajes en los modales de importación. Cada ámbito tiene su
+          propia lista.
+        </p>
+      </div>
+    </div>
+
+    @if (errorKeywords(); as error) {
+      <div class="extraccion-error-acciones">
+        <p class="form-error" role="alert">{{ error }}</p>
+        <button type="button" class="button-secondary" (click)="cargarKeywords()">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    <div class="extraccion-keywords-grid">
+      <article class="extraccion-keywords-card" aria-labelledby="keywords-whatsapp-titulo">
+        <h3 id="keywords-whatsapp-titulo">WhatsApp</h3>
+
+        <form class="extraccion-keyword-form" (submit)="alEnviarKeyword('whatsapp', $event)">
+          <div class="form-field">
+            <label class="form-label" for="keyword-whatsapp">Agregar keyword</label>
+            <input
+              id="keyword-whatsapp"
+              class="form-input"
+              type="text"
+              maxlength="80"
+              placeholder="Ej. sequía"
+              [value]="nuevoTerminoWhatsapp()"
+              (input)="alEscribirTermino('whatsapp', $event)"
+            />
+          </div>
+          <button type="submit" class="button-primary" [disabled]="!puedeAgregarWhatsapp()">
+            {{ agregandoWhatsapp() ? 'Agregando…' : 'Agregar' }}
+          </button>
+        </form>
+
+        @if (cargandoKeywords()) {
+          <p class="extraccion-vacio" role="status">Cargando keywords…</p>
+        } @else if (keywordsWhatsapp().length === 0) {
+          <p class="extraccion-vacio">Aún no hay keywords guardadas para este ámbito.</p>
+        } @else {
+          <div class="extraccion-chips" role="list" aria-label="Keywords guardadas de WhatsApp">
+            @for (keyword of keywordsWhatsapp(); track keyword.id) {
+              <span class="extraccion-chip" role="listitem">
+                {{ keyword.termino }}
+                <button
+                  type="button"
+                  class="extraccion-chip-quitar"
+                  [disabled]="eliminandoId() === keyword.id"
+                  [attr.aria-label]="'Eliminar keyword ' + keyword.termino"
+                  (click)="eliminarKeyword('whatsapp', keyword)"
+                >
+                  ×
+                </button>
+              </span>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="extraccion-keywords-card" aria-labelledby="keywords-correo-titulo">
+        <h3 id="keywords-correo-titulo">Correo</h3>
+
+        <form class="extraccion-keyword-form" (submit)="alEnviarKeyword('correo', $event)">
+          <div class="form-field">
+            <label class="form-label" for="keyword-correo">Agregar keyword</label>
+            <input
+              id="keyword-correo"
+              class="form-input"
+              type="text"
+              maxlength="80"
+              placeholder="Ej. sequía"
+              [value]="nuevoTerminoCorreo()"
+              (input)="alEscribirTermino('correo', $event)"
+            />
+          </div>
+          <button type="submit" class="button-primary" [disabled]="!puedeAgregarCorreo()">
+            {{ agregandoCorreo() ? 'Agregando…' : 'Agregar' }}
+          </button>
+        </form>
+
+        @if (cargandoKeywords()) {
+          <p class="extraccion-vacio" role="status">Cargando keywords…</p>
+        } @else if (keywordsCorreo().length === 0) {
+          <p class="extraccion-vacio">Aún no hay keywords guardadas para este ámbito.</p>
+        } @else {
+          <div class="extraccion-chips" role="list" aria-label="Keywords guardadas de correo">
+            @for (keyword of keywordsCorreo(); track keyword.id) {
+              <span class="extraccion-chip" role="listitem">
+                {{ keyword.termino }}
+                <button
+                  type="button"
+                  class="extraccion-chip-quitar"
+                  [disabled]="eliminandoId() === keyword.id"
+                  [attr.aria-label]="'Eliminar keyword ' + keyword.termino"
+                  (click)="eliminarKeyword('correo', keyword)"
+                >
+                  ×
+                </button>
+              </span>
+            }
+          </div>
+        }
+      </article>
+    </div>
+  </section>
+
+  @if (ambitoModal(); as ambito) {
+    <app-extraccion-importar-modal
+      [ambito]="ambito"
+      [configurado]="ambito === 'whatsapp' ? whatsappConfigurado() : correoConfigurado()"
+      [esAdmin]="capacidades.esAdmin()"
+      (cerrar)="cerrarModal()"
+      (abrirConfig)="alPedirConfigDesdeImportar()"
+    />
+  }
+
+  @if (modal() === 'config') {
+    <app-extraccion-config-modal
+      [config]="config()"
+      (cerrar)="cerrarModal()"
+      (guardado)="alGuardarConfig($event)"
+    />
+  }
+  }
+</section>

@@ -1,0 +1,249 @@
+<div class="modal-scrim" (click)="alFondo($event)">
+  <section
+    #dialogo
+    class="modal"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="extraccion-config-titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-head">
+      <div>
+        <h2 id="extraccion-config-titulo">Configurar accesos de extracción</h2>
+        <p>
+          Los secretos nunca se vuelven a mostrar. Deje un campo secreto vacío para conservar el
+          valor actual; «Quitar override» vuelve a las variables de entorno.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Cerrar la ventana de configuración"
+        [disabled]="guardando()"
+        (click)="cerrarConSalida()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="modal-body">
+      @if (config()) {
+        <section class="config-seccion" aria-labelledby="config-whatsapp-titulo">
+          <div class="config-seccion-head">
+            <div>
+              <h3 id="config-whatsapp-titulo">WAHA (WhatsApp)</h3>
+              <p class="config-estado">
+                Estado: <strong>{{ estadoWhatsapp() }}</strong> · Origen: {{ origenWhatsapp() }} ·
+                Faltantes: {{ faltantesWhatsapp() }}
+              </p>
+            </div>
+            @if (!limpiarWhatsapp()) {
+              <button type="button" class="button-secondary" (click)="quitarOverrideWhatsapp()">
+                Quitar override
+              </button>
+            }
+          </div>
+
+          @if (limpiarWhatsapp()) {
+            <p class="config-nota" role="note">
+              Se quitarán los overrides de WAHA y se usará la configuración de entorno al guardar.
+            </p>
+            <div class="config-acciones">
+              <button type="button" class="button-secondary" (click)="deshacerQuitarWhatsapp()">
+                Deshacer
+              </button>
+            </div>
+          }
+
+          <div class="config-campos">
+            <div class="form-field config-campo-ancho">
+              <label class="form-label" for="config-base-url">URL base de WAHA</label>
+              <input
+                id="config-base-url"
+                class="form-input"
+                type="url"
+                maxlength="512"
+                placeholder="http://localhost:3000/api"
+                [value]="whatsappBaseUrl()"
+                [disabled]="limpiarWhatsapp()"
+                (input)="alEscribirBaseUrl($event)"
+              />
+              <span class="form-hint">Vacío = quitar override (vuelve al entorno).</span>
+              @if (erroresCampo().baseUrl; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="config-session">Sesión</label>
+              <input
+                id="config-session"
+                class="form-input"
+                type="text"
+                placeholder="default"
+                maxlength="64"
+                [value]="whatsappSession()"
+                [disabled]="limpiarWhatsapp()"
+                (input)="alEscribirSession($event)"
+              />
+              <span class="form-hint">Vacío = quitar override (vuelve al entorno).</span>
+              @if (erroresCampo().session; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="config-api-key">API key</label>
+              <input
+                id="config-api-key"
+                class="form-input"
+                type="password"
+                autocomplete="new-password"
+                maxlength="512"
+                [placeholder]="placeholderApiKey()"
+                [value]="whatsappApiKey()"
+                [disabled]="limpiarWhatsapp()"
+                (input)="alEscribirApiKey($event)"
+              />
+              <span class="form-hint">Vacío = no cambiar la clave actual.</span>
+              @if (erroresCampo().apiKey; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="config-seccion" aria-labelledby="config-correo-titulo">
+          <div class="config-seccion-head">
+            <div>
+              <h3 id="config-correo-titulo">Google / Gmail</h3>
+              <p class="config-estado">
+                Estado: <strong>{{ estadoCorreo() }}</strong> · Origen: {{ origenCorreo() }} ·
+                Faltantes: {{ faltantesCorreo() }}
+              </p>
+            </div>
+            @if (!limpiarCorreo()) {
+              <button type="button" class="button-secondary" (click)="quitarOverrideCorreo()">
+                Quitar override
+              </button>
+            }
+          </div>
+
+          @if (limpiarCorreo()) {
+            <p class="config-nota" role="note">
+              Se quitarán los overrides de Google/Gmail y se usará la configuración de entorno al
+              guardar.
+            </p>
+            <div class="config-acciones">
+              <button type="button" class="button-secondary" (click)="deshacerQuitarCorreo()">
+                Deshacer
+              </button>
+            </div>
+          }
+
+          <div class="config-campos">
+            <div class="form-field config-campo-ancho">
+              <label class="form-label" for="config-client-id">Client ID</label>
+              <input
+                id="config-client-id"
+                class="form-input"
+                type="text"
+                maxlength="256"
+                placeholder="1234-abc.apps.googleusercontent.com"
+                [value]="correoClientId()"
+                [disabled]="limpiarCorreo()"
+                (input)="alEscribirClientId($event)"
+              />
+              <span class="form-hint">Vacío = quitar override (vuelve al entorno).</span>
+              @if (erroresCampo().clientId; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="config-client-secret">Client secret</label>
+              <input
+                id="config-client-secret"
+                class="form-input"
+                type="password"
+                autocomplete="new-password"
+                maxlength="512"
+                [placeholder]="placeholderClientSecret()"
+                [value]="correoClientSecret()"
+                [disabled]="limpiarCorreo()"
+                (input)="alEscribirClientSecret($event)"
+              />
+              <span class="form-hint">Vacío = no cambiar.</span>
+              @if (erroresCampo().clientSecret; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="config-refresh-token">Refresh token</label>
+              <input
+                id="config-refresh-token"
+                class="form-input"
+                type="password"
+                autocomplete="new-password"
+                maxlength="2048"
+                [placeholder]="placeholderRefreshToken()"
+                [value]="correoRefreshToken()"
+                [disabled]="limpiarCorreo()"
+                (input)="alEscribirRefreshToken($event)"
+              />
+              <span class="form-hint">Vacío = no cambiar.</span>
+              @if (erroresCampo().refreshToken; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="config-user-id">User ID</label>
+              <input
+                id="config-user-id"
+                class="form-input"
+                type="text"
+                placeholder="me"
+                maxlength="320"
+                [value]="correoUserId()"
+                [disabled]="limpiarCorreo()"
+                (input)="alEscribirUserId($event)"
+              />
+              <span class="form-hint">Por defecto, «me»; vacío vuelve a «me».</span>
+              @if (erroresCampo().userId; as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+            </div>
+          </div>
+        </section>
+      } @else {
+        <p class="config-estado" role="status">Cargando la configuración…</p>
+      }
+
+      @if (errorGuardar(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    <footer class="modal-foot">
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="guardando()"
+        (click)="cerrarConSalida()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="button-primary"
+        [disabled]="guardando() || !config()"
+        (click)="guardar()"
+      >
+        {{ guardando() ? 'Guardando…' : 'Guardar configuración' }}
+      </button>
+    </footer>
+  </section>
+</div>

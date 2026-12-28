@@ -1,6 +1,7 @@
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, requireSession } from "@/lib/db/http";
 import { createFormulario } from "@/lib/db/repos/commitments-formularios";
+import { puedeEscribirSeguimiento } from "@/lib/db/repos/commitments-reglas";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -17,6 +18,13 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     const session = requireSession(request);
+    if (!puedeEscribirSeguimiento(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sólo sectorista, Dirección OAIPCS o Administrador pueden crear enlaces externos.",
+        "SIN_PERMISO",
+      );
+    }
 
     let body: unknown;
     try {

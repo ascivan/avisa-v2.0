@@ -38,6 +38,14 @@ describe('puedeEditar', () => {
   });
 });
 
+describe('puedeExtraer', () => {
+  it('es un alias de puedeEditar', () => {
+    expect(servicioCon(ROL.sectorista).puedeExtraer()).toBe(true);
+    expect(servicioCon(ROL.consultaLectura).puedeExtraer()).toBe(false);
+    expect(servicioCon(ROL.consultaLectura, ROL.sectorista).puedeExtraer()).toBe(true);
+  });
+});
+
 describe('puedeEliminar', () => {
   it.each([ROL.administrador, ROL.sectorista])('habilita la anulación para %s', (rol) => {
     expect(servicioCon(rol).puedeEliminar()).toBe(true);
@@ -74,6 +82,52 @@ describe('permisos de Compromisos', () => {
     expect(consulta.puedeAdjuntarCompromiso()).toBe(true);
     expect(consulta.puedeEscribirHitos()).toBe(false);
     expect(servicioCon(ROL.altaDireccion).puedeAdjuntarCompromiso()).toBe(false);
+  });
+});
+
+describe('capacidades de seguimiento (migración 114)', () => {
+  it('Alta Dirección es solo lectura pero ve el tablero político', () => {
+    const alta = servicioCon(ROL.altaDireccion);
+    expect(alta.esAltaDireccion()).toBe(true);
+    expect(alta.puedeVerTableroPolitico()).toBe(true);
+    expect(alta.puedeEscribirSeguimiento()).toBe(false);
+    expect(alta.puedeActualizarSeguimiento()).toBe(false);
+    expect(alta.puedeGestionarHitos()).toBe(false);
+  });
+
+  it('Dirección OAIPCS y sectorista escriben el seguimiento', () => {
+    for (const rol of [ROL.direccionOaipcs, ROL.sectorista, ROL.administrador]) {
+      const servicio = servicioCon(rol);
+      expect(servicio.puedeEscribirSeguimiento()).toBe(true);
+      expect(servicio.puedeGestionarHitos()).toBe(true);
+      expect(servicio.puedeGestionarVinculos()).toBe(true);
+      expect(servicio.puedeCrearEnlaceExterno()).toBe(true);
+      expect(servicio.puedeConsolidarPropuesta()).toBe(true);
+      expect(servicio.puedeResolverConflicto()).toBe(true);
+      expect(servicio.puedeAplicarPropuestaIA()).toBe(true);
+      expect(servicio.puedeRedactarMensajeRetorno()).toBe(true);
+    }
+  });
+
+  it('analista cualitativo genera IA pero no la aplica ni consolida', () => {
+    const analista = servicioCon(ROL.analistaCualitativo);
+    expect(analista.puedeGenerarPropuestaIA()).toBe(true);
+    expect(analista.puedeAplicarPropuestaIA()).toBe(false);
+    expect(analista.puedeConsolidarPropuesta()).toBe(false);
+    expect(analista.puedeEscribirSeguimiento()).toBe(false);
+  });
+
+  it('solo Dirección OAIPCS y Administrador reabren terminales', () => {
+    expect(servicioCon(ROL.direccionOaipcs).puedeReabrirTerminal()).toBe(true);
+    expect(servicioCon(ROL.administrador).puedeReabrirTerminal()).toBe(true);
+    expect(servicioCon(ROL.sectorista).puedeReabrirTerminal()).toBe(false);
+    expect(servicioCon(ROL.altaDireccion).puedeReabrirTerminal()).toBe(false);
+  });
+
+  it('consulta y externo no ven el tablero político', () => {
+    expect(servicioCon(ROL.consultaLectura).puedeVerTableroPolitico()).toBe(false);
+    expect(servicioCon(ROL.externoPublico).puedeVerTableroPolitico()).toBe(false);
+    expect(servicioCon(ROL.externoPublico).puedeVerSeguimiento()).toBe(false);
   });
 });
 

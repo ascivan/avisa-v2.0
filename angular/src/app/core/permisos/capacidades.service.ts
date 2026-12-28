@@ -86,6 +86,40 @@ const EXPORTA_COMPLETO = new Set<string>([
  */
 const DIRECCION = new Set<string>([ROL.administrador, ROL.direccionOaipcs, ROL.altaDireccion]);
 
+/**
+ * Quién opera el flujo nuevo de seguimiento (migración 114): actualiza con
+ * corte idempotente, gestiona hitos y vínculos, consolida propuestas, resuelve
+ * conflictos, crea enlaces externos y redacta el mensaje de retorno.
+ *
+ * Réplica de `ROLES_ESCRITURA_SEGUIMIENTO` en `lib/db/repos/commitments-reglas.ts`.
+ * `alta_direccion` es solo lectura; `analista_cualitativo` puede generar
+ * propuestas IA pero no aplicarlas ni consolidar.
+ */
+const ESCRIBEN_SEGUIMIENTO = new Set<string>([
+  ROL.administrador,
+  ROL.direccionOaipcs,
+  ROL.sectorista,
+]);
+
+/** Quién puede generar propuestas IA (no aplicarlas). */
+const GENERAN_IA = new Set<string>([
+  ROL.administrador,
+  ROL.direccionOaipcs,
+  ROL.sectorista,
+  ROL.analistaCualitativo,
+]);
+
+/** Quién ve el tablero político de compromisos y escalamientos. */
+const VEN_TABLERO_POLITICO = new Set<string>([
+  ROL.administrador,
+  ROL.direccionOaipcs,
+  ROL.altaDireccion,
+  ROL.sectorista,
+]);
+
+/** Quién puede reabrir un estado terminal (cumplido/desestimado). */
+const REABREN_TERMINAL = new Set<string>([ROL.administrador, ROL.direccionOaipcs]);
+
 const FORMATOS_COMPLETOS: readonly FormatoExportacion[] = ['json', 'excel', 'pdf'];
 
 /** El sectorista en campo descarga hoja y PDF; el JSON queda para Dirección. */
@@ -142,13 +176,19 @@ export class CapacidadesService {
 
   readonly puedeEditar = computed(() => this.roles().some((rol) => ESCRIBEN.has(rol)));
 
+  /** Alias de `puedeEditar` para la vista de extracción de mensajes. */
+  readonly puedeExtraer = this.puedeEditar;
+
   readonly puedeEliminar = computed(() => this.roles().some((rol) => ANULAN.has(rol)));
 
   /**
-   * Los hitos los escribe quien puede editar compromisos. La RLS de
-   * `core.hitos_compromiso` sigue siendo la última barrera.
+   * Los hitos los escribe quien puede operar el seguimiento (sectorista,
+   * Dirección OAIPCS o Administrador). La RLS de `core.hitos_compromiso` sigue
+   * siendo la última barrera.
    */
-  readonly puedeEscribirHitos = computed(() => this.puedeEditar());
+  readonly puedeEscribirHitos = computed(() =>
+    this.roles().some((rol) => ESCRIBEN_SEGUIMIENTO.has(rol)),
+  );
 
   /**
    * El área técnica (punto focal) puede adjuntar archivos al compromiso sin
@@ -168,6 +208,64 @@ export class CapacidadesService {
    */
   readonly puedeAnularAlertas = computed(
     () => this.puedeEliminar() || this.roles().includes(ROL.direccionOaipcs),
+  );
+
+  /* ------------------------------------------------------------------ */
+  /* Seguimiento de tres clases (migración 114)                          */
+  /* ------------------------------------------------------------------ */
+
+  /** Alta Dirección: solo lectura, pero ve el tablero político. */
+  readonly esAltaDireccion = computed(() => this.roles().includes(ROL.altaDireccion));
+
+  /**
+   * Acceso de lectura a las vistas de seguimiento. Todos los roles internos
+   * leen; `externo_publico` solo entra por token al formulario público.
+   */
+  readonly puedeVerSeguimiento = computed(() =>
+    this.roles().some((rol) => rol !== ROL.externoPublico),
+  );
+
+  /** Crear/editar canónico y actualizar con corte idempotente. */
+  readonly puedeEscribirSeguimiento = computed(() =>
+    this.roles().some((rol) => ESCRIBEN_SEGUIMIENTO.has(rol)),
+  );
+
+  /** Alias de `puedeEscribirSeguimiento` para el formulario de actualización. */
+  readonly puedeActualizarSeguimiento = this.puedeEscribirSeguimiento;
+
+  readonly puedeGestionarHitos = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeGestionarVinculos = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeCrearEnlaceExterno = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeConsolidarPropuesta = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeResolverConflicto = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeAplicarPropuestaIA = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeRedactarMensajeRetorno = computed(() => this.puedeEscribirSeguimiento());
+
+  readonly puedeGenerarPropuestaIA = computed(() =>
+    this.roles().some((rol) => GENERAN_IA.has(rol)),
+  );
+
+  readonly puedeVerTableroPolitico = computed(() =>
+    this.roles().some((rol) => VEN_TABLERO_POLITICO.has(rol)),
+  );
+
+  readonly puedeReabrirTerminal = computed(() =>
+    this.roles().some((rol) => REABREN_TERMINAL.has(rol)),
+  );
+
+  readonly puedeMarcarPriorizado = computed(() =>
+    this.roles().some((rol) => REABREN_TERMINAL.has(rol)),
+  );
+
+  /** El sectorista opera el inbox de acciones sensibles y consolida diff. */
+  readonly puedeOperarInboxAccionesSensibles = computed(() =>
+    this.puedeEscribirSeguimiento(),
   );
 
   // Protección de PII desactivada temporalmente (migración 101): todos los

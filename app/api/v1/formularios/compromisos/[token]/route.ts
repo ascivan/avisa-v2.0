@@ -10,14 +10,20 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Formulario público de avance de compromisos.
+ * Formulario público de avance de compromisos y de propuestas multisectoriales.
  *
  * La única credencial es el token de la URL. La ruta no exige sesión: valida
- * el token contra `core.compromiso_formularios` y ejecuta la lectura/escritura
- * con el rol de servicio `servicio_agente` (puede_crear = true, clasificación
- * máxima 3). El alcance se recalcula siempre con los filtros guardados en el
- * formulario, de modo que un token no puede leer ni reportar compromisos
- * fuera de su ámbito.
+ * el token contra `core.compromiso_formularios` (por `token` en enlaces
+ * históricos o por `token_hash` en enlaces nuevos) y ejecuta la
+ * lectura/escritura con el rol de servicio `servicio_agente` (puede_crear =
+ * true, clasificación máxima 3). El alcance se recalcula siempre con los
+ * filtros, mesa y área guardados en el formulario, de modo que un token no
+ * puede leer ni reportar compromisos fuera de su ámbito.
+ *
+ * Si el enlace es `tipo='avance'` se conserva el flujo histórico de reportes
+ * de hitos. Si es `tipo='multisectorial'` (o `permite_propuestas=true`) el
+ * `POST` registra propuestas en `core.compromiso_propuestas` con diff
+ * servidor-side y detección de conflictos, sin escribir el canónico.
  */
 type RouteContext = { params: Promise<{ token: string }> };
 

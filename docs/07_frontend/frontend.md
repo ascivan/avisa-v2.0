@@ -45,73 +45,83 @@ rellena una celda que la base no pueda sostener.
 ## Mapa del sitio
 
 La barra lateral se genera de `ENLACES_NAV` en
-`layouts/shell/shell.component.ts`. Hoy dibuja **18 enlaces en ocho grupos**;
-las rutas siguen siendo **33 con componente** (32 hijas del shell más `/acceso`)
-y hay dos redirecciones de compatibilidad (`/papelera` → `/archivo`,
-`/directorio/instituciones` → `/directorio/organizaciones`).
+`layouts/shell/shell.component.ts`. Hoy dibuja **28 enlaces visibles en siete
+grupos** (29 entradas en `ENLACES_NAV`; sólo «Reporte de actividad» lleva
+`oculto: true`). Hay **42 rutas de pantalla con componente** (39 hijas del shell
+más `/acceso` y los dos alias públicos del formulario), además de las
+redirecciones `/papelera` → `/archivo`, `/**` → `/` y la hija `''` → `/mapa`.
+`/directorio/instituciones` ya no es una redirección: carga `InstitucionesPage`.
 
 ```
 PANORAMA TERRITORIAL
 /mapa ······················ Panorama territorial   ← pantalla de entrada
+/dashboard ················· Dashboard analítico
 
 PREVENCIÓN
 /casos ····················· Casos
   /casos/sin-caso ·········· Demandas sin caso          (fuera del menú)
   /casos/:codigo ··········· Ficha del caso             (fuera del menú)
 /alertas ··················· Alertas tempranas
+/red-radar ················· Bandeja RED-RADAR
+/matriz-conflictividad ····· Matriz de conflictividad
 /clima-social ·············· Clima social
 
 INTERVENCIÓN
+/reportes ·················· Reporte de actividad      (oculta de la barra)
+/directorio/personas ······· Actores (mismo componente que /directorio/actores)
+/directorio/organizaciones · Organizaciones
+/directorio/instituciones ·· Instituciones
+/directorio/autoridades ···· Autoridades y agentes
+/directorio/locales ········ Locales
+/reuniones ················· Reuniones
 /resultados ················ Productos del diálogo
 
 SEGUIMIENTO
 /compromisos ··············· Compromisos
+/acciones-sensibles ········ Acciones sensibles
+/compromisos-multisectoriales · Compromisos multisectoriales
+/compromisos/validacion ···· Validación de compromisos
 
 GESTIÓN DE IYC
 /documentos ················ Documentos
+/extraccion ················ Extracción de mensajes    (soloSiPuedeEditar)
 /gobierno-sugerencias ······ Archivo de sugerencias
 /exportaciones ············· Plantillas
-
-DIRECTORIOS
-/directorio/personas ······· Actores (mismo componente que /directorio/actores)
-/directorio/organizaciones · Organizaciones
-/directorio/autoridades ···· Autoridades y agentes
-/directorio/locales ········ Locales
+/anexos ···················· Anexos
 
 MI ESPACIO
 /resumen ··················· Resumen operativo
 /bandeja ··················· Bandeja de trabajo
-/archivo ··················· Archivo
+/archivo ··················· Archivo                   (soloSiPuedeEliminar)
 
 ADMINISTRACIÓN
-/administracion ············ Administración
-/administracion/etl ········ Consola ETL
+/administracion ············ Administración            (soloSiEsAdmin)
+/administracion/etl ········ Consola ETL               (soloSiEsAdmin)
 
 FUERA DEL MENÚ
 /directorio ················ Portada del directorio
 /directorio/actores ········ Matriz completa de actores
+/mesas ····················· Mesas de diálogo
 /direccion ················· Resumen de Dirección
 /busqueda ·················· Búsqueda global
 /notificaciones ············ Centro de notificaciones
 /ayuda ····················· Ayuda y criterios
 /preferencias ·············· Preferencias
 
-OCULTAS DE LA BARRA (ruta viva, sin enlace)
-/dashboard ················· Dashboard analítico
-/red-radar ················· Bandeja RED-RADAR
-/matriz-conflictividad ····· Matriz de conflictividad
-/reuniones ················· Reuniones
-/reportes ·················· Reporte de actividad
+PÚBLICAS (sin sesión, fuera del shell)
+/formulario-compromisos/:token ······ Formulario público de avance
+/formulario-multisectorial/:token ··· Alias del formulario público multisectorial
 
 ACCESO
 /acceso ···················· Inicio de sesión
 ```
 
-Administración, Consola ETL y Archivo se ocultan sin la capacidad correspondiente
-(`soloSiEsAdmin` y `soloSiPuedeEliminar`). Los cinco enlaces de «Ocultas de la
-barra» llevan `oculto: true` desde el 2026-11-24: ni se borró su componente ni
-su ruta, sólo dejaron de dibujarse. El shell —cabecera, menú lateral y el botón
-«Registrar ▾»— no es una ruta y tiene su propio apartado al final.
+Administración, Consola ETL, Extracción de mensajes y Archivo se ocultan sin la
+capacidad correspondiente (`soloSiEsAdmin`, `soloSiPuedeEditar` y
+`soloSiPuedeEliminar`). «Reporte de actividad» lleva `oculto: true`: ni se borró
+su componente ni su ruta, sólo dejó de dibujarse. El shell —cabecera, menú
+lateral y el botón «Registrar ▾»— no es una ruta y tiene su propio apartado al
+final.
 
 ---
 
@@ -148,7 +158,9 @@ está en `frontend_detalle.md`.
 
 **Sin pendientes de interfaz:** `/casos/sin-caso`, `/reportes`, `/archivo`,
 `/directorio`, `/directorio/actores`, `/directorio/organizaciones`,
-`/directorio/instituciones`, `/direccion`, `/resultados`, `/notificaciones`, `/busqueda` y `/ayuda`.
+`/directorio/instituciones`, `/direccion`, `/resultados`, `/notificaciones`, `/busqueda`,
+`/ayuda`, `/acciones-sensibles`, `/compromisos-multisectoriales`,
+`/formulario-compromisos/:token` y `/formulario-multisectorial/:token`.
 En cada una se indica abajo si el hueco es de dato.
 
 Los conteos de esta tabla son del encargo del **2026-11-25** y no se recalculan en
@@ -562,6 +574,93 @@ va justo después de _Demandas_, antes de _Alertas vinculadas_.
 > Conviven **dos franjas de indicadores**: la del listado (sensible a los filtros) y esta de
 > universo. Es deliberado para no perder el conteo filtrado, pero el solapamiento con la
 > pestaña **Estadísticas** y con `app-compromisos-graficos` conviene consolidarlo.
+
+**Seguimiento de tres clases (migración 114).** `/compromisos` es la vista de la clase
+`compromiso` y añade los filtros `estadoSeguimiento`, `climaSocial`,
+`madurezProbatoria`, `alertaActualizacion`, `mesaId`, `area`, `vinculo` y
+`vinculoId`; las columnas/insignias de estado de seguimiento (5), clima, alerta de
+cadencia, última actualización y fuente; y la pestaña **Tablero político**
+(`clase=all`, visible para `alta_direccion`, `direccion_oaipcs`, `sectorista` y
+`administrador`; solo lectura para `alta_direccion`). El panel de detalle integra el
+formulario reutilizable y los paneles de hitos, historial, vínculos, IA y mensaje de
+retorno.
+
+---
+
+## Acciones sensibles · `/acciones-sensibles`
+
+Vista de la clase `accion_sensible` (migración 114). Inbox con filtros por texto,
+área, estado de seguimiento (5), clima social, madurez probatoria, alerta de
+actualización y priorizado. Cada fila muestra código, título, área, estado,
+madurez, clima, última actualización, días sin movimiento, insignia de alerta de
+cadencia (21 días) y vínculos.
+
+Panel de detalle con pestañas: **Actualización** (formulario reutilizable con hitos,
+madurez, clima, cadencia 21 días, fuente opcional y política de fuente explícita),
+**Hitos** (gestión completa y línea de tiempo de estados), **Historial** (cortes de
+`compromiso_actualizaciones`), **IA** (chat opcional con propuestas en diff; insignia
+«Sin respaldo documental» cuando no hay evidencia), **Vínculos**
+(`deriva_de`/`vinculado_a`) y **Mensaje de retorno**.
+
+Componentes: `features/seguimiento/acciones-sensibles.page.ts`,
+`actualizacion-form.component.ts`, `hitos-panel.component.ts`,
+`ia-chat.component.ts`, `diff-view.component.ts`, `vinculos-panel.component.ts`,
+`mensaje-retorno.component.ts`, `clima-social-selector.component.ts`,
+`madurez-probatoria.component.ts` y `alerta-actualizacion.component.ts`.
+
+---
+
+## Compromisos multisectoriales · `/compromisos-multisectoriales`
+
+Vista de la clase `multisectorial` (migración 114). Listado agrupado por
+mesa/espacio (`core.mesas_dialogo`) con filtros por mesa, área, estado de
+seguimiento, clima social, alerta de actualización y conflicto abierto.
+
+Panel de detalle con pestañas: **Resumen**, **Propuestas** (bandeja con área,
+fecha, `corteId`, `diff`, estado y conflicto; botones «Consolidar» y «Rechazar»),
+**Conflictos** (preparador de mediación: discrepancias, intereses/restricciones por
+área, 2–3 preguntas y síntesis en diff), **Cortes**, **Enlace externo** (crear,
+copiar URL, ver expiración/alcance/área, revocar con `activo=false`), **Vínculos**
+y **Mensaje de retorno**.
+
+Componentes: `features/seguimiento/multisectoriales.page.ts`,
+`mediacion-panel.component.ts`, `actualizacion-form.component.ts`,
+`diff-view.component.ts`, `ia-chat.component.ts`, `mensaje-retorno.component.ts` y
+`vinculos-panel.component.ts`.
+
+---
+
+## Formulario público multisectorial · `/formulario-compromisos/:token` y `/formulario-multisectorial/:token`
+
+`features/compromisos/formulario-publico.page.ts` se reutiliza en ambos alias, fuera
+del shell y sin sesión: el token es la única credencial. Al cargar,
+`GET /v1/formularios/compromisos/{token}` devuelve `clase`, `tipo`, `mesa`, `area`,
+`camposPermitidos` y los compromisos del alcance con su información previa. Si
+`tipo='multisectorial'` (o `permitePropuestas=true`), el `POST` registra propuestas
+en `core.compromiso_propuestas` con `diff` y detección de conflictos, sin escribir el
+canónico; si `tipo='avance'`, conserva el flujo histórico de reportes de hitos.
+
+---
+
+## Componentes reutilizables de seguimiento
+
+En `features/seguimiento/`:
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `seguimiento.mapeo.ts` | Tipos y mapeos de `clase`, `estadoSeguimiento`, `climaSocial`, `madurezProbatoria`, `alertaActualizacion`, `diff`, `propuesta`, `conflicto`, `vinculo`, `iaPropuesta`. |
+| `seguimiento.service.ts` | Cliente HTTP de los endpoints nuevos (`/v1/commitments/{id}/...`). |
+| `actualizacion-form.component.ts` | Formulario reutilizable de actualización con campos por clase, fuente, cadencia, clima, madurez, hitos, vínculos, IA, diff, mediación y mensaje de retorno. |
+| `diff-view.component.ts` | Renderiza antes/después por campo y línea; citas y fragmentos. |
+| `ia-chat.component.ts` | Chat opcional: fuentes, instrucción, propuestas en diff y aprobación por campo. |
+| `mediacion-panel.component.ts` | Preparador de mediación: discrepancias, intereses/restricciones por área, 2–3 preguntas y síntesis en diff. |
+| `mensaje-retorno.component.ts` | Redacta, copia y envía el mensaje de retorno (reutiliza `POST /v1/mensajes/correo`). |
+| `clima-social-selector.component.ts` | Selector `alineado` / `tension_latente` / `cuestionado` + nota. |
+| `madurez-probatoria.component.ts` | Insignia/selector `verbal` / `borrador` / `con_evidencia`. |
+| `alerta-actualizacion.component.ts` | Insignia de cadencia y alerta de 21 días. |
+| `vinculos-panel.component.ts` | Lista, alta y baja de vínculos `deriva_de`/`vinculado_a`. |
+| `hitos-panel.component.ts` | Gestión de hitos y línea de tiempo de estados. |
+| `tablero-politico.component.ts` | Tablero político de compromisos y escalamientos (solo lectura). |
 
 ---
 

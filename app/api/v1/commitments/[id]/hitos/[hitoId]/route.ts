@@ -1,17 +1,24 @@
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, leerMotivo, requireSession } from "@/lib/db/http";
-import { deleteHito, updateHito } from "@/lib/db/repos/commitments";
-import { withSession } from "@/lib/db/tenant";
+import { puedeEscribirSeguimiento } from "@/lib/db/repos/commitments-reglas";
+import { deleteHito, updateHito } from "@/lib/db/repos/commitments-hitos";
+import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ id: string; hitoId: string }> };
 
-// Next 16 entrega los parámetros de ruta como Promise.
 export async function PATCH(request: Request, context: RouteContext) {
   try {
     const session = requireSession(request);
+    if (!puedeEscribirSeguimiento(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sólo sectorista, Dirección OAIPCS o Administrador pueden gestionar hitos.",
+        "SIN_PERMISO",
+      );
+    }
     const { id, hitoId } = await context.params;
     const decodedId = decodeURIComponent(id);
     const decodedHitoId = decodeURIComponent(hitoId);
@@ -37,6 +44,13 @@ export async function PATCH(request: Request, context: RouteContext) {
 export async function DELETE(request: Request, context: RouteContext) {
   try {
     const session = requireSession(request);
+    if (!puedeAnularRegistros(session.roles)) {
+      throw new ApiError(
+        403,
+        "Sin permiso para anular hitos.",
+        "SIN_PERMISO",
+      );
+    }
     const { id, hitoId } = await context.params;
     const decodedId = decodeURIComponent(id);
     const decodedHitoId = decodeURIComponent(hitoId);

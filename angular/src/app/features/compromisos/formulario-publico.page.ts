@@ -16,6 +16,18 @@ import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
+import { DiffViewComponent } from '../seguimiento/diff-view.component';
+import {
+  aFormularioPublicoMultisectorial,
+  claseClima,
+  claseEstadoSeguimiento,
+  etiquetaClima,
+  etiquetaEstadoSeguimiento,
+  etiquetaMadurez,
+  type FormularioPublicoMultisectorial,
+  type RespuestaPropuestaPublica,
+} from '../seguimiento/seguimiento.mapeo';
 
 type EstadoHito = 'Pendiente' | 'Vencido' | 'Cumplido' | 'Desestimado';
 
@@ -100,7 +112,7 @@ const ESTADOS_POR_DEFECTO: readonly EstadoHito[] = [
 
 @Component({
   selector: 'app-formulario-publico',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ActualizacionFormComponent, DiffViewComponent],
   templateUrl: './formulario-publico.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -559,6 +571,16 @@ export class FormularioPublicoPage implements OnInit {
   readonly formulario = signal<FormularioPublico | null>(null);
   readonly compromisos = signal<CompromisoEditable[]>([]);
 
+  /** Formulario público multisectorial (migración 114). */
+  readonly formularioMulti = signal<FormularioPublicoMultisectorial | null>(null);
+  readonly propuestasEnviadas = signal<RespuestaPropuestaPublica | null>(null);
+  readonly reportadoPorMulti = signal('');
+  readonly reportadoPorCargoMulti = signal('');
+  readonly areaSeleccionada = signal<number | null>(null);
+  readonly tokenFormulario = signal('');
+
+  readonly modoMultisectorial = computed(() => this.formularioMulti() !== null);
+
   readonly reportadoPor = signal('');
   readonly reportadoPorCargo = signal('');
 
@@ -590,6 +612,8 @@ export class FormularioPublicoPage implements OnInit {
     this.errorCarga.set('');
     this.formulario.set(null);
     this.compromisos.set([]);
+    this.formularioMulti.set(null);
+    this.propuestasEnviadas.set(null);
     this.validacion.set('');
     this.errorEnvio.set('');
     this.exito.set(null);
@@ -599,13 +623,21 @@ export class FormularioPublicoPage implements OnInit {
       this.cargando.set(false);
       return;
     }
+    this.tokenFormulario.set(token);
 
     try {
-      const datos = await firstValueFrom(
-        this.http.get<FormularioPublico>(
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(
           urlApi(`/v1/formularios/compromisos/${encodeURIComponent(token)}`),
         ),
       );
+      if (this.esMultisectorial(bruto)) {
+        const multi = aFormularioPublicoMultisectorial(bruto);
+        this.formularioMulti.set(multi);
+        this.areaSeleccionada.set(multi.formulario.area?.id ?? null);
+        return;
+      }
+      const datos = bruto as FormularioPublico;
       this.formulario.set(datos);
       this.compromisos.set(
         datos.compromisos.map((compromiso) => ({
@@ -626,10 +658,39 @@ export class FormularioPublicoPage implements OnInit {
     }
   }
 
+  private esMultisectorial(bruto: unknown): boolean {
+    if (!bruto || typeof bruto !== 'object') return false;
+    const registro = bruto as Record<string, unknown>;
+    const formulario = registro['formulario'];
+    if (!formulario || typeof formulario !== 'object') return false;
+    const datos = formulario as Record<string, unknown>;
+    const clase = String(datos['clase'] ?? '').toLowerCase();
+    const tipo = String(datos['tipo'] ?? '').toLowerCase();
+    return clase === 'multisectorial' || tipo === 'multisectorial';
+  }
+
   cambiarReportadoPor(evento: Event): void {
     this.reportadoPor.set((evento.target as HTMLInputElement).value);
     this.marcarCambio();
   }
+
+  cambiarReportadoPorMulti(evento: Event): void {
+    this.reportadoPorMulti.set((evento.target as HTMLInputElement).value);
+  }
+
+  cambiarReportadoPorCargoMulti(evento: Event): void {
+    this.reportadoPorCargoMulti.set((evento.target as HTMLInputElement).value);
+  }
+
+  alPropuestaEnviada(resultado: RespuestaPropuestaPublica): void {
+    this.propuestasEnviadas.set(resultado);
+  }
+
+  etiquetaEstado = etiquetaEstadoSeguimiento;
+  etiquetaClima = etiquetaClima;
+  etiquetaMadurez = etiquetaMadurez;
+  claseEstadoSeg = claseEstadoSeguimiento;
+  claseClimaSeg = claseClima;
 
   cambiarReportadoPorCargo(evento: Event): void {
     this.reportadoPorCargo.set((evento.target as HTMLInputElement).value);

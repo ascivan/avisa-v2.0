@@ -17,6 +17,27 @@ import {
   type HitoCompromisoCaso,
   type Registro,
 } from '../../dominio/mapeo';
+import {
+  aActualizacionCorte,
+  aConflicto,
+  aPropuesta,
+  aVinculo,
+  claseDe,
+  climaSocialDe,
+  estadoSeguimientoDe,
+  fuenteTipoDe,
+  madurezProbatoriaDe,
+  type ActualizacionCorte,
+  type ClaseCompromiso,
+  type ClimaSocial,
+  type Conflicto,
+  type EstadoSeguimiento,
+  type FuenteTipo,
+  type MadurezProbatoria,
+  type PoliticaFuente,
+  type Propuesta,
+  type Vinculo,
+} from '../seguimiento/seguimiento.mapeo';
 
 export type EstadoCompromiso =
   | 'Por iniciar'
@@ -107,6 +128,13 @@ export type Hito = {
   /** Nombre del responsable escrito en el origen, sin usuario resuelto. */
   responsableTexto: string | null;
   responsableUsuarioId: string | null;
+  /** Unidad orgánica responsable del hito. */
+  unidad: string | null;
+  /** Madurez probatoria del hito (acción sensible). */
+  madurezProbatoria: MadurezProbatoria | null;
+  fuenteTipo: FuenteTipo | null;
+  fuenteActualizacion: string | null;
+  documentoFuenteId: string | null;
   /** Fecha sin tipar (`No aplica`, `Julio 2026`); convive con `fecha` nula. */
   fechaTexto: string | null;
   fechaRealTexto: string | null;
@@ -199,6 +227,28 @@ export type Compromiso = {
   priorizado: boolean;
   /** `MANUAL` o `AUTOMATICO`: origen de la marca «Priorizado». */
   priorizadoOrigen: string | null;
+  /** Clase del registro (migración 114). */
+  clase: ClaseCompromiso;
+  titulo: string | null;
+  descripcionInicial: string | null;
+  descripcionActual: string | null;
+  estadoSeguimiento: EstadoSeguimiento;
+  estadoSeguimientoTerminal: boolean;
+  fechaUltimaActualizacion: string | null;
+  fechaUltimaActualizacionEfectiva: string | null;
+  diasSinActualizacion: number | null;
+  alertaActualizacion: boolean;
+  fuenteTipo: FuenteTipo | null;
+  fuenteActualizacion: string | null;
+  documentoFuenteId: string | null;
+  cadenciaMeses: number | null;
+  cadenciaDias: number | null;
+  madurezProbatoria: MadurezProbatoria | null;
+  climaSocial: ClimaSocial | null;
+  climaSocialNota: string | null;
+  version: number;
+  esLegado: boolean;
+  mesaOrigenId: string | null;
   hitos: Hito[];
   proximoHito: ProximoHito | null;
   vencido: boolean;
@@ -225,6 +275,13 @@ export type DetalleCompromiso = {
    * lee por si llega: la versión ampliada la usa como segunda fuente.
    */
   reunion: DocumentoCompromiso | null;
+  vinculos: Vinculo[];
+  actualizaciones: ActualizacionCorte[];
+  propuestas: Propuesta[];
+  conflictos: Conflicto[];
+  alertaActualizacion: boolean;
+  politicaFuente: PoliticaFuente | null;
+  mesa: { id: string; codigo: string | null; titulo: string | null } | null;
 };
 
 /** Documento o reunión del que nace el compromiso (fuente de la versión ampliada). */
@@ -424,6 +481,13 @@ function aHito(bruto: unknown): Hito {
     validacion: texto(registro, ['validacion']),
     descripcionEvidencia: texto(registro, ['descripcionEvidencia', 'descripcion_evidencia']),
     linkEvidencia: texto(registro, ['linkEvidencia', 'link_evidencia']),
+    unidad: texto(registro, ['unidad']),
+    madurezProbatoria: madurezProbatoriaDe(
+      texto(registro, ['madurezProbatoria', 'madurez_probatoria']),
+    ),
+    fuenteTipo: fuenteTipoDe(texto(registro, ['fuenteTipo', 'fuente_tipo'])),
+    fuenteActualizacion: texto(registro, ['fuenteActualizacion', 'fuente_actualizacion']),
+    documentoFuenteId: texto(registro, ['documentoFuenteId', 'documento_fuente_id']),
     ...atributosHitoDe(registro),
   };
 }
@@ -512,6 +576,40 @@ export function aCompromiso(bruto: unknown): Compromiso {
     clasificacion: numero(registro, ['clasificacion']) ?? 1,
     priorizado: booleano(registro, ['priorizado']),
     priorizadoOrigen: texto(registro, ['priorizadoOrigen', 'priorizado_origen']),
+    clase: claseDe(texto(registro, ['clase'])),
+    titulo: texto(registro, ['titulo']),
+    descripcionInicial: texto(registro, ['descripcionInicial', 'descripcion_inicial']),
+    descripcionActual: texto(registro, ['descripcionActual', 'descripcion_actual']),
+    estadoSeguimiento: estadoSeguimientoDe(
+      texto(registro, ['estadoSeguimiento', 'estado_seguimiento']),
+    ),
+    estadoSeguimientoTerminal: booleano(registro, [
+      'estadoSeguimientoTerminal',
+      'estado_seguimiento_terminal',
+    ]),
+    fechaUltimaActualizacion: texto(registro, [
+      'fechaUltimaActualizacion',
+      'fecha_ultima_actualizacion',
+    ]),
+    fechaUltimaActualizacionEfectiva: texto(registro, [
+      'fechaUltimaActualizacionEfectiva',
+      'fecha_ultima_actualizacion_efectiva',
+    ]),
+    diasSinActualizacion: numero(registro, ['diasSinActualizacion', 'dias_sin_actualizacion']),
+    alertaActualizacion: booleano(registro, ['alertaActualizacion', 'alerta_actualizacion']),
+    fuenteTipo: fuenteTipoDe(texto(registro, ['fuenteTipo', 'fuente_tipo'])),
+    fuenteActualizacion: texto(registro, ['fuenteActualizacion', 'fuente_actualizacion']),
+    documentoFuenteId: texto(registro, ['documentoFuenteId', 'documento_fuente_id']),
+    cadenciaMeses: numero(registro, ['cadenciaMeses', 'cadencia_meses']),
+    cadenciaDias: numero(registro, ['cadenciaDias', 'cadencia_dias']),
+    madurezProbatoria: madurezProbatoriaDe(
+      texto(registro, ['madurezProbatoria', 'madurez_probatoria']),
+    ),
+    climaSocial: climaSocialDe(texto(registro, ['climaSocial', 'clima_social'])),
+    climaSocialNota: texto(registro, ['climaSocialNota', 'clima_social_nota']),
+    version: numero(registro, ['version']) ?? 1,
+    esLegado: booleano(registro, ['esLegado', 'es_legado']),
+    mesaOrigenId: texto(registro, ['mesaOrigenId', 'mesa_origen_id']),
     hitos: lista(registro, ['hitos']).map(aHito),
     proximoHito: aProximoHito(leer(registro, ['proximoHito', 'proximo_hito'])),
     vencido: booleano(registro, ['vencido']),
@@ -742,6 +840,11 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   const documento = esRegistro(crudoDocumento) ? crudoDocumento : null;
   const reunion = esRegistro(crudoReunion) ? crudoReunion : null;
 
+  const crudoMesa = leer(registro, ['mesa']);
+  const mesa = esRegistro(crudoMesa) ? crudoMesa : null;
+  const politicaCruda = leer(registro, ['politicaFuente', 'politica_fuente']);
+  const politica = esRegistro(politicaCruda) ? politicaCruda : null;
+
   return {
     compromiso: aCompromiso(leer(registro, ['commitment', 'compromiso']) ?? registro),
     caso: caso
@@ -763,6 +866,25 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
           codigo: texto(reunion, ['codigo', 'code', 'codigoReunion', 'codigo_reunion']),
           titulo: texto(reunion, ['titulo', 'title']),
           fecha: texto(reunion, ['fecha']),
+        }
+      : null,
+    vinculos: lista(registro, ['vinculos']).map(aVinculo),
+    actualizaciones: lista(registro, ['actualizaciones']).map(aActualizacionCorte),
+    propuestas: lista(registro, ['propuestas']).map(aPropuesta),
+    conflictos: lista(registro, ['conflictos']).map(aConflicto),
+    alertaActualizacion: booleano(registro, ['alertaActualizacion', 'alerta_actualizacion']),
+    politicaFuente: politica
+      ? {
+          clase: claseDe(texto(politica, ['clase'])),
+          requiereFuente: booleano(politica, ['requiereFuente', 'requiere_fuente']),
+          mensaje: texto(politica, ['mensaje']) ?? '',
+        }
+      : null,
+    mesa: mesa
+      ? {
+          id: texto(mesa, ['id']) ?? '',
+          codigo: texto(mesa, ['codigo']),
+          titulo: texto(mesa, ['titulo']),
         }
       : null,
   };
