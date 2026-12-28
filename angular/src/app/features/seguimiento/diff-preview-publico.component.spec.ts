@@ -17,6 +17,37 @@ describe('DiffPreviewPublicoComponent', () => {
     expect(diff.campos[0].valorPropuesto).toBe('Texto nuevo');
   });
 
+  it('devuelve un diff vacío cuando no hay cambios o faltan datos', () => {
+    expect(
+      diffDePropuesta({ descripcionActual: 'Igual' }, { descripcionActual: 'Igual' }),
+    ).toEqual({ resumen: null, campos: [], cambios: [] });
+    expect(diffDePropuesta(null, { descripcionActual: 'Vigente' }).campos).toHaveLength(0);
+    expect(diffDePropuesta({ descripcionActual: 'Nuevo' }, null).campos[0].valorAnterior).toBeNull();
+  });
+
+  it('usa el diff explícito cuando se entrega', () => {
+    TestBed.configureTestingModule({});
+    const fixture = TestBed.createComponent(DiffPreviewPublicoComponent);
+    fixture.componentRef.setInput('diff', {
+      resumen: '1 campo',
+      campos: [
+        {
+          campo: 'descripcionActual',
+          valorAnterior: 'Antes',
+          valorPropuesto: 'Después',
+          resumen: null,
+          cambios: [],
+        },
+      ],
+      cambios: [],
+    });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Antes');
+    expect(host.textContent).toContain('Después');
+  });
+
   it('muestra la vista previa del diff', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(DiffPreviewPublicoComponent);

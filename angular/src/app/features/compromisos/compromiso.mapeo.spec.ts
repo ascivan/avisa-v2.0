@@ -737,3 +737,108 @@ describe('institución de la oficina responsable', () => {
     expect(leido.institucionNombre).toBeNull();
   });
 });
+
+describe('extensiones internas del compromiso (migración 115)', () => {
+  it('lee las columnas de extensión y los campos computados en camelCase', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext',
+      respaldoDirectivo: 'alta_direccion',
+      requerimientoOficio: 'OFICIO-1',
+      requerimientoFecha: '2026-12-20',
+      requerimientoDestinatario: 'Dirección',
+      causaRaiz: 'Falta de presupuesto',
+      medidaPreventiva: 'Asignar partida',
+      riesgoRecurrencia: 'alto',
+      proximaRevisionRecurrencia: '2027-01-20',
+      resultadosIntangibles: 'Confianza recuperada',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      expectativaConfianza: 'media',
+      percepcionActores: 'favorable',
+      percepcionActoresNota: 'Buena recepción',
+      legitimidadTerritorial: 'alta',
+      bloqueoCronico: true,
+      cumplidoEnPapel: false,
+      riesgoPolitico: 'alto',
+      legitimidad: 'media',
+      calidadRespuesta: 'cosmetica',
+      esTardia: true,
+      climaHistorial: [{ fecha: '2026-12-01', climaSocial: 'cuestionado' }],
+    });
+
+    expect(leido.respaldoDirectivo).toBe('alta_direccion');
+    expect(leido.requerimientoOficio).toBe('OFICIO-1');
+    expect(leido.requerimientoFecha).toBe('2026-12-20');
+    expect(leido.requerimientoDestinatario).toBe('Dirección');
+    expect(leido.causaRaiz).toBe('Falta de presupuesto');
+    expect(leido.medidaPreventiva).toBe('Asignar partida');
+    expect(leido.riesgoRecurrencia).toBe('alto');
+    expect(leido.proximaRevisionRecurrencia).toBe('2027-01-20');
+    expect(leido.resultadosIntangibles).toBe('Confianza recuperada');
+    expect(leido.evidenciaRecepcionSocial).toBe('Acta de reunión');
+    expect(leido.expectativaConfianza).toBe('media');
+    expect(leido.percepcionActores).toBe('favorable');
+    expect(leido.percepcionActoresNota).toBe('Buena recepción');
+    expect(leido.legitimidadTerritorial).toBe('alta');
+    expect(leido.bloqueoCronico).toBe(true);
+    expect(leido.cumplidoEnPapel).toBe(false);
+    expect(leido.riesgoPolitico).toBe('alto');
+    expect(leido.legitimidad).toBe('media');
+    expect(leido.calidadRespuesta).toBe('cosmetica');
+    expect(leido.esTardia).toBe(true);
+    expect(leido.climaHistorial).toHaveLength(1);
+  });
+
+  it('lee las grafías snake_case de la misma fila', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext-2',
+      respaldo_directivo: 'direccion',
+      requerimiento_oficio: 'OFICIO-2',
+      causa_raiz: 'Causa',
+      riesgo_recurrencia: 'medio',
+      expectativa_confianza: 'baja',
+      percepcion_actores: 'desfavorable',
+      bloqueo_cronico: true,
+      cumplido_en_papel: true,
+      riesgo_politico: 'bajo',
+      legitimidad: 'baja',
+      calidad_respuesta: 'sin_cambio',
+      es_tardia: true,
+    });
+
+    expect(leido.respaldoDirectivo).toBe('direccion');
+    expect(leido.requerimientoOficio).toBe('OFICIO-2');
+    expect(leido.causaRaiz).toBe('Causa');
+    expect(leido.riesgoRecurrencia).toBe('medio');
+    expect(leido.expectativaConfianza).toBe('baja');
+    expect(leido.percepcionActores).toBe('desfavorable');
+    expect(leido.bloqueoCronico).toBe(true);
+    expect(leido.cumplidoEnPapel).toBe(true);
+    expect(leido.riesgoPolitico).toBe('bajo');
+    expect(leido.legitimidad).toBe('baja');
+    expect(leido.calidadRespuesta).toBe('sin_cambio');
+    expect(leido.esTardia).toBe(true);
+  });
+
+  it('calcula cumplido en papel y legitimidad si la API no los envía', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext-3',
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'cuestionado',
+      evidenciaRecepcionSocial: '',
+    });
+
+    expect(leido.cumplidoEnPapel).toBe(true);
+    expect(leido.legitimidad).toBe('baja');
+  });
+
+  it('deja valores por defecto cuando no hay extensiones', () => {
+    const leido = aCompromiso({ id: 'comp-ext-4' });
+
+    expect(leido.respaldoDirectivo).toBe('ninguno');
+    expect(leido.bloqueoCronico).toBe(false);
+    expect(leido.cumplidoEnPapel).toBe(false);
+    expect(leido.esTardia).toBe(false);
+    expect(leido.climaHistorial).toEqual([]);
+    expect(leido.calidadRespuesta).toBeNull();
+  });
+});

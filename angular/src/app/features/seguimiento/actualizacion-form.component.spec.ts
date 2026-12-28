@@ -273,6 +273,157 @@ describe('ActualizacionFormComponent: camposPermitidos y hitos', () => {
   });
 });
 
+describe('ActualizacionFormComponent: extensiones internas y modo compacto', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  async function montarConFlags(
+    clase: 'compromiso' | 'accion_sensible' | 'multisectorial',
+    flags: Record<string, boolean>,
+    opciones: { compacto?: boolean; modo?: 'interno' | 'publico' } = {},
+  ) {
+    const fixture = montarFormulario(clase, opciones.modo ?? 'interno');
+    if (opciones.compacto) fixture.componentRef.setInput('compacto', true);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/feature-flags').flush({
+      flags: Object.entries(flags).map(([clave, activo]) => ({ clave, activo })),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('compacto oculta las extensiones y no las envía al guardar', async () => {
+    const fixture = await montarConFlags(
+      'compromiso',
+      { enlaces_externos: true },
+      { compacto: true },
+    );
+    const componente = fixture.componentInstance;
+    expect(componente.mostrarExtensiones()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Extensiones internas OAIPCS',
+    );
+
+    componente.form.update((actual) => ({
+      ...actual,
+      respaldoDirectivo: 'direccion',
+      causaRaiz: 'Falta de presupuesto',
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+    }));
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    const req = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    expect(req.request.body.respaldoDirectivo).toBeUndefined();
+    expect(req.request.body.causaRaiz).toBeUndefined();
+    req.flush({
+      compromiso: { id: 'comp-1', version: 2 },
+      actualizacion: { id: 'corte-2', version: 2 },
+      sinCambios: false,
+      idempotente: false,
+    });
+    await promesa;
+  });
+
+  it('oculta las extensiones cuando el flag de flujo interno está apagado', async () => {
+    const fixture = await montarConFlags('compromiso', { enlaces_externos: false });
+    expect(fixture.componentInstance.mostrarExtensiones()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Extensiones internas OAIPCS',
+    );
+  });
+
+  it('muestra las extensiones y las incluye en el diff cuando el flag está activo', async () => {
+    const fixture = await montarConFlags('compromiso', { enlaces_externos: true });
+    const componente = fixture.componentInstance;
+    expect(componente.mostrarExtensiones()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Extensiones internas OAIPCS',
+    );
+
+    componente.form.update((actual) => ({
+      ...actual,
+      respaldoDirectivo: 'alta_direccion',
+      causaRaiz: 'Falta de presupuesto',
+      expectativaConfianza: 'baja',
+      percepcionActores: 'desfavorable',
+    }));
+    fixture.detectChanges();
+
+    const campos = componente.diff().campos.map((campo) => campo.campo);
+    expect(campos).toContain('respaldoDirectivo');
+    expect(campos).toContain('causaRaiz');
+    expect(campos).toContain('expectativaConfianza');
+    expect(campos).toContain('percepcionActores');
+  });
+
+  it('envía los campos de extensión visibles en la actualización', async () => {
+    const fixture = await montarConFlags('accion_sensible', { enlaces_externos: true });
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+      respaldoDirectivo: 'direccion',
+      requerimientoOficio: 'OFICIO-1',
+      requerimientoFecha: '2026-12-20',
+      requerimientoDestinatario: 'Dirección',
+      causaRaiz: 'Falta de presupuesto',
+      medidaPreventiva: 'Asignar partida',
+      riesgoRecurrencia: 'alto',
+      proximaRevisionRecurrencia: '2027-01-20',
+      resultadosIntangibles: 'Confianza recuperada',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      expectativaConfianza: 'media',
+      percepcionActores: 'favorable',
+      percepcionActoresNota: 'Buena recepción',
+      legitimidadTerritorial: 'alta',
+    }));
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    const req = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    expect(req.request.body).toMatchObject({
+      respaldoDirectivo: 'direccion',
+      requerimientoOficio: 'OFICIO-1',
+      requerimientoFecha: '2026-12-20',
+      requerimientoDestinatario: 'Dirección',
+      causaRaiz: 'Falta de presupuesto',
+      medidaPreventiva: 'Asignar partida',
+      riesgoRecurrencia: 'alto',
+      proximaRevisionRecurrencia: '2027-01-20',
+      resultadosIntangibles: 'Confianza recuperada',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      expectativaConfianza: 'media',
+      percepcionActores: 'favorable',
+      percepcionActoresNota: 'Buena recepción',
+      legitimidadTerritorial: 'alta',
+    });
+    req.flush({
+      compromiso: { id: 'comp-1', version: 2 },
+      actualizacion: { id: 'corte-2', version: 2 },
+      sinCambios: false,
+      idempotente: false,
+    });
+    await promesa;
+  });
+
+  it('en modo público nunca muestra extensiones internas', async () => {
+    const fixture = await montarConFlags(
+      'multisectorial',
+      { enlaces_externos: true },
+      { modo: 'publico' },
+    );
+    expect(fixture.componentInstance.mostrarExtensiones()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Extensiones internas OAIPCS',
+    );
+  });
+});
+
 describe('ClimaSocialSelectorComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 

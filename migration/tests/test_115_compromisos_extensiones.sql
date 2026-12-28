@@ -526,6 +526,304 @@ BEGIN
   RAISE NOTICE 'OK 7 · modo del formulario público';
 END $$;
 
+-- -----------------------------------------------------------------------------
+-- 8 · Restricciones de tablas nuevas, índice único activo y feature flags
+-- -----------------------------------------------------------------------------
+DO $$
+DECLARE
+  v_unidad integer;
+  v_compromiso uuid;
+  v_sesion uuid;
+  v_actor uuid;
+  v_rechazado boolean;
+  n int;
+BEGIN
+  SELECT id INTO v_unidad FROM core.cat_unidades_organicas ORDER BY id LIMIT 1;
+  SELECT id INTO v_compromiso FROM core.compromisos
+   WHERE codigo_compromiso = 'TEST-115_COMP001';
+  IF v_unidad IS NULL OR v_compromiso IS NULL THEN
+    RAISE NOTICE 'SKIP 8 · falta compromiso o unidad de prueba';
+    RETURN;
+  END IF;
+
+  -- Escalamiento: nivel y estado inválidos
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_escalamientos
+      (compromiso_id, motivo, nivel, nivel_clasificacion)
+    VALUES (v_compromiso, 'Nivel inválido', 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8a: se permitió un nivel de escalamiento inválido';
+  END IF;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_escalamientos
+      (compromiso_id, motivo, estado, nivel_clasificacion)
+    VALUES (v_compromiso, 'Estado inválido', 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8b: se permitió un estado de escalamiento inválido';
+  END IF;
+
+  -- Devolución: canal y estado inválidos
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_devoluciones
+      (compromiso_id, canal, nivel_clasificacion)
+    VALUES (v_compromiso, 'paloma', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8c: se permitió un canal de devolución inválido';
+  END IF;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_devoluciones
+      (compromiso_id, estado, nivel_clasificacion)
+    VALUES (v_compromiso, 'perdido', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8d: se permitió un estado de devolución inválido';
+  END IF;
+
+  -- Sensemaking: estado inválido
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_sensemaking
+      (compromiso_id, nota, estado, nivel_clasificacion)
+    VALUES (v_compromiso, 'Nota inválida', 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8e: se permitió un estado de sensemaking inválido';
+  END IF;
+
+  -- Percepción: origen y percepción inválidos
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_percepciones
+      (compromiso_id, origen, percepcion, nivel_clasificacion)
+    VALUES (v_compromiso, 'otro', 'favorable', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8f: se permitió un origen de percepción inválido';
+  END IF;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_percepciones
+      (compromiso_id, origen, percepcion, nivel_clasificacion)
+    VALUES (v_compromiso, 'interno', 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8g: se permitió una percepción inválida';
+  END IF;
+
+  -- Sesión, consentimiento, posición y acuerdo
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_sesiones_mediacion
+      (compromiso_id, estado, nivel_clasificacion)
+    VALUES (v_compromiso, 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8h: se permitió un estado de sesión inválido';
+  END IF;
+
+  INSERT INTO core.compromiso_sesiones_mediacion
+    (compromiso_id, estado, nivel_clasificacion)
+  VALUES (v_compromiso, 'convocada', 2)
+  RETURNING id INTO v_sesion;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_sesion_consentimientos
+      (sesion_id, area_id, estado, nivel_clasificacion)
+    VALUES (v_sesion, v_unidad, 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8i: se permitió un estado de consentimiento inválido';
+  END IF;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_sesion_posiciones
+      (sesion_id, posicion, nivel_clasificacion)
+    VALUES (v_sesion, 'Sin área', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8j: se permitió una posición sin área';
+  END IF;
+
+  v_rechazado := false;
+  BEGIN
+    INSERT INTO core.compromiso_sesion_acuerdos
+      (sesion_id, descripcion, estado, nivel_clasificacion)
+    VALUES (v_sesion, 'Acuerdo inválido', 'otro', 2);
+  EXCEPTION WHEN check_violation THEN
+    v_rechazado := true;
+  END;
+  IF NOT v_rechazado THEN
+    RAISE EXCEPTION 'FALLO 8k: se permitió un estado de acuerdo inválido';
+  END IF;
+
+  -- Actor vinculado: rol inválido y unicidad del vínculo activo
+  SELECT actor_uid INTO v_actor FROM core.actores ORDER BY actor_uid LIMIT 1;
+  IF v_actor IS NOT NULL THEN
+    v_rechazado := false;
+    BEGIN
+      INSERT INTO core.compromiso_actor_vinculo
+        (compromiso_id, actor_id, rol, nivel_clasificacion)
+      VALUES (v_compromiso, v_actor, 'invalido', 2);
+    EXCEPTION WHEN check_violation THEN
+      v_rechazado := true;
+    END;
+    IF NOT v_rechazado THEN
+      RAISE EXCEPTION 'FALLO 8l: se permitió un rol de actor inválido';
+    END IF;
+
+    v_rechazado := false;
+    BEGIN
+      INSERT INTO core.compromiso_actor_vinculo
+        (compromiso_id, actor_id, rol, nivel_clasificacion)
+      VALUES (v_compromiso, v_actor, 'actor_local', 2);
+    EXCEPTION WHEN unique_violation THEN
+      v_rechazado := true;
+    END;
+    IF NOT v_rechazado THEN
+      RAISE EXCEPTION 'FALLO 8m: se permitió un vínculo activo duplicado';
+    END IF;
+
+    UPDATE core.compromiso_actor_vinculo
+       SET anulado_en = now()
+     WHERE compromiso_id = v_compromiso
+       AND actor_id = v_actor
+       AND rol = 'actor_local'
+       AND anulado_en IS NULL;
+    INSERT INTO core.compromiso_actor_vinculo
+      (compromiso_id, actor_id, rol, nivel_clasificacion)
+    VALUES (v_compromiso, v_actor, 'actor_local', 2);
+    SELECT count(*) INTO n
+      FROM core.compromiso_actor_vinculo
+     WHERE compromiso_id = v_compromiso
+       AND actor_id = v_actor
+       AND rol = 'actor_local'
+       AND anulado_en IS NULL;
+    IF n <> 1 THEN
+      RAISE EXCEPTION 'FALLO 8n: el índice único activo no permitió recrear el vínculo';
+    END IF;
+  ELSE
+    RAISE NOTICE 'SKIP 8 · no hay actores para probar vínculo';
+  END IF;
+
+  -- Trigger de percepción actualiza expectativa_confianza
+  INSERT INTO core.compromiso_percepciones
+    (compromiso_id, actor_nombre, origen, percepcion, expectativa_confianza,
+     nivel_clasificacion)
+  VALUES (v_compromiso, 'Actor expectativa', 'interno', 'neutra', 'baja', 2);
+  SELECT count(*) INTO n
+    FROM core.compromisos
+   WHERE id = v_compromiso
+     AND percepcion_actores = 'neutra'
+     AND expectativa_confianza = 'baja';
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'FALLO 8o: el trigger no actualizó expectativa_confianza';
+  END IF;
+
+  -- Formulario: modo por defecto completo
+  INSERT INTO core.compromiso_formularios (token, titulo)
+  VALUES ('TEST-115-TOKEN3', 'Formulario por defecto');
+  SELECT count(*) INTO n
+    FROM core.compromiso_formularios
+   WHERE token = 'TEST-115-TOKEN3' AND modo = 'completo';
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'FALLO 8p: el modo por defecto del formulario no es completo';
+  END IF;
+
+  -- Feature flags: políticas de lectura y escritura
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+     WHERE schemaname = 'core' AND tablename = 'feature_flags'
+       AND policyname = 'p_select'
+  ) THEN
+    RAISE EXCEPTION 'FALLO 8q: falta p_select en feature_flags';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+     WHERE schemaname = 'core' AND tablename = 'feature_flags'
+       AND policyname = 'p_insert'
+  ) THEN
+    RAISE EXCEPTION 'FALLO 8r: falta p_insert en feature_flags';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+     WHERE schemaname = 'core' AND tablename = 'feature_flags'
+       AND policyname = 'p_update'
+  ) THEN
+    RAISE EXCEPTION 'FALLO 8s: falta p_update en feature_flags';
+  END IF;
+
+  RAISE NOTICE 'OK 8 · restricciones, índice único, trigger y feature flags';
+END $$;
+
+-- -----------------------------------------------------------------------------
+-- 9 · Rol público: no puede escribir feature flags
+-- -----------------------------------------------------------------------------
+SET LOCAL ROLE avisa_app;
+SELECT set_config('app.rol_codigo', 'servicio_agente', true);
+
+DO $$
+DECLARE
+  v_filas int := 0;
+BEGIN
+  BEGIN
+    UPDATE core.feature_flags
+       SET activo = false
+     WHERE clave = 'ia_chat';
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+  EXCEPTION WHEN others THEN
+    v_filas := 0;
+  END;
+  IF v_filas > 0 THEN
+    RAISE EXCEPTION 'FALLO 9a: servicio_agente pudo actualizar feature_flags';
+  END IF;
+END $$;
+
+RESET ROLE;
+SELECT set_config('app.rol_codigo', 'administrador', true);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM core.feature_flags
+     WHERE clave = 'ia_chat' AND activo = true
+  ) THEN
+    RAISE EXCEPTION 'FALLO 9b: el feature flag ia_chat cambió de estado';
+  END IF;
+  RAISE NOTICE 'OK 9 · servicio_agente no puede escribir feature_flags';
+END $$;
+
 ROLLBACK;
 
 \echo ''
