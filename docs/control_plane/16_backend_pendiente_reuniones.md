@@ -1265,3 +1265,59 @@ anexadas (sin cambios de esquema todavía).
 | `core.actor_datos_personales` | `nivel_clasificacion=3`; `dni_cifrado`, `dni_hmac = hmac(dni, app.crypto_key, 'sha256')`, `email_cifrado`, `telefono_cifrado`, `base_legal`. |
 | `core.roles` | `sectorista` y `administrador`: nivel 3, crear/editar/eliminar; otros roles sin eliminar. |
 | Catálogos | `cat_tipos_actor`: 1 Actor público, 2 Actor social, 3 Actor privado. `cat_roles_actor`: 1 Principal, 2 Secundario, 3 Tercero imparcial, 7 No determinado. `cat_tipos_reunion`: 1 Asistencia_Tecnica, 2 Reunion_Preparatoria, 3 Reunion_Ordinaria_Plenaria, 4 Otra. `cat_clasificacion`: 1 Público, 2 Reservado, 3 Confidencial. `entidades.nivel`: Nacional, Regional, Local; `estado`: Activo, Inactivo. |
+
+---
+
+## 7. Estado de implementación (2026-12-29)
+
+### Implementado
+
+- **Migración `120_reuniones_asistencia.sql`** (aplicada en Neon):
+  - `core.cat_tipos_documento` → `id=18`, `codigo='lista_asistencia'`, `nombre='Lista de asistencia'`.
+  - `core.reuniones_dialogo.duracion_minutos integer` + check `> 0`.
+  - `core.siguiente_codigo_reunion()` (contador `REUNION-<año>`, prefijo `RD-<año>-`, ancho 3),
+    sembrado en `36` para 2026 (siguiente: `RD-2026-037`).
+- **Repositorio `lib/db/repos/resultados.ts`**:
+  - `crearReunion` (código único con reintento, caso/local/región, participantes en la misma transacción).
+  - `actualizarReunion` (ficha sin mover la fecha a `now()`).
+  - `programarReunion` (fecha/hora Lima, `programada=true`, `duracion_minutos`, `lugar`).
+  - `obtenerReunion` (ficha completa) y `archivarReunion` (baja lógica).
+  - `reemplazarParticipantes` (PUT masivo: upsert + delete con `puede_eliminar`).
+  - `actualizarParticipante` y `eliminarParticipante` (por `(reunion_id, actor_uid)`).
+  - Auditoría en `audit.cambios` para cada escritura de participantes y reunión.
+  - `listarParticipantesReunion` expone `institucionUid`.
+- **Rutas API**:
+  - `GET/POST /api/v1/reuniones`.
+  - `GET/PATCH/DELETE /api/v1/reuniones/{id}` (PATCH: iniciar con cuerpo vacío o editar ficha).
+  - `GET/PUT /api/v1/reuniones/{id}/participantes`.
+  - `PATCH/DELETE /api/v1/reuniones/{id}/participantes/{actorUid}`.
+  - `POST/PATCH /api/v1/reuniones/{id}/programar`.
+  - `POST /api/v1/reuniones/{id}/iniciar`.
+  - `POST /api/v1/reuniones/{id}/lista-asistencia/pdf` (documento `lista_asistencia`, nivel 2, `WORKFLOW`, binario + hash).
+  - `POST /api/v1/resultados/extraccion` acepta `{ contenidoBase64, mime, nombre }` sin reunión y devuelve `cabecera`.
+- **`createDocument`**: acepta `reunionId`, `nivelClasificacion`, `origenDato`, `esValidadoHumano`, `confidence`, `contenidoBase64`, `mime`; fuerza nivel 2 y origen `WORKFLOW` para `lista_asistencia`.
+- **Angular**:
+  - `ResultadosService`: `crearReunion`, `actualizarReunion`, `programarReunion`, `reemplazarParticipantes`,
+    `eliminarParticipante`, `actualizarParticipante`, `extraerBorrador`, `crearDocumentoLista`.
+  - `ReunionModalComponent`: extracción en borrador sin reunión, registro del PDF en documentos,
+    guardado con reemplazo masivo (fallback a UPSERT si el rol no puede eliminar), programar crea la reunión si aún no existe.
+  - `resultados.mapeo.ts`: `duracionMinutos`, `institucionUid`.
+  - Fila de posible duplicado en gris (`reunion-fila-duplicado`) como HITL.
+
+### Pendiente
+
+- **Motor OCR/VLM/LLM**: `AVISA_EXTRACCION_URL` sigue siendo un adaptador externo; el pipeline .NET
+  (MuPDF.NET, OpenCvSharp, TesseractOCR, ONNX, OrTools) no está implementado en este repo.
+- **Matching en backend**: el contraste contra `core.actores`/`core.institucion`/`core.organizaciones`
+  se hace hoy en la SPA con `GET /v1/actors`; falta el endpoint de matching con umbrales y `dni_hmac`.
+- **Confirmación transaccional de propuestas**: crear actores/instituciones/membresías desde el preview
+  y dejar todo como propuesta hasta la aprobación del sectorista.
+- **Google Meet / Google Calendar**: el enlace es `https://meet.google.com/new` como respaldo; falta
+  la integración OAuth y el registro de envíos.
+- **WhatsApp**: el modal abre el panel de mensaje; falta el envío por Business API o enlace `wa.me`.
+- **Fusión de actores con DELETE real**: `core.fusionar_actor` y la migración de `core.actor_fusion`
+  quedan para otra fase (hoy `fusionarActor` sólo desactiva).
+- **Instituciones/contactos y eventos**: endpoints de `core.institucion`, `core.vw_institucion_contactos`
+  y `core.evento_asistencia` sin implementar.
+- **Pruebas de contrato** de los endpoints nuevos (permisos/RLS/auditoría) y actualización de
+  `docs/control_plane/14_contrato_neon_asistencia_fusion.md` con los valores finales.

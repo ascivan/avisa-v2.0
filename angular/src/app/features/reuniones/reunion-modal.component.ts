@@ -130,10 +130,9 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
  * El alta de actor/autoridad reutiliza `app-actor-panel-alta` encima de este
  * modal; al volver se conservan los datos y el archivo en caché.
  *
- * Backend: se usan los endpoints existentes (`/v1/resultados/**`,
- * `/v1/reuniones/{id}/participantes`, `/v1/adjuntos`, `/v1/actors`,
- * `/v1/locales`, `/v1/cases`, `/v1/mensajes/correo`). Crear/actualizar ficha y
- * programar quedan como contratos TODO en `ResultadosService`.
+ * Backend: `/v1/reuniones` (alta, ficha, programar, iniciar, participantes),
+ * `/v1/resultados/extraccion`, `/v1/adjuntos`, `/v1/actors`, `/v1/locales`,
+ * `/v1/cases` y `/v1/mensajes/correo`.
  */
 @Component({
   selector: 'app-reunion-modal',
@@ -300,7 +299,9 @@ export class ReunionModalComponent {
   });
 
   private readonly modo = computed<'crear' | 'editar'>(() =>
-    this.reunionId() || this.reunion()?.id ? 'editar' : 'crear',
+    this.reunionId() || this.reunion()?.id || this.reunionActual()?.id
+      ? 'editar'
+      : 'crear',
   );
 
   readonly esEdicion = computed(() => this.modo() === 'editar');
@@ -506,6 +507,7 @@ export class ReunionModalComponent {
       nombre: participante.nombre,
       cargo: participante.cargo ?? '',
       organizacion: participante.organizacion,
+      institucionUid: participante.institucionUid ?? null,
       asistencia: participante.asistencia,
       tieneTelefono: participante.tieneTelefono,
       omitido: false,
@@ -521,6 +523,7 @@ export class ReunionModalComponent {
     nombre: string;
     cargo?: string;
     organizacion?: string | null;
+    institucionUid?: string | null;
     asistencia?: boolean;
     tieneTelefono?: boolean;
     origen?: OrigenParticipante;
@@ -535,6 +538,7 @@ export class ReunionModalComponent {
       nombre: datos.nombre,
       cargo: datos.cargo ?? '',
       organizacion: datos.organizacion ?? null,
+      institucionUid: datos.institucionUid ?? null,
       asistencia: datos.asistencia ?? true,
       tieneTelefono: datos.tieneTelefono ?? false,
       omitido: false,
@@ -665,9 +669,25 @@ export class ReunionModalComponent {
     if (!archivo) return;
     const reunion = this.reunionActual();
     if (!reunion?.id) {
-      this.avisoArchivo.set(
-        'Archivo guardado en caché y visible en el modal. La lectura automática se ejecutará cuando la reunión exista en el backend (TODO: POST /v1/reuniones).',
-      );
+      // Borrador: se pide la extracción sin reunión; el archivo sigue en caché
+      // y se subirá como adjunto cuando la reunión se cree.
+      this.extrayendo.set(true);
+      this.avisoArchivo.set(null);
+      this.servicio.extraerBorrador(archivo.dataUrl, archivo.mime, archivo.nombre).subscribe({
+        next: (extraccion) => {
+          this.extrayendo.set(false);
+          this.aplicarExtraccion(extraccion);
+        },
+        error: (fallo: unknown) => {
+          this.extrayendo.set(false);
+          this.extraccion.set({
+            disponible: false,
+            motor: null,
+            asistentes: [],
+            nota: aErrorApi(fallo, 'No se pudo leer la lista de asistencia.').message,
+          });
+        },
+      });
       return;
     }
 
@@ -679,6 +699,7 @@ export class ReunionModalComponent {
         next: (adjunto) => {
           this.subiendoArchivo.set(false);
           this.archivoAdjunto.set(adjunto);
+          this.registrarDocumentoLista(reunion.id, archivo);
           this.extraerArchivo(reunion.id, adjunto.id);
         },
         error: (fallo: unknown) => {
@@ -688,6 +709,19 @@ export class ReunionModalComponent {
           );
         },
       });
+  }
+
+  /** Registra el archivo en `core.documentos` (tipo `lista_asistencia`, nivel 2). */
+  private registrarDocumentoLista(reunionId: string, archivo: ArchivoListaCache): void {
+    this.servicio.crearDocumentoLista(reunionId, archivo).subscribe({
+      // El documento es un registro adicional: si falla, la lista y la
+      // extracción siguen funcionando y el aviso queda para el usuario.
+      error: () => {
+        this.avisoArchivo.set(
+          'La lista se guardó como adjunto, pero no se pudo registrar en documentos.',
+        );
+      },
+    });
   }
 
   private extraerArchivo(reunionId: string, adjuntoId: string): void {
@@ -978,10 +1012,12 @@ export class ReunionModalComponent {
       region: this.regionVisible() || null,
       fechaInicio: this.fechaInicio() || null,
       casoCodigo: this.casoCodigo() || null,
+      origenDato: this.archivoLista() ? 'WORKFLOW' : 'MANUAL',
       participantes: activos.map((participante) => ({
         actorId: participante.actorId,
         nombre: participante.nombre.trim() || '(sin nombre)',
         cargo: participante.cargo.trim() || null,
+        institucionUid: participante.institucionUid ?? null,
         asistencia: participante.asistencia,
       })),
     };
@@ -1004,6 +1040,8 @@ export class ReunionModalComponent {
     try {
       const detalle = await firstValueFrom(this.servicio.crearReunion(this.payloadFicha()));
       this.reunionActual.set(detalle);
+      this.titulo.set(detalle.titulo ?? this.titulo());
+      this.fijarFichaOriginal();
       this.avisoTipo.set('ok');
       this.aviso.set('Reunión creada.');
       this.actualizado.emit();
@@ -1026,6 +1064,7 @@ export class ReunionModalComponent {
         this.adjuntos.subir('reunion', reunionId, archivoDesdeCache(archivo), 'Lista de asistencia'),
       );
       this.archivoAdjunto.set(adjunto);
+      this.registrarDocumentoLista(reunionId, archivo);
       this.extraerArchivo(reunionId, adjunto.id);
     } catch (fallo) {
       this.errorArchivo.set(aErrorApi(fallo, 'No se pudo guardar la lista.').message);
@@ -1098,16 +1137,32 @@ export class ReunionModalComponent {
       nombre: participante.nombre.trim() || '(sin nombre)',
       cargo: participante.cargo.trim() || null,
       actorId: participante.actorId,
+      institucionUid: participante.institucionUid ?? null,
+      asistio: participante.asistencia,
       omitido: false,
     }));
 
     try {
-      const resultado = await firstValueFrom(this.servicio.vincular(reunion.id, envio));
+      // El reemplazo masivo persiste altas, cambios y bajas. Si el rol no puede
+      // eliminar (sólo sectorista/administrador), se cae al UPSERT simple para
+      // no perder los cambios y se avisa de que las bajas quedaron pendientes.
+      let resultado;
+      let notaBajas = '';
+      try {
+        resultado = await firstValueFrom(
+          this.servicio.reemplazarParticipantes(reunion.id, envio),
+        );
+      } catch (fallo) {
+        const error = aErrorApi(fallo, 'No se pudo guardar la lista de asistentes.');
+        if (!error.esProhibido) throw fallo;
+        resultado = await firstValueFrom(this.servicio.vincular(reunion.id, envio));
+        notaBajas = ' Las bajas requieren un rol con permiso de eliminación (sectorista).';
+      }
       this.hayCambios.set(false);
       const errores = resultado.resumen.errores
         ? ` · ${resultado.resumen.errores} con error`
         : '';
-      const resumen = `Lista guardada: ${resultado.resumen.vinculados} vinculados · ${resultado.resumen.omitidos} omitidos${errores}.`;
+      const resumen = `Lista guardada: ${resultado.resumen.vinculados} vinculados · ${resultado.resumen.omitidos} omitidos${errores}.${notaBajas}`;
       this.avisoTipo.set(notaFicha ? 'info' : 'ok');
       this.aviso.set(notaFicha ? `${resumen} ${notaFicha}` : resumen);
       this.actualizado.emit();
@@ -1139,11 +1194,37 @@ export class ReunionModalComponent {
 
     const reunion = this.reunionActual();
     if (!reunion) {
-      this.avisoTipo.set('info');
-      this.aviso.set(
-        'Programación guardada en el borrador local. Crear la reunión sigue pendiente del backend (TODO: POST /v1/reuniones).',
-      );
-      if (evento.notificar) void this.enviarAvisoProgramacion(evento);
+      // Si la reunión aún no existe, se crea primero con la ficha actual y
+      // luego se programa. Así «Programar reunión» funciona desde el alta.
+      this.programando.set(true);
+      this.errorGuardado.set(null);
+      void (async () => {
+        try {
+          const detalle = await firstValueFrom(
+            this.servicio.crearReunion(this.payloadFicha()),
+          );
+          this.reunionActual.set(detalle);
+          this.titulo.set(detalle.titulo ?? this.titulo());
+          this.fijarFichaOriginal();
+          this.actualizado.emit();
+          await this.subirArchivoPendiente(detalle.id);
+          const actualizada = await firstValueFrom(
+            this.servicio.programarReunion(detalle.id, evento),
+          );
+          if (actualizada) this.reunionActual.set(actualizada);
+          this.avisoTipo.set('ok');
+          this.aviso.set('Reunión creada y programada.');
+          this.actualizado.emit();
+          if (evento.notificar) void this.enviarAvisoProgramacion(evento);
+        } catch (fallo) {
+          const error = aErrorApi(fallo, 'No se pudo programar la reunión.');
+          this.avisoTipo.set('info');
+          this.aviso.set(`Programación guardada en el borrador local. ${error.message}`);
+          if (evento.notificar) void this.enviarAvisoProgramacion(evento);
+        } finally {
+          this.programando.set(false);
+        }
+      })();
       return;
     }
 

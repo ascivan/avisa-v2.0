@@ -24,6 +24,8 @@ export type ParticipanteBorrador = {
   nombre: string;
   cargo: string;
   organizacion: string | null;
+  /** Organización o institución explícita del participante (o null). */
+  institucionUid?: string | null;
   asistencia: boolean;
   tieneTelefono: boolean;
   omitido: boolean;

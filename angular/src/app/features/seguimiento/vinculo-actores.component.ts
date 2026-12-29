@@ -15,7 +15,6 @@ import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.componen
 import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import {
   EXPECTATIVAS_CONFIANZA,
-  etiquetaRolActorVinculo,
   expectativaConfianzaDe,
   type ExpectativaConfianza,
 } from './seguimiento.mapeo';
@@ -100,7 +99,10 @@ import {
                           }
                         </span>
                         <span class="actor-resultado-meta">
-                          <span class="actor-tipo">{{ item.tipo }}</span>
+                          <span class="actor-tipo">{{ item.tipoActor ?? item.tipo }}</span>
+                          @if (item.cargo) {
+                            <span>{{ item.cargo }}</span>
+                          }
                           @if (item.organizacion) {
                             <span>{{ item.organizacion }}</span>
                           }
@@ -161,9 +163,19 @@ import {
                       <summary>Detalle</summary>
                       <div class="actor-detalle-campos">
                         <p class="actor-detalle-linea">
-                          <span>Rol</span>
-                          <strong>{{ etiquetaRol(actor.rol) }}</strong>
+                          <span>Cargo</span>
+                          <strong>{{ actor.cargo || '—' }}</strong>
                         </p>
+                        <p class="actor-detalle-linea">
+                          <span>Rol funcional</span>
+                          <strong>{{ actor.rolFuncional || '—' }}</strong>
+                        </p>
+                        @if (actor.rolActor) {
+                          <p class="actor-detalle-linea">
+                            <span>Rol actor</span>
+                            <strong>{{ actor.rolActor }}</strong>
+                          </p>
+                        }
                         <div class="form-field">
                           <label
                             class="form-label"
@@ -209,8 +221,8 @@ import {
                     </details>
                   </td>
                   <td>
-                    <span class="actor-tipo" [title]="actor.tipo ?? ''">
-                      {{ etiquetaTipo(actor.tipo) }}
+                    <span class="actor-tipo" [title]="actor.tipoActor ?? actor.tipo ?? ''">
+                      {{ etiquetaTipo(actor.tipoActor ?? actor.tipo) }}
                     </span>
                   </td>
                   <td>
@@ -482,8 +494,6 @@ export class VinculoActoresComponent {
   readonly expectativas = EXPECTATIVAS_CONFIANZA;
   readonly posiciones = POSICIONES_VINCULO_ACTOR;
 
-  etiquetaRol = etiquetaRolActorVinculo;
-
   private ultimoId = '';
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
   private solicitudBusqueda = 0;
@@ -507,17 +517,7 @@ export class VinculoActoresComponent {
 
   etiquetaTipo(valor: string | null | undefined): string {
     const crudo = (valor ?? '').trim();
-    if (!crudo) return 'Actor';
-    const clave = crudo
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-    if (clave.includes('ospa')) return 'OSPA';
-    if (clave.includes('institucion') || clave.includes('publico')) return 'Institución';
-    if (clave.includes('sociedad') || clave.includes('social')) return 'Sociedad civil';
-    if (clave.includes('empresa') || clave.includes('privad')) return 'Empresa';
-    if (clave.includes('actor')) return 'Actor';
-    return crudo;
+    return crudo || '—';
   }
 
   async cargar(): Promise<void> {

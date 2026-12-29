@@ -8,6 +8,9 @@ import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
 import { filtroRegionesSql } from "./regiones-filtro";
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * `core.documentos.estado` es texto libre (`varchar(40)`, sin CHECK). Los
  * valores heredados son 'Activo' o NULL; el flujo de aprobación de productos
@@ -838,6 +841,73 @@ export async function createDocument(
   const contenido = optionalJson(input, "contenido");
   const providedCode = optionalText(input, "codigo") ?? null;
 
+  // Extensión para el PDF/imagen de la lista de asistencia (migración 120).
+  const tipoCodigo = requiredText(input, "tipo");
+  const reunionIdRaw = optionalText(input, "reunionId");
+  let reunionId: string | null = null;
+  if (reunionIdRaw) {
+    if (!UUID_RE.test(reunionIdRaw)) invalid();
+    const existe = await client.query(
+      `select 1 from core.reuniones_dialogo where id = $1::uuid`,
+      [reunionIdRaw],
+    );
+    if (existe.rowCount === 0) {
+      throw new ApiError(
+        422,
+        "La reunión indicada no existe.",
+        "REUNION_NO_ENCONTRADA",
+      );
+    }
+    reunionId = reunionIdRaw;
+  }
+
+  const nivelRaw = input["nivelClasificacion"];
+  const nivelSolicitado =
+    typeof nivelRaw === "number" && Number.isInteger(nivelRaw)
+      ? nivelRaw
+      : null;
+  if (nivelSolicitado !== null && (nivelSolicitado < 1 || nivelSolicitado > 3)) {
+    invalid();
+  }
+  // El PDF de la lista de asistencia siempre es nivel 2 (Reservado).
+  const nivelClasificacion =
+    tipoCodigo === "lista_asistencia" ? 2 : (nivelSolicitado ?? 2);
+
+  const origenRaw = optionalText(input, "origenDato");
+  const origenPermitido = [
+    "MANUAL",
+    "KAG",
+    "WORKFLOW",
+    "AVISA_HISTORICO",
+    "WHATSAPP",
+  ];
+  if (origenRaw !== undefined && origenRaw !== null && !origenPermitido.includes(origenRaw)) {
+    invalid();
+  }
+  const origenDato =
+    origenRaw ?? (tipoCodigo === "lista_asistencia" ? "WORKFLOW" : "MANUAL");
+
+  const esValidadoHumano = input["esValidadoHumano"] === true;
+  const confidenceRaw = input["confidence"];
+  const confidence =
+    typeof confidenceRaw === "number" &&
+    Number.isFinite(confidenceRaw) &&
+    confidenceRaw >= 0 &&
+    confidenceRaw <= 1
+      ? confidenceRaw
+      : null;
+
+  // Binario opcional (PDF/imagen de la lista): se guarda en `contenido`.
+  const contenidoBase64 = optionalText(input, "contenidoBase64");
+  let binario: Buffer | null = null;
+  let mimeArchivo: string | null = null;
+  let hashArchivo: string | null = null;
+  if (contenidoBase64) {
+    binario = decodificarArchivo(contenidoBase64);
+    mimeArchivo = optionalText(input, "mime") ?? null;
+    hashArchivo = createHash("sha256").update(binario).digest("hex");
+  }
+
   let prefix: string | null = null;
   if (!providedCode) {
     const yearResult = await client.query<{ year: number }>(
@@ -849,10 +919,13 @@ export async function createDocument(
 
   const sql = `
     insert into core.documentos
-      (tipo_id, codigo, caso_id, titulo, fecha, resumen_ejecutivo, estado,
-       contenido_json, url_pdf, url_lista, url_foto, origen_dato)
-    values ($1, $2, $3, $4, coalesce($5::date, current_date), $6, $7,
-            coalesce($8::jsonb, '{}'::jsonb), $9, $10, $11, 'MANUAL')
+      (tipo_id, codigo, caso_id, reunion_id, titulo, fecha, resumen_ejecutivo,
+       estado, contenido_json, url_pdf, url_lista, url_foto, origen_dato,
+       nivel_clasificacion, es_validado_humano, confidence, contenido, mime,
+       tamano_bytes, hash_sha256)
+    values ($1, $2, $3, $4::uuid, $5, coalesce($6::date, current_date), $7,
+            $8, coalesce($9::jsonb, '{}'::jsonb), $10, $11, $12, $13,
+            $14, $15, $16, $17, $18, $19, $20)
     returning *
   `;
 
@@ -870,6 +943,7 @@ export async function createDocument(
       tipoId,
       codigo,
       casoId,
+      reunionId,
       titulo,
       fecha ?? null,
       resumen ?? null,
@@ -878,6 +952,14 @@ export async function createDocument(
       archivo ?? null,
       urlLista ?? null,
       urlFoto ?? null,
+      origenDato,
+      nivelClasificacion,
+      esValidadoHumano,
+      confidence,
+      binario,
+      mimeArchivo,
+      binario ? binario.length : null,
+      hashArchivo,
     ]);
     return result.rows[0] as Record<string, any>;
   });

@@ -25,6 +25,7 @@ export type ReunionResumen = {
 /** `programada` sólo llega en el detalle de participantes y en el PATCH. */
 export type ReunionDetalle = ReunionResumen & {
   programada: boolean | null;
+  duracionMinutos?: number | null;
   /** Enlace de Meet si el backend lo devuelve al iniciar (contrato futuro). */
   enlaceMeet?: string | null;
 };
@@ -34,6 +35,8 @@ export type ParticipanteReunion = {
   nombre: string;
   cargo: string | null;
   organizacion: string | null;
+  /** Organización o institución explícita del participante (o null). */
+  institucionUid?: string | null;
   asistencia: boolean;
   /** Metadato (`telefono_cifrado is not null`): nunca el número. */
   tieneTelefono: boolean;
@@ -74,8 +77,7 @@ export type Extraccion = {
   nota: string | null;
   /**
    * Datos de cabecera leídos por el pipeline (título, fecha, lugar, región y
-   * caso). El endpoint actual sólo devuelve `asistentes`; este bloque queda
-   * preparado para cuando el pipeline los exponga (TODO backend).
+   * caso). El endpoint los devuelve cuando el motor los reconoce.
    */
   cabecera?: ExtraccionCabecera | null;
 };
@@ -169,6 +171,10 @@ export function aReunionDetalle(bruto: unknown): ReunionDetalle | null {
     ...base,
     programada: typeof programada === 'boolean' ? programada : null,
   };
+  const duracion = registro['duracionMinutos'] ?? registro['duracion_minutos'];
+  if (typeof duracion === 'number' && Number.isFinite(duracion)) {
+    detalle.duracionMinutos = duracion;
+  }
   const enlace = texto(
     registro['enlaceMeet'] ??
       registro['enlaceMeetUrl'] ??
@@ -191,6 +197,8 @@ export function aParticipanteReunion(bruto: unknown): ParticipanteReunion | null
     asistencia: bruto['asistencia'] === true,
     tieneTelefono: bruto['tieneTelefono'] === true,
   };
+  const institucionUid = texto(bruto['institucionUid'] ?? bruto['institucion_uid']);
+  if (institucionUid) participante.institucionUid = institucionUid;
   const correo = texto(bruto['correo'] ?? bruto['email'] ?? bruto['correoContacto']);
   if (correo) participante.correo = correo;
   return participante;

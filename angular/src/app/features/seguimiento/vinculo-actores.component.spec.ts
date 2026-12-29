@@ -117,6 +117,9 @@ describe('VinculoActoresComponent', () => {
         actorId: 'u-1',
         actorNombre: 'Comunidad Local',
         tipo: 'Actor social',
+        tipoActor: 'Actor social',
+        cargo: 'Presidente',
+        rolFuncional: 'Decisor Principal',
         organizacion: 'Federación',
         rol: 'actor_local',
         posicion: 'neutral',
@@ -133,7 +136,9 @@ describe('VinculoActoresComponent', () => {
     expect(host.textContent).toContain('Tipo');
     expect(host.textContent).toContain('Posición');
     expect(host.textContent).toContain('Punto focal');
-    expect(host.textContent).toContain('Sociedad civil');
+    expect(host.textContent).toContain('Actor social');
+    expect(host.textContent).toContain('Presidente');
+    expect(host.textContent).toContain('Decisor Principal');
 
     let cambios = 0;
     componente.cambio.subscribe(() => {

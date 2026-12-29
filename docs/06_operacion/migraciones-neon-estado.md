@@ -60,6 +60,8 @@
 | `116_sensemaking_que_acuerdo` | Renombra `core.compromiso_sensemaking.que_acordo` → `que_acuerdo` (typo de la 115). Corrige el 42703 que hacía fallar `GET /api/v1/commitments/{id}` con 500 para todos los roles |
 | `117_compromisos_ia_alta` | Extracción asistida por IA en el alta de las tres clases: tabla `core.compromiso_ia_extracciones`, columnas `core.compromisos.ia_extraccion_id` y `ia_campos_aprobados`, RLS y privilegios para `avisa_app`/`avisa_api` |
 | `118_compromiso_actor_vinculo_posicion_punto_focal` | Actores vinculados del compromiso: `core.compromiso_actor_vinculo.posicion` (`a_favor`/`neutral`/`en_contra`), `es_punto_focal`, índices parciales, privilegios `avisa_app`/`avisa_api` y función `core.buscar_actores(text, integer)` para el modal |
+| `119_buscar_actores_tipo_cargo_rol` | `core.buscar_actores`: `tipo` pasa a ser el valor del catálogo (`Actor público`/`Actor social`/`Actor privado`) y añade `cargo`, `rol_funcional` y `rol_actor` del actor |
+| `120_reuniones_asistencia` | Reuniones: tipo de documento `lista_asistencia` (id 18), `core.reuniones_dialogo.duracion_minutos`, `core.siguiente_codigo_reunion()` (contador `REUNION-<año>` sembrado en 36) |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -122,6 +124,23 @@ No hay migraciones pendientes de aplicar.
 > civil / Empresa) y `tipo_actor` crudo del catálogo. Alta/edición de un
 > vínculo probada en transacción revertida (incluido CHECK inválido → 23514).
 > **Siguiente número libre: 119.**
+>
+> **Tipo de actor y cargo/rol (29/12/2026).** La
+> `119_buscar_actores_tipo_cargo_rol` se aplicó en Neon
+> (`2026-12-29T23:27:51.824Z`). `core.cat_tipos_actor` sólo admite tres valores
+> (`Actor público`, `Actor social`, `Actor privado`), así que `buscar_actores`
+> devuelve `tipo` = `tipo_actor` (sin etiquetas derivadas) y añade `cargo`
+> (`core.actores.cargo_actual`), `rol_funcional` y `rol_actor`. La función se
+> recreó (cambia la firma de salida) y se re-otorgó `EXECUTE` a `avisa_app` y
+> `avisa_api`. **Siguiente número libre: 121.**
+>
+> **Reuniones y lista de asistencia (29/12/2026).** La
+> `120_reuniones_asistencia` se aplicó en Neon
+> (`2026-12-29T23:37:30.883Z`). Crea `core.cat_tipos_documento`
+> `lista_asistencia` (id 18), añade `core.reuniones_dialogo.duracion_minutos`
+> (check `> 0`) y `core.siguiente_codigo_reunion()` con contador
+> `REUNION-2026` sembrado en 36 (siguiente `RD-2026-037`). **Siguiente número
+> libre: 121.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

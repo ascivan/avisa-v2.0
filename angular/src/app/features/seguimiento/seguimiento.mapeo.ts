@@ -2113,7 +2113,15 @@ export type ActorVinculado = {
   actorId: string | null;
   nombre: string;
   tipo: string | null;
+  /** Valor del catálogo `core.cat_tipos_actor`: Actor público, Actor social o Actor privado. */
+  tipoActor: string | null;
   rol: string | null;
+  /** Cargo actual del actor (`core.actores.cargo_actual`). */
+  cargo: string | null;
+  /** Rol funcional del actor (`core.cat_roles_funcionales.nombre`). */
+  rolFuncional: string | null;
+  /** Rol del actor (`core.cat_roles_actor.nombre`). */
+  rolActor: string | null;
   organizacion: string | null;
   contacto: string | null;
   expectativaConfianza: ExpectativaConfianza | null;
@@ -2138,7 +2146,11 @@ export function aActorVinculado(bruto: unknown): ActorVinculado {
         'nombre_actor',
       ]) ?? 'Actor sin nombre',
     tipo: texto(registro, ['tipo', 'naturaleza']),
+    tipoActor: texto(registro, ['tipoActor', 'tipo_actor']),
     rol: texto(registro, ['rol', 'funcion', 'función']),
+    cargo: texto(registro, ['cargo', 'cargo_actual']),
+    rolFuncional: texto(registro, ['rolFuncional', 'rol_funcional']),
+    rolActor: texto(registro, ['rolActor', 'rol_actor']),
     organizacion: texto(registro, ['organizacion', 'organización']),
     contacto: texto(registro, ['contacto', 'correo']),
     expectativaConfianza: expectativaConfianzaDe(

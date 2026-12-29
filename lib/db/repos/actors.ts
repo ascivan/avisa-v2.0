@@ -2164,10 +2164,16 @@ export type ActorBusquedaItem = {
   actorUid: string;
   nombre: string;
   abreviatura: string | null;
-  /** Etiqueta derivada para la tabla del modal: Actor, OSPA, Institución, Sociedad civil o Empresa. */
+  /** Valor del catálogo `core.cat_tipos_actor`: Actor público, Actor social o Actor privado. */
   tipo: string;
-  /** Valor crudo de `core.cat_tipos_actor.nombre`. */
+  /** Valor crudo de `core.cat_tipos_actor.nombre` (mismo valor que `tipo`). */
   tipoActor: string | null;
+  /** Cargo actual del actor (`core.actores.cargo_actual`). */
+  cargo: string | null;
+  /** Rol funcional del actor (`core.cat_roles_funcionales.nombre`). */
+  rolFuncional: string | null;
+  /** Rol del actor (`core.cat_roles_actor.nombre`). */
+  rolActor: string | null;
   naturaleza: string;
   nivelGobierno: string | null;
   categoria: string | null;
@@ -2208,6 +2214,9 @@ export async function buscarActores(
             abreviatura,
             tipo,
             tipo_actor,
+            cargo,
+            rol_funcional,
+            rol_actor,
             naturaleza,
             nivel_gobierno,
             categoria,
@@ -2225,6 +2234,9 @@ export async function buscarActores(
     abreviatura: (row.abreviatura as string | null) ?? null,
     tipo: (row.tipo as string | null) ?? "Actor",
     tipoActor: (row.tipo_actor as string | null) ?? null,
+    cargo: (row.cargo as string | null) ?? null,
+    rolFuncional: (row.rol_funcional as string | null) ?? null,
+    rolActor: (row.rol_actor as string | null) ?? null,
     naturaleza: row.naturaleza as string,
     nivelGobierno: (row.nivel_gobierno as string | null) ?? null,
     categoria: (row.categoria as string | null) ?? null,

@@ -1,10 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
-import { ErrorApi } from '../../core/http/errores';
 import { aCaso } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { aDetalleDocumento, type Documento } from '../documentos/documento.mapeo';
@@ -30,13 +29,15 @@ export type AsistenteEnvio = {
   nombre: string;
   cargo?: string | null;
   actorId?: string | null;
+  institucionUid?: string | null;
+  asistio?: boolean;
   omitido?: boolean;
 };
 
 /** Naturaleza para el alta rápida; es lo único obligatorio junto al nombre. */
 export type NaturalezaActor = 'persona' | 'organizacion';
 
-/** Cuerpo esperado por el backend para crear/actualizar una reunión (TODO). */
+/** Cuerpo de `POST /v1/reuniones` y `PATCH /v1/reuniones/{id}`. */
 export type ReunionEnvio = {
   titulo?: string | null;
   localId?: string | null;
@@ -44,15 +45,19 @@ export type ReunionEnvio = {
   region?: string | null;
   fechaInicio?: string | null;
   casoCodigo?: string | null;
+  tipoId?: number | null;
+  programada?: boolean;
+  origenDato?: string | null;
   participantes?: {
     actorId?: string | null;
     nombre: string;
     cargo?: string | null;
+    institucionUid?: string | null;
     asistencia?: boolean;
   }[];
 };
 
-/** Cuerpo esperado por el backend para programar una reunión (TODO). */
+/** Cuerpo de `POST /v1/reuniones/{id}/programar`. */
 export type ProgramacionEnvio = {
   fecha: string;
   horaInicio: string;
@@ -62,6 +67,19 @@ export type ProgramacionEnvio = {
   asunto: string;
   mensaje: string;
 };
+
+/** Cambios parciales de un participante (`PATCH` por actor). */
+export type ParticipanteCambios = {
+  cargo?: string | null;
+  institucionUid?: string | null;
+  asistio?: boolean;
+};
+
+function exigirDetalle(bruto: unknown): ReunionDetalle {
+  const detalle = aReunionDetalle(bruto);
+  if (!detalle) throw new Error('La API no devolvió la reunión.');
+  return detalle;
+}
 
 /**
  * HTTP de la pantalla de resultados de reunión.
@@ -107,66 +125,71 @@ export class ResultadosService {
       .pipe(map((bruto) => aReunionDetalle(bruto)));
   }
 
-  /**
-   * Crea una reunión nueva.
-   *
-   * TODO backend: no existe `POST /v1/reuniones` en la API actual. La UI deja el
-   * contrato listo y falla con un error explícito en vez de simular el guardado.
-   * Cuando el endpoint exista, reemplazar el `throwError` por la llamada HTTP.
-   */
+  /** Crea una reunión nueva (`POST /v1/reuniones`). */
   crearReunion(datos: ReunionEnvio): Observable<ReunionDetalle> {
-    void datos;
-    return throwError(
-      () =>
-        new ErrorApi(
-          'El backend aún no expone la creación de reuniones (TODO: POST /v1/reuniones).',
-          501,
-          'NO_IMPLEMENTADO',
-        ),
-    );
+    return this.http
+      .post<unknown>(urlApi('/v1/reuniones'), datos)
+      .pipe(map((bruto) => exigirDetalle(bruto)));
   }
 
-  /**
-   * Actualiza la ficha de una reunión (local, región, fecha, caso).
-   *
-   * TODO backend: `PATCH /v1/reuniones/{id}` hoy sólo implementa «iniciar» e
-   * ignora un cuerpo con campos de ficha. No se reutiliza para editar para no
-   * mover la fecha al instante actual por accidente.
-   */
+  /** Actualiza la ficha de una reunión (`PATCH /v1/reuniones/{id}`). */
   actualizarReunion(reunionId: string, datos: ReunionEnvio): Observable<ReunionDetalle> {
-    void reunionId;
-    void datos;
-    return throwError(
-      () =>
-        new ErrorApi(
-          'El backend aún no expone la edición de reuniones (TODO: PATCH /v1/reuniones/{id} con campos de ficha).',
-          501,
-          'NO_IMPLEMENTADO',
-        ),
-    );
+    return this.http
+      .patch<unknown>(urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}`), datos)
+      .pipe(map((bruto) => exigirDetalle(bruto)));
   }
 
-  /**
-   * Programa fecha, hora y duración, con aviso opcional a los participantes.
-   *
-   * TODO backend: no existe un endpoint de programación. El contrato esperado
-   * es `PATCH /v1/reuniones/{id}/programar` (o ampliar `PATCH /v1/reuniones/{id}`)
-   * con `fecha`, `horaInicio`, `duracionMinutos` y el aviso.
-   */
+  /** Programa fecha, hora y duración (`POST /v1/reuniones/{id}/programar`). */
   programarReunion(
     reunionId: string,
     datos: ProgramacionEnvio,
   ): Observable<ReunionDetalle> {
-    void reunionId;
-    void datos;
-    return throwError(
-      () =>
-        new ErrorApi(
-          'El backend aún no expone la programación de reuniones (TODO: PATCH /v1/reuniones/{id}/programar).',
-          501,
-          'NO_IMPLEMENTADO',
+    return this.http
+      .post<unknown>(
+        urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}/programar`),
+        datos,
+      )
+      .pipe(map((bruto) => exigirDetalle(bruto)));
+  }
+
+  /** Reemplaza la lista de participantes (`PUT /v1/reuniones/{id}/participantes`). */
+  reemplazarParticipantes(
+    reunionId: string,
+    asistentes: readonly AsistenteEnvio[],
+  ): Observable<Vinculacion> {
+    return this.http
+      .put<unknown>(
+        urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}/participantes`),
+        { asistentes },
+      )
+      .pipe(map((bruto) => aVinculacion(bruto)));
+  }
+
+  /** Baja de un participante (`DELETE /v1/reuniones/{id}/participantes/{actorUid}`). */
+  eliminarParticipante(reunionId: string, actorUid: string): Observable<void> {
+    return this.http
+      .delete<unknown>(
+        urlApi(
+          `/v1/reuniones/${encodeURIComponent(reunionId)}/participantes/${encodeURIComponent(actorUid)}`,
         ),
-    );
+      )
+      .pipe(map(() => undefined));
+  }
+
+  /** Cambios parciales de un participante (`PATCH` por actor). */
+  actualizarParticipante(
+    reunionId: string,
+    actorUid: string,
+    cambios: ParticipanteCambios,
+  ): Observable<void> {
+    return this.http
+      .patch<unknown>(
+        urlApi(
+          `/v1/reuniones/${encodeURIComponent(reunionId)}/participantes/${encodeURIComponent(actorUid)}`,
+        ),
+        cambios,
+      )
+      .pipe(map(() => undefined));
   }
 
   /** Locales disponibles para elegir el lugar de la reunión (`GET /v1/locales`). */
@@ -233,6 +256,39 @@ export class ResultadosService {
   extraer(reunionId: string, adjuntoId: string): Observable<Extraccion> {
     return this.http
       .post<unknown>(urlApi('/v1/resultados/extraccion'), { reunionId, adjuntoId })
+      .pipe(map((bruto) => aExtraccion(bruto)));
+  }
+
+  /**
+   * Registra el PDF/imagen de la lista en `core.documentos` (tipo
+   * `lista_asistencia`, nivel 2, origen `WORKFLOW`).
+   */
+  crearDocumentoLista(
+    reunionId: string,
+    archivo: { dataUrl: string; mime: string; nombre: string },
+  ): Observable<unknown> {
+    return this.http.post<unknown>(
+      urlApi(`/v1/reuniones/${encodeURIComponent(reunionId)}/lista-asistencia/pdf`),
+      {
+        contenidoBase64: archivo.dataUrl,
+        mime: archivo.mime,
+        titulo: `Lista de asistencia — ${archivo.nombre}`,
+      },
+    );
+  }
+
+  /** Extrae de un archivo aún no guardado (borrador sin reunión). */
+  extraerBorrador(
+    contenidoBase64: string,
+    mime: string | null,
+    nombre: string,
+  ): Observable<Extraccion> {
+    return this.http
+      .post<unknown>(urlApi('/v1/resultados/extraccion'), {
+        contenidoBase64,
+        mime,
+        nombre,
+      })
       .pipe(map((bruto) => aExtraccion(bruto)));
   }
 

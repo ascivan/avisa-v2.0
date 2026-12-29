@@ -313,6 +313,12 @@
   background: #fffdf6;
 }
 
+/* Posible duplicado: fila en gris, pendiente de HITL (sectorista). */
+.reunion-participantes-tabla tr.reunion-fila-duplicado td {
+  background: #f4f5f6;
+  color: #6b7280;
+}
+
 .reunion-num {
   width: 34px;
   color: var(--muted);

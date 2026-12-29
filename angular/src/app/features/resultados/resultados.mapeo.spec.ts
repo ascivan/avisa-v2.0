@@ -39,6 +39,22 @@ describe('aReunionDetalle', () => {
     expect(reunion?.programada).toBeNull();
     expect(aReunionDetalle({ fecha: '2026-12-10' })).toBeNull();
   });
+
+  it('mapea duracionMinutos e institucionUid cuando la API los trae', () => {
+    const reunion = aReunionDetalle({
+      id: 'r-1',
+      fecha: '2026-12-10',
+      duracionMinutos: 45,
+    });
+    expect(reunion?.duracionMinutos).toBe(45);
+
+    const participante = aParticipanteReunion({
+      actorId: 'a-1',
+      nombre: 'Ana Pérez',
+      institucionUid: 'i-1',
+    });
+    expect(participante?.institucionUid).toBe('i-1');
+  });
 });
 
 describe('aParticipantesReunion', () => {

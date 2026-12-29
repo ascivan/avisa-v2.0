@@ -73,6 +73,14 @@ export async function POST(request: Request) {
         nombre: typeof item["nombre"] === "string" ? item["nombre"] : null,
         cargo: typeof item["cargo"] === "string" ? item["cargo"] : null,
         actorId: typeof item["actorId"] === "string" ? item["actorId"] : null,
+        institucionUid:
+          typeof item["institucionUid"] === "string"
+            ? item["institucionUid"]
+            : null,
+        asistio:
+          item["asistio"] === false || item["asistencia"] === false
+            ? false
+            : true,
         omitido: item["omitido"] === true,
       };
     });

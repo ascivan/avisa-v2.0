@@ -45,6 +45,12 @@ export type ActorVinculoItem = {
   tipoActor: string | null;
   /** Alias de `tipoActor` para el contrato del modal (`tipo`). */
   tipo: string | null;
+  /** Cargo actual del actor (`core.actores.cargo_actual`). */
+  cargo: string | null;
+  /** Rol funcional del actor (`core.cat_roles_funcionales.nombre`). */
+  rolFuncional: string | null;
+  /** Rol del actor (`core.cat_roles_actor.nombre`). */
+  rolActor: string | null;
   /** Organización ancla o membresía vigente más reciente, si aplica. */
   organizacion: string | null;
   rol: RolActorVinculo;
@@ -63,6 +69,9 @@ const ACTOR_VINCULO_SELECT = `
          a.nombre_actual as actor_nombre,
          a.abreviatura as actor_abreviatura,
          ta.nombre as tipo_actor,
+         a.cargo_actual as cargo,
+         rf.nombre as rol_funcional,
+         ra.nombre as rol_actor,
          coalesce(oa.nombre_actual, om.nombre_actual) as organizacion,
          v.rol,
          v.posicion,
@@ -74,6 +83,8 @@ const ACTOR_VINCULO_SELECT = `
     from core.compromiso_actor_vinculo v
     left join core.actores a on a.actor_uid = v.actor_id
     left join core.cat_tipos_actor ta on ta.id = a.tipo_actor_id
+    left join core.cat_roles_funcionales rf on rf.id = a.rol_funcional_id
+    left join core.cat_roles_actor ra on ra.id = a.rol_actor_id
     left join core.actores oa on oa.actor_uid = a.organizacion_ancla_uid
     left join lateral (
       select org.nombre_actual
@@ -97,6 +108,9 @@ function mapActorVinculo(row: Record<string, any>): ActorVinculoItem {
     actorAbreviatura: row.actor_abreviatura ?? null,
     tipoActor,
     tipo: tipoActor,
+    cargo: row.cargo ?? null,
+    rolFuncional: row.rol_funcional ?? null,
+    rolActor: row.rol_actor ?? null,
     organizacion: row.organizacion ?? null,
     rol: normalizarRolActorVinculo(row.rol) ?? "actor_local",
     posicion: normalizarPosicionActorVinculo(row.posicion) ?? "neutral",

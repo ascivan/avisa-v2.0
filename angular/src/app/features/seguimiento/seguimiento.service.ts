@@ -399,9 +399,15 @@ export type ActorBusqueda = {
   actorUid: string;
   nombre: string;
   abreviatura: string | null;
-  /** Etiqueta derivada por el backend: Actor, OSPA, Institución, Sociedad civil o Empresa. */
+  /** Valor del catálogo `core.cat_tipos_actor`: Actor público, Actor social o Actor privado. */
   tipo: string;
   tipoActor: string | null;
+  /** Cargo actual del actor (`core.actores.cargo_actual`). */
+  cargo: string | null;
+  /** Rol funcional del actor (`core.cat_roles_funcionales.nombre`). */
+  rolFuncional: string | null;
+  /** Rol del actor (`core.cat_roles_actor.nombre`). */
+  rolActor: string | null;
   organizacion: string | null;
   esOspa: boolean;
   activo: boolean;
@@ -452,6 +458,9 @@ export function aActorBusqueda(bruto: unknown): ActorBusqueda {
     abreviatura: textoOpcional(registro, ['abreviatura']),
     tipo: textoOpcional(registro, ['tipo']) ?? 'Actor',
     tipoActor: textoOpcional(registro, ['tipoActor', 'tipo_actor']),
+    cargo: textoOpcional(registro, ['cargo', 'cargo_actual']),
+    rolFuncional: textoOpcional(registro, ['rolFuncional', 'rol_funcional']),
+    rolActor: textoOpcional(registro, ['rolActor', 'rol_actor']),
     organizacion: textoOpcional(registro, ['organizacion', 'organización']),
     esOspa: booleanoOpcional(registro, ['esOspa', 'es_ospa']),
     activo: registro['activo'] !== false,

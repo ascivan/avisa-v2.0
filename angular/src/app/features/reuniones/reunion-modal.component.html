@@ -350,7 +350,10 @@
                 </thead>
                 <tbody>
                   @for (participante of participantes(); track participante.id; let i = $index) {
-                    <tr [class.reunion-fila-nueva]="participante.decision === 'nuevo'">
+                    <tr
+                      [class.reunion-fila-nueva]="participante.decision === 'nuevo'"
+                      [class.reunion-fila-duplicado]="participante.decision === 'duplicado'"
+                    >
                       <td class="reunion-num">{{ i + 1 }}.</td>
                       <td>
                         <div class="reunion-participante-datos">
