@@ -150,13 +150,14 @@
   <app-mesa-panel
     [codigo]="codigo"
     (cerrado)="cerrarPanel()"
-    (abrirReunion)="abrirReunion()"
+    (abrirReunion)="abrirReunion($event)"
   />
   }
 </section>
 
 @if (reunionAbierta()) {
   <app-reunion-modal
+    [casoInicial]="casoReunion()"
     (cerrado)="cerrarReunion()"
     (actualizado)="alActualizarReunion()"
   />

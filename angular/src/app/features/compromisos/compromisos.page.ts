@@ -2,11 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
+  ElementRef,
+  computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -75,9 +77,9 @@ import {
   type ResolucionVencimiento,
   type Situacion,
 } from './compromiso.mapeo';
+import { AccionesFilaCompromisoComponent, type AccionMenuCompromiso, type IdAccionCompromiso } from './acciones-fila-compromiso.component';
 import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
-import { AltaSeguimientoComponent } from '../seguimiento/alta-seguimiento.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
 import {
   aEstadisticasCompromisos,
@@ -116,11 +118,6 @@ import {
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
 } from '../../core/feature-flags/feature-flags.service';
-import { BloqueoCronicoComponent } from '../seguimiento/bloqueo-cronico.component';
-import { ExpectativaConfianzaComponent } from '../seguimiento/expectativa-confianza.component';
-import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
-import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
-import { RiesgoRecurrenciaComponent } from '../seguimiento/riesgo-recurrencia.component';
 import { TableroPoliticoComponent } from '../seguimiento/tablero-politico.component';
 
 type FiltrosCompromisos = {
@@ -288,17 +285,12 @@ function isoAyer(): string {
     IconoComponent,
     PaginacionComponent,
     CompromisoPanelComponent,
-    AltaSeguimientoComponent,
     CompartirFormularioComponent,
+    AccionesFilaCompromisoComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
     EstadisticasCompromisosComponent,
     TableroPoliticoComponent,
-    BloqueoCronicoComponent,
-    ExpectativaConfianzaComponent,
-    IndicadorLegitimidadComponent,
-    RespaldoDirectivoComponent,
-    RiesgoRecurrenciaComponent,
 
     TablaComponent,
     CeldaTablaDirectiva,
@@ -307,7 +299,86 @@ function isoAyer(): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .filter-bar {
-      flex-wrap: wrap;
+      position: relative;
+      flex-wrap: nowrap;
+    }
+    .filter-bar .search-field {
+      min-width: 180px;
+    }
+    .filter-bar .select-filter {
+      flex: 0 0 auto;
+    }
+    .busqueda-avanzada-boton {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .busqueda-avanzada-boton[aria-expanded='true'] {
+      border-color: #96acd0;
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+    .busqueda-avanzada-contador {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .busqueda-avanzada-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      width: min(760px, calc(100vw - 32px));
+      max-height: min(70vh, 560px);
+      padding: 14px;
+      overflow-y: auto;
+      border: 1px solid #dce3e8;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow:
+        0 18px 38px -12px rgb(16 38 58 / 30%),
+        0 2px 8px rgb(16 38 58 / 8%);
+    }
+    .busqueda-avanzada-panel .select-filter {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .busqueda-avanzada-panel .select-filter select {
+      width: 100%;
+      max-width: none;
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid #e0e5e9;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .busqueda-avanzada-panel .filtro-oficina {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .busqueda-avanzada-pie {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
     .tabs-estado {
       margin-left: auto;
@@ -424,13 +495,13 @@ function isoAyer(): string {
       height: 100%;
     }
     .resumen-barra i.pendientes {
-      background: var(--blue);
+      background: var(--green);
     }
     .resumen-barra i.vencidos {
       background: var(--red);
     }
     .resumen-barra i.cumplidos {
-      background: var(--green);
+      background: #8b97a1;
     }
     .resumen-barra i.desestimados {
       background: var(--muted);
@@ -452,13 +523,27 @@ function isoAyer(): string {
       white-space: normal;
       overflow-wrap: anywhere;
     }
-    .celda-compromiso .compromiso-codigo {
+    .celda-compromiso .compromiso-titulo {
       display: block;
-      margin: 0 0 2px;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .celda-compromiso .compromiso-codigo {
+      display: inline-block;
+      margin: 2px 0 0;
       font-size: 12px;
     }
     .compromiso-accion {
       display: block;
+    }
+    .actualizado-si {
+      color: var(--green);
+      font-weight: 600;
+    }
+    .actualizado-no {
+      color: var(--red);
+      font-weight: 600;
     }
     .celda-indicadores {
       display: flex;
@@ -896,24 +981,38 @@ function isoAyer(): string {
       white-space: nowrap;
     }
     .seg-cumplido {
-      background: #e7f4ec;
-      color: #1f6b3a;
+      background: #f5f7f8;
+      color: #8b97a1;
     }
     .seg-desestimado {
-      background: #f1f4f7;
+      background: #eef1f4;
       color: #5d6d7c;
     }
     .seg-incumplido {
-      background: #fdeceb;
-      color: #a3402f;
+      background: var(--red-pale, #fbeceb);
+      color: var(--red, #ad4d46);
     }
     .seg-en-proceso {
-      background: #e8f0fb;
-      color: #2455a2;
+      background: var(--green-pale, #e9f5ef);
+      color: var(--green, #34785b);
     }
     .seg-sin-informacion {
-      background: #fdf3dc;
-      color: #8a5a12;
+      background: transparent;
+      color: var(--muted);
+    }
+    .seg-signo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: var(--red, #ad4d46);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
     }
     .clima-badge {
       display: inline-flex;
@@ -1045,8 +1144,12 @@ export class CompromisosPage {
 
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
-  readonly altaAccionAbierta = signal(false);
-  readonly altaMultisectorialAbierta = signal(false);
+
+  /** Panel de filtros adicionales de la barra de búsqueda. */
+  readonly busquedaAvanzadaAbierta = signal(false);
+  private readonly filtrosBarra = viewChild<ElementRef<HTMLElement>>('filtrosBarra');
+  private readonly botonBusquedaAvanzada =
+    viewChild<ElementRef<HTMLButtonElement>>('botonBusquedaAvanzada');
 
   /** Modal para generar un enlace de formulario de avance. */
   readonly compartirAbierto = signal(false);
@@ -1145,30 +1248,21 @@ export class CompromisosPage {
   ];
 
   /**
-   * Columnas del listado activo, en el orden que pide el seguimiento: redacción,
-   * fuente, fecha, plazo, oficina responsable y estado de cumplimiento.
+   * Columnas del listado activo: compromiso (título + código), priorizado,
+   * estado, actualizado, área responsable, compartir y el menú de acciones.
    *
-   * El caso/espacio de diálogo, el punto focal, la validación de hitos y la
-   * evidencia viven en la versión ampliada (ficha) para no saturar la tabla.
-   * «Estado» y «Cumplimiento» no se duplican: sólo se muestra el estado
-   * derivado de cumplimiento.
+   * El resto de la información (región, tipo, clima, legitimidad, respaldo,
+   * cumplido en papel, alerta de cadencia, fuente, plazo, hitos, etc.) sigue
+   * accesible en el panel de detalle del compromiso.
    */
   readonly columnasListado: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '360px', ordenable: true },
     { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
-    { clave: 'region', titulo: 'Región', ancho: '120px', ordenable: true },
-    { clave: 'compromiso', titulo: 'Compromiso', ancho: '300px', ordenable: true },
-    { clave: 'tipo', titulo: 'Tipo de compromiso', ancho: '140px', ordenable: true },
-    { clave: 'estadoSeguimiento', titulo: 'Estado de seguimiento', ancho: '150px', ordenable: true },
-    { clave: 'clima', titulo: 'Clima social', ancho: '130px', ordenable: true },
-    { clave: 'legitimidad', titulo: 'Legitimidad', ancho: '130px', ordenable: true },
-    { clave: 'respaldo', titulo: 'Respaldo directivo', ancho: '150px', ordenable: true },
-    { clave: 'cumplidoEnPapel', titulo: 'Cumplido en papel', ancho: '140px', ordenable: true },
-    { clave: 'alerta', titulo: 'Alerta de cadencia', ancho: '160px', ordenable: true },
-    { clave: 'ultima', titulo: 'Última actualización', ancho: '130px', ordenable: true },
-    { clave: 'fuente', titulo: 'Fuente', ancho: '180px', ordenable: true },
+    { clave: 'estadoSeguimiento', titulo: 'Estado', ancho: '130px', ordenable: true },
+    { clave: 'actualizacion', titulo: 'Actualizado', ancho: '110px', ordenable: true },
     { clave: 'area', titulo: 'Área responsable', ancho: '150px', ordenable: true },
     { clave: 'compartir', titulo: 'Compartir', ancho: '72px' },
+    { clave: 'acciones', titulo: '', ancho: '48px', alineacion: 'centro' },
   ];
 
 
@@ -1321,6 +1415,30 @@ export class CompromisosPage {
     if (filtros.region) return filtros.region;
     if (filtros.regiones) return '__multi__';
     return '';
+  });
+
+  /** Cuántos filtros de la búsqueda avanzada están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [
+      filtros.tipo,
+      filtros.origen,
+      filtros.priorizado,
+      filtros.estadoSeguimiento,
+      filtros.climaSocial,
+      filtros.alertaActualizacion,
+      filtros.respaldoDirectivo,
+      filtros.legitimidad,
+      filtros.riesgoPolitico,
+      filtros.bloqueoCronico,
+      filtros.cumplidoEnPapel,
+      filtros.riesgoRecurrencia,
+      filtros.expectativaConfianza,
+      filtros.percepcionActores,
+      filtros.cadencia,
+      filtros.mesa,
+      filtros.tematica,
+    ].filter(Boolean).length;
   });
 
   /**
@@ -1706,6 +1824,46 @@ export class CompromisosPage {
     }, 300);
   }
 
+  /** Abre o cierra el panel de filtros adicionales de la barra. */
+  alternarBusquedaAvanzada(evento: MouseEvent): void {
+    evento.stopPropagation();
+    if (this.busquedaAvanzadaAbierta()) {
+      this.cerrarBusquedaAvanzada(true);
+      return;
+    }
+    this.busquedaAvanzadaAbierta.set(true);
+    this.escucharBusquedaAvanzada(true);
+  }
+
+  cerrarBusquedaAvanzada(enfocar = false): void {
+    if (!this.busquedaAvanzadaAbierta()) return;
+    this.escucharBusquedaAvanzada(false);
+    this.busquedaAvanzadaAbierta.set(false);
+    if (enfocar) this.botonBusquedaAvanzada()?.nativeElement.focus();
+  }
+
+  private readonly cerrarAvanzadaFuera = (evento: MouseEvent): void => {
+    const destino = evento.target as Node | null;
+    const barra = this.filtrosBarra()?.nativeElement;
+    if (!destino || !barra || !barra.contains(destino)) this.cerrarBusquedaAvanzada();
+  };
+
+  private readonly cerrarAvanzadaTecla = (evento: KeyboardEvent): void => {
+    if (evento.key !== 'Escape') return;
+    evento.stopPropagation();
+    this.cerrarBusquedaAvanzada(true);
+  };
+
+  private escucharBusquedaAvanzada(activo: boolean): void {
+    if (activo) {
+      document.addEventListener('click', this.cerrarAvanzadaFuera);
+      document.addEventListener('keydown', this.cerrarAvanzadaTecla);
+      return;
+    }
+    document.removeEventListener('click', this.cerrarAvanzadaFuera);
+    document.removeEventListener('keydown', this.cerrarAvanzadaTecla);
+  }
+
   filtrarEstado(evento: Event): void {
     // Elegir un estado a mano descarta el corte de «vencidos» de la franja.
     void this.actualizar({ estado: this.valorDe(evento), vencidos: false, pagina: 1 });
@@ -1800,6 +1958,91 @@ export class CompromisosPage {
   readonly etiquetaEstadoSeg = etiquetaEstadoSeguimiento;
   readonly etiquetaClimaSeg = etiquetaClima;
   readonly claseEstadoSeg = claseEstadoSeguimiento;
+
+  /**
+   * Rótulo del badge de estado: usa las mismas categorías que la franja de
+   * resumen (pendiente / vencido / cumplido / desestimado). «Sin información»
+   * no pinta badge.
+   */
+  etiquetaEstadoBadge(estado: EstadoSeguimiento): string {
+    switch (estado) {
+      case 'en_proceso':
+        return 'Pendiente';
+      case 'incumplido':
+        return 'Vencido';
+      case 'cumplido':
+        return 'Cumplido';
+      case 'desestimado':
+        return 'Desestimado';
+      default:
+        return '';
+    }
+  }
+
+  /**
+   * «Actualizado» sólo aplica a compromisos vigentes (en proceso o vencido).
+   * Para el resto queda vacío. En vigentes: «Sí» si no hay alerta de cadencia
+   * vencida y «No» si la hay.
+   */
+  actualizadoTexto(compromiso: Compromiso): string {
+    const vigente =
+      compromiso.estadoSeguimiento === 'en_proceso' ||
+      compromiso.estadoSeguimiento === 'incumplido';
+    if (!vigente) return '';
+    return compromiso.alertaActualizacion ? 'No' : 'Sí';
+  }
+
+  actualizadoClase(compromiso: Compromiso): string {
+    const texto = this.actualizadoTexto(compromiso);
+    if (texto === 'Sí') return 'actualizado-si';
+    if (texto === 'No') return 'actualizado-no';
+    return '';
+  }
+
+  /** Acciones del menú hamburguesa de una fila, según permisos. */
+  accionesFila(compromiso: Compromiso): readonly AccionMenuCompromiso[] {
+    const acciones: AccionMenuCompromiso[] = [
+      { id: 'ver', etiqueta: 'Ver registro', seccion: 'Registro' },
+    ];
+    if (this.puedeEditarCompromiso(compromiso)) {
+      acciones.push({ id: 'editar', etiqueta: 'Edición', seccion: 'Registro' });
+    }
+    if (this.extEnlacesExternos()) {
+      acciones.push({ id: 'compartir', etiqueta: 'Compartir', seccion: 'Otras acciones' });
+    }
+    return acciones;
+  }
+
+  puedeEditarCompromiso(compromiso: Compromiso): boolean {
+    return (
+      this.puedeRegistrar() && this.capacidades.puedeModificar(compromiso.clasificacion)
+    );
+  }
+
+  accionFila(compromiso: Compromiso, id: IdAccionCompromiso): void {
+    switch (id) {
+      case 'ver':
+        this.abrir(compromiso);
+        break;
+      case 'editar':
+        this.abrirEdicion(compromiso);
+        break;
+      case 'compartir':
+        this.abrirCompartir(compromiso);
+        break;
+    }
+  }
+
+  /** Abre el panel y lleva la vista a la sección de actualización. */
+  abrirEdicion(compromiso: Compromiso): void {
+    if (!this.puedeEditarCompromiso(compromiso)) return;
+    this.abrir(compromiso);
+    setTimeout(() => {
+      document
+        .querySelector('.act-form')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+  }
   readonly claseClimaSeg = claseClima;
   readonly etiquetaRespaldo = etiquetaRespaldoDirectivo;
   readonly claseRespaldo = claseRespaldoDirectivo;
@@ -1961,7 +2204,10 @@ export class CompromisosPage {
 
   constructor() {
     // Una navegación de filtro pendiente no debe ejecutarse tras salir.
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizador));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.temporizador);
+      this.escucharBusquedaAvanzada(false);
+    });
 
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso') return;
@@ -2047,16 +2293,6 @@ export class CompromisosPage {
     this.alActualizar();
   }
 
-  alCrearSeguimiento(): void {
-    this.altaAccionAbierta.set(false);
-    this.altaMultisectorialAbierta.set(false);
-    this.avisoCreacion.set('Registro creado.');
-    if (this.verPapelera()) {
-      void this.actualizar({ ver: 'activos', pagina: 1 });
-      return;
-    }
-    this.alActualizar();
-  }
 
   alActualizar(): void {
     this.recurso.recargar();

@@ -1,0 +1,362 @@
+{
+  "generated_at": "2026-12-29T14:46:41",
+  "sources": {
+    "stage1": "stage1_raw_docs.json",
+    "stage2": "stage2_extractions.json",
+    "stage3_csv": "stage3_distritos_normalized.csv",
+    "stage3_report": "stage3_report.json"
+  },
+  "headline": "2,974/3,030 expected districts resolved (98.15%); 2,974/2,994 extracted resolved (99.33%); 0/19 PDFs failed to download; 4/4 scanned PDFs OCR'd; 73 low-confidence rows (2.44%) + 36 missing (1.19% of expected) + 1 known false positive.",
+  "links": {
+    "norm_links_total": 19,
+    "norm_links_ok": 19,
+    "norm_links_failed": 0,
+    "pdf_links_total": 19,
+    "pdf_links_downloaded_ok": 19,
+    "pdf_links_failed": 0,
+    "pdf_download_logs_total": 19,
+    "pdf_download_status_counts": {
+      "ok": 19
+    },
+    "unable_to_download": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "fen_norms": 5,
+    "non_fen_rejected": 14
+  },
+  "districts": {
+    "districts_expected": 3030,
+    "districts_extracted": 2994,
+    "districts_missing": 36,
+    "districts_extra": 0,
+    "districts_resolved": 2974,
+    "districts_unresolved": 20,
+    "confianza": {
+      "alta": 2921,
+      "media": 53,
+      "baja": 20
+    },
+    "districts_expected_resolved_pct": 98.15,
+    "districts_extracted_resolved_pct": 99.33,
+    "districts_missing_pct_of_expected": 1.19,
+    "known_false_positives": 1,
+    "known_false_positive_details": [
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "CUSCO",
+        "provincia_orig": "URUBAMBA",
+        "distrito_orig": "ANTA",
+        "resolved_departamento": "Cusco",
+        "resolved_provincia": "Anta",
+        "resolved_distrito": "Anta",
+        "ubigeo": "080301",
+        "motivo": "distrito unico (provincia corregida)",
+        "confianza": "media",
+        "expected_correction": {
+          "departamento": "Huancavelica",
+          "provincia": "Acobamba",
+          "distrito": "Anta"
+        },
+        "note": "Task description spells provincia as 'URUMBA'; artifact has 'URUBAMBA'. Should resolve to Huancavelica/Acobamba/Anta."
+      }
+    ],
+    "expected_sources": {
+      "155-2026-PCM": {
+        "expected": 22,
+        "source": "extracted count (no independent expected count in artifacts)"
+      },
+      "158-2026-PCM": {
+        "expected": 904,
+        "source": "notas_calidad.anexo_158.distritos (OCR last line '19 122 904')"
+      },
+      "149-2026-PCM": {
+        "expected": 1380,
+        "source": "norma.conteo_esperado_texto"
+      },
+      "140-2026-PCM": {
+        "expected": 707,
+        "source": "extracted count (no independent expected count in artifacts)"
+      },
+      "139-2026-PCM": {
+        "expected": 17,
+        "source": "extracted count (no independent expected count in artifacts)"
+      }
+    }
+  },
+  "data_missing": {
+    "missing_districts": {
+      "count": 36,
+      "pct_of_expected": 1.19,
+      "by_ds": {
+        "158-2026-PCM": 36
+      }
+    },
+    "unresolved_toponyms": {
+      "count": 20,
+      "pct_of_extracted": 0.67,
+      "by_motivo": {
+        "provincia fuera del ubigeo": 9,
+        "sin coincidencia": 7,
+        "distrito fuera del ubigeo": 1,
+        "sin provincia": 2,
+        "ambiguo": 1
+      }
+    },
+    "metadata_completeness": {
+      "fen_norms": 5,
+      "fields": {
+        "fecha_publicacion": {
+          "present": 5,
+          "missing": 0,
+          "pct": 100.0
+        },
+        "fecha_inicio_vigencia": {
+          "present": 5,
+          "missing": 0,
+          "pct": 100.0
+        },
+        "plazo_dias": {
+          "present": 5,
+          "missing": 0,
+          "pct": 100.0
+        },
+        "fecha_fin_vigencia": {
+          "present": 5,
+          "missing": 0,
+          "pct": 100.0
+        },
+        "url_pdf_anexo": {
+          "present": 5,
+          "missing": 0,
+          "pct": 100.0
+        },
+        "conteo_esperado_texto": {
+          "present": 1,
+          "missing": 4,
+          "pct": 20.0
+        },
+        "ds_referenciado": {
+          "present": 1,
+          "missing": 4,
+          "pct": 20.0
+        }
+      },
+      "conteo_esperado_texto_present_only": [
+        "149-2026-PCM"
+      ],
+      "ds_referenciado": {
+        "139-2026-PCM": "115-2026-PCM"
+      },
+      "fecha_verificada_elperuano": {
+        "true": 0,
+        "false": 5,
+        "pct_true": 0.0,
+        "caveat": "All FEN dates come from Gob.pe and are not verified against El Peruano; all 5 FEN norms require revision."
+      },
+      "requiere_revision": {
+        "true": 5,
+        "false": 0,
+        "by_ds": [
+          {
+            "numero_ds": "155-2026-PCM",
+            "requiere_revision": true,
+            "motivo_revision": "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano"
+          },
+          {
+            "numero_ds": "158-2026-PCM",
+            "requiere_revision": true,
+            "motivo_revision": "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano; Extraído vía OCR: validar ortografía de nombres"
+          },
+          {
+            "numero_ds": "149-2026-PCM",
+            "requiere_revision": true,
+            "motivo_revision": "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano"
+          },
+          {
+            "numero_ds": "140-2026-PCM",
+            "requiere_revision": true,
+            "motivo_revision": "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano"
+          },
+          {
+            "numero_ds": "139-2026-PCM",
+            "requiere_revision": true,
+            "motivo_revision": "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano"
+          }
+        ],
+        "reasons": {
+          "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano": 4,
+          "Fecha proveniente de Gob.pe; verificar fecha exacta en El Peruano; Extraído vía OCR: validar ortografía de nombres": 1
+        }
+      }
+    },
+    "empty_departamento_after": 3,
+    "empty_provincia_after": 2,
+    "empty_departamento_before": 37,
+    "empty_provincia_before": 58
+  },
+  "non_ocr": {
+    "scanned_pdfs_detected": 4,
+    "scanned_pdfs_ocrd": 4,
+    "scanned_pdfs_not_ocrd": 0,
+    "scanned_ds": [
+      "158-2026-PCM",
+      "154-2026-PCM",
+      "153-2026-PCM",
+      "152-2026-PCM"
+    ],
+    "fen_scanned_pdfs": 1,
+    "fen_scanned_ocrd": 1,
+    "fen_scanned_not_ocrd": 0,
+    "non_fen_scanned_pdfs": 3,
+    "ocr_cache_files": 4,
+    "pdf_text_available": 19,
+    "pdfs_total": 19,
+    "ocr_extraction_quality_158": {
+      "expected": 904,
+      "extracted": 868,
+      "extracted_pct": 96.02,
+      "resolved": 848,
+      "resolved_pct_of_extracted": 97.7,
+      "unresolved": 20,
+      "confianza_alta": 795,
+      "confianza_media": 53,
+      "confianza_baja": 20,
+      "known_false_positives": 1
+    }
+  },
+  "low_quality": {
+    "low_quality_rows": 73,
+    "low_quality_pct_of_extracted": 2.44,
+    "missing_rows": 36,
+    "missing_pct_of_expected": 1.19,
+    "known_false_positives": 1,
+    "fuzzy_matches": 33,
+    "fuzzy_matches_pct_of_extracted": 1.1,
+    "fuzzy_matches_breakdown": {
+      "parecido": 30,
+      "truncado": 3
+    },
+    "fallback_recovered": 520,
+    "fallback_recovered_breakdown": {
+      "global": 467,
+      "departamento": 53,
+      "by_ds": {
+        "158-2026-PCM": 510,
+        "149-2026-PCM": 10
+      }
+    },
+    "ocr_rows": 868,
+    "ocr_rows_pct_of_extracted": 28.99
+  },
+  "per_ds": [
+    {
+      "numero_ds": "155-2026-PCM",
+      "expected": 22,
+      "expected_source": "extracted count (no independent expected count in artifacts)",
+      "extracted": 22,
+      "missing": 0,
+      "resolved": 22,
+      "unresolved": 0,
+      "alta": 22,
+      "media": 0,
+      "baja": 0,
+      "metodo": "pdf_table",
+      "ocr": false
+    },
+    {
+      "numero_ds": "158-2026-PCM",
+      "expected": 904,
+      "expected_source": "notas_calidad.anexo_158.distritos (OCR last line '19 122 904')",
+      "extracted": 868,
+      "missing": 36,
+      "resolved": 848,
+      "unresolved": 20,
+      "alta": 795,
+      "media": 53,
+      "baja": 20,
+      "metodo": "pdf_ocr",
+      "ocr": true
+    },
+    {
+      "numero_ds": "149-2026-PCM",
+      "expected": 1380,
+      "expected_source": "norma.conteo_esperado_texto",
+      "extracted": 1380,
+      "missing": 0,
+      "resolved": 1380,
+      "unresolved": 0,
+      "alta": 1380,
+      "media": 0,
+      "baja": 0,
+      "metodo": "pdf_table",
+      "ocr": false
+    },
+    {
+      "numero_ds": "140-2026-PCM",
+      "expected": 707,
+      "expected_source": "extracted count (no independent expected count in artifacts)",
+      "extracted": 707,
+      "missing": 0,
+      "resolved": 707,
+      "unresolved": 0,
+      "alta": 707,
+      "media": 0,
+      "baja": 0,
+      "metodo": "pdf_table",
+      "ocr": false
+    },
+    {
+      "numero_ds": "139-2026-PCM",
+      "expected": 17,
+      "expected_source": "extracted count (no independent expected count in artifacts)",
+      "extracted": 17,
+      "missing": 0,
+      "resolved": 17,
+      "unresolved": 0,
+      "alta": 17,
+      "media": 0,
+      "baja": 0,
+      "metodo": "pdf_table",
+      "ocr": false
+    }
+  ],
+  "qa_self_check": [
+    {
+      "question": "Do expected counts sum correctly?",
+      "answer": "Yes: 22 + 904 + 1380 + 707 + 17 = 3,030, matching the sum of per-DS expected counts in the per_ds table.",
+      "evidence": "per_ds table; districts.expected_sources"
+    },
+    {
+      "question": "Are download failures really 0?",
+      "answer": "Yes: stage2 has 19 pdf_download logs for 19 unique PDF URLs, all with status 'ok' (http_status 200); failed = 0.",
+      "evidence": "links.pdf_download_status_counts; stage1 pdf_urls"
+    },
+    {
+      "question": "Does 158 904-868=36 match?",
+      "answer": "Yes: anexo_158 reports 904 expected and 868 extracted, faltantes=36; per-DS missing for 158 is 36; total missing is 36 (all other DS missing 0).",
+      "evidence": "notas_calidad.anexo_158; per_ds"
+    },
+    {
+      "question": "Do alta+media+baja=2994?",
+      "answer": "Yes: 2,921 + 53 + 20 = 2,994, matching CSV rows (2,994); resolved 2,974 + unresolved 20 = 2,994.",
+      "evidence": "stage3_distritos_normalized.csv; stage3_report.totals"
+    },
+    {
+      "question": "Are all scanned PDFs OCR'd?",
+      "answer": "Yes: 4 docs have ocr_usado=True (158-2026-PCM, 154-2026-PCM, 153-2026-PCM, 152-2026-PCM), 4 OCR'd, 0 not OCR'd; raw_cache/ocr has 4 files and all 19/19 PDFs have pdf_text_available=True.",
+      "evidence": "stage2 results; raw_cache/ocr; pdf_text_available"
+    }
+  ],
+  "inconsistencies": [
+    "Task description spells the known false positive as 'CUSCO/URUMBA/ANTA'; the artifact row is 'CUSCO/URUBAMBA/ANTA' (provincia_orig='URUBAMBA'). Detected by matching URUBAMBA/URUMBA + ANTA.",
+    "Only 149-2026-PCM has norma.conteo_esperado_texto (1380). 158-2026-PCM expected=904 comes from notas_calidad.anexo_158 (OCR last line '19 122 904'); 155/140/139 have no independent expected count, so expected is set to extracted (22/707/17) and documented as such.",
+    "fecha_verificada_elperuano is False for all 5 FEN norms (all 19 stage1 docs); dates come from Gob.pe and are not verified against El Peruano. All 5 FEN norms have requiere_revision=True.",
+    "The known false positive (CUSCO/URUBAMBA/ANTA -> Cusco/Anta/Anta, ubigeo 080301) is counted as resolved and confianza=media, so it is included in 2,974 resolved and 53 media; it is reported separately as 1 known false positive.",
+    "Persist stage (dee_fen.sqlite / distritos_dee_fen_todos.csv) deduplicates the primary key: the ANTA false positive collides with the legitimate CUSCO/ANTA/ANTA row, so 2,994 normalized rows become 2,993 unique districts (v_distritos_vigentes = 2,269).",
+    "Expected counts for 155/140/139 were independently verified from the Anexo item numbers (max item 22/707/17) during Q&A, but those counts are not stored in the artifacts, so the report labels their source as 'extracted count'.",
+    "stage3_report.totals reports empty_dep_before=37 / empty_prov_before=58 and empty_dep_after=3 / empty_prov_after=2; the report uses the after values (3/2) as requested.",
+    "fallback_recovered (520 = 467 global + 53 departamento) is only in stage3_report.json; the CSV has no fallback_tipo column, so the report reads it from stage3_report.",
+    "stage2 ocr_usado=True for 4 docs, but only 1 is FEN (158); the other 3 (154, 153, 152) are non-FEN rejected docs."
+  ]
+}

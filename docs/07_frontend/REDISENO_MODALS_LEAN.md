@@ -8,6 +8,8 @@
 
 > **Nota de contexto.** Hay un bug backend en curso (500 en el detalle por una columna de sensemaking) que otro hilo está resolviendo. Este documento es **análisis estático** sobre el código; no ejecuta la app ni toca migraciones, `lib/` ni scripts. El diseño asume que el detalle carga y que las extensiones degradan por feature flags (`FF:143-149`, `FF:91-108`).
 
+> **Iteración posterior (29 dic 2026).** La especificación de las páginas de Compromisos, Acciones sensibles y Compromisos multisectoriales y del modal de compromiso (filtros, tabla, header de 4 filas, actores vinculados, clima social, Zona de IA, preservación y plan por fases) vive en [`REFACTOR_PAGINAS_COMPROMISOS.md`](./REFACTOR_PAGINAS_COMPROMISOS.md). Este documento conserva el análisis LEAN de alta/actualización; ambos comparten el principio de deduplicación y el patrón de drawer.
+
 ---
 
 ## 0 · Leyenda de archivos citados

@@ -102,8 +102,10 @@ export class MesasPage {
   /** Fila abierta en el panel de ficha; `null` cuando está cerrado. */
   readonly seleccionada = signal<string | null>(null);
 
-  /** Modal de reunión compartido (selector de reunión + lista de asistencia). */
+  /** Modal de reunión compartido (crear/ver/editar reunión y lista de asistencia). */
   readonly reunionAbierta = signal(false);
+  /** Caso espejo de la mesa desde la que se abrió la reunión, si lo hay. */
+  readonly casoReunion = signal<string | null>(null);
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -275,12 +277,14 @@ export class MesasPage {
     this.seleccionada.set(null);
   }
 
-  abrirReunion(): void {
+  abrirReunion(caso: string | null = null): void {
+    this.casoReunion.set(caso);
     this.reunionAbierta.set(true);
   }
 
   cerrarReunion(): void {
     this.reunionAbierta.set(false);
+    this.casoReunion.set(null);
   }
 
   alActualizarReunion(): void {

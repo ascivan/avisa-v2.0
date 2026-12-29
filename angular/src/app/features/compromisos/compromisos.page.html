@@ -8,12 +8,6 @@
       <button type="button" class="button-primary" (click)="abrirAlta()">
         Registrar compromiso
       </button>
-      <button type="button" class="button-secondary" (click)="altaAccionAbierta.set(true)">
-        Nueva acción sensible
-      </button>
-      <button type="button" class="button-secondary" (click)="altaMultisectorialAbierta.set(true)">
-        Nuevo compromiso multisectorial
-      </button>
       }
       @if (extEnlacesExternos() && seleccion.ids().size > 0) {
       <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
@@ -89,26 +83,16 @@
   } @if (avisoCreacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (!vistaEstadisticas()) {
-  <div class="filter-bar filter-bar-wrap">
+  <div class="filter-bar" #filtrosBarra>
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
         type="search"
-        placeholder="Buscar por código de compromiso o acción"
+        placeholder="Buscar compromiso"
         [value]="filtros().q"
-        aria-label="Buscar compromisos"
+        aria-label="Buscar compromiso"
         (input)="buscar($event)"
       />
-    </label>
-
-    <label class="select-filter">
-      Estado
-      <select aria-label="Filtrar por estado" (change)="filtrarEstado($event)">
-        <option value="" [selected]="!filtros().estado">Todos</option>
-        @for (estado of estados; track estado) {
-        <option [value]="estado" [selected]="estado === filtros().estado">{{ estado }}</option>
-        }
-      </select>
     </label>
 
     <label class="select-filter">
@@ -132,6 +116,16 @@
     </label>
 
     <label class="select-filter">
+      Estado
+      <select aria-label="Filtrar por estado" (change)="filtrarEstado($event)">
+        <option value="" [selected]="!filtros().estado">Todos</option>
+        @for (estado of estados; track estado) {
+        <option [value]="estado" [selected]="estado === filtros().estado">{{ estado }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
       Área responsable
       <select aria-label="Filtrar por área responsable" (change)="filtrarUnidad($event)">
         <option value="" [selected]="!filtros().unidad">Todas</option>
@@ -143,218 +137,308 @@
       </select>
     </label>
 
-    <label class="select-filter">
-      Tipo de compromiso
-      <select aria-label="Filtrar por tipo de compromiso" (change)="filtrarTipo($event)">
-        <option value="" [selected]="!filtros().tipo">Todos</option>
-        @for (tipo of tipos; track tipo) {
-        <option [value]="tipo" [selected]="tipo === filtros().tipo">{{ tipo }}</option>
-        }
-      </select>
-    </label>
+    <button
+      #botonBusquedaAvanzada
+      type="button"
+      class="button-secondary busqueda-avanzada-boton"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="busquedaAvanzadaAbierta()"
+      aria-controls="busqueda-avanzada-compromisos"
+      (click)="alternarBusquedaAvanzada($event)"
+    >
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos() > 0) {
+      <span class="busqueda-avanzada-contador">{{ filtrosAvanzadosActivos() }}</span>
+      }
+    </button>
 
-    <label class="select-filter">
-      Origen
-      <select aria-label="Filtrar por origen" (change)="filtrarOrigen($event)">
-        <option value="" [selected]="!filtros().origen">Todos</option>
-        <option value="espacio" [selected]="filtros().origen === 'espacio'">Espacio de Diálogo</option>
-        <option value="mesa" [selected]="filtros().origen === 'mesa'">Mesa</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Priorizado
-      <select aria-label="Filtrar por priorizado" (change)="filtrarPriorizado($event)">
-        <option value="" [selected]="!filtros().priorizado">Todos</option>
-        <option value="true" [selected]="filtros().priorizado === 'true'">Sí</option>
-        <option value="false" [selected]="filtros().priorizado === 'false'">No</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Estado de seguimiento
-      <select aria-label="Filtrar por estado de seguimiento" (change)="filtrarEstadoSeguimiento($event)">
-        <option value="" [selected]="!filtros().estadoSeguimiento">Todos</option>
-        @for (opcion of estadosSeguimiento; track opcion.valor) {
-        <option
-          [value]="opcion.valor"
-          [selected]="opcion.valor === filtros().estadoSeguimiento"
+    @if (busquedaAvanzadaAbierta()) {
+    <div
+      id="busqueda-avanzada-compromisos"
+      class="busqueda-avanzada-panel"
+      role="dialog"
+      aria-label="Búsqueda avanzada de compromisos"
+    >
+      <label class="select-filter">
+        Tipo de compromiso
+        <select
+          aria-label="Filtrar por tipo de compromiso"
+          (change)="filtrarTipo($event); cerrarBusquedaAvanzada()"
         >
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().tipo">Todos</option>
+          @for (tipo of tipos; track tipo) {
+          <option [value]="tipo" [selected]="tipo === filtros().tipo">{{ tipo }}</option>
+          }
+        </select>
+      </label>
 
-    <label class="select-filter">
-      Clima social
-      <select aria-label="Filtrar por clima social" (change)="filtrarClima($event)">
-        <option value="" [selected]="!filtros().climaSocial">Todos</option>
-        @for (opcion of climasSociales; track opcion.valor) {
-        <option [value]="opcion.valor" [selected]="opcion.valor === filtros().climaSocial">
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Alerta de cadencia
-      <select aria-label="Filtrar por alerta de cadencia" (change)="filtrarAlerta($event)">
-        <option value="" [selected]="!filtros().alertaActualizacion">Todas</option>
-        <option value="true" [selected]="filtros().alertaActualizacion === 'true'">Con alerta</option>
-        <option value="false" [selected]="filtros().alertaActualizacion === 'false'">Sin alerta</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Respaldo directivo
-      <select aria-label="Filtrar por respaldo directivo" (change)="filtrarRespaldo($event)">
-        <option value="" [selected]="!filtros().respaldoDirectivo">Todos</option>
-        @for (opcion of respaldosDirectivos; track opcion.valor) {
-        <option
-          [value]="opcion.valor"
-          [selected]="opcion.valor === filtros().respaldoDirectivo"
+      <label class="select-filter">
+        Origen
+        <select
+          aria-label="Filtrar por origen"
+          (change)="filtrarOrigen($event); cerrarBusquedaAvanzada()"
         >
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().origen">Todos</option>
+          <option value="espacio" [selected]="filtros().origen === 'espacio'">Espacio de Diálogo</option>
+          <option value="mesa" [selected]="filtros().origen === 'mesa'">Mesa</option>
+        </select>
+      </label>
 
-    <label class="select-filter">
-      Legitimidad
-      <select aria-label="Filtrar por legitimidad" (change)="filtrarLegitimidad($event)">
-        <option value="" [selected]="!filtros().legitimidad">Todas</option>
-        @for (opcion of legitimidades; track opcion.valor) {
-        <option [value]="opcion.valor" [selected]="opcion.valor === filtros().legitimidad">
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Riesgo político
-      <select aria-label="Filtrar por riesgo político" (change)="filtrarRiesgoPolitico($event)">
-        <option value="" [selected]="!filtros().riesgoPolitico">Todos</option>
-        <option value="true" [selected]="filtros().riesgoPolitico === 'true'">Sí</option>
-        <option value="false" [selected]="filtros().riesgoPolitico === 'false'">No</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Bloqueo crónico
-      <select aria-label="Filtrar por bloqueo crónico" (change)="filtrarBloqueoCronico($event)">
-        <option value="" [selected]="!filtros().bloqueoCronico">Todos</option>
-        <option value="true" [selected]="filtros().bloqueoCronico === 'true'">Sí</option>
-        <option value="false" [selected]="filtros().bloqueoCronico === 'false'">No</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Cumplido en papel
-      <select aria-label="Filtrar por cumplido en papel" (change)="filtrarCumplidoEnPapel($event)">
-        <option value="" [selected]="!filtros().cumplidoEnPapel">Todos</option>
-        <option value="true" [selected]="filtros().cumplidoEnPapel === 'true'">Sí</option>
-        <option value="false" [selected]="filtros().cumplidoEnPapel === 'false'">No</option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Riesgo de recurrencia
-      <select aria-label="Filtrar por riesgo de recurrencia" (change)="filtrarRiesgoRecurrencia($event)">
-        <option value="" [selected]="!filtros().riesgoRecurrencia">Todos</option>
-        @for (opcion of riesgosNivel; track opcion.valor) {
-        <option
-          [value]="opcion.valor"
-          [selected]="opcion.valor === filtros().riesgoRecurrencia"
+      <label class="select-filter">
+        Priorizado
+        <select
+          aria-label="Filtrar por priorizado"
+          (change)="filtrarPriorizado($event); cerrarBusquedaAvanzada()"
         >
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().priorizado">Todos</option>
+          <option value="true" [selected]="filtros().priorizado === 'true'">Sí</option>
+          <option value="false" [selected]="filtros().priorizado === 'false'">No</option>
+        </select>
+      </label>
 
-    <label class="select-filter">
-      Expectativa / confianza
-      <select aria-label="Filtrar por expectativa y confianza" (change)="filtrarExpectativa($event)">
-        <option value="" [selected]="!filtros().expectativaConfianza">Todas</option>
-        @for (opcion of expectativasConfianza; track opcion.valor) {
-        <option
-          [value]="opcion.valor"
-          [selected]="opcion.valor === filtros().expectativaConfianza"
+      <label class="select-filter">
+        Estado de seguimiento
+        <select
+          aria-label="Filtrar por estado de seguimiento"
+          (change)="filtrarEstadoSeguimiento($event); cerrarBusquedaAvanzada()"
         >
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().estadoSeguimiento">Todos</option>
+          @for (opcion of estadosSeguimiento; track opcion.valor) {
+          <option
+            [value]="opcion.valor"
+            [selected]="opcion.valor === filtros().estadoSeguimiento"
+          >
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
 
-    <label class="select-filter">
-      Percepción de actores
-      <select aria-label="Filtrar por percepción de actores" (change)="filtrarPercepcion($event)">
-        <option value="" [selected]="!filtros().percepcionActores">Todas</option>
-        @for (opcion of percepcionesActores; track opcion.valor) {
-        <option
-          [value]="opcion.valor"
-          [selected]="opcion.valor === filtros().percepcionActores"
+      <label class="select-filter">
+        Clima social
+        <select
+          aria-label="Filtrar por clima social"
+          (change)="filtrarClima($event); cerrarBusquedaAvanzada()"
         >
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().climaSocial">Todos</option>
+          @for (opcion of climasSociales; track opcion.valor) {
+          <option [value]="opcion.valor" [selected]="opcion.valor === filtros().climaSocial">
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
 
-    <label class="select-filter" title="Filtro local sobre la página visible">
-      Cadencia (meses, filtro local)
-      <select aria-label="Filtrar por cadencia en meses" (change)="filtrarCadencia($event)">
-        <option value="" [selected]="!filtros().cadencia">Todas</option>
-        @for (meses of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track meses) {
-        <option [value]="meses" [selected]="filtros().cadencia === '' + meses">
-          {{ meses }} mes{{ meses === 1 ? '' : 'es' }}
-        </option>
-        }
-      </select>
-    </label>
-
-    @if (mesas().length > 0) {
-    <label class="select-filter">
-      Espacio de Diálogo
-      <select aria-label="Filtrar por Espacio de Diálogo" (change)="filtrarMesa($event)">
-        <option value="" [selected]="!filtros().mesa">Todos</option>
-        @for (mesa of mesas(); track mesa.codigo) {
-        <option
-          [value]="mesa.codigo"
-          [selected]="mesa.codigo === filtros().mesa"
-          [title]="mesa.codigo + ' · ' + mesa.titulo"
+      <label class="select-filter">
+        Alerta de cadencia
+        <select
+          aria-label="Filtrar por alerta de cadencia"
+          (change)="filtrarAlerta($event); cerrarBusquedaAvanzada()"
         >
-          {{ mesa.codigo }} · {{ mesa.titulo }}
-        </option>
-        }
-      </select>
-    </label>
+          <option value="" [selected]="!filtros().alertaActualizacion">Todas</option>
+          <option value="true" [selected]="filtros().alertaActualizacion === 'true'">Con alerta</option>
+          <option value="false" [selected]="filtros().alertaActualizacion === 'false'">Sin alerta</option>
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Respaldo directivo
+        <select
+          aria-label="Filtrar por respaldo directivo"
+          (change)="filtrarRespaldo($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().respaldoDirectivo">Todos</option>
+          @for (opcion of respaldosDirectivos; track opcion.valor) {
+          <option
+            [value]="opcion.valor"
+            [selected]="opcion.valor === filtros().respaldoDirectivo"
+          >
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Legitimidad
+        <select
+          aria-label="Filtrar por legitimidad"
+          (change)="filtrarLegitimidad($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().legitimidad">Todas</option>
+          @for (opcion of legitimidades; track opcion.valor) {
+          <option [value]="opcion.valor" [selected]="opcion.valor === filtros().legitimidad">
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Riesgo político
+        <select
+          aria-label="Filtrar por riesgo político"
+          (change)="filtrarRiesgoPolitico($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().riesgoPolitico">Todos</option>
+          <option value="true" [selected]="filtros().riesgoPolitico === 'true'">Sí</option>
+          <option value="false" [selected]="filtros().riesgoPolitico === 'false'">No</option>
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Bloqueo crónico
+        <select
+          aria-label="Filtrar por bloqueo crónico"
+          (change)="filtrarBloqueoCronico($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().bloqueoCronico">Todos</option>
+          <option value="true" [selected]="filtros().bloqueoCronico === 'true'">Sí</option>
+          <option value="false" [selected]="filtros().bloqueoCronico === 'false'">No</option>
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Cumplido en papel
+        <select
+          aria-label="Filtrar por cumplido en papel"
+          (change)="filtrarCumplidoEnPapel($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().cumplidoEnPapel">Todos</option>
+          <option value="true" [selected]="filtros().cumplidoEnPapel === 'true'">Sí</option>
+          <option value="false" [selected]="filtros().cumplidoEnPapel === 'false'">No</option>
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Riesgo de recurrencia
+        <select
+          aria-label="Filtrar por riesgo de recurrencia"
+          (change)="filtrarRiesgoRecurrencia($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().riesgoRecurrencia">Todos</option>
+          @for (opcion of riesgosNivel; track opcion.valor) {
+          <option
+            [value]="opcion.valor"
+            [selected]="opcion.valor === filtros().riesgoRecurrencia"
+          >
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Expectativa / confianza
+        <select
+          aria-label="Filtrar por expectativa y confianza"
+          (change)="filtrarExpectativa($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().expectativaConfianza">Todas</option>
+          @for (opcion of expectativasConfianza; track opcion.valor) {
+          <option
+            [value]="opcion.valor"
+            [selected]="opcion.valor === filtros().expectativaConfianza"
+          >
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Percepción de actores
+        <select
+          aria-label="Filtrar por percepción de actores"
+          (change)="filtrarPercepcion($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().percepcionActores">Todas</option>
+          @for (opcion of percepcionesActores; track opcion.valor) {
+          <option
+            [value]="opcion.valor"
+            [selected]="opcion.valor === filtros().percepcionActores"
+          >
+            {{ opcion.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter" title="Filtro local sobre la página visible">
+        Cadencia (meses, filtro local)
+        <select
+          aria-label="Filtrar por cadencia en meses"
+          (change)="filtrarCadencia($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().cadencia">Todas</option>
+          @for (meses of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track meses) {
+          <option [value]="meses" [selected]="filtros().cadencia === '' + meses">
+            {{ meses }} mes{{ meses === 1 ? '' : 'es' }}
+          </option>
+          }
+        </select>
+      </label>
+
+      @if (mesas().length > 0) {
+      <label class="select-filter">
+        Espacio de Diálogo
+        <select
+          aria-label="Filtrar por Espacio de Diálogo"
+          (change)="filtrarMesa($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().mesa">Todos</option>
+          @for (mesa of mesas(); track mesa.codigo) {
+          <option
+            [value]="mesa.codigo"
+            [selected]="mesa.codigo === filtros().mesa"
+            [title]="mesa.codigo + ' · ' + mesa.titulo"
+          >
+            {{ mesa.codigo }} · {{ mesa.titulo }}
+          </option>
+          }
+        </select>
+      </label>
+      }
+
+      <label class="select-filter">
+        Temática
+        <select
+          aria-label="Filtrar por temática"
+          (change)="filtrarTematica($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().tematica">Todas</option>
+          @for (tematica of tematicas(); track tematica.valor) {
+          <option [value]="tematica.valor" [selected]="tematica.valor === filtros().tematica">
+            {{ tematica.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      @if (filtros().unidad; as unidad) {
+      <span class="filtro-oficina">
+        Oficina responsable: <strong>{{ unidad }}</strong>
+        <button
+          type="button"
+          class="link-button"
+          (click)="quitarUnidad(); cerrarBusquedaAvanzada()"
+        >
+          Quitar
+        </button>
+      </span>
+      }
+
+      <div class="busqueda-avanzada-pie">
+        <button
+          type="button"
+          class="button-secondary"
+          (click)="limpiar(); cerrarBusquedaAvanzada()"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+    </div>
     }
-
-    <label class="select-filter">
-      Temática
-      <select aria-label="Filtrar por temática" (change)="filtrarTematica($event)">
-        <option value="" [selected]="!filtros().tematica">Todas</option>
-        @for (tematica of tematicas(); track tematica.valor) {
-        <option [value]="tematica.valor" [selected]="tematica.valor === filtros().tematica">
-          {{ tematica.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-    @if (filtros().unidad; as unidad) {
-    <span class="filtro-oficina">
-      Oficina responsable: <strong>{{ unidad }}</strong>
-      <button type="button" class="link-button" (click)="quitarUnidad()">Quitar</button>
-    </span>
-    }
-
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>
   }
   <div class="view-toolbar">
@@ -458,15 +542,18 @@
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >
-    <ng-template appCeldaTabla="codigo" let-fila>
-      <button
-        type="button"
-        class="table-link compromiso-codigo"
-        [attr.aria-label]="'Abrir el compromiso ' + fila.codigo + ': ' + fila.accion"
-        (click)="abrir(fila); $event.stopPropagation()"
-      >
-        {{ fila.codigo }}
-      </button>
+    <ng-template appCeldaTabla="compromiso" let-fila>
+      <div class="celda-compromiso">
+        <span class="compromiso-titulo">{{ fila.accion }}</span>
+        <button
+          type="button"
+          class="table-link compromiso-codigo"
+          [attr.aria-label]="'Abrir el compromiso ' + fila.codigo + ': ' + fila.accion"
+          (click)="abrir(fila); $event.stopPropagation()"
+        >
+          {{ fila.codigo }}
+        </button>
+      </div>
     </ng-template>
 
     <ng-template appCeldaTabla="priorizado" let-fila>
@@ -482,124 +569,21 @@
       }
     </ng-template>
 
-    <ng-template appCeldaTabla="region" let-fila>
-      <span>{{ fila.region || '—' }}</span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="compromiso" let-fila>
-      <div class="celda-compromiso">
-        <span class="compromiso-accion">{{ fila.accion }}</span>
-        <div class="celda-indicadores">
-          @if (fila.bloqueoCronico) {
-          <app-bloqueo-cronico
-            [bloqueoCronico]="true"
-            [diasSinActualizacion]="fila.diasSinActualizacion"
-          />
-          }
-          @if (fila.riesgoPolitico === 'alto') {
-          <span class="indicador-badge indicador-riesgo">Riesgo político</span>
-          }
-          @if (fila.riesgoRecurrencia) {
-          <app-riesgo-recurrencia
-            [riesgo]="fila.riesgoRecurrencia"
-            [mostrarFecha]="false"
-          />
-          }
-          @if (fila.expectativaConfianza) {
-          <app-expectativa-confianza
-            [valor]="fila.expectativaConfianza"
-            [soloLectura]="true"
-          />
-          }
-          @if (fila.percepcionActores) {
-          <span [class]="'indicador-badge ' + clasePercepcion(fila.percepcionActores)">
-            Percepción: {{ etiquetaPercepcion(fila.percepcionActores) }}
-          </span>
-          }
-        </div>
-      </div>
-    </ng-template>
-
-    <ng-template appCeldaTabla="tipo" let-fila>
-      <span>{{ fila.tipo || '—' }}</span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="estadoCuatro" let-fila>
-      <div class="celda-estado-cuatro">
-        <span class="estado-cuatro-texto">{{ estadoCuatro(fila) }}</span>
-        <span class="estado-cuatro-barra" aria-hidden="true">
-          <i [style.width.%]="progreso(fila)"></i>
-        </span>
-        <small>
-          {{ progreso(fila) }}% de avance
-          @if (hitosVencidos(fila) > 0) {
-          · <strong class="estado-cuatro-vencidos">{{ hitosVencidos(fila) }} vencido{{ hitosVencidos(fila) === 1 ? '' : 's' }}</strong>
-          }
-        </small>
-      </div>
-    </ng-template>
-
     <ng-template appCeldaTabla="estadoSeguimiento" let-fila>
+      @if (fila.estadoSeguimiento !== 'sin_informacion') {
       <span [class]="'seg-badge ' + claseEstadoSeg(fila.estadoSeguimiento)">
-        {{ etiquetaEstadoSeg(fila.estadoSeguimiento) }}
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="clima" let-fila>
-      <span [class]="'clima-badge ' + claseClimaSeg(fila.climaSocial)">
-        {{ etiquetaClimaSeg(fila.climaSocial) }}
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="legitimidad" let-fila>
-      <app-indicador-legitimidad
-        [legitimidad]="fila.legitimidad"
-        [climaSocial]="fila.climaSocial"
-        [cumplidoEnPapel]="fila.cumplidoEnPapel"
-        [expectativaConfianza]="fila.expectativaConfianza"
-        [riesgoPolitico]="fila.riesgoPolitico"
-        [mostrarDetalle]="false"
-      />
-    </ng-template>
-
-    <ng-template appCeldaTabla="respaldo" let-fila>
-      <app-respaldo-directivo
-        [valor]="fila.respaldoDirectivo"
-        [soloLectura]="true"
-        [mostrarBanner]="false"
-      />
-    </ng-template>
-
-    <ng-template appCeldaTabla="cumplidoEnPapel" let-fila>
-      @if (fila.cumplidoEnPapel) {
-      <span class="indicador-badge indicador-riesgo">Cumplido en papel</span>
-      } @else {
-      <span class="indicador-badge indicador-ok">No</span>
-      }
-    </ng-template>
-
-    <ng-template appCeldaTabla="alerta" let-fila>
-      @if (fila.alertaActualizacion) {
-      <span class="alerta-mini">Alerta de cadencia</span>
-      } @else {
-      <span class="alerta-ok-mini">Al día</span>
-      }
-    </ng-template>
-
-    <ng-template appCeldaTabla="ultima" let-fila>
-      <span>{{ fechaTexto(fila.fechaUltimaActualizacion) }}</span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="fuente" let-fila>
-      <div class="celda-fuente">
-        @if (fila.fuenteActualizacion) {
-        <span>{{ fila.fuenteActualizacion }}</span>
-        } @else if (fila.esLegado) {
-        <span class="legado-sin-fuente">Legado sin fuente</span>
-        } @else {
-        <span>—</span>
+        @if (fila.estadoSeguimiento === 'incumplido') {
+        <span class="seg-signo" aria-hidden="true">!</span>
         }
-      </div>
+        {{ etiquetaEstadoBadge(fila.estadoSeguimiento) }}
+      </span>
+      }
+    </ng-template>
+
+    <ng-template appCeldaTabla="actualizacion" let-fila>
+      @if (actualizadoTexto(fila); as texto) {
+      <span [class]="actualizadoClase(fila)">{{ texto }}</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="area" let-fila>
@@ -627,58 +611,15 @@
       }
     </ng-template>
 
-    <ng-template appCeldaTabla="redaccion" let-fila>
-      <div class="celda-compromiso">
-        <button
-          type="button"
-          class="table-link compromiso-codigo"
-          [attr.aria-label]="'Abrir el compromiso ' + fila.codigo + ': ' + fila.accion"
-          (click)="abrir(fila); $event.stopPropagation()"
-        >
-          {{ fila.codigo }}
-        </button>
-        <span class="compromiso-accion">{{ fila.accion }}</span>
-      </div>
-    </ng-template>
-
-    <ng-template appCeldaTabla="mesa" let-fila>
-      <div class="celda-mesa">
-        @if (fila.mesaCodigo || fila.mesaTitulo) { @if (fila.mesaCodigo) {
-        <span>{{ fila.mesaCodigo }}</span>
-        } @if (fila.mesaTitulo) {
-        <small>{{ fila.mesaTitulo }}</small>
-        } } @else {
-        <span>—</span>
-        }
-      </div>
-    </ng-template>
-
-    <ng-template appCeldaTabla="plazo" let-fila>
-      <div class="celda-vencimiento">
-        @if (vencimiento(fila).fecha; as fechaVenc) { {{ fechaTexto(fechaVenc) }}
-        <span [class]="'due-state ' + situacion(fila).clase">{{ situacion(fila).etiqueta }}</span>
-        <small>{{ origenTexto(vencimiento(fila).origen) }}</small>
-        } @else {
-        <span class="due-state due-sin-fecha">Sin fecha</span>
-        <small class="aviso-fecha">Añada una fecha de vencimiento manual</small>
-        }
-      </div>
-    </ng-template>
-
-    <ng-template appCeldaTabla="cumplimiento" let-fila>
-      <span
-        class="commit-status"
-        [class.commit-cumplido]="estadoCumplimiento(fila) === 'Cumplido'"
-        [class.commit-en-curso]="estadoCumplimiento(fila) === 'En proceso'"
-        [class.commit-paralizado]="estadoCumplimiento(fila) === 'No cumplido'"
-        [attr.title]="'Estado registrado: ' + fila.estado"
-      >
-        {{ estadoCumplimiento(fila) }}
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="avance" let-fila>
-      <span class="celda-avance">{{ avanceTexto(fila) }}</span>
+    <ng-template appCeldaTabla="acciones" let-fila>
+      <app-acciones-fila-compromiso
+        [acciones]="accionesFila(fila)"
+        [puedeAnular]="puedeAnular(fila)"
+        [codigo]="fila.codigo"
+        [ocupado]="enviandoAnulacion() && compromisoAnulacion()?.id === fila.id"
+        (accion)="accionFila(fila, $event)"
+        (anular)="abrirAnulacion(fila)"
+      />
     </ng-template>
   </app-tabla>
   } @if (total() > 0) {
@@ -800,18 +741,6 @@
 
 @if (altaAbierta()) {
 <app-compromiso-panel (cerrado)="cerrarAlta()" (creado)="alCrear()" />
-} @if (altaAccionAbierta()) {
-<app-alta-seguimiento
-  clase="accion_sensible"
-  (cerrado)="altaAccionAbierta.set(false)"
-  (creado)="alCrearSeguimiento()"
-/>
-} @if (altaMultisectorialAbierta()) {
-<app-alta-seguimiento
-  clase="multisectorial"
-  (cerrado)="altaMultisectorialAbierta.set(false)"
-  (creado)="alCrearSeguimiento()"
-/>
 } @if (seleccionado(); as compromisoSel) {
 <app-compromiso-panel
   [compromiso]="compromisoSel"

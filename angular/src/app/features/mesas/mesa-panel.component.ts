@@ -274,7 +274,7 @@ export class MesaPanelComponent {
   readonly codigo = input.required<string>();
   readonly cerrado = output<void>();
   /** Pide abrir el modal de reunión compartido desde la ficha de la mesa. */
-  readonly abrirReunion = output<void>();
+  readonly abrirReunion = output<string | null>();
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
@@ -331,7 +331,9 @@ export class MesaPanelComponent {
   }
 
   pedirAbrirReunion(): void {
-    this.abrirReunion.emit();
+    // Se pasa el caso espejo de la mesa (si existe) para preseleccionarlo en el
+    // modal de reunión; la mesa no tiene local propio en el contrato actual.
+    this.abrirReunion.emit(this.mesa()?.casoCodigo ?? null);
   }
 
   claseEstadoCompromiso(estado: string): string {

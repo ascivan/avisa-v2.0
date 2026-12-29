@@ -706,16 +706,31 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 (valorCambio)="form.update((actual) => ({ ...actual, expectativaConfianza: $event }))"
               />
 
-              <app-campo-percepcion
-                [percepcion]="form().percepcionActores"
-                [legitimidad]="form().legitimidadTerritorial"
-                [nota]="form().percepcionActoresNota"
-                [soloLectura]="soloLectura()"
-                [idPrefijo]="'act'"
-                (percepcionCambio)="form.update((actual) => ({ ...actual, percepcionActores: $event }))"
-                (legitimidadCambio)="form.update((actual) => ({ ...actual, legitimidadTerritorial: $event }))"
-                (notaCambio)="form.update((actual) => ({ ...actual, percepcionActoresNota: $event }))"
-              />
+              @if (mostrarPercepcion()) {
+                <app-campo-percepcion
+                  [percepcion]="form().percepcionActores"
+                  [legitimidad]="form().legitimidadTerritorial"
+                  [nota]="form().percepcionActoresNota"
+                  [soloLectura]="soloLectura()"
+                  [idPrefijo]="'act'"
+                  (percepcionCambio)="form.update((actual) => ({ ...actual, percepcionActores: $event }))"
+                  (legitimidadCambio)="form.update((actual) => ({ ...actual, legitimidadTerritorial: $event }))"
+                  (notaCambio)="form.update((actual) => ({ ...actual, percepcionActoresNota: $event }))"
+                />
+              } @else if (mostrarLegitimidadCompromiso()) {
+                <div class="form-field form-campo form-campo-ancho">
+                  <label class="form-label" for="act-legitimidad">Legitimidad territorial</label>
+                  <input
+                    id="act-legitimidad"
+                    class="form-input"
+                    type="text"
+                    placeholder="Nota de legitimidad territorial"
+                    [value]="form().legitimidadTerritorial"
+                    [disabled]="soloLectura()"
+                    (input)="actualizar('legitimidadTerritorial', $event)"
+                  />
+                </div>
+              }
             }
           </div>
         </details>
@@ -1042,6 +1057,13 @@ export class ActualizacionFormComponent {
   readonly extPercepcion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
+  /** Percepción de actores se retiró del modal de compromiso; queda en otras clases. */
+  readonly mostrarPercepcion = computed(
+    () => this.extPercepcion() && this.claseNormalizada() !== 'compromiso',
+  );
+  readonly mostrarLegitimidadCompromiso = computed(
+    () => this.extPercepcion() && this.claseNormalizada() === 'compromiso',
+  );
   readonly mostrarIaEfectivo = computed(() => {
     const explicito = this.mostrarIa();
     if (explicito !== null) return explicito;
@@ -1212,12 +1234,14 @@ export class ActualizacionFormComponent {
         inicial.expectativaConfianza ?? '',
         actual.expectativaConfianza ?? '',
       );
-      agregar(
-        'percepcionActores',
-        inicial.percepcionActores ?? '',
-        actual.percepcionActores ?? '',
-      );
-      agregar('percepcionActoresNota', inicial.percepcionActoresNota, actual.percepcionActoresNota);
+      if (this.mostrarPercepcion()) {
+        agregar(
+          'percepcionActores',
+          inicial.percepcionActores ?? '',
+          actual.percepcionActores ?? '',
+        );
+        agregar('percepcionActoresNota', inicial.percepcionActoresNota, actual.percepcionActoresNota);
+      }
       agregar(
         'legitimidadTerritorial',
         inicial.legitimidadTerritorial,
@@ -1274,7 +1298,8 @@ export class ActualizacionFormComponent {
       | 'nivelGobierno'
       | 'alcance'
       | 'evidenciaUri'
-      | 'nota',
+      | 'nota'
+      | 'legitimidadTerritorial',
     evento: Event,
   ): void {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement).value;
@@ -1442,8 +1467,12 @@ export class ActualizacionFormComponent {
               ...(this.extPercepcion()
                 ? {
                     expectativaConfianza: form.expectativaConfianza,
-                    percepcionActores: form.percepcionActores,
-                    percepcionActoresNota: form.percepcionActoresNota.trim() || null,
+                    ...(this.mostrarPercepcion()
+                      ? {
+                          percepcionActores: form.percepcionActores,
+                          percepcionActoresNota: form.percepcionActoresNota.trim() || null,
+                        }
+                      : {}),
                     legitimidadTerritorial: form.legitimidadTerritorial.trim() || null,
                   }
                 : {}),
@@ -1557,7 +1586,9 @@ export class ActualizacionFormComponent {
     agregarTexto('proximaRevisionRecurrencia', form.proximaRevisionRecurrencia);
     agregarTexto('resultadosIntangibles', form.resultadosIntangibles);
     agregarTexto('evidenciaRecepcionSocial', form.evidenciaRecepcionSocial);
-    agregarTexto('percepcionActoresNota', form.percepcionActoresNota);
+    if (this.mostrarPercepcion()) {
+      agregarTexto('percepcionActoresNota', form.percepcionActoresNota);
+    }
     agregarTexto('legitimidadTerritorial', form.legitimidadTerritorial);
     if (this.permite('riesgoRecurrencia') && form.riesgoRecurrencia) {
       campos['riesgoRecurrencia'] = form.riesgoRecurrencia;
@@ -1565,7 +1596,7 @@ export class ActualizacionFormComponent {
     if (this.permite('expectativaConfianza') && form.expectativaConfianza) {
       campos['expectativaConfianza'] = form.expectativaConfianza;
     }
-    if (this.permite('percepcionActores') && form.percepcionActores) {
+    if (this.mostrarPercepcion() && this.permite('percepcionActores') && form.percepcionActores) {
       campos['percepcionActores'] = form.percepcionActores;
     }
     if (this.permite('estadoSeguimiento')) {

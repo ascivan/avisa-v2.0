@@ -388,11 +388,17 @@ class ResultadoCanonizacion:
     departamento_corregido: bool = False
     toponimo_provincia: str = ""
     toponimo_distrito: str = ""
+    fallback_tipo: str = ""
 
+
+MOTIVO_DISTRITO_UNICO = "distrito unico (provincia corregida)"
+MOTIVO_DISTRITO_UNICO_SIN_ESPACIOS = "distrito unico sin espacios (provincia corregida)"
 
 _RANGO_MOTIVO = {
     "exacto": 0,
     "alias": 1,
+    MOTIVO_DISTRITO_UNICO: 1,
+    MOTIVO_DISTRITO_UNICO_SIN_ESPACIOS: 1,
     "truncado": 2,
     "nombre contenido": 3,
     "parecido": 4,
@@ -408,6 +414,8 @@ _RANGO_MOTIVO = {
 MOTIVOS_RESUELTOS = {
     "exacto",
     "alias",
+    MOTIVO_DISTRITO_UNICO,
+    MOTIVO_DISTRITO_UNICO_SIN_ESPACIOS,
     "truncado",
     "parecido",
     "nombre contenido",
@@ -513,6 +521,8 @@ class ToponymMatcher:
         self.distritos_por_provincia: dict[str, list[tuple[str, str]]] = {}
         self.ubigeo_por_provincia_distrito: dict[tuple[str, str], str] = {}
         self.provincias_por_distrito_clave: dict[str, set[str]] = {}
+        self.distritos_global: dict[str, list[UbigeoRow]] = {}
+        self.distritos_global_sin_espacios: dict[str, list[UbigeoRow]] = {}
 
         for fila in self.ubigeo_rows:
             cp = clave(fila.provincia)
@@ -524,6 +534,8 @@ class ToponymMatcher:
             self.distritos_por_provincia.setdefault(cp, []).append((fila.distrito, fila.ubigeo))
             self.ubigeo_por_provincia_distrito[(cp, cdist)] = fila.ubigeo
             self.provincias_por_distrito_clave.setdefault(cdist, set()).add(cp)
+            self.distritos_global.setdefault(cdist, []).append(fila)
+            self.distritos_global_sin_espacios.setdefault(cdist.replace(" ", ""), []).append(fila)
 
         for cp, items in self.distritos_por_provincia.items():
             vistos: dict[str, tuple[str, str]] = {}
@@ -565,7 +577,21 @@ class ToponymMatcher:
             if len(comunes) >= 2 and (tokens <= tokens_word or tokens_word <= tokens):
                 por_inclusion.append(nombre)
         if len(por_inclusion) == 1:
-            return por_inclusion[0], "parecido", ""
+            candidato = por_inclusion[0]
+            # Si el texto también contiene el nombre completo de otra provincia
+            # de un solo token (p. ej. 'SAN MARTIN BELLAVISTA' contiene
+            # 'Bellavista'), no se puede decidir cuál es la provincia.
+            if len(_tokens_provincia(candidato)) > 1:
+                otros = [
+                    nombre
+                    for nombre in self.provincias_base.values()
+                    if len(_tokens_provincia(nombre)) == 1
+                    and _tokens_provincia(nombre) <= tokens
+                    and clave(nombre) != clave(candidato)
+                ]
+                if otros:
+                    return texto, "ambigua", ""
+            return candidato, "parecido", ""
         if len(por_inclusion) > 1:
             return texto, "ambigua", ""
 
@@ -658,6 +684,21 @@ class ToponymMatcher:
                 if clave(nombre) == clave(corregido):
                     return nombre, ubi, "alias", f"{texto} -> {corregido}"
 
+        # Contención antes del parecido difuso: evita que un nombre truncado
+        # (MAGDALENA -> RIO MAGDALENA) caiga en un falso 'parecido'.
+        contenidos = [c for c in nombres if _distrito_contenido(texto, c)]
+        if len(contenidos) == 1:
+            if self._distrito_existe_en_otra_provincia(buscado, provincia_clave):
+                # Permitir si el nombre buscado es sufijo del candidato
+                # (p. ej. MAGDALENA -> RIO MAGDALENA), no un prefijo
+                # (SANTA CRUZ -> SANTA CRUZ DE CHUCA).
+                if not clave(contenidos[0]).endswith(" " + buscado):
+                    return texto, "", "distrito fuera del ubigeo", ""
+            ubi = self.ubigeo_por_provincia_distrito.get(
+                (provincia_clave, clave(contenidos[0])), ""
+            )
+            return contenidos[0], ubi, "nombre contenido", ""
+
         oficial, motivo = _expandir_nombre(texto, nombres)
         if motivo in {"exacto", "truncado", "parecido"}:
             if motivo != "exacto" and self._distrito_existe_en_otra_provincia(
@@ -669,18 +710,71 @@ class ToponymMatcher:
             )
             return oficial, ubi, motivo, ""
 
-        contenidos = [c for c in nombres if _distrito_contenido(texto, c)]
-        if len(contenidos) == 1:
-            if self._distrito_existe_en_otra_provincia(buscado, provincia_clave):
-                return texto, "", "distrito fuera del ubigeo", ""
-            ubi = self.ubigeo_por_provincia_distrito.get(
-                (provincia_clave, clave(contenidos[0])), ""
-            )
-            return contenidos[0], ubi, "nombre contenido", ""
-
         if motivo == "ambiguo":
             return texto, "", "ambiguo", ""
         return texto, "", "sin coincidencia", ""
+
+    # -- fallback: distrito exacto único ------------------------------
+
+    def _resolver_distrito_unico(
+        self, distrito, departamento
+    ) -> tuple[str, str, str, str, str]:
+        """Resuelve un distrito por su nombre exacto cuando es único.
+
+        Devuelve ``(departamento, provincia, distrito, ubigeo, tipo)`` donde
+        ``tipo`` es ``"global"`` (único en todo el ubigeo) o ``"departamento"``
+        (único dentro del departamento dado). Si hay varias coincidencias y el
+        departamento no desempata, devuelve una tupla vacía: nunca se adivina.
+        """
+        buscado = clave(distrito)
+        if not buscado:
+            return "", "", "", "", ""
+        candidatos = self.distritos_global.get(buscado, [])
+        if not candidatos:
+            return "", "", "", "", ""
+        if len(candidatos) == 1:
+            fila = candidatos[0]
+            return fila.departamento, fila.provincia, fila.distrito, fila.ubigeo, "global"
+
+        dep_canon, dep_motivo = self._resolver_departamento(departamento)
+        if dep_motivo not in {"exacto", "alias", "parecido"}:
+            return "", "", "", "", ""
+        dep_clave = clave(dep_canon)
+        dentro = [f for f in candidatos if clave(f.departamento) == dep_clave]
+        if len(dentro) == 1:
+            fila = dentro[0]
+            return fila.departamento, fila.provincia, fila.distrito, fila.ubigeo, "departamento"
+        return "", "", "", "", ""
+
+    def _resolver_distrito_unico_sin_espacios(
+        self, distrito, departamento
+    ) -> tuple[str, str, str, str, str]:
+        """Igual que `_resolver_distrito_unico`, pero ignorando espacios.
+
+        Corrige variantes OCR como ``ELORO`` -> ``El Oro`` o ``CARMENALTO`` ->
+        ``Carmen Alto``. Solo acepta coincidencia exacta tras quitar espacios y
+        mantiene las mismas reglas de ambigüedad: si hay varias coincidencias y
+        el departamento no desempata, no se resuelve.
+        """
+        buscado = clave(distrito).replace(" ", "")
+        if not buscado:
+            return "", "", "", "", ""
+        candidatos = self.distritos_global_sin_espacios.get(buscado, [])
+        if not candidatos:
+            return "", "", "", "", ""
+        if len(candidatos) == 1:
+            fila = candidatos[0]
+            return fila.departamento, fila.provincia, fila.distrito, fila.ubigeo, "global"
+
+        dep_canon, dep_motivo = self._resolver_departamento(departamento)
+        if dep_motivo not in {"exacto", "alias", "parecido"}:
+            return "", "", "", "", ""
+        dep_clave = clave(dep_canon)
+        dentro = [f for f in candidatos if clave(f.departamento) == dep_clave]
+        if len(dentro) == 1:
+            fila = dentro[0]
+            return fila.departamento, fila.provincia, fila.distrito, fila.ubigeo, "departamento"
+        return "", "", "", "", ""
 
     # -- API pública ---------------------------------------------------
 
@@ -711,7 +805,38 @@ class ToponymMatcher:
             if not dep_oficial:
                 dep_oficial = dep_orig
 
+        # Departamento de referencia para el fallback de distrito único: si la
+        # provincia se resolvió, su departamento canónico es más fiable que el
+        # departamento de entrada (que en OCR también puede estar desalineado).
+        dep_para_fallback = dep_oficial if prov_resuelta else dep_orig
+
+        def _resultado_fallback(fb, dist_motivo_previo="", motivo=MOTIVO_DISTRITO_UNICO):
+            fb_dep, fb_prov, fb_dist, fb_ubi, fb_tipo = fb
+            return ResultadoCanonizacion(
+                departamento=fb_dep,
+                provincia=fb_prov,
+                distrito=fb_dist,
+                ubigeo=fb_ubi,
+                motivo=motivo,
+                departamento_motivo="fallback",
+                provincia_motivo=prov_motivo,
+                distrito_motivo=dist_motivo_previo or "distrito unico",
+                departamento_rellenado=not clave(dep_orig),
+                departamento_corregido=bool(clave(dep_orig))
+                and clave(dep_orig) != clave(fb_dep),
+                toponimo_provincia=toponimo_prov,
+                fallback_tipo=fb_tipo,
+            )
+
         if not prov_resuelta:
+            fb = self._resolver_distrito_unico(dist_orig, dep_para_fallback)
+            if fb[3]:
+                return _resultado_fallback(fb)
+            fb = self._resolver_distrito_unico_sin_espacios(dist_orig, dep_para_fallback)
+            if fb[3]:
+                return _resultado_fallback(
+                    fb, motivo=MOTIVO_DISTRITO_UNICO_SIN_ESPACIOS
+                )
             if not clave(prov_orig):
                 motivo = "sin provincia"
             elif prov_motivo == "ambigua":
@@ -743,6 +868,14 @@ class ToponymMatcher:
             dist_salida = dist_oficial
             motivo = _combinar_motivos(prov_motivo, dist_motivo)
         else:
+            fb = self._resolver_distrito_unico(dist_orig, dep_para_fallback)
+            if fb[3]:
+                return _resultado_fallback(fb, dist_motivo)
+            fb = self._resolver_distrito_unico_sin_espacios(dist_orig, dep_para_fallback)
+            if fb[3]:
+                return _resultado_fallback(
+                    fb, dist_motivo, motivo=MOTIVO_DISTRITO_UNICO_SIN_ESPACIOS
+                )
             dist_salida = dist_orig
             motivo = _combinar_motivos(prov_motivo, dist_motivo)
             ubi = ""

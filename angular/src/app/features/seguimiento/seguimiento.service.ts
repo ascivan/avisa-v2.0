@@ -4,7 +4,18 @@ import { firstValueFrom, type Observable } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import { aFeatureFlag, type FeatureFlag } from '../../core/feature-flags/feature-flags.service';
+import {
+  normalizarColeccion,
+  paramsDePagina,
+  urlConParametros,
+} from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  aDetalleDocumento,
+  aDocumento,
+  type AltaDocumento,
+  type Documento,
+} from '../documentos/documento.mapeo';
 import {
   aActualizacionCorte,
   aActorVinculado,
@@ -93,6 +104,7 @@ export type CuerpoActualizacion = {
 export type CuerpoCompromisoCanonico = {
   version?: number;
   accion?: string;
+  titulo?: string | null;
   tipo?: string;
   unidad?: string;
   clasificacionAlcance?: string | null;
@@ -321,12 +333,130 @@ export type CuerpoPercepcion = {
   origen?: string | null;
 };
 
+export type PosicionVinculoActor = 'a_favor' | 'neutral' | 'en_contra';
+
+export const POSICIONES_VINCULO_ACTOR: readonly {
+  valor: PosicionVinculoActor;
+  etiqueta: string;
+}[] = [
+  { valor: 'a_favor', etiqueta: 'A favor' },
+  { valor: 'neutral', etiqueta: 'Neutral' },
+  { valor: 'en_contra', etiqueta: 'En contra' },
+];
+
+/** Normaliza la posición del vínculo; cualquier valor desconocido cae en `neutral`. */
+export function posicionVinculoActorDe(
+  valor: string | null | undefined,
+): PosicionVinculoActor {
+  const clave = (valor ?? '').trim().toLowerCase();
+  if (clave === 'a_favor' || clave === 'a favor' || clave === 'afavor' || clave === 'favor') {
+    return 'a_favor';
+  }
+  if (
+    clave === 'en_contra' ||
+    clave === 'en contra' ||
+    clave === 'encontra' ||
+    clave === 'contra'
+  ) {
+    return 'en_contra';
+  }
+  return 'neutral';
+}
+
+export function etiquetaPosicionVinculoActor(
+  valor: PosicionVinculoActor | string | null | undefined,
+): string {
+  const posicion = posicionVinculoActorDe(valor);
+  return (
+    POSICIONES_VINCULO_ACTOR.find((opcion) => opcion.valor === posicion)?.etiqueta ?? posicion
+  );
+}
+
 export type CuerpoActorVinculado = {
   actorId: string;
   rol?: string | null;
+  posicion?: PosicionVinculoActor | null;
+  esPuntoFocal?: boolean;
   expectativaConfianza?: string | null;
   nota?: string | null;
 };
+
+export type CuerpoActualizarActorVinculo = {
+  posicion?: PosicionVinculoActor | null;
+  esPuntoFocal?: boolean;
+  expectativaConfianza?: string | null;
+  nota?: string | null;
+};
+
+/** Actor vinculado con la posición y la marca de punto focal de la migración 118. */
+export type ActorVinculadoDetalle = ActorVinculado & {
+  posicion: PosicionVinculoActor;
+  esPuntoFocal: boolean;
+};
+
+/** Item de `GET /api/v1/actors/buscar` (`core.buscar_actores`). */
+export type ActorBusqueda = {
+  actorUid: string;
+  nombre: string;
+  abreviatura: string | null;
+  /** Etiqueta derivada por el backend: Actor, OSPA, Institución, Sociedad civil o Empresa. */
+  tipo: string;
+  tipoActor: string | null;
+  organizacion: string | null;
+  esOspa: boolean;
+  activo: boolean;
+};
+
+function registroDe(bruto: unknown): Record<string, unknown> {
+  return bruto && typeof bruto === 'object' && !Array.isArray(bruto)
+    ? (bruto as Record<string, unknown>)
+    : {};
+}
+
+function textoOpcional(registro: Record<string, unknown>, claves: readonly string[]): string | null {
+  for (const clave of claves) {
+    const valor = registro[clave];
+    if (typeof valor === 'string') {
+      const limpio = valor.trim();
+      if (limpio) return limpio;
+    }
+  }
+  return null;
+}
+
+function booleanoOpcional(registro: Record<string, unknown>, claves: readonly string[]): boolean {
+  for (const clave of claves) {
+    const valor = registro[clave];
+    if (typeof valor === 'boolean') return valor;
+    if (valor === 1 || valor === '1' || valor === 'true') return true;
+  }
+  return false;
+}
+
+export function aActorVinculadoDetalle(bruto: unknown): ActorVinculadoDetalle {
+  const registro = registroDe(bruto);
+  const base = aActorVinculado(registro);
+  return {
+    ...base,
+    posicion: posicionVinculoActorDe(textoOpcional(registro, ['posicion', 'posición'])),
+    esPuntoFocal: booleanoOpcional(registro, ['esPuntoFocal', 'es_punto_focal']),
+  };
+}
+
+export function aActorBusqueda(bruto: unknown): ActorBusqueda {
+  const registro = registroDe(bruto);
+  return {
+    actorUid:
+      textoOpcional(registro, ['actorUid', 'actor_uid', 'actorId', 'actor_id']) ?? '',
+    nombre: textoOpcional(registro, ['nombre', 'actorNombre', 'actor_nombre']) ?? 'Actor sin nombre',
+    abreviatura: textoOpcional(registro, ['abreviatura']),
+    tipo: textoOpcional(registro, ['tipo']) ?? 'Actor',
+    tipoActor: textoOpcional(registro, ['tipoActor', 'tipo_actor']),
+    organizacion: textoOpcional(registro, ['organizacion', 'organización']),
+    esOspa: booleanoOpcional(registro, ['esOspa', 'es_ospa']),
+    activo: registro['activo'] !== false,
+  };
+}
 
 export type CuerpoDescripcionInicial = {
   accion?: string;
@@ -650,6 +780,34 @@ export class SeguimientoService {
   }
 
   /* ------------------------------------------------------------------ */
+  /* Documentos (búsqueda y alta para la zona de IA)                    */
+  /* ------------------------------------------------------------------ */
+
+  /** `GET /v1/documents?q=...`: búsqueda paginada para el selector de fuente. */
+  buscarDocumentos(q: string): Promise<Documento[]> {
+    return this.pedir(
+      this.http.get<unknown>(
+        urlConParametros(urlApi('/v1/documents'), {
+          ...paramsDePagina({ pagina: 1, tamano: 8 }),
+          q,
+          sort: 'recent',
+        }),
+      ),
+      'No se pudieron buscar documentos.',
+    ).then((bruto) =>
+      normalizarColeccion<unknown>(bruto).elementos.map(aDocumento),
+    );
+  }
+
+  /** `POST /v1/documents`: registra metadatos del documento soltado. */
+  crearDocumento(cuerpo: AltaDocumento): Promise<Documento> {
+    return this.pedir(
+      this.http.post<unknown>(urlApi('/v1/documents'), cuerpo),
+      'No se pudo registrar el documento.',
+    ).then((bruto) => aDetalleDocumento(bruto).documento);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* IA y mensaje de retorno                                             */
   /* ------------------------------------------------------------------ */
 
@@ -890,37 +1048,68 @@ export class SeguimientoService {
     ).then((bruto) => this.itemsDe(bruto, ['historial']).map(aClimaHistorialItem));
   }
 
-  listarActoresVinculados(compromisoId: string): Promise<ActorVinculado[]> {
+  listarActoresVinculados(compromisoId: string): Promise<ActorVinculadoDetalle[]> {
     return this.pedir(
       this.http.get<unknown>(
         urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/actores`),
       ),
       'No se pudieron cargar los actores vinculados.',
-    ).then((bruto) => this.itemsDe(bruto).map(aActorVinculado));
+    ).then((bruto) => this.itemsDe(bruto).map(aActorVinculadoDetalle));
   }
 
   vincularActor(
     compromisoId: string,
     cuerpo: CuerpoActorVinculado,
-  ): Promise<ActorVinculado> {
+  ): Promise<ActorVinculadoDetalle> {
     return this.pedir(
       this.http.post<unknown>(
         urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/actores`),
         cuerpo,
       ),
       'No se pudo vincular el actor.',
-    ).then((bruto) => aActorVinculado(this.objetoDe(bruto, ['actor', 'vinculo']) ?? bruto));
+    ).then((bruto) =>
+      aActorVinculadoDetalle(this.objetoDe(bruto, ['actor', 'vinculo']) ?? bruto),
+    );
   }
 
-  desvincularActor(compromisoId: string, actorId: string): Promise<void> {
+  /** Actualiza posición, punto focal, expectativa/confianza o nota de un vínculo. */
+  actualizarVinculoActor(
+    compromisoId: string,
+    vinculoId: string,
+    cuerpo: CuerpoActualizarActorVinculo,
+  ): Promise<ActorVinculadoDetalle> {
+    return this.pedir(
+      this.http.patch<unknown>(
+        urlApi(
+          `/v1/commitments/${encodeURIComponent(compromisoId)}/actores/${encodeURIComponent(vinculoId)}`,
+        ),
+        cuerpo,
+      ),
+      'No se pudo actualizar el vínculo del actor.',
+    ).then((bruto) =>
+      aActorVinculadoDetalle(this.objetoDe(bruto, ['actor', 'vinculo']) ?? bruto),
+    );
+  }
+
+  /** El borrado es lógico en el backend (`anulado_en`); recibe el id del vínculo. */
+  desvincularActor(compromisoId: string, vinculoId: string): Promise<void> {
     return this.pedir(
       this.http.delete<unknown>(
         urlApi(
-          `/v1/commitments/${encodeURIComponent(compromisoId)}/actores/${encodeURIComponent(actorId)}`,
+          `/v1/commitments/${encodeURIComponent(compromisoId)}/actores/${encodeURIComponent(vinculoId)}`,
         ),
       ),
       'No se pudo desvincular el actor.',
     ).then(() => undefined);
+  }
+
+  /** Búsqueda rápida de actores por nombre, organización o institución (migración 118). */
+  buscarActores(texto: string, limite = 20): Promise<ActorBusqueda[]> {
+    const params = new HttpParams().set('q', texto).set('limite', String(limite));
+    return this.pedir(
+      this.http.get<unknown>(urlApi('/v1/actors/buscar'), { params }),
+      'No se pudieron buscar actores.',
+    ).then((bruto) => this.itemsDe(bruto, ['items']).map(aActorBusqueda));
   }
 
   sugerirDescripcionInicial(

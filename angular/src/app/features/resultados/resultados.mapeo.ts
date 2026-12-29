@@ -16,10 +16,18 @@ export type ReunionResumen = {
   casoCodigo: string | null;
   casoNombre: string | null;
   asistentes: number;
+  /** Campos opcionales que el backend puede ir sumando sin romper el contrato. */
+  region?: string | null;
+  localId?: string | null;
+  localNombre?: string | null;
 };
 
 /** `programada` sólo llega en el detalle de participantes y en el PATCH. */
-export type ReunionDetalle = ReunionResumen & { programada: boolean | null };
+export type ReunionDetalle = ReunionResumen & {
+  programada: boolean | null;
+  /** Enlace de Meet si el backend lo devuelve al iniciar (contrato futuro). */
+  enlaceMeet?: string | null;
+};
 
 export type ParticipanteReunion = {
   actorId: string;
@@ -29,6 +37,8 @@ export type ParticipanteReunion = {
   asistencia: boolean;
   /** Metadato (`telefono_cifrado is not null`): nunca el número. */
   tieneTelefono: boolean;
+  /** Correo si el backend lo expone en el detalle (hoy sólo organizaciones). */
+  correo?: string | null;
 };
 
 export type ParticipantesReunion = {
@@ -49,11 +59,25 @@ export type AsistentePropuesto = {
   cargo: string | null;
 };
 
+export type ExtraccionCabecera = {
+  titulo: string | null;
+  fecha: string | null;
+  lugar: string | null;
+  region: string | null;
+  casoCodigo: string | null;
+};
+
 export type Extraccion = {
   disponible: boolean;
   motor: string | null;
   asistentes: AsistentePropuesto[];
   nota: string | null;
+  /**
+   * Datos de cabecera leídos por el pipeline (título, fecha, lugar, región y
+   * caso). El endpoint actual sólo devuelve `asistentes`; este bloque queda
+   * preparado para cuando el pipeline los exponga (TODO backend).
+   */
+  cabecera?: ExtraccionCabecera | null;
 };
 
 export type EstadoAsistente = 'vinculado' | 'omitido' | 'error';
@@ -109,7 +133,7 @@ export function aReunionResumen(bruto: unknown): ReunionResumen | null {
   if (!esRegistro(bruto)) return null;
   const id = texto(bruto['id']);
   if (!id) return null;
-  return {
+  const base: ReunionResumen = {
     id,
     codigo: texto(bruto['codigo']),
     titulo: texto(bruto['titulo']),
@@ -119,6 +143,15 @@ export function aReunionResumen(bruto: unknown): ReunionResumen | null {
     casoNombre: texto(bruto['casoNombre']),
     asistentes: numero(bruto['asistentes']),
   };
+  // Sólo se añaden las claves opcionales cuando la API las trae: los specs y
+  // los consumidores existentes siguen viendo exactamente el mismo objeto.
+  const region = texto(bruto['region'] ?? bruto['regionTexto'] ?? bruto['region_texto']);
+  const localId = texto(bruto['localId'] ?? bruto['local_id']);
+  const localNombre = texto(bruto['localNombre'] ?? bruto['local_nombre']);
+  if (region) base.region = region;
+  if (localId) base.localId = localId;
+  if (localNombre) base.localNombre = localNombre;
+  return base;
 }
 
 export function aReuniones(bruto: unknown): ReunionResumen[] {
@@ -132,14 +165,25 @@ export function aReunionDetalle(bruto: unknown): ReunionDetalle | null {
   if (!base) return null;
   const registro = esRegistro(bruto) ? bruto : {};
   const programada = registro['programada'];
-  return { ...base, programada: typeof programada === 'boolean' ? programada : null };
+  const detalle: ReunionDetalle = {
+    ...base,
+    programada: typeof programada === 'boolean' ? programada : null,
+  };
+  const enlace = texto(
+    registro['enlaceMeet'] ??
+      registro['enlaceMeetUrl'] ??
+      registro['meetUrl'] ??
+      registro['enlaceReunion'],
+  );
+  if (enlace) detalle.enlaceMeet = enlace;
+  return detalle;
 }
 
 export function aParticipanteReunion(bruto: unknown): ParticipanteReunion | null {
   if (!esRegistro(bruto)) return null;
   const actorId = texto(bruto['actorId']);
   if (!actorId) return null;
-  return {
+  const participante: ParticipanteReunion = {
     actorId,
     nombre: texto(bruto['nombre']) ?? 'Sin nombre',
     cargo: texto(bruto['cargo']),
@@ -147,6 +191,9 @@ export function aParticipanteReunion(bruto: unknown): ParticipanteReunion | null
     asistencia: bruto['asistencia'] === true,
     tieneTelefono: bruto['tieneTelefono'] === true,
   };
+  const correo = texto(bruto['correo'] ?? bruto['email'] ?? bruto['correoContacto']);
+  if (correo) participante.correo = correo;
+  return participante;
 }
 
 export function aParticipantesReunion(bruto: unknown): ParticipantesReunion {
@@ -185,6 +232,18 @@ export function aActorCreado(bruto: unknown): ActorOpcion | null {
   return aActorOpcion(bruto);
 }
 
+function aExtraccionCabecera(bruto: unknown): ExtraccionCabecera | null {
+  if (!esRegistro(bruto)) return null;
+  const cabecera: ExtraccionCabecera = {
+    titulo: texto(bruto['titulo']),
+    fecha: texto(bruto['fecha']),
+    lugar: texto(bruto['lugar']),
+    region: texto(bruto['region'] ?? bruto['regionTexto']),
+    casoCodigo: texto(bruto['casoCodigo'] ?? bruto['caso']),
+  };
+  return Object.values(cabecera).some((valor) => valor !== null) ? cabecera : null;
+}
+
 export function aExtraccion(bruto: unknown): Extraccion {
   const registro = esRegistro(bruto) ? bruto : {};
   const asistentes = listaDe(registro, ['asistentes'])
@@ -201,6 +260,7 @@ export function aExtraccion(bruto: unknown): Extraccion {
     motor: texto(registro['motor']),
     asistentes,
     nota: texto(registro['nota']),
+    cabecera: aExtraccionCabecera(registro['cabecera'] ?? registro['reunion'] ?? registro['datos']),
   };
 }
 

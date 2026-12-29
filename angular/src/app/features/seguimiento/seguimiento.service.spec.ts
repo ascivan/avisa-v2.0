@@ -94,6 +94,57 @@ describe('SeguimientoService', () => {
     expect(vinculos[0].otro.codigo).toBe('CS-2026_COMP002');
   });
 
+  it('buscarDocumentos consulta /v1/documents con q y mapea los items', async () => {
+    const promesa = servicio.buscarDocumentos('Oficio');
+    const req = http.expectOne(
+      (peticion) =>
+        peticion.url.startsWith('/api/v1/documents') &&
+        peticion.url.includes('q=Oficio'),
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      items: [
+        {
+          id: 'doc-1',
+          codigo: 'DOC-1',
+          titulo: 'Oficio',
+          fecha: '2026-12-01',
+        },
+      ],
+    });
+    const documentos = await promesa;
+    expect(documentos).toHaveLength(1);
+    expect(documentos[0].id).toBe('doc-1');
+    expect(documentos[0].titulo).toBe('Oficio');
+  });
+
+  it('crearDocumento hace POST a /v1/documents y devuelve el documento', async () => {
+    const promesa = servicio.crearDocumento({
+      titulo: 'nota.txt',
+      tipo: 'otro',
+      resumen: 'Contenido',
+    });
+    const req = http.expectOne('/api/v1/documents');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toMatchObject({
+      titulo: 'nota.txt',
+      tipo: 'otro',
+      resumen: 'Contenido',
+    });
+    req.flush({
+      document: {
+        id: 'doc-9',
+        codigo: 'DOC-9',
+        titulo: 'nota.txt',
+        fecha: '2026-12-29',
+      },
+      fuentes: [],
+    });
+    const documento = await promesa;
+    expect(documento.id).toBe('doc-9');
+    expect(documento.titulo).toBe('nota.txt');
+  });
+
   it('generarPropuestasIa no escribe el canónico y devuelve propuestas', async () => {
     const promesa = servicio.generarPropuestasIa('comp-1', {
       tipo: 'actualizacion',
@@ -424,23 +475,89 @@ describe('SeguimientoService', () => {
 
     const actores = servicio.listarActoresVinculados('comp-1');
     http.expectOne('/api/v1/commitments/comp-1/actores').flush({
-      items: [{ id: 'a-1', actorNombre: 'Comunidad', expectativaConfianza: 'alta' }],
+      items: [
+        {
+          id: 'a-1',
+          actorNombre: 'Comunidad',
+          expectativaConfianza: 'alta',
+          posicion: 'en_contra',
+          esPuntoFocal: true,
+        },
+      ],
     });
-    expect((await actores)[0].nombre).toBe('Comunidad');
+    const listaActores = await actores;
+    expect(listaActores[0].nombre).toBe('Comunidad');
+    expect(listaActores[0].posicion).toBe('en_contra');
+    expect(listaActores[0].esPuntoFocal).toBe(true);
 
     const vinculado = servicio.vincularActor('comp-1', {
       actorId: '11111111-1111-1111-1111-111111111111',
     });
     const reqVincular = http.expectOne('/api/v1/commitments/comp-1/actores');
     expect(reqVincular.request.method).toBe('POST');
-    reqVincular.flush({ actor: { id: 'a-2', actorNombre: 'Comunidad' } });
+    reqVincular.flush({
+      actor: { id: 'a-2', actorNombre: 'Comunidad', posicion: 'neutral', esPuntoFocal: false },
+    });
     expect((await vinculado).id).toBe('a-2');
+
+    const actualizado = servicio.actualizarVinculoActor('comp-1', 'a-2', {
+      posicion: 'a_favor',
+      esPuntoFocal: true,
+    });
+    const reqActualizar = http.expectOne('/api/v1/commitments/comp-1/actores/a-2');
+    expect(reqActualizar.request.method).toBe('PATCH');
+    expect(reqActualizar.request.body).toEqual({ posicion: 'a_favor', esPuntoFocal: true });
+    reqActualizar.flush({
+      id: 'a-2',
+      actorNombre: 'Comunidad',
+      posicion: 'a_favor',
+      esPuntoFocal: true,
+    });
+    const vinculoActualizado = await actualizado;
+    expect(vinculoActualizado.posicion).toBe('a_favor');
+    expect(vinculoActualizado.esPuntoFocal).toBe(true);
 
     const desvinculado = servicio.desvincularActor('comp-1', 'a-2');
     const reqDesvincular = http.expectOne('/api/v1/commitments/comp-1/actores/a-2');
     expect(reqDesvincular.request.method).toBe('DELETE');
     reqDesvincular.flush({ ok: true });
     await desvinculado;
+  });
+
+  it('buscarActores usa el procedimiento almacenado con q y limite', async () => {
+    const busqueda = servicio.buscarActores('  comunidad  ', 10);
+    const req = http.expectOne((peticion) => peticion.url.includes('/api/v1/actors/buscar'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('q')).toBe('  comunidad  ');
+    expect(req.request.params.get('limite')).toBe('10');
+    req.flush({
+      items: [
+        {
+          actorUid: 'u-1',
+          nombre: 'Comunidad Local',
+          abreviatura: 'CL',
+          tipo: 'OSPA',
+          tipoActor: 'Actor social',
+          organizacion: 'Federación',
+          esOspa: true,
+          activo: true,
+        },
+      ],
+      total: 1,
+      q: 'comunidad',
+      limite: 10,
+    });
+    const items = await busqueda;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      actorUid: 'u-1',
+      nombre: 'Comunidad Local',
+      tipo: 'OSPA',
+      tipoActor: 'Actor social',
+      organizacion: 'Federación',
+      esOspa: true,
+      activo: true,
+    });
   });
 
   it('sugerirDescripcionInicial y listarFeatureFlags', async () => {

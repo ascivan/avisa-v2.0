@@ -1,0 +1,411 @@
+{
+  "excel": {
+    "rows": 1774,
+    "unique_ubigeos": 1772,
+    "unresolved": 1,
+    "duplicates": {
+      "120802": 2
+    },
+    "flag_149": 1380,
+    "flag_158": 905,
+    "unique_158": 904,
+    "condicion": {
+      "SOLO LLUVIAS (DS 149)": 869,
+      "SOLO DEFICIT HIDRICO (DS 158)": 394,
+      "AMBOS (DS 149 Y DS 158)": 511
+    }
+  },
+  "db": {
+    "149_ubigeos": 1380,
+    "158_ubigeos": 847,
+    "158_unresolved": 20,
+    "all_ubigeos": 1770
+  },
+  "missing_from_excel": {
+    "149": [],
+    "158": [],
+    "note": "0 filas de la base (149/158) faltan en el Excel; el Excel es superconjunto en 158."
+  },
+  "excel_extra_158": {
+    "count": 57,
+    "in_db_149": 45,
+    "in_other_db_norms": 9,
+    "not_in_db_at_all": 3,
+    "explanation": "Brecha conocida de la base: 36 OCR-faltantes + 20 no resueltos + 1 duplicado ANTA."
+  },
+  "flag_mismatches": {
+    "count": 57,
+    "direction": "todas son Excel 158=SI donde la base no tiene 158 (Excel es superconjunto)",
+    "sample": [
+      {
+        "ubigeo": "020702",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "021002",
+        "db_149": false,
+        "db_158": false,
+        "excel_149": false,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "021509",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "021602",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "021906",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "030503",
+        "db_149": false,
+        "db_158": false,
+        "excel_149": false,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "030604",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "040112",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "040406",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      },
+      {
+        "ubigeo": "040517",
+        "db_149": true,
+        "db_158": false,
+        "excel_149": true,
+        "excel_158": true
+      }
+    ]
+  },
+  "condition_vs_flags_mismatches": 0,
+  "topical_column_mismatches": {
+    "count": 56,
+    "excel_has_158_db_lacks_158": 54,
+    "duplicate_120802_split": 2,
+    "direction": "54 son Excel 158=SI donde la base no tiene 158 (brecha conocida de la base); 2 son el duplicado 120802 partido en dos filas (debería ser AMBOS).",
+    "sample": [
+      {
+        "n": 104,
+        "ubigeo": "020702",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 183,
+        "ubigeo": "021509",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 186,
+        "ubigeo": "021602",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 211,
+        "ubigeo": "021906",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 283,
+        "ubigeo": "030604",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 292,
+        "ubigeo": "030503",
+        "excel": "SOLO DEFICIT HIDRICO (DS 158)",
+        "db": "NO APLICA (DS 149/158)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 322,
+        "ubigeo": "040112",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 358,
+        "ubigeo": "040406",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 384,
+        "ubigeo": "040517",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      },
+      {
+        "n": 403,
+        "ubigeo": "040805",
+        "excel": "AMBOS (DS 149 Y DS 158)",
+        "db": "SOLO LLUVIAS (DS 149)",
+        "excel_158": "SI",
+        "db_in_158": "0"
+      }
+    ]
+  },
+  "name_quality": {
+    "exacto": 1770,
+    "parecido": 3,
+    "sin_coincidencia": 1,
+    "parecido_rows": [
+      {
+        "n": 571,
+        "dep": "CAJAMARCA",
+        "prov": "CONTUMAZA",
+        "dist": "SANTA CRUZ DE TOLEDO",
+        "cdist": "Santa Cruz de Toled",
+        "ubi": "060506"
+      },
+      {
+        "n": 895,
+        "dep": "HUANUCO",
+        "prov": "HUANUCO",
+        "dist": "QUISQUI (KICHKI)",
+        "cdist": "Quisqui",
+        "ubi": "100106"
+      },
+      {
+        "n": 1090,
+        "dep": "JUNIN",
+        "prov": "YAULI",
+        "dist": "CHACAPALCA",
+        "cdist": "Chacapalpa",
+        "ubi": "120802"
+      }
+    ],
+    "unresolved_rows": [
+      {
+        "n": 985,
+        "dep": "JUNIN",
+        "prov": "CHANCHAMAYO",
+        "dist": "SANGANI"
+      }
+    ],
+    "provincia_no_exacta": 0,
+    "departamento_corregido": 4
+  },
+  "summary_sheet": {
+    "dept_mismatches": [],
+    "total_row": [
+      [
+        "TOTAL NACIONAL",
+        1774,
+        1380,
+        905,
+        869,
+        394,
+        511
+      ]
+    ],
+    "note": "El resumen es consistente con la matriz, pero hereda el duplicado y el no resuelto."
+  },
+  "per_department_158_diff": [
+    {
+      "dept": "ANCASH",
+      "excel_158": 38,
+      "db_158": 33,
+      "diff": 5
+    },
+    {
+      "dept": "APURIMAC",
+      "excel_158": 85,
+      "db_158": 83,
+      "diff": 2
+    },
+    {
+      "dept": "AREQUIPA",
+      "excel_158": 42,
+      "db_158": 38,
+      "diff": 4
+    },
+    {
+      "dept": "AYACUCHO",
+      "excel_158": 83,
+      "db_158": 79,
+      "diff": 4
+    },
+    {
+      "dept": "CUSCO",
+      "excel_158": 116,
+      "db_158": 112,
+      "diff": 4
+    },
+    {
+      "dept": "HUANCAVELICA",
+      "excel_158": 73,
+      "db_158": 64,
+      "diff": 9
+    },
+    {
+      "dept": "HUANUCO",
+      "excel_158": 71,
+      "db_158": 68,
+      "diff": 3
+    },
+    {
+      "dept": "JUNIN",
+      "excel_158": 113,
+      "db_158": 107,
+      "diff": 6
+    },
+    {
+      "dept": "LA LIBERTAD",
+      "excel_158": 20,
+      "db_158": 18,
+      "diff": 2
+    },
+    {
+      "dept": "LIMA",
+      "excel_158": 2,
+      "db_158": 1,
+      "diff": 1
+    },
+    {
+      "dept": "LORETO",
+      "excel_158": 29,
+      "db_158": 25,
+      "diff": 4
+    },
+    {
+      "dept": "MOQUEGUA",
+      "excel_158": 17,
+      "db_158": 16,
+      "diff": 1
+    },
+    {
+      "dept": "PASCO",
+      "excel_158": 29,
+      "db_158": 24,
+      "diff": 5
+    },
+    {
+      "dept": "PUNO",
+      "excel_158": 110,
+      "db_158": 106,
+      "diff": 4
+    },
+    {
+      "dept": "SAN MARTIN",
+      "excel_158": 32,
+      "db_158": 31,
+      "diff": 1
+    },
+    {
+      "dept": "TACNA",
+      "excel_158": 28,
+      "db_158": 27,
+      "diff": 1
+    },
+    {
+      "dept": "UCAYALI",
+      "excel_158": 9,
+      "db_158": 8,
+      "diff": 1
+    }
+  ],
+  "qa_by_stage": {
+    "stage1_scrape": [
+      {
+        "q": "¿El Excel cubre los mismos DS que nuestra base?",
+        "a": "Sí para DS 149 y DS 158 (los dos únicos del alcance del Excel). No incluye DS 155 (22), 140 (707) ni 139 (17), por diseño (es una matriz 149/158)."
+      },
+      {
+        "q": "¿Los conteos de cabecera coinciden con la base?",
+        "a": "DS 149: Excel 1380 filas = base 1380 ubigeos (coincide). DS 158: Excel 905 filas / 904 ubigeos únicos vs base 847 ubigeos (Excel es superconjunto; ver etapa 2)."
+      }
+    ],
+    "stage2_extract_ocr": [
+      {
+        "q": "¿El Excel recupera los distritos que nuestra base perdió por OCR en DS 158?",
+        "a": "Sí. El Excel tiene 57 ubigeos 158 que la base no tiene: 45 están en la base solo en 149, 9 en otras normas de la base (140/155/139) y 3 no están en la base en absoluto. Corresponden a los 36 faltantes OCR + 20 no resueltos + 1 duplicado ANTA."
+      },
+      {
+        "q": "¿El Excel tiene distritos 158 que no existen en el anexo?",
+        "a": "No se detectaron: los 57 ubigeos extra se explican por la brecha OCR de la base. El Excel tiene 1 fila no resuelta (SANGANI) y 1 duplicado (CHACAPALPA) que sí son defectos propios."
+      }
+    ],
+    "stage3_parse_toponym": [
+      {
+        "q": "¿Cuántas filas del Excel resuelven a un ubigeo válido?",
+        "a": "1772/1774 (99.89%). 1 no resuelve (SANGANI) y hay 1 ubigeo duplicado (120802 CHACAPALPA)."
+      },
+      {
+        "q": "¿Hay nombres mal escritos o provincias incorrectas?",
+        "a": "Provincias: 0 no exactas. Nombres: 3 'parecido' (2 benignos: SANTA CRUZ DE TOLEDO por truncamiento del INEI y QUISQUI (KICHKI) por alias; 1 errata: CHACAPALCA→Chacapalpa). Departamento: 4 filas de Callao usan 'PROVINCIA CONSTITUCIONAL DEL CALLAO' (variante válida)."
+      },
+      {
+        "q": "¿La columna 'Condición de declaratorias' es coherente con las banderas?",
+        "a": "Sí: 0 discrepancias entre condición y banderas. Frente a nuestra columna temática hay 56 discrepancias: 54 son Excel 158=SI donde la base no tiene 158 (brecha conocida de la base) y 2 son el duplicado 120802 partido en dos filas (debería ser AMBOS)."
+      }
+    ],
+    "stage4_quality": [
+      {
+        "q": "¿Qué filas faltan en el Excel respecto a la base?",
+        "a": "0 en el alcance 149/158. La base no tiene ningún ubigeo 149 o 158 ausente del Excel. Fuera del alcance, el Excel no incluye 746 distritos de DS 155/140/139."
+      },
+      {
+        "q": "¿Qué filas del Excel están mal parseadas?",
+        "a": "1 no resuelta (N° 985 JUNIN/CHANCHAMAYO/SANGANI, si existe), 1 duplicado (N° 1090/1091 JUNIN/YAULI/CHACAPALCA y CHACAPALPA, mismo ubigeo 120802 con banderas partidas), 1 errata (CHACAPALCA) y 1 fila 158 extra frente al resumen del anexo (905 filas 158 = 904 ubigeos únicos + SANGANI; el anexo declara 904 distritos y SANGANI es su ítem 514)."
+      },
+      {
+        "q": "¿El resumen departamental es confiable?",
+        "a": "Es consistente con la matriz (0 discrepancias por departamento), pero sus totales heredan el duplicado y el no resuelto: 1,774 filas = 1,772 ubigeos únicos + 1 no resuelto + 1 duplicado; 158=905 filas = 904 ubigeos únicos + 1 no resuelto."
+      }
+    ]
+  }
+}

@@ -14,7 +14,53 @@
           <h2 id="panel-compromiso-titulo">Registrar compromiso</h2>
         } @else {
           <p class="micro-label">Redacción</p>
-          <h2 id="panel-compromiso-titulo">{{ cabecera().accion }}</h2>
+          @if (editandoTitulo()) {
+            <div class="panel-titulo-edicion">
+              <input
+                id="panel-compromiso-titulo-input"
+                class="form-input panel-titulo-input"
+                type="text"
+                aria-label="Título del compromiso"
+                [value]="tituloBorrador()"
+                (input)="actualizarTituloBorrador($event)"
+                (keydown)="alTeclaTitulo($event)"
+              />
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="guardarTitulo()"
+              >
+                {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="cancelarEdicionTitulo()"
+              >
+                Cancelar
+              </button>
+            </div>
+          } @else {
+            <h2 id="panel-compromiso-titulo" class="panel-titulo">
+              {{ tituloActual() }}
+              @if (puedeModificar()) {
+                <button
+                  type="button"
+                  class="icon-button panel-titulo-editar"
+                  aria-label="Editar título"
+                  title="Editar título"
+                  (click)="iniciarEdicionTitulo()"
+                >
+                  <app-icono nombre="lapiz" [tamano]="16" />
+                </button>
+              }
+            </h2>
+          }
+          @if (tituloError(); as errorTitulo) {
+            <p class="form-error" role="alert">{{ errorTitulo }}</p>
+          }
           <p class="micro-label">{{ cabecera().codigo }}</p>
         }
       </div>
@@ -62,8 +108,90 @@
           </div>
         }
 
-        <section class="detail-section" aria-labelledby="resumen-compromiso">
-          <h3 id="resumen-compromiso">Resumen</h3>
+        <section class="detail-section panel-cabecera-datos" aria-label="Cabecera del compromiso">
+          <div class="detail-data-row">
+            <div>
+              <span>Priorizado</span>
+              <strong>
+                {{ cabecera().priorizado ? (cabecera().priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí') : 'No' }}
+              </strong>
+            </div>
+            <div>
+              <span>Última actualización</span>
+              <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
+            </div>
+            <div>
+              <span>Cadencia</span>
+              @if (esVigente()) {
+                <strong>
+                  {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
+                </strong>
+                @if (cadenciaVencida()) {
+                  <span class="badge-vencido">Vencido</span>
+                }
+              } @else {
+                <strong>—</strong>
+              }
+            </div>
+          </div>
+          <div class="detail-data-row">
+            <div>
+              <span>Región</span>
+              <strong>{{ cabecera().region || '—' }}</strong>
+            </div>
+            <div>
+              <span>Área responsable</span>
+              <strong>{{ cabecera().unidad || '—' }}</strong>
+            </div>
+            <div>
+              <span>Tipo de compromiso / acción</span>
+              <strong>{{ cabecera().tipo }}</strong>
+            </div>
+          </div>
+          <div class="detail-data-row">
+            <div>
+              <span>Punto focal</span>
+              <strong>{{ puntoFocalTexto() }}</strong>
+            </div>
+            <div>
+              <span>Carácter</span>
+              <strong>
+                {{ cabecera().formalVerbal ? formalVerbalTexto(cabecera().formalVerbal) : '—' }}
+              </strong>
+            </div>
+            <div>
+              <span>Clasificación del alcance</span>
+              <strong>
+                {{ cabecera().clasificacionAlcance ? clasificacionAlcanceTexto(cabecera().clasificacionAlcance) : '—' }}
+              </strong>
+            </div>
+          </div>
+          <div class="panel-linea panel-descripciones">
+            <app-historial-puntos
+              [versiones]="versionesDescripciones()"
+              titulo="Descripciones"
+            />
+          </div>
+        </section>
+
+        @if (extIa()) {
+          <app-ia-documento
+            [compromisoId]="cabecera().id"
+            [clase]="cabecera().clase"
+            [documento]="detalle()?.documento ?? null"
+            [casoCode]="detalle()?.caso?.codigo ?? null"
+            [politicaFuente]="politicaFuente()"
+            [soloLectura]="!puedeEscribirSeguimiento()"
+            [puedeGenerar]="puedeGenerarIa()"
+            [puedeAplicar]="puedeAplicarIa()"
+            [version]="cabecera().version"
+            [tipoDocumento]="tipoDocumentoIa()"
+            (aplicado)="alAplicarIa()"
+          />
+        }
+
+        <section class="detail-section" aria-labelledby="detalle-compromiso">
+          <h3 id="detalle-compromiso">Detalle</h3>
           <div class="detail-data-row">
             <div>
               <span>Estado de seguimiento</span>
@@ -80,32 +208,6 @@
                 <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
               }
             </div>
-            <div>
-              <span>Cadencia</span>
-              <strong>
-                {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
-              </strong>
-            </div>
-            <div>
-              <span>Área responsable</span>
-              <strong>{{ cabecera().unidad || '—' }}</strong>
-            </div>
-            <div>
-              <span>Región</span>
-              <strong>{{ cabecera().region || '—' }}</strong>
-            </div>
-            <div>
-              <span>Última actualización</span>
-              <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
-            </div>
-          </div>
-          <div class="panel-linea">
-            <span class="form-label">Descripción inicial</span>
-            <span>{{ cabecera().descripcionInicial || '—' }}</span>
-          </div>
-          <div class="panel-linea">
-            <span class="form-label">Descripción actual</span>
-            <span>{{ cabecera().descripcionActual || '—' }}</span>
           </div>
 
           <div class="panel-bloque">
@@ -170,27 +272,103 @@
         />
 
 
-        @if (extPercepcion()) {
-          <section class="detail-section" aria-labelledby="percepcion-compromiso">
-            <details class="panel-plegable">
-              <summary id="percepcion-compromiso">Percepción de actores</summary>
-              <app-percepcion-actores
-                [compromisoId]="cabecera().id"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                (cambio)="recargarTodo()"
-              />
-            </details>
-          </section>
-        }
-
         @if (extTendenciaClima()) {
-          <section class="detail-section" aria-labelledby="tendencia-compromiso">
+          <section class="detail-section" aria-labelledby="clima-compromiso">
             <details class="panel-plegable">
-              <summary id="tendencia-compromiso">Tendencia de clima social</summary>
-              <app-tendencia-clima
-                [compromisoId]="cabecera().id"
-                [historial]="cabecera().climaHistorial"
-              />
+              <summary id="clima-compromiso">Clima social</summary>
+              <div class="panel-bloque">
+                <div class="clima-filtros">
+                  <label class="form-label" for="clima-filtro">Filtrar historial</label>
+                  <input
+                    id="clima-filtro"
+                    class="form-input"
+                    type="search"
+                    placeholder="Fecha, clima, nota, estado…"
+                    [value]="filtroClima()"
+                    (input)="actualizarFiltroClima($event)"
+                  />
+                </div>
+
+                @if (filasClimaVisibles().length === 0) {
+                  <p class="form-hint">Sin historial de clima social.</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table class="data-table" aria-label="Historial de clima social">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                            <button type="button" class="clima-orden" (click)="ordenarClima('fecha')">
+                              Fecha
+                            </button>
+                          </th>
+                          <th scope="col">
+                            <button type="button" class="clima-orden" (click)="ordenarClima('version')">
+                              Versión
+                            </button>
+                          </th>
+                          <th scope="col">
+                            <button type="button" class="clima-orden" (click)="ordenarClima('clima')">
+                              Clima
+                            </button>
+                          </th>
+                          <th scope="col">
+                            <button type="button" class="clima-orden" (click)="ordenarClima('nota')">
+                              Nota
+                            </button>
+                          </th>
+                          <th scope="col">
+                            <button type="button" class="clima-orden" (click)="ordenarClima('estado')">
+                              Estado
+                            </button>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (fila of filasClimaVisibles(); track $index) {
+                          <tr>
+                            <td>{{ fechaTexto(fila.fecha) }}</td>
+                            <td>{{ fila.version ?? '—' }}</td>
+                            <td>{{ etiquetaClima(fila.clima) }}</td>
+                            <td>{{ fila.nota || '—' }}</td>
+                            <td>
+                              {{ fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '—' }}
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+
+                <div class="clima-acciones">
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    disabled
+                    aria-describedby="clima-crear-ayuda"
+                    title="La vista de Clima social aún no tiene flujo de creación."
+                  >
+                    Crear clima social
+                  </button>
+                  <p id="clima-crear-ayuda" class="form-hint">
+                    La vista de Clima social aún no tiene un flujo de creación; se muestra el
+                    historial existente.
+                    <a class="badge-enlace" href="/clima-social" (click)="abrirClimaSocial($event)">
+                      Abrir Clima social
+                    </a>
+                  </p>
+                </div>
+
+                <app-historial-puntos
+                  [versiones]="versionesClima()"
+                  titulo="Historial de clima social"
+                />
+
+                <app-tendencia-clima
+                  [compromisoId]="cabecera().id"
+                  [historial]="cabecera().climaHistorial"
+                />
+              </div>
             </details>
           </section>
         }
@@ -198,10 +376,11 @@
         @if (extVinculoActores()) {
           <section class="detail-section" aria-labelledby="actores-compromiso">
             <details class="panel-plegable">
-              <summary id="actores-compromiso">Vínculo con actores</summary>
+              <summary id="actores-compromiso">Actores vinculados</summary>
               <app-vinculo-actores
                 [compromisoId]="cabecera().id"
                 [soloLectura]="!puedeEscribirSeguimiento()"
+                [regionCaso]="detalle()?.compromiso?.region || casoElegido()?.region || formularioEspacio().region || ''"
                 (cambio)="recargarTodo()"
               />
             </details>

@@ -289,6 +289,7 @@ def main() -> int:
     sub.add_parser("extract")
     sub.add_parser("normalize")
     sub.add_parser("quality")
+    sub.add_parser("persist")
 
     args = parser.parse_args()
     if args.cmd == "scrape":
@@ -303,6 +304,10 @@ def main() -> int:
         from quality_stage import run_quality  # type: ignore
 
         run_quality()
+    elif args.cmd == "persist":
+        from persist_stage import run_persist  # type: ignore
+
+        run_persist()
     return 0
 
 

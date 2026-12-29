@@ -701,6 +701,12 @@ export type CommitmentDetail = {
   sensemaking?: SensemakingItem[];
   percepciones?: PercepcionItem[];
   actores?: ActorVinculoItem[];
+  /**
+   * Punto focal derivado: vínculos activos con `esPuntoFocal = true`.
+   * Se expone cuando se pide `include=actores`. No sustituye a los campos
+   * heredados `puntoFocalUsuarioId` / `puntoFocalTexto`, que siguen intactos.
+   */
+  puntoFocalActores?: ActorVinculoItem[];
   rendicionCuentas?: RendicionCuentas | null;
   alertaActualizacion?: boolean;
   iaExtraccion?: {
@@ -1506,10 +1512,14 @@ export async function getCommitmentById(
     );
   }
   if (incluir.has("actores")) {
-    detail.actores = await incluirExtension(
+    const actoresVinculados = await incluirExtension(
       "actores",
       async () => (await listActoresVinculo(client, String(row.id))).items,
       [],
+    );
+    detail.actores = actoresVinculados;
+    detail.puntoFocalActores = actoresVinculados.filter(
+      (actor) => actor.esPuntoFocal,
     );
   }
   if (incluir.has("rendicionCuentas") || incluir.has("rendicion-cuentas")) {

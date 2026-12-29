@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **28/12/2026**, contra `core.migracion_log` de la base
+> Última verificación: **29/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -59,6 +59,7 @@
 | `115_compromisos_extensiones` | Extensiones de gobernanza, diálogo y rendición de cuentas de compromisos: respaldo directivo/escalamientos, sesiones de mediación, devoluciones, sensemaking, percepciones, vínculo con actores, modo del formulario público y feature flags (núcleo vs. extensiones). Alinea `core.feature_flags` a la PK canónica `codigo` |
 | `116_sensemaking_que_acuerdo` | Renombra `core.compromiso_sensemaking.que_acordo` → `que_acuerdo` (typo de la 115). Corrige el 42703 que hacía fallar `GET /api/v1/commitments/{id}` con 500 para todos los roles |
 | `117_compromisos_ia_alta` | Extracción asistida por IA en el alta de las tres clases: tabla `core.compromiso_ia_extracciones`, columnas `core.compromisos.ia_extraccion_id` y `ia_campos_aprobados`, RLS y privilegios para `avisa_app`/`avisa_api` |
+| `118_compromiso_actor_vinculo_posicion_punto_focal` | Actores vinculados del compromiso: `core.compromiso_actor_vinculo.posicion` (`a_favor`/`neutral`/`en_contra`), `es_punto_focal`, índices parciales, privilegios `avisa_app`/`avisa_api` y función `core.buscar_actores(text, integer)` para el modal |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -98,7 +99,7 @@ No hay migraciones pendientes de aplicar.
 > La 116 renombra la columna de forma condicional e idempotente (la tabla estaba
 > vacía) y la 115 quedó corregida para bases nuevas. Verificado: el detalle
 > responde OK para sectorista, dirección, alta dirección y administrador.
-> **Siguiente número libre: 118.**
+> **Siguiente número libre: 119.**
 >
 > **Extracción IA en el alta (28/12/2026).** La `117_compromisos_ia_alta` se
 > aplicó en Neon (`2026-12-28T23:39:55.944Z`) y se re-ejecutó para verificar
@@ -106,6 +107,21 @@ No hay migraciones pendientes de aplicar.
 > forzada, columnas `core.compromisos.ia_extraccion_id` (uuid) y
 > `ia_campos_aprobados` (jsonb), y clave `117_compromisos_ia_alta` en
 > `core.migracion_log`.
+>
+> **Actores vinculados del compromiso (29/12/2026).** La
+> `118_compromiso_actor_vinculo_posicion_punto_focal` se aplicó en Neon
+> (`2026-12-29T22:46:50.189Z`) y se re-ejecutó para verificar idempotencia.
+> Verificado: columnas `posicion` (`varchar(20) not null default 'neutral'`,
+> CHECK `a_favor`/`neutral`/`en_contra`) y `es_punto_focal` (`boolean not null
+> default false`), índices parciales `ix_compromiso_actor_vinculo_posicion` e
+> `ix_compromiso_actor_vinculo_punto_focal`, RLS forzada heredada de la 115,
+> privilegios `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`, y función
+> `core.buscar_actores(text, integer)` con `EXECUTE` para ambos roles. Prueba
+> real de la función: «pescadores», «OSPA», «GORE Arequipa» y una organización
+> devuelven filas con `tipo` derivado (Actor / OSPA / Institución / Sociedad
+> civil / Empresa) y `tipo_actor` crudo del catálogo. Alta/edición de un
+> vínculo probada en transacción revertida (incluido CHECK inválido → 23514).
+> **Siguiente número libre: 119.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

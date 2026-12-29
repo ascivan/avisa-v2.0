@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -10,35 +11,44 @@ import {
 } from '@angular/core';
 
 import { aErrorApi } from '../../core/http/errores';
+import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
+import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import {
   EXPECTATIVAS_CONFIANZA,
-  ROLES_ACTOR_VINCULO,
-  claseExpectativaConfianza,
-  etiquetaExpectativaConfianza,
   etiquetaRolActorVinculo,
   expectativaConfianzaDe,
-  rolActorVinculoDe,
-  type ActorVinculado,
   type ExpectativaConfianza,
-  type RolActorVinculo,
 } from './seguimiento.mapeo';
-import { SeguimientoService } from './seguimiento.service';
+import {
+  POSICIONES_VINCULO_ACTOR,
+  SeguimientoService,
+  posicionVinculoActorDe,
+  type ActorBusqueda,
+  type ActorVinculadoDetalle,
+  type CuerpoActualizarActorVinculo,
+  type PosicionVinculoActor,
+} from './seguimiento.service';
 
 /**
- * Vínculo compromiso ↔ actores locales / clima social. Asocia un actor del
- * directorio (UUID) con su rol y expectativa/confianza. El clima social del
- * compromiso se registra en el propio compromiso.
+ * Vínculo compromiso ↔ actores locales / clima social.
+ *
+ * Una sola fila busca actores por nombre, organización o institución usando
+ * `core.buscar_actores` (migración 118) y permite crear uno nuevo con el modal
+ * único `app-actor-panel-alta`. Debajo, la tabla muestra nombre, tipo, posición
+ * y punto focal; expectativa/confianza y nota quedan en el detalle plegable de
+ * cada fila. El borrado sigue siendo lógico (`DELETE`).
  */
 @Component({
   selector: 'app-vinculo-actores',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ActorPanelAltaComponent],
   template: `
     <section class="actores" aria-label="Actores vinculados">
       <header class="actores-cabecera">
         <div>
           <h4>Actores vinculados</h4>
           <p class="actores-ayuda">
-            Relacione el compromiso con actores locales del directorio y su expectativa / confianza.
+            Busque un actor por nombre, organización o institución y vincúlelo al compromiso.
           </p>
         </div>
         <button type="button" class="button-secondary" (click)="cargar()">Recargar</button>
@@ -52,70 +62,68 @@ import { SeguimientoService } from './seguimiento.service';
       }
 
       @if (!soloLectura()) {
-        <div class="panel-bloque">
-          <h5>Vincular actor</h5>
-          <div class="form-grid">
-            <div class="form-field">
-              <label class="form-label" for="actor-id">Actor (UUID del directorio)</label>
+        <div class="actor-buscador">
+          <div class="actor-buscador-fila">
+            <div class="actor-buscador-campo">
+              <label class="form-label actor-buscador-etiqueta" for="actor-buscar">
+                Buscar actor
+              </label>
               <input
-                id="actor-id"
+                id="actor-buscar"
                 class="form-input"
-                type="text"
-                placeholder="UUID del actor"
-                [value]="actorId()"
-                (input)="actorId.set(valorDe($event))"
+                type="search"
+                autocomplete="off"
+                placeholder="Nombre, organización o institución…"
+                [value]="busqueda()"
+                (input)="alEscribirBusqueda($event)"
+                (keydown.escape)="limpiarBusqueda()"
               />
+
+              @if (buscando()) {
+                <p class="form-hint actor-buscador-estado" role="status">Buscando…</p>
+              }
+
+              @if (resultados().length > 0) {
+                <ul class="actor-resultados" role="listbox" aria-label="Actores encontrados">
+                  @for (item of resultados(); track item.actorUid) {
+                    <li role="option">
+                      <button
+                        type="button"
+                        class="actor-resultado"
+                        [disabled]="guardando()"
+                        (click)="elegirActor(item)"
+                      >
+                        <span class="actor-resultado-nombre">
+                          <strong>{{ item.nombre }}</strong>
+                          @if (item.abreviatura) {
+                            <small>{{ item.abreviatura }}</small>
+                          }
+                        </span>
+                        <span class="actor-resultado-meta">
+                          <span class="actor-tipo">{{ item.tipo }}</span>
+                          @if (item.organizacion) {
+                            <span>{{ item.organizacion }}</span>
+                          }
+                        </span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+
+              @if (sinResultados()) {
+                <p class="form-hint actor-buscador-estado">
+                  Sin coincidencias. Puede crear un actor nuevo.
+                </p>
+              }
             </div>
-            <div class="form-field">
-              <label class="form-label" for="actor-rol">Rol en el compromiso</label>
-              <select
-                id="actor-rol"
-                class="form-select"
-                [value]="rol()"
-                (change)="rol.set(rolDe($event))"
-              >
-                @for (opcion of roles; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === rol()">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="actor-expectativa">Expectativa / confianza</label>
-              <select
-                id="actor-expectativa"
-                class="form-select"
-                [value]="expectativa() ?? ''"
-                (change)="expectativa.set(expectativaDe($event))"
-              >
-                <option value="" [selected]="!expectativa()">Sin registrar</option>
-                @for (opcion of expectativas; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === expectativa()">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-            <div class="form-field actores-ancho">
-              <label class="form-label" for="actor-nota">Nota</label>
-              <input
-                id="actor-nota"
-                class="form-input"
-                type="text"
-                [value]="nota()"
-                (input)="nota.set(valorDe($event))"
-              />
-            </div>
-          </div>
-          <div class="actores-acciones">
             <button
               type="button"
-              class="button-primary"
-              [disabled]="guardando() || !actorId().trim()"
-              (click)="vincular()"
+              class="button-secondary actor-crear"
+              [disabled]="guardando()"
+              (click)="abrirAltaActor()"
             >
-              {{ guardando() ? 'Vinculando…' : 'Vincular actor' }}
+              Crear actor
             </button>
           </div>
         </div>
@@ -126,36 +134,138 @@ import { SeguimientoService } from './seguimiento.service';
       } @else if (actores().length === 0) {
         <p class="form-hint">Sin actores vinculados.</p>
       } @else {
-        <ul class="actores-lista">
-          @for (actor of actores(); track actor.id) {
-            <li class="actor-item">
-              <div class="actor-info">
-                <strong>{{ actor.nombre }}</strong>
-                <small>{{ etiquetaRol(actor.rol) }}</small>
-                <div class="actor-badges">
-                  @if (actor.expectativaConfianza) {
-                    <span [class]="'actor-badge ' + claseExpectativa(actor.expectativaConfianza)">
-                      Expectativa: {{ etiquetaExpectativa(actor.expectativaConfianza) }}
-                    </span>
-                  }
-                </div>
-                @if (actor.nota) {
-                  <p>{{ actor.nota }}</p>
+        <div class="table-wrap">
+          <table class="data-table actores-tabla" aria-label="Actores vinculados al compromiso">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Posición</th>
+                <th scope="col">Punto focal</th>
+                @if (!soloLectura()) {
+                  <th scope="col">Acciones</th>
                 }
-              </div>
-              @if (!soloLectura()) {
-                <button
-                  type="button"
-                  class="button-secondary"
-                  [disabled]="guardando()"
-                  (click)="desvincular(actor)"
-                >
-                  Desvincular
-                </button>
+              </tr>
+            </thead>
+            <tbody>
+              @for (actor of actores(); track actor.id) {
+                <tr>
+                  <td>
+                    <div class="actor-nombre">
+                      <strong>{{ actor.nombre }}</strong>
+                      @if (actor.organizacion) {
+                        <small>{{ actor.organizacion }}</small>
+                      }
+                    </div>
+                    <details class="actor-detalle">
+                      <summary>Detalle</summary>
+                      <div class="actor-detalle-campos">
+                        <p class="actor-detalle-linea">
+                          <span>Rol</span>
+                          <strong>{{ etiquetaRol(actor.rol) }}</strong>
+                        </p>
+                        <div class="form-field">
+                          <label
+                            class="form-label"
+                            [attr.for]="'actor-expectativa-' + actor.id"
+                          >
+                            Expectativa / confianza
+                          </label>
+                          <select
+                            [id]="'actor-expectativa-' + actor.id"
+                            class="form-select"
+                            [value]="actor.expectativaConfianza ?? ''"
+                            [disabled]="soloLectura() || guardando()"
+                            (change)="actualizarExpectativa(actor, $event)"
+                          >
+                            <option value="" [selected]="!actor.expectativaConfianza">
+                              Sin registrar
+                            </option>
+                            @for (opcion of expectativas; track opcion.valor) {
+                              <option
+                                [value]="opcion.valor"
+                                [selected]="opcion.valor === actor.expectativaConfianza"
+                              >
+                                {{ opcion.etiqueta }}
+                              </option>
+                            }
+                          </select>
+                        </div>
+                        <div class="form-field actor-detalle-ancho">
+                          <label class="form-label" [attr.for]="'actor-nota-' + actor.id">
+                            Nota
+                          </label>
+                          <input
+                            [id]="'actor-nota-' + actor.id"
+                            class="form-input"
+                            type="text"
+                            [value]="actor.nota ?? ''"
+                            [readonly]="soloLectura()"
+                            [disabled]="guardando()"
+                            (change)="actualizarNota(actor, $event)"
+                          />
+                        </div>
+                      </div>
+                    </details>
+                  </td>
+                  <td>
+                    <span class="actor-tipo" [title]="actor.tipo ?? ''">
+                      {{ etiquetaTipo(actor.tipo) }}
+                    </span>
+                  </td>
+                  <td>
+                    <select
+                      class="form-select actor-posicion"
+                      [attr.aria-label]="'Posición de ' + actor.nombre"
+                      [value]="actor.posicion"
+                      [disabled]="soloLectura() || guardando()"
+                      (change)="actualizarPosicion(actor, $event)"
+                    >
+                      @for (opcion of posiciones; track opcion.valor) {
+                        <option
+                          [value]="opcion.valor"
+                          [selected]="opcion.valor === actor.posicion"
+                        >
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      class="actor-focal-check"
+                      type="checkbox"
+                      [checked]="actor.esPuntoFocal"
+                      [disabled]="soloLectura() || guardando()"
+                      [attr.aria-label]="'Punto focal: ' + actor.nombre"
+                      (change)="alternarPuntoFocal(actor, $event)"
+                    />
+                  </td>
+                  @if (!soloLectura()) {
+                    <td>
+                      <button
+                        type="button"
+                        class="button-secondary"
+                        [disabled]="guardando()"
+                        (click)="desvincular(actor)"
+                      >
+                        Desvincular
+                      </button>
+                    </td>
+                  }
+                </tr>
               }
-            </li>
-          }
-        </ul>
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (nuevoActorAbierto()) {
+        <app-actor-panel-alta
+          [regionCaso]="regionCaso()"
+          (cerrar)="cerrarAltaActor()"
+          (creado)="alCrearActor($event)"
+        />
       }
     </section>
   `,
@@ -187,109 +297,196 @@ import { SeguimientoService } from './seguimiento.service';
       font-size: 12px;
       line-height: 1.45;
     }
-    .panel-bloque h5 {
-      margin: 0;
-      color: var(--ink, #17283a);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .actores-ancho {
-      grid-column: 1 / -1;
-    }
-    .actores-acciones {
+    .actor-buscador-fila {
       display: flex;
-      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 8px;
     }
-    .actores-lista {
+    .actor-buscador-campo {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .actor-buscador-etiqueta {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .actor-crear {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .actor-buscador-estado {
+      margin: 4px 0 0;
+    }
+    .actor-resultados {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
       margin: 0;
-      padding: 0;
+      padding: 4px;
       list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .actor-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      max-height: 240px;
+      overflow-y: auto;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 8px;
       background: var(--paper, #fff);
+      box-shadow: 0 6px 18px rgba(23, 40, 58, 0.12);
     }
-    .actor-info {
+    .actor-resultado {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      min-width: 0;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
     }
-    .actor-info strong {
+    .actor-resultado:hover,
+    .actor-resultado:focus-visible {
+      background: var(--canvas, #f1f4f7);
+    }
+    .actor-resultado-nombre {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
       color: var(--ink, #17283a);
       font-size: 12.5px;
     }
-    .actor-info small {
+    .actor-resultado-nombre small {
       color: var(--muted, #5d6d7c);
       font-size: 11px;
     }
-    .actor-info p {
-      margin: 0;
-      color: var(--ink-2, #33475b);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-    .actor-badges {
+    .actor-resultado-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
     }
-    .actor-badge {
+    .actor-tipo {
+      display: inline-block;
       padding: 1px 7px;
       border-radius: 999px;
+      background: var(--blue-pale, #e8f0fb);
+      color: var(--blue, #2455a2);
       font-size: 10.5px;
       font-weight: 700;
+      white-space: nowrap;
     }
-    .expectativa-alta {
-      background: #e7f4ec;
-      color: #1f6b3a;
+    .actores-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
     }
-    .expectativa-media {
-      background: #fdf3dc;
-      color: #8a5a12;
+    .actores-tabla th,
+    .actores-tabla td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line, #dbe3ea);
+      text-align: left;
+      vertical-align: top;
     }
-    .expectativa-baja {
-      background: #fdeceb;
-      color: #a3402f;
-    }
-    .expectativa-sin-dato {
-      background: var(--canvas, #f1f4f7);
+    .actores-tabla th {
       color: var(--muted, #5d6d7c);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .actor-nombre {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .actor-nombre strong {
+      color: var(--ink, #17283a);
+      font-size: 12.5px;
+    }
+    .actor-nombre small {
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+    }
+    .actor-detalle {
+      margin-top: 4px;
+    }
+    .actor-detalle summary {
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .actor-detalle-campos {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+      padding: 8px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 8px;
+      background: var(--canvas, #f1f4f7);
+    }
+    .actor-detalle-ancho {
+      grid-column: 1 / -1;
+    }
+    .actor-detalle-linea {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 6px;
+      margin: 0;
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+    }
+    .actor-detalle-linea strong {
+      color: var(--ink-2, #33475b);
+    }
+    .actor-posicion {
+      min-width: 104px;
+    }
+    .actor-focal-check {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
     }
   `,
 })
 export class VinculoActoresComponent {
   private readonly servicio = inject(SeguimientoService);
+  private readonly destruccion = inject(DestroyRef);
 
   readonly compromisoId = input.required<string>();
   readonly soloLectura = input(false);
+  readonly regionCaso = input('');
 
   readonly cambio = output<void>();
 
-  readonly actores = signal<readonly ActorVinculado[]>([]);
+  readonly actores = signal<readonly ActorVinculadoDetalle[]>([]);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
-  readonly actorId = signal('');
-  readonly rol = signal<RolActorVinculo>('actor_local');
-  readonly expectativa = signal<ExpectativaConfianza | null>(null);
-  readonly nota = signal('');
+  readonly busqueda = signal('');
+  readonly resultados = signal<readonly ActorBusqueda[]>([]);
+  readonly buscando = signal(false);
+  readonly sinResultados = signal(false);
+  readonly nuevoActorAbierto = signal(false);
 
-  readonly roles = ROLES_ACTOR_VINCULO;
   readonly expectativas = EXPECTATIVAS_CONFIANZA;
+  readonly posiciones = POSICIONES_VINCULO_ACTOR;
+
+  etiquetaRol = etiquetaRolActorVinculo;
 
   private ultimoId = '';
+  private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
+  private solicitudBusqueda = 0;
 
   constructor() {
     effect(() => {
@@ -298,23 +495,30 @@ export class VinculoActoresComponent {
       this.ultimoId = id;
       untracked(() => void this.cargar());
     });
+
+    this.destruccion.onDestroy(() => {
+      clearTimeout(this.temporizadorBusqueda);
+    });
   }
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement).value;
   }
 
-  rolDe(evento: Event): RolActorVinculo {
-    return rolActorVinculoDe((evento.target as HTMLSelectElement).value);
+  etiquetaTipo(valor: string | null | undefined): string {
+    const crudo = (valor ?? '').trim();
+    if (!crudo) return 'Actor';
+    const clave = crudo
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    if (clave.includes('ospa')) return 'OSPA';
+    if (clave.includes('institucion') || clave.includes('publico')) return 'Institución';
+    if (clave.includes('sociedad') || clave.includes('social')) return 'Sociedad civil';
+    if (clave.includes('empresa') || clave.includes('privad')) return 'Empresa';
+    if (clave.includes('actor')) return 'Actor';
+    return crudo;
   }
-
-  expectativaDe(evento: Event): ExpectativaConfianza | null {
-    return expectativaConfianzaDe((evento.target as HTMLSelectElement).value);
-  }
-
-  etiquetaRol = etiquetaRolActorVinculo;
-  etiquetaExpectativa = etiquetaExpectativaConfianza;
-  claseExpectativa = claseExpectativaConfianza;
 
   async cargar(): Promise<void> {
     const id = this.compromisoId();
@@ -330,38 +534,173 @@ export class VinculoActoresComponent {
     }
   }
 
-  async vincular(): Promise<void> {
-    if (this.guardando()) return;
-    const actorId = this.actorId().trim();
-    if (!actorId) {
-      this.error.set('Indique el UUID del actor.');
+  alEscribirBusqueda(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.busqueda.set(valor);
+    clearTimeout(this.temporizadorBusqueda);
+    const q = valor.trim();
+    const token = ++this.solicitudBusqueda;
+    if (q.length < 2) {
+      this.resultados.set([]);
+      this.sinResultados.set(false);
+      this.buscando.set(false);
       return;
+    }
+    this.buscando.set(true);
+    this.sinResultados.set(false);
+    this.temporizadorBusqueda = setTimeout(() => void this.buscar(q, token), 300);
+  }
+
+  limpiarBusqueda(): void {
+    clearTimeout(this.temporizadorBusqueda);
+    this.solicitudBusqueda += 1;
+    this.busqueda.set('');
+    this.resultados.set([]);
+    this.buscando.set(false);
+    this.sinResultados.set(false);
+  }
+
+  private async buscar(q: string, token: number): Promise<void> {
+    try {
+      const items = await this.servicio.buscarActores(q, 20);
+      if (token !== this.solicitudBusqueda) return;
+      this.resultados.set(items);
+      this.sinResultados.set(items.length === 0);
+    } catch (fallo) {
+      if (token !== this.solicitudBusqueda) return;
+      this.resultados.set([]);
+      this.sinResultados.set(false);
+      this.error.set(aErrorApi(fallo, 'No se pudieron buscar actores.').message);
+    } finally {
+      if (token === this.solicitudBusqueda) this.buscando.set(false);
+    }
+  }
+
+  async elegirActor(actor: ActorBusqueda): Promise<void> {
+    const vinculado = await this.vincularActorId(actor.actorUid);
+    if (vinculado) this.limpiarBusqueda();
+  }
+
+  abrirAltaActor(): void {
+    this.nuevoActorAbierto.set(true);
+  }
+
+  cerrarAltaActor(): void {
+    this.nuevoActorAbierto.set(false);
+  }
+
+  async alCrearActor(actor: ActorDirectorio): Promise<void> {
+    this.nuevoActorAbierto.set(false);
+    const id = (actor.id ?? '').trim();
+    if (!id) {
+      this.error.set('El actor creado no tiene identificador.');
+      return;
+    }
+    await this.vincularActorId(id);
+  }
+
+  private async vincularActorId(actorId: string): Promise<boolean> {
+    if (this.guardando()) return false;
+    const id = actorId.trim();
+    if (!id) {
+      this.error.set('Seleccione un actor de los resultados o cree uno nuevo.');
+      return false;
+    }
+    if (this.actores().some((actor) => actor.actorId === id)) {
+      this.error.set('El actor ya está vinculado a este compromiso.');
+      return false;
     }
     this.guardando.set(true);
     this.error.set(null);
     this.aviso.set(null);
     try {
       const creado = await this.servicio.vincularActor(this.compromisoId(), {
-        actorId,
-        rol: this.rol(),
-        expectativaConfianza: this.expectativa(),
-        nota: this.nota().trim() || null,
+        actorId: id,
+        rol: 'actor_local',
+        posicion: 'neutral',
+        esPuntoFocal: false,
       });
       this.actores.update((actual) => [creado, ...actual]);
-      this.actorId.set('');
-      this.rol.set('actor_local');
-      this.expectativa.set(null);
-      this.nota.set('');
       this.aviso.set('Actor vinculado.');
       this.cambio.emit();
+      return true;
     } catch (fallo) {
       this.error.set(aErrorApi(fallo, 'No se pudo vincular el actor.').message);
+      return false;
     } finally {
       this.guardando.set(false);
     }
   }
 
-  async desvincular(actor: ActorVinculado): Promise<void> {
+  private async actualizarVinculo(
+    actor: ActorVinculadoDetalle,
+    cuerpo: CuerpoActualizarActorVinculo,
+  ): Promise<void> {
+    if (this.guardando()) return;
+    this.guardando.set(true);
+    this.error.set(null);
+    this.aviso.set(null);
+    try {
+      const actualizado = await this.servicio.actualizarVinculoActor(
+        this.compromisoId(),
+        actor.id,
+        cuerpo,
+      );
+      this.actores.update((lista) =>
+        lista.map((item) =>
+          item.id === actor.id
+            ? {
+                ...item,
+                ...actualizado,
+                nombre:
+                  actualizado.nombre && actualizado.nombre !== 'Actor sin nombre'
+                    ? actualizado.nombre
+                    : item.nombre,
+                actorId: actualizado.actorId ?? item.actorId,
+              }
+            : item,
+        ),
+      );
+      this.aviso.set('Actor actualizado.');
+      this.cambio.emit();
+    } catch (fallo) {
+      this.error.set(
+        aErrorApi(fallo, 'No se pudo actualizar el vínculo del actor.').message,
+      );
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
+  actualizarPosicion(actor: ActorVinculadoDetalle, evento: Event): void {
+    const posicion: PosicionVinculoActor = posicionVinculoActorDe(
+      (evento.target as HTMLSelectElement).value,
+    );
+    if (posicion === actor.posicion) return;
+    void this.actualizarVinculo(actor, { posicion });
+  }
+
+  alternarPuntoFocal(actor: ActorVinculadoDetalle, evento: Event): void {
+    const esPuntoFocal = (evento.target as HTMLInputElement).checked;
+    if (esPuntoFocal === actor.esPuntoFocal) return;
+    void this.actualizarVinculo(actor, { esPuntoFocal });
+  }
+
+  actualizarExpectativa(actor: ActorVinculadoDetalle, evento: Event): void {
+    const expectativa: ExpectativaConfianza | null = expectativaConfianzaDe(
+      (evento.target as HTMLSelectElement).value,
+    );
+    if (expectativa === actor.expectativaConfianza) return;
+    void this.actualizarVinculo(actor, { expectativaConfianza: expectativa });
+  }
+
+  actualizarNota(actor: ActorVinculadoDetalle, evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value.trim();
+    if (valor === (actor.nota ?? '').trim()) return;
+    void this.actualizarVinculo(actor, { nota: valor || null });
+  }
+
+  async desvincular(actor: ActorVinculadoDetalle): Promise<void> {
     if (this.guardando()) return;
     this.guardando.set(true);
     this.error.set(null);

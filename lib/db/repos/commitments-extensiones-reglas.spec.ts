@@ -21,6 +21,7 @@ import {
   normalizarModoFormulario,
   normalizarNivelEscalamiento,
   normalizarPercepcionActores,
+  normalizarPosicionActorVinculo,
   normalizarRespaldoDirectivo,
   normalizarRiesgoRecurrencia,
   normalizarRolActorVinculo,
@@ -55,6 +56,10 @@ test("normalización tolerante de los catálogos de extensión", () => {
   assert.equal(normalizarCanalDevolucion("WhatsApp"), "whatsapp");
   assert.equal(normalizarEstadoDevolucion("Respondido"), "respondido");
   assert.equal(normalizarRolActorVinculo("Espacio de diálogo"), "espacio_dialogo");
+  assert.equal(normalizarPosicionActorVinculo("A favor"), "a_favor");
+  assert.equal(normalizarPosicionActorVinculo("neutral"), "neutral");
+  assert.equal(normalizarPosicionActorVinculo("En contra"), "en_contra");
+  assert.equal(normalizarPosicionActorVinculo("indeciso"), null);
   assert.equal(normalizarModoFormulario("Mínimo"), "minimo");
   assert.equal(normalizarModoFormulario("completo"), "completo");
 });
@@ -522,6 +527,12 @@ test("normalización adicional de catálogos de extensión", () => {
   assert.equal(normalizarCanalDevolucion("email"), "correo");
   assert.equal(normalizarEstadoDevolucion("enviada"), "enviado");
   assert.equal(normalizarRolActorVinculo("lideres"), "lider");
+  assert.equal(normalizarPosicionActorVinculo("a_favor"), "a_favor");
+  assert.equal(normalizarPosicionActorVinculo("apoyo"), "a_favor");
+  assert.equal(normalizarPosicionActorVinculo("neutro"), "neutral");
+  assert.equal(normalizarPosicionActorVinculo("en_contra"), "en_contra");
+  assert.equal(normalizarPosicionActorVinculo("contra"), "en_contra");
+  assert.equal(normalizarPosicionActorVinculo(""), null);
   assert.equal(normalizarModoFormulario("compacto"), "minimo");
 });
 

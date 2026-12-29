@@ -2160,6 +2160,89 @@ export async function listActors(
   };
 }
 
+export type ActorBusquedaItem = {
+  actorUid: string;
+  nombre: string;
+  abreviatura: string | null;
+  /** Etiqueta derivada para la tabla del modal: Actor, OSPA, Institución, Sociedad civil o Empresa. */
+  tipo: string;
+  /** Valor crudo de `core.cat_tipos_actor.nombre`. */
+  tipoActor: string | null;
+  naturaleza: string;
+  nivelGobierno: string | null;
+  categoria: string | null;
+  tipoOrganizacion: string | null;
+  organizacion: string | null;
+  organizacionUid: string | null;
+  esOspa: boolean;
+  activo: boolean;
+};
+
+export type ActorBusquedaResult = {
+  items: ActorBusquedaItem[];
+  total: number;
+  q: string;
+  limite: number;
+  generatedAt: string;
+};
+
+/**
+ * Búsqueda rápida de actores para el modal de vínculo de compromiso.
+ *
+ * Delega en `core.buscar_actores(p_texto, p_limite)` (migración 118), que busca
+ * por nombre, abreviatura, organización, institución, tipo y categoría. No
+ * expone PII: sólo datos de directorio. Respeta la RLS de la sesión.
+ */
+export async function buscarActores(
+  client: PoolClient,
+  texto: string | null | undefined,
+  limite = 20,
+): Promise<ActorBusquedaResult> {
+  const q = (texto ?? "").trim();
+  const limitePedido = Number.isFinite(limite)
+    ? Math.min(100, Math.max(1, Math.trunc(limite)))
+    : 20;
+  const result = await client.query(
+    `select actor_uid::text as actor_uid,
+            nombre,
+            abreviatura,
+            tipo,
+            tipo_actor,
+            naturaleza,
+            nivel_gobierno,
+            categoria,
+            tipo_organizacion,
+            organizacion,
+            organizacion_uid::text as organizacion_uid,
+            es_ospa,
+            activo
+       from core.buscar_actores($1::text, $2::integer)`,
+    [q, limitePedido],
+  );
+  const items: ActorBusquedaItem[] = result.rows.map((row) => ({
+    actorUid: row.actor_uid as string,
+    nombre: row.nombre as string,
+    abreviatura: (row.abreviatura as string | null) ?? null,
+    tipo: (row.tipo as string | null) ?? "Actor",
+    tipoActor: (row.tipo_actor as string | null) ?? null,
+    naturaleza: row.naturaleza as string,
+    nivelGobierno: (row.nivel_gobierno as string | null) ?? null,
+    categoria: (row.categoria as string | null) ?? null,
+    tipoOrganizacion: (row.tipo_organizacion as string | null) ?? null,
+    organizacion: (row.organizacion as string | null) ?? null,
+    organizacionUid: (row.organizacion_uid as string | null) ?? null,
+    esOspa: row.es_ospa === true,
+    activo: row.activo === true,
+  }));
+  return {
+    items,
+    total: items.length,
+    q,
+    limite: limitePedido,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
 /**
  * Membresías vigentes de un lote de personas.
  *

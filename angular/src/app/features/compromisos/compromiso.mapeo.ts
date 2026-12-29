@@ -301,15 +301,33 @@ export type CasoCompromiso = {
 };
 
 export type DocumentoCompromiso = {
+  /** UUID del documento; la API lo envía en `documentoOrigen`. */
+  id?: string | null;
   codigo: string | null;
   titulo: string | null;
   fecha: string | null;
+};
+
+export type ActorVinculoDetalle = {
+  id: string;
+  actorId: string | null;
+  nombre: string;
+  tipoActor: string | null;
+  organizacion: string | null;
+  rol: string | null;
+  posicion: string | null;
+  esPuntoFocal: boolean;
+  nota: string | null;
 };
 
 export type DetalleCompromiso = {
   compromiso: Compromiso;
   caso: CasoCompromiso | null;
   documento: DocumentoCompromiso | null;
+  /** Actores vinculados al compromiso (`include=actores`). */
+  actores: ActorVinculoDetalle[];
+  /** Subconjunto de `actores` marcado como punto focal. */
+  puntoFocalActores: ActorVinculoDetalle[];
   /**
    * Reunión de la que nace el compromiso. La API todavía no la envía, pero se
    * lee por si llega: la versión ampliada la usa como segunda fuente.
@@ -983,6 +1001,29 @@ export function aSugerenciaUsuario(bruto: unknown): SugerenciaUsuario | null {
 }
 
 /** `GET /api/v1/commitments/:id` envuelve compromiso, caso y documento. */
+function aActorVinculoDetalle(bruto: unknown): ActorVinculoDetalle {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id', 'vinculoId', 'vinculo_id']) ?? '',
+    actorId: texto(registro, ['actorId', 'actor_id']),
+    nombre:
+      texto(registro, [
+        'actorNombre',
+        'actor_nombre',
+        'nombre',
+        'actor',
+        'nombreActor',
+        'nombre_actor',
+      ]) ?? 'Actor sin nombre',
+    tipoActor: texto(registro, ['tipoActor', 'tipo_actor', 'tipo']),
+    organizacion: texto(registro, ['organizacion', 'organización']),
+    rol: texto(registro, ['rol']),
+    posicion: texto(registro, ['posicion', 'posición']),
+    esPuntoFocal: booleano(registro, ['esPuntoFocal', 'es_punto_focal']),
+    nota: texto(registro, ['nota']),
+  };
+}
+
 export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   const registro = esRegistro(bruto) ? bruto : {};
   const crudoCaso = leer(registro, ['caso']);
@@ -1000,6 +1041,12 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   const politica = esRegistro(politicaCruda) ? politicaCruda : null;
 
   const compromiso = aCompromiso(leer(registro, ['commitment', 'compromiso']) ?? registro);
+  const actores = lista(registro, ['actores']).map(aActorVinculoDetalle);
+  const puntoFocalActoresCrudos = lista(registro, ['puntoFocalActores', 'punto_focal_actores']);
+  const puntoFocalActores =
+    puntoFocalActoresCrudos.length > 0
+      ? puntoFocalActoresCrudos.map(aActorVinculoDetalle)
+      : actores.filter((actor) => actor.esPuntoFocal);
   const climaHistorial = lista(registro, ['climaHistorial', 'clima_historial']).map(
     aClimaHistorialItem,
   );
@@ -1009,6 +1056,8 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
 
   return {
     compromiso,
+    actores,
+    puntoFocalActores,
     caso: caso
       ? {
           codigo: texto(caso, ['code', 'codigo']),
@@ -1018,6 +1067,7 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
       : null,
     documento: documento
       ? {
+          id: texto(documento, ['id']),
           codigo: texto(documento, ['codigo', 'code']),
           titulo: texto(documento, ['titulo', 'title']),
           fecha: texto(documento, ['fecha']),
@@ -1025,6 +1075,7 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
       : null,
     reunion: reunion
       ? {
+          id: texto(reunion, ['id']),
           codigo: texto(reunion, ['codigo', 'code', 'codigoReunion', 'codigo_reunion']),
           titulo: texto(reunion, ['titulo', 'title']),
           fecha: texto(reunion, ['fecha']),

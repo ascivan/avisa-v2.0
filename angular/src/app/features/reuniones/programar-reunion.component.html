@@ -1,0 +1,155 @@
+<div class="modal-scrim" role="presentation" (click)="alFondo($event)">
+  <section
+    #panel
+    class="modal programar-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="programar-titulo"
+    tabindex="-1"
+    (keydown)="alTecla($event)"
+  >
+    <header class="programar-cabecera">
+      <div class="programar-cabecera-izq">
+        <button type="button" class="button-secondary programar-atras" (click)="volverAtras()">
+          <app-icono nombre="chevron-izquierda" [tamano]="15" />
+          Atrás
+        </button>
+        <div>
+          <h2 id="programar-titulo">Programar reunión</h2>
+          <p>{{ titulo() }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Volver al modal de la reunión"
+        (click)="volverAtras()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="programar-cuerpo">
+      <section class="programar-bloque" aria-labelledby="programar-fecha-titulo">
+        <h3 id="programar-fecha-titulo">Fecha y hora</h3>
+        <p class="form-hint">
+          Desliza cada columna o usa las flechas del teclado para elegir día, mes, hora de inicio
+          y duración.
+        </p>
+        <div class="programar-ruedas">
+          <app-rueda-selector
+            etiqueta="Día"
+            [valores]="dias"
+            [valor]="dia()"
+            (valorCambio)="dia.set($event)"
+          />
+          <app-rueda-selector
+            etiqueta="Mes"
+            [valores]="meses"
+            [etiquetas]="mesesNombres"
+            [valor]="mes()"
+            (valorCambio)="mes.set($event)"
+          />
+          <app-rueda-selector
+            etiqueta="Hora de inicio"
+            [valores]="horas"
+            sufijo=" h"
+            [valor]="hora()"
+            (valorCambio)="hora.set($event)"
+          />
+          <app-rueda-selector
+            etiqueta="Duración"
+            [valores]="duraciones"
+            sufijo=" min"
+            [valor]="duracion()"
+            (valorCambio)="duracion.set($event)"
+          />
+        </div>
+        <p class="programar-resumen" role="status">
+          Se programará para el <strong>{{ fechaLarga() }}</strong> a las
+          <strong>{{ horaTexto() }}</strong> · {{ duracion() }} min.
+        </p>
+        @if (errorFecha(); as error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+        }
+      </section>
+
+      <section class="programar-bloque" aria-labelledby="programar-aviso-titulo">
+        <h3 id="programar-aviso-titulo">Aviso a participantes</h3>
+        <label class="programar-toggle">
+          <input
+            type="checkbox"
+            [checked]="notificar()"
+            (change)="notificar.set($any($event.target).checked)"
+          />
+          <span>Enviar aviso a todos ({{ textoDestinatarios() }})</span>
+        </label>
+
+        @if (notificar()) {
+          <div class="segmented" role="group" aria-label="Canal del aviso">
+            <button
+              type="button"
+              [attr.aria-pressed]="canal() === 'correo'"
+              (click)="canal.set('correo')"
+            >
+              Correo
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="canal() === 'whatsapp'"
+              (click)="canal.set('whatsapp')"
+            >
+              WhatsApp
+            </button>
+          </div>
+
+          @if (canal() === 'correo') {
+            <label class="form-field">
+              <span class="form-label">Asunto</span>
+              <input
+                class="form-input"
+                type="text"
+                maxlength="150"
+                [value]="asunto()"
+                (input)="asunto.set($any($event.target).value)"
+              />
+            </label>
+          }
+
+          <label class="form-field">
+            <span class="form-label">
+              {{ canal() === 'correo' ? 'Texto del correo' : 'Texto de WhatsApp' }}
+            </span>
+            <textarea
+              class="form-textarea"
+              rows="6"
+              [value]="mensaje()"
+              (input)="cambiarMensaje($event)"
+            ></textarea>
+          </label>
+          <div class="programar-mensaje-acciones">
+            <button type="button" class="link-button" (click)="restablecerMensaje()">
+              Restablecer texto por defecto
+            </button>
+            <span class="form-hint">
+              El envío usa los endpoints existentes de correo institucional o los enlaces de
+              WhatsApp; el backend de programación sigue pendiente.
+            </span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <footer class="programar-pie">
+      <button type="button" class="button-secondary" (click)="volverAtras()">Cancelar</button>
+      <button
+        type="button"
+        class="button-primary"
+        [disabled]="!puedeConfirmar()"
+        (click)="confirmar()"
+      >
+        Programar reunión
+      </button>
+    </footer>
+  </section>
+</div>

@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 
 from config import HTTP_HEADERS, RAW_DIR
 from models import DistritoEmergencia, NormaEmergencia, RawNormDocument
+from toponym_matcher import clave
 
 logger = logging.getLogger(__name__)
 
@@ -494,13 +495,90 @@ _OCR_SKIP_TOKENS = (
 )
 _OCR_UPPER = r"A-ZÁÉÍÓÚÑÜ"
 _OCR_CONNECTORS = re.compile(r"\b(DE|DEL|LA|LAS|LOS|SAN|SANTA|EL)$")
+_OCR_NUM_STOPWORDS = {
+    "DE", "DEL", "LA", "LAS", "LOS", "SAN", "SANTA", "EL", "Y", "E",
+    "EN", "POR", "CON", "UN", "UNA",
+}
+
+_MATCHER = None
+_VOCAB = None
 
 
-def _parse_ocr_table_text(ocr_text: str) -> list[list[str]]:
+def _get_matcher():
+    global _MATCHER
+    if _MATCHER is None:
+        from toponym_matcher import ToponymMatcher
+
+        _MATCHER = ToponymMatcher()
+    return _MATCHER
+
+
+def _get_vocab(matcher) -> set[str]:
+    """Vocabulario de palabras que aparecen en nombres geográficos del ubigeo."""
+    global _VOCAB
+    if _VOCAB is None:
+        vocab: set[str] = set()
+        for c in matcher.distritos_global:
+            vocab.update(c.split())
+        for c in matcher.provincias_base:
+            vocab.update(c.split())
+        for c in matcher.departamentos_base:
+            vocab.update(c.split())
+        _VOCAB = vocab
+    return _VOCAB
+
+
+def _is_num_token(tok: str, vocab: set[str] | None = None) -> bool:
+    """True si el token parece un número de ítem (aunque venga garabateado)."""
+    if any(ch.isdigit() for ch in tok):
+        return True
+    if tok == "Y":
+        return False
+    if len(tok) == 1:
+        return True
+    if len(tok) <= 4 and tok not in _OCR_NUM_STOPWORDS:
+        if vocab is not None and tok in vocab:
+            return False
+        return True
+    return False
+
+
+def _is_alpha_phrase(text: str) -> bool:
+    return bool(text) and all(ch.isalpha() or ch == " " for ch in text)
+
+
+def _split_hint(text: str, matcher) -> tuple[str, str, str]:
+    """Separa un prefijo de departamento/provincia del resto de la línea."""
+    tokens = text.split()
+    dep = prov = ""
+    for n in range(len(tokens), 0, -1):
+        c = clave(" ".join(tokens[:n]))
+        if c in matcher.departamentos_base:
+            dep = matcher.departamentos_base[c]
+            tokens = tokens[n:]
+            break
+    if tokens:
+        for n in range(len(tokens), 0, -1):
+            prefix = " ".join(tokens[:n])
+            c = clave(prefix)
+            if c in matcher.provincias_base:
+                prov = matcher.provincias_base[c]
+                tokens = tokens[n:]
+                break
+            p, motivo, _ = matcher._resolver_provincia(prefix)
+            if motivo in {"exacto", "alias", "parecido"} and p:
+                prov = p
+                tokens = tokens[n:]
+                break
+    return dep, prov, " ".join(tokens)
+
+
+def _parse_ocr_table_text(ocr_text: str, matcher=None) -> list[list[str]]:
     """
     Convierte el texto OCR de un anexo tabular en filas [dep, prov, dist].
     Heurística tolerante a celdas combinadas y ruido OCR.
     """
+    matcher = matcher or _get_matcher()
     # Recortar a la sección del Anexo si existe: evita que el bloque de firmas
     # (nombres de ministros) se interprete como provincias/distritos.
     anexo_start = None
@@ -534,66 +612,67 @@ def _parse_ocr_table_text(ocr_text: str) -> list[list[str]]:
             pending_num = None
             continue
 
-        if re.fullmatch(r"\d{1,3}", line):
-            pending_num = int(line)
+        if re.fullmatch(r"\d{1,3}", up):
+            pending_num = int(up)
             continue
 
-        m_pref = re.match(
-            rf"^(?P<prefix>[A-Za-zÁÉÍÓÚÑÜáéíóúñü][A-Za-zÁÉÍÓÚÑÜáéíóúñü\s\.\-\']*?)\s+"
-            rf"(?P<num>\d{{1,3}})\s+"
-            rf"(?P<dist>[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\']*)$",
-            line,
-        )
-        m_num = re.match(
-            rf"^(?P<num>\d{{1,3}})\s+(?P<dist>[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\']*)$",
-            line,
-        )
+        tokens = up.split()
+        vocab = _get_vocab(matcher)
+        num_idx = None
+        for i, tok in enumerate(tokens[:-1]):
+            if _is_num_token(tok, vocab):
+                num_idx = i
 
-        if m_pref:
-            prefix = m_pref.group("prefix").strip()
-            dist = m_pref.group("dist").strip()
-            prefix_norm = _ascii_upper(prefix)
-            parts = prefix_norm.split()
-            if prefix_norm in PERU_DEPARTMENTS:
-                last_dep = prefix
-                last_prov = ""
-            elif parts and parts[0] in PERU_DEPARTMENTS:
-                last_dep = " ".join(prefix.split()[:1])
-                last_prov = " ".join(prefix.split()[1:])
-            elif prefix.isupper():
-                last_prov = prefix
-            # Prefijo con minúsculas y no departamento: ruido OCR; conservar provincia previa.
-            rows.append([last_dep, last_prov, dist])
-            last_dist = dist
-            pending_num = None
-        elif m_num:
-            dist = m_num.group("dist").strip()
+        if num_idx is not None:
+            prefix = " ".join(tokens[:num_idx])
+            dist = " ".join(tokens[num_idx + 1:])
+            if not dist or len(dist) <= 2 or dist.isdigit():
+                # Encabezado con número garabateado: actualizar pistas y seguir.
+                dep_h, prov_h, rest = _split_hint(prefix, matcher)
+                if dep_h:
+                    last_dep = dep_h
+                if prov_h:
+                    last_prov = prov_h
+                elif _is_alpha_phrase(rest):
+                    last_prov = rest
+                continue
+            dep_h, prov_h, rest = _split_hint(prefix, matcher)
+            if dep_h:
+                last_dep = dep_h
+            if prov_h:
+                last_prov = prov_h
+            elif _is_alpha_phrase(rest):
+                last_prov = rest
             rows.append([last_dep, last_prov, dist])
             last_dist = dist
             pending_num = None
         elif pending_num is not None and re.fullmatch(
-            rf"[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\']*", line
+            rf"[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\'\(\)]*", up
         ):
-            rows.append([last_dep, last_prov, line])
-            last_dist = line
+            rows.append([last_dep, last_prov, up])
+            last_dist = up
             pending_num = None
-        elif re.fullmatch(rf"[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\']*", line):
-            if last_dist and _OCR_CONNECTORS.search(last_dist) and rows:
-                rows[-1][2] = f"{rows[-1][2]} {line}"
+        elif re.fullmatch(rf"[{_OCR_UPPER}][{_OCR_UPPER}\s\.\-\'\(\)]*", up):
+            dep_h, prov_h, rest = _split_hint(up, matcher)
+            if dep_h:
+                last_dep = dep_h
+            if prov_h:
+                last_prov = prov_h
+            if not rest:
+                continue
+            cont = None
+            if last_dist and _OCR_CONNECTORS.search(last_dist):
+                cont = rest
+            elif last_dist and (
+                matcher.canonicalizar("", "", f"{last_dist} {rest}")[3]
+                or matcher.canonicalizar(last_dep, last_prov, f"{last_dist} {rest}")[3]
+            ):
+                cont = rest
+            if cont is not None and rows:
+                rows[-1][2] = f"{rows[-1][2]} {cont}"
                 last_dist = rows[-1][2]
             else:
-                line_norm = _ascii_upper(line)
-                parts = line_norm.split()
-                if len(parts) > 1 and len(parts[0]) == 1:
-                    continue
-                if line_norm in PERU_DEPARTMENTS:
-                    last_dep = line
-                    last_prov = ""
-                elif parts and parts[0] in PERU_DEPARTMENTS:
-                    last_dep = " ".join(line.split()[:1])
-                    last_prov = " ".join(line.split()[1:])
-                else:
-                    last_prov = line
+                last_prov = rest
     return rows
 
 

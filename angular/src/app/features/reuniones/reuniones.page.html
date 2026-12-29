@@ -3,8 +3,8 @@
     <div>
       <h1 id="titulo-reuniones">Reuniones</h1>
       <p class="view-sub">
-        Espacios de diálogo registrados. Abre una reunión para añadir participantes, avisarles o
-        iniciarla.
+        Eventos y espacios de diálogo registrados. Abre una reunión para cargar la lista de
+        asistencia, editar participantes, programarla o iniciarla.
       </p>
     </div>
     <div class="view-actions">
@@ -15,17 +15,17 @@
   <div class="segmented" role="group" aria-label="Vista de reuniones">
     <button
       type="button"
-      [attr.aria-pressed]="vista() === 'reuniones'"
-      (click)="cambiarVista('reuniones')"
-    >
-      Reuniones de diálogo
-    </button>
-    <button
-      type="button"
       [attr.aria-pressed]="vista() === 'eventos'"
       (click)="cambiarVista('eventos')"
     >
-      Eventos y asistencia
+      Eventos
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="vista() === 'reuniones'"
+      (click)="cambiarVista('reuniones')"
+    >
+      Espacios de diálogo
     </button>
   </div>
 
@@ -235,20 +235,30 @@
               <th scope="col">Evento</th>
               <th scope="col">Fecha</th>
               <th scope="col">Lugar</th>
-              <th scope="col">Tema</th>
+              <th scope="col" class="col-titulo">Tema</th>
               <th scope="col" class="col-num">Asistencias</th>
               <th scope="col" class="col-num">Actores únicos</th>
+              <th scope="col" class="col-abrir"><span class="sr-only">Abrir</span></th>
             </tr>
           </thead>
           <tbody>
             @for (evento of eventos(); track evento.eventoCanonicoId) {
-              <tr>
-                <td>{{ evento.eventoCanonicoId }}</td>
+              <tr
+                class="case-row-clickable"
+                tabindex="0"
+                [attr.aria-label]="'Abrir reunión desde el evento ' + evento.eventoCanonicoId"
+                (click)="abrirEvento(evento)"
+                (keydown.enter)="abrirEvento(evento)"
+              >
+                <td><span class="reunion-codigo">{{ evento.eventoCanonicoId }}</span></td>
                 <td>{{ fechaTexto(evento.fecha) }}</td>
                 <td>{{ evento.lugar || '—' }}</td>
-                <td>{{ evento.tema || '—' }}</td>
+                <td class="col-titulo">{{ evento.tema || '—' }}</td>
                 <td class="col-num">{{ evento.totalAsistencias ?? '—' }}</td>
                 <td class="col-num">{{ evento.actoresUnicos ?? '—' }}</td>
+                <td class="col-abrir">
+                  <app-icono nombre="chevron-derecha" [tamano]="16" />
+                </td>
               </tr>
             }
           </tbody>

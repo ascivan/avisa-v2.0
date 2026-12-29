@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -71,9 +71,10 @@ import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.co
 import { HitosPanelComponent } from '../seguimiento/hitos-panel.component';
 import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
 import { IaChatComponent } from '../seguimiento/ia-chat.component';
+import { IaDocumentoComponent } from './ia-documento.component';
 import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
 import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
-import { PercepcionActoresComponent } from '../seguimiento/percepcion-actores.component';
+
 import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
 import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
 import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
@@ -85,8 +86,16 @@ import {
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   etiquetaMadurez,
+  type ClimaSocial,
+  type EstadoSeguimiento,
   type HitoSeguimiento,
 } from '../seguimiento/seguimiento.mapeo';
+import { SeguimientoService } from '../seguimiento/seguimiento.service';
+import {
+  HistorialPuntosComponent,
+  type VersionHistorial,
+} from './historial-puntos.component';
+import { PanelEstadoService } from './panel-estado.service';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
@@ -258,6 +267,15 @@ function aReportesAvance(bruto: unknown): readonly ReporteAvance[] {
 /** Un criterio SMART legible: rótulo deducido de la clave y valor en texto. */
 type CriterioLegible = { clave: string; valor: string };
 
+/** Fila de la tabla de historial de clima social. */
+type FilaClima = {
+  fecha: string | null;
+  version: number | null;
+  clima: ClimaSocial | null;
+  nota: string | null;
+  estado: EstadoSeguimiento | null;
+};
+
 function formularioVacio(): FormularioCompromiso {
   return {
     accion: '',
@@ -310,9 +328,10 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     HitosPanelComponent,
     IaAltaComponent,
     IaChatComponent,
+    IaDocumentoComponent,
     IndicadorLegitimidadComponent,
     MensajeRetornoComponent,
-    PercepcionActoresComponent,
+
     RendicionCuentasComponent,
     RespaldoDirectivoComponent,
     SensemakingPanelComponent,
@@ -320,6 +339,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     TendenciaClimaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
+    HistorialPuntosComponent,
   ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -675,11 +695,71 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       color: var(--ink-2);
       line-height: 1.45;
     }
+    .panel-titulo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-titulo-editar {
+      flex: 0 0 auto;
+    }
+    .panel-titulo-edicion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-titulo-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .badge-vencido {
+      width: max-content;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: #a3402f;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .clima-filtros {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .clima-filtros .form-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .clima-orden {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clima-orden:hover {
+      text-decoration: underline;
+    }
+    .clima-acciones {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
   `,
 })
 export class CompromisoPanelComponent {
   private readonly http = inject(HttpClient);
   private readonly flags = inject(FeatureFlagsService);
+  private readonly router = inject(Router);
+  private readonly seguimiento = inject(SeguimientoService);
+  private readonly estadoPanel = inject(PanelEstadoService);
   readonly capacidades = inject(CapacidadesService);
 
   readonly compromiso = input<Compromiso | null>(null);
@@ -703,6 +783,19 @@ export class CompromisoPanelComponent {
   readonly guardando = signal(false);
   readonly editError = signal<string | null>(null);
 
+  /* Título editable en la cabecera (PATCH /v1/commitments/{id}). */
+  readonly editandoTitulo = signal(false);
+  readonly tituloBorrador = signal('');
+  readonly guardandoTitulo = signal(false);
+  readonly tituloError = signal<string | null>(null);
+
+  /* Tabla de clima social: filtro y orden simple por columna. */
+  readonly filtroClima = signal('');
+  readonly ordenClima = signal<{
+    campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado';
+    direccion: 'asc' | 'desc';
+  }>({ campo: 'fecha', direccion: 'desc' });
+
   readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
   readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
@@ -722,9 +815,7 @@ export class CompromisoPanelComponent {
   );
   readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
   readonly camposIaAlta = ['accion', 'descripcionInicial', 'unidad'] as const;
-  readonly extPercepcion = computed(() =>
-    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
-  );
+
   readonly extVinculoActores = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
   );
@@ -763,6 +854,8 @@ export class CompromisoPanelComponent {
 
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
+  /** Compromiso cuyo estado en caché ya se intentó restaurar. */
+  private estadoRestauradoId = '';
 
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
@@ -854,6 +947,10 @@ export class CompromisoPanelComponent {
   readonly tiposDocumento = computed(
     () => this.catalogoRecurso.valor()?.tiposDocumento ?? [],
   );
+  readonly tipoDocumentoIa = computed(() => {
+    const tipos = this.tiposDocumento();
+    return tipos.find((tipo) => tipo.valor === 'otro')?.valor ?? tipos[0]?.valor ?? 'otro';
+  });
   readonly regionesFormulario = computed(
     () => this.catalogoRecurso.valor()?.regiones ?? [],
   );
@@ -961,6 +1058,157 @@ export class CompromisoPanelComponent {
   readonly cabecera = computed<Compromiso>(
     () => this.detalle()?.compromiso ?? this.compromiso() ?? COMPROMISO_VACIO,
   );
+  readonly tituloActual = computed(() => this.cabecera().titulo || this.cabecera().accion);
+
+  /** Vigente = en proceso o incumplido; el resto no muestra cadencia. */
+  readonly esVigente = computed(() => {
+    const estado = this.cabecera().estadoSeguimiento;
+    return estado === 'en_proceso' || estado === 'incumplido';
+  });
+
+  readonly cadenciaVencida = computed(() => {
+    if (!this.esVigente()) return false;
+    const c = this.cabecera();
+    const cadencia = this.cadenciaDiasEfectiva();
+    if (cadencia === null) return false;
+    let dias = c.diasSinActualizacion;
+    if (dias === null && c.fechaUltimaActualizacion) {
+      const desde = new Date(c.fechaUltimaActualizacion).getTime();
+      if (Number.isFinite(desde)) {
+        dias = Math.floor((Date.now() - desde) / 86_400_000);
+      }
+    }
+    return dias !== null && dias > cadencia;
+  });
+
+  /** Punto focal: actores vinculados marcados como tales; si no, el campo heredado. */
+  readonly puntoFocalTexto = computed(() => {
+    const focales = this.detalle()?.puntoFocalActores ?? [];
+    if (focales.length > 0) return focales.map((actor) => actor.nombre).join(', ');
+    const actores = (this.detalle()?.actores ?? []).filter((actor) => actor.esPuntoFocal);
+    if (actores.length > 0) return actores.map((actor) => actor.nombre).join(', ');
+    return etiquetaPuntoFocalDe(this.cabecera());
+  });
+
+  /** Versiones de descripción: actual + cortes reales de actualización. */
+  readonly versionesDescripciones = computed<readonly VersionHistorial[]>(() => {
+    const c = this.cabecera();
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: `Actual · v${c.version}`,
+        valores: [
+          { etiqueta: 'Descripción inicial', valor: c.descripcionInicial || '—' },
+          { etiqueta: 'Descripción actual', valor: c.descripcionActual || '—' },
+        ],
+      },
+    ];
+    const cortes = [...(this.detalle()?.actualizaciones ?? [])]
+      .filter((corte) => corte.descripcionInicial || corte.descripcionActual)
+      .sort((a, b) => b.version - a.version);
+    for (const corte of cortes) {
+      if (corte.version === c.version) continue;
+      versiones.push({
+        etiqueta: `v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: [
+          { etiqueta: 'Descripción inicial', valor: corte.descripcionInicial || '—' },
+          { etiqueta: 'Descripción actual', valor: corte.descripcionActual || '—' },
+        ],
+      });
+    }
+    return versiones;
+  });
+
+  /** Versiones de clima social para el componente de puntitos. */
+  readonly versionesClima = computed<readonly VersionHistorial[]>(() => {
+    const c = this.cabecera();
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: `Actual · v${c.version}`,
+        valores: [
+          { etiqueta: 'Clima', valor: etiquetaClima(c.climaSocial) },
+          { etiqueta: 'Nota', valor: c.climaSocialNota || '—' },
+          { etiqueta: 'Estado', valor: etiquetaEstadoSeguimiento(c.estadoSeguimiento) },
+        ],
+      },
+    ];
+    const cortes = [...(this.detalle()?.actualizaciones ?? [])]
+      .filter((corte) => corte.climaSocial || corte.climaSocialNota)
+      .sort((a, b) => b.version - a.version);
+    for (const corte of cortes) {
+      if (corte.version === c.version) continue;
+      versiones.push({
+        etiqueta: `v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: [
+          { etiqueta: 'Clima', valor: etiquetaClima(corte.climaSocial) },
+          { etiqueta: 'Nota', valor: corte.climaSocialNota || '—' },
+          { etiqueta: 'Estado', valor: etiquetaEstadoSeguimiento(corte.estadoSeguimiento) },
+        ],
+      });
+    }
+    return versiones;
+  });
+
+  /** Historial de clima social para la tabla (cortes reales o historial del compromiso). */
+  readonly filasClima = computed<readonly FilaClima[]>(() => {
+    const cortes = (this.detalle()?.actualizaciones ?? [])
+      .filter((corte) => corte.climaSocial || corte.climaSocialNota)
+      .map((corte) => ({
+        fecha: corte.creadoEn,
+        version: corte.version,
+        clima: corte.climaSocial,
+        nota: corte.climaSocialNota,
+        estado: corte.estadoSeguimiento,
+      }));
+    if (cortes.length > 0) return cortes;
+    const historial = this.cabecera().climaHistorial ?? [];
+    if (historial.length > 0) {
+      return historial.map((item) => ({
+        fecha: item.fecha,
+        version: item.version,
+        clima: item.climaSocial,
+        nota: item.nota,
+        estado: null,
+      }));
+    }
+    const c = this.cabecera();
+    if (c.climaSocial || c.climaSocialNota) {
+      return [
+        {
+          fecha: c.fechaUltimaActualizacion,
+          version: c.version,
+          clima: c.climaSocial,
+          nota: c.climaSocialNota,
+          estado: c.estadoSeguimiento,
+        },
+      ];
+    }
+    return [];
+  });
+
+  readonly filasClimaVisibles = computed<readonly FilaClima[]>(() => {
+    const filtro = this.filtroClima().trim().toLowerCase();
+    const { campo, direccion } = this.ordenClima();
+    const filas = this.filasClima().filter((fila) => {
+      if (!filtro) return true;
+      const textoFila = [
+        fila.fecha ?? '',
+        fila.version !== null ? String(fila.version) : '',
+        etiquetaClima(fila.clima),
+        fila.nota ?? '',
+        fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return textoFila.includes(filtro);
+    });
+    return [...filas].sort((a, b) => {
+      const va = this.valorOrdenClima(a, campo);
+      const vb = this.valorOrdenClima(b, campo);
+      const comparacion = va.localeCompare(vb, 'es', { numeric: true });
+      return direccion === 'asc' ? comparacion : -comparacion;
+    });
+  });
+
   readonly hitos = computed(() => this.cabecera().hitos);
   readonly progresoHitos = computed(() => progresoHitosDe(this.hitos()));
   readonly hitosVencidos = computed(() => hitosVencidosDe(this.hitos()));
@@ -1092,6 +1340,28 @@ export class CompromisoPanelComponent {
       this.escalamientoAbierto.set(false);
     });
 
+    // Restaura el borrador guardado al salir a otra vista (p. ej. Clima social).
+    // Idempotencia: si el borrador ya coincide con el servidor, se descarta.
+    effect(() => {
+      const id = this.compromiso()?.id ?? '';
+      const detalle = this.detalle();
+      if (!id || !detalle || this.estadoRestauradoId === id) return;
+      this.estadoRestauradoId = id;
+      const guardado = this.estadoPanel.leer(id);
+      if (!guardado) return;
+      const actual = detalle.compromiso.titulo ?? detalle.compromiso.accion;
+      if (guardado.tituloBorrador && guardado.tituloBorrador !== actual) {
+        this.tituloBorrador.set(guardado.tituloBorrador);
+        this.editandoTitulo.set(true);
+      }
+      if (guardado.eventoTexto) {
+        this.eventoTexto.set(guardado.eventoTexto);
+      }
+      if (!guardado.tituloBorrador || guardado.tituloBorrador === actual) {
+        if (!guardado.eventoTexto) this.estadoPanel.limpiar(id);
+      }
+    });
+
     // Alta desde la ficha del caso: el caso llega ya elegido.
     effect(() => {
       const inicial = this.casoInicial();
@@ -1130,6 +1400,140 @@ export class CompromisoPanelComponent {
   /** En el alta cancela el panel. */
   cancelar(): void {
     this.cerrar();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Título editable (PATCH /v1/commitments/{id})                        */
+  /* ------------------------------------------------------------------ */
+
+  iniciarEdicionTitulo(): void {
+    if (!this.puedeModificar()) return;
+    this.tituloBorrador.set(this.tituloActual());
+    this.tituloError.set(null);
+    this.editandoTitulo.set(true);
+  }
+
+  actualizarTituloBorrador(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.tituloBorrador.set(valor);
+    const id = this.cabecera().id;
+    if (id) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: valor,
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+  }
+
+  cancelarEdicionTitulo(): void {
+    this.editandoTitulo.set(false);
+    this.tituloError.set(null);
+    const id = this.cabecera().id;
+    if (id) this.estadoPanel.limpiar(id);
+  }
+
+  alTeclaTitulo(evento: KeyboardEvent): void {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      void this.guardarTitulo();
+    } else if (evento.key === 'Escape') {
+      evento.preventDefault();
+      this.cancelarEdicionTitulo();
+    }
+  }
+
+  async guardarTitulo(): Promise<void> {
+    if (!this.puedeModificar() || this.guardandoTitulo()) return;
+    const id = this.cabecera().id;
+    if (!id) {
+      this.tituloError.set('El compromiso no tiene identificador.');
+      return;
+    }
+    const titulo = this.tituloBorrador().trim();
+    if (!titulo) {
+      this.tituloError.set('El título no puede estar vacío.');
+      return;
+    }
+    if (titulo === this.tituloActual()) {
+      this.editandoTitulo.set(false);
+      this.tituloError.set(null);
+      this.estadoPanel.limpiar(id);
+      return;
+    }
+    this.guardandoTitulo.set(true);
+    this.tituloError.set(null);
+    try {
+      await this.seguimiento.actualizarCanonico(id, { titulo });
+      this.editandoTitulo.set(false);
+      this.estadoPanel.limpiar(id);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.tituloError.set(this.mensajeDeError(fallo, 'Revise el título e intente de nuevo.'));
+    } finally {
+      this.guardandoTitulo.set(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Clima social: tabla con filtro/orden y salida a /clima-social       */
+  /* ------------------------------------------------------------------ */
+
+  actualizarFiltroClima(evento: Event): void {
+    this.filtroClima.set((evento.target as HTMLInputElement).value);
+  }
+
+  ordenarClima(campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado'): void {
+    const actual = this.ordenClima();
+    this.ordenClima.set({
+      campo,
+      direccion: actual.campo === campo && actual.direccion === 'asc' ? 'desc' : 'asc',
+    });
+  }
+
+  /**
+   * La vista de Clima social aún no tiene flujo de creación. Se guarda el
+   * estado editable del panel y se navega a `/clima-social` para que el usuario
+   * continúe allí; al reabrir el mismo compromiso se restaura el borrador.
+   */
+  abrirClimaSocial(evento?: Event): void {
+    evento?.preventDefault();
+    const id = this.cabecera().id;
+    if (id && this.editandoTitulo()) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: this.tituloBorrador(),
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+    this.cerrado.emit();
+    void this.router.navigate(['/clima-social']);
+  }
+
+  private cadenciaDiasEfectiva(): number | null {
+    const c = this.cabecera();
+    if (c.clase === 'accion_sensible') return c.cadenciaDias ?? 21;
+    if (c.cadenciaMeses !== null) return c.cadenciaMeses * 30;
+    if (c.cadenciaDias !== null) return c.cadenciaDias;
+    return null;
+  }
+
+  private valorOrdenClima(fila: FilaClima, campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado'): string {
+    switch (campo) {
+      case 'fecha':
+        return fila.fecha ?? '';
+      case 'version':
+        return fila.version !== null ? String(fila.version).padStart(6, '0') : '';
+      case 'clima':
+        return etiquetaClima(fila.clima);
+      case 'nota':
+        return fila.nota ?? '';
+      case 'estado':
+        return fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '';
+    }
   }
 
   buscarCaso(evento: Event): void {
@@ -1482,7 +1886,17 @@ export class CompromisoPanelComponent {
 
 
   actualizarEventoTexto(evento: Event): void {
-    this.eventoTexto.set((evento.target as HTMLTextAreaElement).value);
+    const valor = (evento.target as HTMLTextAreaElement).value;
+    this.eventoTexto.set(valor);
+    const id = this.cabecera().id;
+    if (id) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        eventoTexto: valor,
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
   }
 
 
@@ -1519,6 +1933,14 @@ export class CompromisoPanelComponent {
         }),
       );
       this.eventoTexto.set('');
+      const previo = this.estadoPanel.leer(id);
+      if (previo) {
+        this.estadoPanel.guardar(id, {
+          ...previo,
+          eventoTexto: undefined,
+          actualizadoEn: new Date().toISOString(),
+        });
+      }
       this.historialRecurso.recargar();
     } catch (fallo) {
       this.eventoError.set(this.mensajeDeError(fallo));

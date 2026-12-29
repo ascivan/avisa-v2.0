@@ -72,6 +72,8 @@ export type RolActorVinculo =
   | "espacio_dialogo"
   | "otro";
 
+export type PosicionActorVinculo = "a_favor" | "neutral" | "en_contra";
+
 export type ModoFormulario = "minimo" | "completo";
 
 export type TendenciaClima = "mejora" | "deterioro" | "estable" | "sin_datos";
@@ -102,6 +104,12 @@ export const PERCEPCIONES_ACTORES: readonly PercepcionActores[] = [
 ];
 
 export const LEGITIMIDADES: readonly Legitimidad[] = ["alta", "media", "baja"];
+
+export const POSICIONES_ACTOR_VINCULO: readonly PosicionActorVinculo[] = [
+  "a_favor",
+  "neutral",
+  "en_contra",
+];
 
 export function normalizarRespaldoDirectivo(
   value: unknown,
@@ -250,6 +258,23 @@ export function normalizarRolActorVinculo(
     return "espacio_dialogo";
   }
   if (clave === "otro" || clave === "otra") return "otro";
+  return null;
+}
+
+export function normalizarPosicionActorVinculo(
+  value: unknown,
+): PosicionActorVinculo | null {
+  if (typeof value !== "string") return null;
+  const clave = normalizarClave(value);
+  if (clave === "afavor" || clave === "favor" || clave === "apoyo") {
+    return "a_favor";
+  }
+  if (clave === "neutral" || clave === "neutro" || clave === "neutra") {
+    return "neutral";
+  }
+  if (clave === "encontra" || clave === "contra" || clave === "oposicion") {
+    return "en_contra";
+  }
   return null;
 }
 

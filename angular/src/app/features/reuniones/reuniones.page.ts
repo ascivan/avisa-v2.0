@@ -247,8 +247,8 @@ export class ReunionesPage {
   readonly modalReunionAbierto = signal(false);
   readonly reunionSeleccionada = signal<ReunionFila | null>(null);
 
-  /** Vista activa: reuniones de diálogo o eventos/asistencia. */
-  readonly vista = signal<'reuniones' | 'eventos'>('reuniones');
+  /** Vista activa: primero Eventos, luego Espacios de diálogo. */
+  readonly vista = signal<'reuniones' | 'eventos'>('eventos');
 
   /** Buscador de actor para su historial de asistencia. */
   readonly busquedaAsistencia = signal('');
@@ -323,6 +323,17 @@ export class ReunionesPage {
   abrirModalReunion(): void {
     this.reunionSeleccionada.set(null);
     this.modalReunionAbierto.set(true);
+  }
+
+  /**
+   * Clic en una fila de Eventos: abre el modal de reunión.
+   *
+   * `GET /v1/eventos` no expone una relación directa con `core.reuniones_dialogo`
+   * ni un detalle por evento; por eso el modal abre en modo nueva reunión y el
+   * evento queda como contexto visual, sin inventar un identificador de reunión.
+   */
+  abrirEvento(_evento: EventoFila): void {
+    this.abrirModalReunion();
   }
 
   cerrarModalReunion(): void {

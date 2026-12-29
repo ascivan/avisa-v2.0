@@ -13,8 +13,10 @@
   >
     <header class="drawer-head">
       <div>
-        <h2 id="titulo-reunion-panel">{{ reunionActual()?.codigo || 'Reunión' }}</h2>
-        <p>{{ reunionActual()?.titulo || 'Sin título' }}</p>
+        <h2 id="titulo-reunion-panel">
+          {{ reunionActual()?.codigo || (esEdicion() ? 'Reunión' : 'Nueva reunión') }}
+        </h2>
+        <p>{{ reunionActual()?.titulo || titulo() || 'Completa la ficha y la lista de asistencia' }}</p>
       </div>
       <button
         type="button"
@@ -29,192 +31,266 @@
     <div class="drawer-body reunion-cuerpo">
       @if (cargando()) {
         <p class="reunion-nota" role="status">Cargando la reunión…</p>
-      } @else if (reunionActual(); as reunion) {
-        <dl class="reunion-datos">
-          <div>
-            <dt>Fecha</dt>
-            <dd>{{ formatearFecha(reunion.fecha) }}</dd>
+      } @else if (error(); as fallo) {
+        <div class="empty-state" role="alert">
+          <p>{{ fallo }}</p>
+          <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
+        </div>
+      } @else {
+        <!-- a) Carga y vista previa de la lista de asistencia -->
+        <section class="reunion-bloque reunion-lista-bloque" aria-labelledby="titulo-lista">
+          <div class="reunion-bloque-cabecera">
+            <h3 id="titulo-lista">Lista de asistencia</h3>
+            @if (archivoLista(); as archivo) {
+              <span class="reunion-contador">{{ archivo.esImagen ? 'Imagen' : 'PDF' }}</span>
+            }
           </div>
-          <div>
-            <dt>Lugar</dt>
-            <dd>{{ reunion.lugar || '—' }}</dd>
-          </div>
-          <div>
-            <dt>Caso</dt>
-            <dd>{{ reunion.casoCodigo || '—' }}</dd>
-          </div>
-          <div>
-            <dt>Asistentes</dt>
-            <dd>{{ conteoAsistentes() }}</dd>
-          </div>
-        </dl>
 
-        <div class="reunion-foto-bloque">
+          <input
+            #archivoInput
+            class="reunion-archivo-input"
+            type="file"
+            accept="image/*,application/pdf"
+            aria-label="Cargar lista de asistencia en PDF o imagen"
+            (change)="alElegirArchivo($event)"
+          />
+
           <button
             type="button"
-            class="button-primary reunion-foto"
-            [disabled]="hayCambios() || guardando()"
-            [attr.title]="hayCambios() ? 'Guarda los cambios antes de abrir la lista' : null"
-            (click)="abrirLista()"
+            class="button-secondary reunion-cargar-archivo"
+            [disabled]="subiendoArchivo() || extrayendo()"
+            (click)="abrirSelectorArchivo()"
           >
             <app-icono nombre="documentos" [tamano]="15" />
-            Tomar foto de la lista de asistencia
+            {{
+              archivoLista()
+                ? 'Cambiar lista (PDF o imagen)'
+                : 'Cargar lista de asistencia (PDF o imagen)'
+            }}
           </button>
           <p class="reunion-nota">
-            La foto se guarda como adjunto de la reunión y se revisa antes de vincular.
+            Solo PDF o imagen, máximo 20 MB. Sin prompt: el pipeline lee la lista y rellena los
+            campos del modal; todo queda editable a mano.
           </p>
-        </div>
 
-        @if (reunion.programada === true) {
-          @if (!confirmandoInicio()) {
-            <button type="button" class="button-secondary reunion-iniciar" (click)="pedirInicio()">
-              <app-icono nombre="reloj" [tamano]="15" />
-              Iniciar la reunión ahora
-            </button>
-          } @else {
-            <div class="reunion-confirma" role="alert">
-              <p>
-                ¿Iniciar la reunión ahora? Su fecha pasará a este momento y dejará de figurar como
-                programada.
-              </p>
-              <div class="reunion-confirma-acciones">
-                <button
-                  type="button"
-                  class="button-primary"
-                  [disabled]="iniciando()"
-                  (click)="iniciar()"
-                >
-                  {{ iniciando() ? 'Iniciando…' : 'Sí, iniciar ahora' }}
-                </button>
-                <button
-                  type="button"
-                  class="button-secondary"
-                  [disabled]="iniciando()"
-                  (click)="cancelarInicio()"
-                >
-                  Cancelar
+          @if (errorArchivo(); as mensaje) {
+            <p class="form-error" role="alert">{{ mensaje }}</p>
+          }
+
+          @if (archivoLista(); as archivo) {
+            <div class="reunion-archivo-preview">
+              @if (previewImagen(); as url) {
+                <img [src]="url" alt="Vista previa de la lista de asistencia" />
+              } @else {
+                <div class="reunion-archivo-pdf">
+                  <app-icono nombre="documentos" [tamano]="26" />
+                  <span>PDF</span>
+                </div>
+              }
+              <div class="reunion-archivo-meta">
+                <strong>{{ archivo.nombre }}</strong>
+                <small>{{ formatearTamano(archivo.tamano) }} · {{ archivo.mime || 'archivo' }}</small>
+                @if (subiendoArchivo()) {
+                  <span role="status">Guardando archivo…</span>
+                }
+                @if (extrayendo()) {
+                  <span role="status">Leyendo la lista…</span>
+                }
+                <button type="button" class="link-button" (click)="quitarArchivo()">
+                  Quitar archivo
                 </button>
               </div>
             </div>
           }
-        } @else if (reunion.programada === false) {
-          <p class="reunion-nota">Esta reunión ya se inició.</p>
-        }
 
-        @if (aviso(); as texto) {
-          <p class="reunion-estado" role="status">{{ texto }}</p>
-        }
-        @if (errorGuardado(); as mensaje) {
-          <p class="form-error" role="alert">{{ mensaje }}</p>
-        }
-        @if (error(); as fallo) {
-          <p class="form-error" role="alert">{{ fallo }}</p>
-        }
+          @if (avisoArchivo(); as texto) {
+            <p class="reunion-nota reunion-nota--amber" role="status">{{ texto }}</p>
+          }
 
+          @if (extraccion(); as ex) {
+            <div class="reunion-preview-datos">
+              @if (ex.disponible) {
+                <p class="reunion-estado" role="status">
+                  Datos leídos por el pipeline: {{ ex.asistentes.length }} asistentes
+                  @if (ex.motor) {
+                    · {{ ex.motor }}
+                  }. Revisa y corrige los campos antes de guardar.
+                </p>
+              } @else {
+                <p class="reunion-nota reunion-nota--amber" role="status">
+                  <strong>Sin lectura automática:</strong>
+                  {{ ex.nota || 'El motor no está configurado; escribe la lista a mano.' }}
+                </p>
+              }
+              @if (ex.cabecera; as cabecera) {
+                <p class="reunion-nota">
+                  Cabecera leída:
+                  @if (cabecera.titulo) {
+                    <strong>{{ cabecera.titulo }}</strong>
+                  }
+                  @if (cabecera.fecha) {
+                    · {{ formatearFecha(cabecera.fecha) }}
+                  }
+                  @if (cabecera.lugar) {
+                    · {{ cabecera.lugar }}
+                  }
+                  @if (cabecera.region) {
+                    · {{ cabecera.region }}
+                  }
+                  @if (cabecera.casoCodigo) {
+                    · Caso {{ cabecera.casoCodigo }}
+                  }
+                </p>
+              }
+              @if (ex.asistentes.length > 0) {
+                <ul class="reunion-extraidos">
+                  @for (asistente of ex.asistentes; track $index) {
+                    <li>
+                      <strong>{{ asistente.nombre }}</strong>
+                      @if (asistente.cargo) {
+                        <small>{{ asistente.cargo }}</small>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+
+          @if (participantesNuevos().length > 0 || participantesDuplicados().length > 0) {
+            <div class="reunion-decisiones" role="status">
+              @if (participantesNuevos().length > 0) {
+                <p>
+                  <strong>{{ participantesNuevos().length }}</strong> actor(es) nuevo(s): revisa la
+                  tabla y crea el actor/autoridad con el alta rápida.
+                </p>
+              }
+              @if (participantesDuplicados().length > 0) {
+                <p>
+                  <strong>{{ participantesDuplicados().length }}</strong> posible(s) duplicado(s):
+                  elige una coincidencia o crea uno nuevo.
+                </p>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- b) Local, región, fecha de inicio y caso relacionado -->
+        <section class="reunion-bloque" aria-labelledby="titulo-datos">
+          <h3 id="titulo-datos">Datos de la reunión</h3>
+          <div class="reunion-form-grid">
+            <label class="form-field">
+              <span class="form-label">Local</span>
+              <select
+                class="form-select"
+                aria-label="Local de la reunión"
+                [value]="localId()"
+                (change)="seleccionarLocal($event)"
+              >
+                <option value="">Sin local seleccionado</option>
+                @for (local of locales(); track local.id) {
+                  <option [value]="local.id">
+                    {{ local.nombre }}@if (local.distrito) {
+                      · {{ local.distrito }}
+                    }
+                  </option>
+                }
+              </select>
+              @if (cargandoLocales()) {
+                <span class="form-hint">Cargando locales…</span>
+              } @else if (!localId() && localNombre()) {
+                <span class="form-hint">Local registrado: {{ localNombre() }}</span>
+              }
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Región (se deduce del local)</span>
+              <input
+                class="form-input"
+                type="text"
+                readonly
+                [value]="regionVisible() || '—'"
+                aria-label="Región deducida del local"
+              />
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Fecha de inicio</span>
+              <input
+                class="form-input"
+                type="date"
+                aria-label="Fecha de inicio de la reunión"
+                [value]="fechaInicio()"
+                (input)="actualizarFechaInicio($event)"
+              />
+            </label>
+
+            <div class="form-field reunion-caso-campo">
+              <span class="form-label">Caso relacionado (si hay alguno)</span>
+              @if (casoCodigo()) {
+                <div class="reunion-caso-elegido">
+                  <div>
+                    <strong>{{ casoCodigo() }}</strong>
+                    @if (casoTitulo()) {
+                      <small>{{ casoTitulo() }}</small>
+                    }
+                  </div>
+                  <button type="button" class="link-button" (click)="quitarCaso()">Quitar</button>
+                </div>
+              } @else {
+                <label class="search-field">
+                  <app-icono nombre="buscar" [tamano]="14" />
+                  <input
+                    type="search"
+                    placeholder="Buscar caso por código o título"
+                    aria-label="Buscar caso relacionado"
+                    [value]="busquedaCaso()"
+                    (input)="buscarCaso($event)"
+                  />
+                </label>
+                @if (buscandoCaso()) {
+                  <p class="reunion-nota" role="status">Buscando casos…</p>
+                }
+                @if (errorCaso(); as mensaje) {
+                  <p class="form-error" role="alert">{{ mensaje }}</p>
+                }
+                @if (casosEncontrados().length > 0) {
+                  <ul class="reunion-casos-lista">
+                    @for (caso of casosEncontrados(); track caso.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="reunion-caso-opcion"
+                          (click)="elegirCaso(caso)"
+                        >
+                          <strong>{{ caso.codigo }}</strong>
+                          <span>{{ caso.titulo }}</span>
+                          @if (caso.region) {
+                            <small>{{ caso.region }}</small>
+                          }
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- c) Participantes -->
         <section class="reunion-bloque" aria-labelledby="titulo-participantes">
           <div class="reunion-bloque-cabecera">
             <h3 id="titulo-participantes">Participantes</h3>
             <span class="reunion-contador">{{ conteoParticipantes() }}</span>
           </div>
 
-          <button
-            type="button"
-            class="button-secondary reunion-avisar"
-            [disabled]="conteoParticipantes() === 0"
-            (click)="avisarATodos()"
-          >
-            <app-icono nombre="bandeja" [tamano]="15" />
-            Avisar a todos
-          </button>
-
-          @if (participantes().length === 0) {
-            <p class="reunion-nota">Esta reunión todavía no tiene participantes.</p>
-          } @else {
-            <ul class="reunion-participantes reunion-participantes--editable">
-              @for (participante of participantes(); track participante.id) {
-                <li>
-                  <div class="reunion-participante-datos">
-                    @if (participante.origen === 'existente') {
-                      <strong>{{ participante.nombre }}</strong>
-                    } @else {
-                      <input
-                        class="form-input"
-                        type="text"
-                        [value]="participante.nombre"
-                        placeholder="Apellidos y nombres"
-                        aria-label="Nombre del participante"
-                        (input)="actualizarNombre(participante.id, $event)"
-                      />
-                    }
-                    <input
-                      class="form-input reunion-cargo-input"
-                      type="text"
-                      [value]="participante.cargo"
-                      placeholder="Cargo (opcional)"
-                      aria-label="Cargo del participante"
-                      (input)="actualizarCargo(participante.id, $event)"
-                    />
-                    @if (participante.organizacion) {
-                      <small>{{ participante.organizacion }}</small>
-                    }
-                  </div>
-                  <div class="reunion-participante-marcas">
-                    <span class="reunion-badge">
-                      {{ participante.asistencia ? 'Asistió' : 'Invitado' }}
-                    </span>
-                    @if (participante.origen === 'existente') {
-                      <span
-                        class="reunion-contacto"
-                        [class.sin-telefono]="!participante.tieneTelefono"
-                      >
-                        {{ participante.tieneTelefono ? 'Con teléfono' : 'Sin teléfono' }}
-                      </span>
-                    }
-                    <button
-                      type="button"
-                      class="icon-button reunion-quitar"
-                      title="Quitar de la lista"
-                      [attr.aria-label]="'Quitar a ' + participante.nombre + ' de la lista'"
-                      (click)="quitarParticipante(participante.id)"
-                    >
-                      <app-icono nombre="cerrar" [tamano]="14" />
-                    </button>
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-
-          <div class="reunion-acciones-lista">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="!puedeGuardar()"
-              (click)="guardar()"
-            >
-              {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
-            </button>
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="hayCambios() || guardando()"
-              [attr.title]="hayCambios() ? 'Guarda los cambios antes de abrir la lista' : null"
-              (click)="abrirLista()"
-            >
-              <app-icono nombre="documentos" [tamano]="14" />
-              Revisar lista / foto
-            </button>
-          </div>
-        </section>
-
-        <section class="reunion-bloque" aria-labelledby="titulo-anadir">
-          <h3 id="titulo-anadir">Añadir participantes</h3>
           <label class="search-field">
             <app-icono nombre="buscar" [tamano]="14" />
             <input
               type="search"
               placeholder="Buscar persona, organización o institución"
-              aria-label="Buscar a quién añadir a la reunión"
+              aria-label="Buscar participante para añadir a la reunión"
               [value]="busquedaActor()"
               (input)="alBuscarActor($event)"
             />
@@ -256,67 +332,236 @@
           @if (mensajeParticipantes(); as mensaje) {
             <p class="reunion-estado" role="status">{{ mensaje }}</p>
           }
-        </section>
-      } @else if (error(); as fallo) {
-        <div class="empty-state" role="alert">
-          <p>{{ fallo }}</p>
-          <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
-        </div>
-      } @else {
-        <section class="reunion-bloque" aria-labelledby="titulo-elegir-reunion">
-          <h3 id="titulo-elegir-reunion">Elegir reunión</h3>
-          <label class="search-field">
-            <app-icono nombre="buscar" [tamano]="14" />
-            <input
-              type="search"
-              placeholder="Buscar por código, título, lugar o caso"
-              aria-label="Buscar reunión"
-              [value]="busquedaReunion()"
-              (input)="alBuscarReunion($event)"
-            />
-          </label>
 
-          @if (cargandoReuniones()) {
-            <p class="reunion-nota" role="status">Buscando reuniones…</p>
-          } @else if (errorReuniones(); as fallo) {
-            <p class="form-error" role="alert">{{ fallo }}</p>
-          } @else if (reuniones().length === 0) {
-            <p class="reunion-nota">Sin reuniones que coincidan.</p>
+          @if (participantes().length === 0) {
+            <p class="reunion-nota">
+              Aún no hay participantes. Carga la lista de asistencia o búscalos en el directorio.
+            </p>
           } @else {
-            <ul class="reunion-candidatos">
-              @for (opcion of reuniones(); track opcion.id) {
-                <li>
-                  <button type="button" class="reunion-candidato" (click)="elegirReunion(opcion)">
-                    <strong>{{ opcion.titulo || 'Reunión sin título' }}</strong>
-                    <small>
-                      {{ formatearFecha(opcion.fecha) }}
-                      @if (opcion.codigo) {
-                        · {{ opcion.codigo }}
-                      }
-                      @if (opcion.casoCodigo) {
-                        · Caso {{ opcion.casoCodigo }}
-                      }
-                      · {{ opcion.asistentes }} asistentes
-                    </small>
-                  </button>
-                </li>
-              }
-            </ul>
+            <div class="table-wrap reunion-participantes-wrap">
+              <table class="reunion-participantes-tabla">
+                <thead>
+                  <tr>
+                    <th scope="col">N.º</th>
+                    <th scope="col">Asistente y cargo</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (participante of participantes(); track participante.id; let i = $index) {
+                    <tr [class.reunion-fila-nueva]="participante.decision === 'nuevo'">
+                      <td class="reunion-num">{{ i + 1 }}.</td>
+                      <td>
+                        <div class="reunion-participante-datos">
+                          @if (participante.actorId) {
+                            <strong>{{ participante.nombre }}</strong>
+                          } @else {
+                            <input
+                              class="form-input"
+                              type="text"
+                              [value]="participante.nombre"
+                              placeholder="Apellidos y nombres"
+                              aria-label="Nombre del participante"
+                              (input)="actualizarNombre(participante.id, $event)"
+                            />
+                          }
+                          <input
+                            class="form-input reunion-cargo-input"
+                            type="text"
+                            [value]="participante.cargo"
+                            placeholder="Cargo (opcional)"
+                            aria-label="Cargo del participante"
+                            (input)="actualizarCargo(participante.id, $event)"
+                          />
+                          @if (participante.organizacion) {
+                            <small>{{ participante.organizacion }}</small>
+                          }
+                        </div>
+                      </td>
+                      <td class="reunion-estado-col">
+                        <label class="reunion-asistio">
+                          <input
+                            type="checkbox"
+                            [checked]="participante.asistencia"
+                            (change)="alternarAsistencia(participante.id, $event)"
+                          />
+                          <span>{{ participante.asistencia ? 'Asistió' : 'Invitado' }}</span>
+                        </label>
+                        @if (participante.actorId) {
+                          <span class="reunion-badge">Vinculado</span>
+                        } @else if (participante.decision === 'nuevo') {
+                          <span class="reunion-badge reunion-badge--nuevo">Actor nuevo</span>
+                        } @else if (participante.decision === 'duplicado') {
+                          <span class="reunion-badge reunion-badge--dup">Posible duplicado</span>
+                        } @else {
+                          <span class="reunion-contacto sin-telefono">Sin vincular</span>
+                        }
+                        @if (participante.coincidencias.length > 0 && !participante.actorId) {
+                          <div class="reunion-coincidencias">
+                            @for (coincidencia of participante.coincidencias; track coincidencia.id) {
+                              <button
+                                type="button"
+                                class="link-button"
+                                (click)="vincularCandidato(participante.id, coincidencia)"
+                              >
+                                {{ coincidencia.nombre }}
+                              </button>
+                            }
+                          </div>
+                        }
+                      </td>
+                      <td class="reunion-participante-acciones">
+                        @if (
+                          !participante.actorId &&
+                          (participante.decision === 'nuevo' ||
+                            participante.decision === 'duplicado' ||
+                            participante.origen === 'manual')
+                        ) {
+                          <button
+                            type="button"
+                            class="button-secondary reunion-crear-actor"
+                            (click)="abrirAltaActor(participante.id)"
+                          >
+                            Crear actor/autoridad
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="icon-button reunion-quitar"
+                          title="Quitar de la lista"
+                          [attr.aria-label]="'Quitar a ' + participante.nombre + ' de la lista'"
+                          (click)="quitarParticipante(participante.id)"
+                        >
+                          <app-icono nombre="cerrar" [tamano]="14" />
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <div class="reunion-acciones-fila">
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="programando()"
+              (click)="abrirProgramar()"
+            >
+              <app-icono nombre="reloj-mas" [tamano]="15" />
+              Programar reunión
+            </button>
+            @if (!confirmandoInicio()) {
+              <button
+                type="button"
+                class="button-primary"
+                [disabled]="!reunionActual()?.id || iniciando()"
+                [attr.title]="
+                  reunionActual()?.id
+                    ? null
+                    : 'Guarda la reunión en el backend antes de iniciarla'
+                "
+                (click)="pedirInicio()"
+              >
+                <app-icono nombre="reloj" [tamano]="15" />
+                Iniciar reunión ahora
+              </button>
+            } @else {
+              <span class="reunion-confirma-inline" role="alert">
+                ¿Iniciar ahora? Se enviará correo a los participantes y se abrirá Google Meet.
+              </span>
+              <button
+                type="button"
+                class="button-primary"
+                [disabled]="iniciando()"
+                (click)="iniciar()"
+              >
+                {{ iniciando() ? 'Iniciando…' : 'Sí, iniciar' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="iniciando()"
+                (click)="cancelarInicio()"
+              >
+                Cancelar
+              </button>
+            }
+          </div>
+
+          @if (enlaceMeet(); as enlace) {
+            <div class="reunion-meet" role="status">
+              <app-icono nombre="correo" [tamano]="16" />
+              <span>
+                Google Meet:
+                <a [href]="enlace" target="_blank" rel="noopener">{{ enlace }}</a>
+              </span>
+              <button type="button" class="button-secondary" (click)="abrirMeet()">
+                Abrir Google Meet
+              </button>
+            </div>
+          }
+
+          @if (aviso(); as texto) {
+            <p
+              class="reunion-estado"
+              [class.reunion-estado--info]="avisoTipo() === 'info'"
+              [class.reunion-estado--error]="avisoTipo() === 'error'"
+              role="status"
+            >
+              {{ texto }}
+            </p>
+          }
+          @if (errorGuardado(); as mensaje) {
+            <p class="form-error" role="alert">{{ mensaje }}</p>
           }
         </section>
       }
     </div>
+
+    <footer class="reunion-pie">
+      <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
+      <button
+        type="button"
+        class="button-primary"
+        [disabled]="!puedeGuardar()"
+        (click)="guardar()"
+      >
+        {{
+          guardando()
+            ? 'Guardando…'
+            : esEdicion()
+              ? 'Guardar cambios'
+              : 'Crear reunión'
+        }}
+      </button>
+    </footer>
   </aside>
 </div>
 
-@if (mostrandoLista()) {
-  @if (reunionParaLista(); as r) {
-    <app-lista-asistencia
-      [reunionInicial]="r"
-      [regiones]="regiones()"
-      (cerrar)="cerrarLista()"
-    />
-  }
+@if (mostrandoProgramar()) {
+  <app-programar-reunion
+    [titulo]="reunionActual()?.titulo || titulo() || 'Reunión de diálogo'"
+    [local]="localNombre() || null"
+    [caso]="casoCodigo() || null"
+    [destinatarios]="destinatariosActivos()"
+    [fechaInicial]="fechaInicio()"
+    [horaInicial]="programacion()?.horaInicio ?? null"
+    [duracionInicial]="programacion()?.duracionMinutos ?? 60"
+    (volver)="volverDeProgramar()"
+    (confirmado)="alProgramar($event)"
+  />
+}
+
+@if (mostrandoAltaActor()) {
+  <app-actor-panel-alta
+    [naturalezaInicial]="naturalezaAlta()"
+    [regionCaso]="regionVisible()"
+    (cerrar)="cerrarAltaActor()"
+    (creado)="alCrearActor($event)"
+  />
 }
 
 <app-mensaje-panel
