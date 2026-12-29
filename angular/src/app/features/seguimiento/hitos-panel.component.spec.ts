@@ -55,6 +55,39 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     expect(componente.aviso()).toContain('anulado');
   });
 
+  it('en modo lectura deshabilita los campos y oculta el alta y la propuesta IA', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(HitosPanelComponent);
+    fixture.componentRef.setInput('compromisoId', 'comp-1');
+    fixture.componentRef.setInput('clase', 'accion_sensible');
+    fixture.componentRef.setInput('editable', false);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+
+    http.expectOne('/api/v1/commitments/comp-1/hitos').flush({
+      items: [
+        {
+          id: 'hito-1',
+          codigo: 'H1',
+          descripcion: 'Hito de prueba',
+          estado: 'Pendiente',
+          responsableTexto: 'Área de prueba',
+        },
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const inputs = Array.from(host.querySelectorAll<HTMLInputElement>('.hito-campos .form-input'));
+    expect(inputs.length).toBeGreaterThan(0);
+    for (const input of inputs) expect(input.disabled).toBe(true);
+    expect(host.textContent).not.toContain('Nuevo hito');
+    expect(host.textContent).not.toContain('Proponer con IA');
+  });
+
   it('en modo compacto oculta la ayuda y el alta, pero mantiene el autoguardado', async () => {
     const fixture = montar(true);
     const componente = fixture.componentInstance;

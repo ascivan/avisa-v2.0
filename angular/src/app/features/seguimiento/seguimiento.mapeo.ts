@@ -1005,6 +1005,20 @@ export type CompromisoActualizable = {
   clase?: ClaseCompromiso | string | null;
   descripcionInicial?: string | null;
   descripcionActual?: string | null;
+  /* Campos canónicos editables por `PATCH /v1/commitments/{id}` */
+  tipo?: string | null;
+  unidad?: string | null;
+  clasificacionAlcance?: string | null;
+  formalVerbal?: string | null;
+  asumidoMinistro?: boolean | null;
+  nivelGobierno?: string | null;
+  alcance?: string | null;
+  puntoFocalUsuarioId?: string | null;
+  puntoFocalTexto?: string | null;
+  puntoFocal?: string | null;
+  evidenciaUri?: string | null;
+  priorizado?: boolean | null;
+  clasificacion?: number | null;
   estadoSeguimiento?: EstadoSeguimiento | string | null;
   fuenteTipo?: FuenteTipo | string | null;
   fuenteActualizacion?: string | null;
@@ -1056,7 +1070,16 @@ export function etiquetaCampo(campo: string): string {
   const mapa: Record<string, string> = {
     accion: 'Acción / compromiso',
     titulo: 'Título',
+    tipo: 'Tipo de compromiso',
     unidad: 'Unidad / área',
+    clasificacionAlcance: 'Clasificación del alcance',
+    formalVerbal: 'Carácter del compromiso',
+    asumidoMinistro: 'Asumido por el Señor Ministro',
+    nivelGobierno: 'Nivel de gobierno',
+    alcance: 'Alcance geográfico',
+    puntoFocalTexto: 'Punto focal',
+    evidenciaUri: 'Medios de verificación',
+    priorizado: 'Priorizado',
     mesa: 'Mesa / espacio de diálogo',
     descripcionInicial: 'Descripción inicial',
     descripcionActual: 'Descripción actual',

@@ -1,0 +1,13 @@
+import { Client } from 'pg';
+process.loadEnvFile('.env');
+const c = new Client({ connectionString: process.env.NEON_OWNER_URL });
+await c.connect();
+const log = await c.query(`select clave, aplicada_en from core.migracion_log where clave like '11%' order by aplicada_en desc limit 4`);
+console.log('migracion_log:', log.rows.map(r => `${r.clave} ${r.aplicada_en.toISOString()}`).join(' | '));
+const t = await c.query(`select table_name from information_schema.tables where table_schema='core' and table_name='compromiso_ia_extracciones'`);
+console.log('tabla extracciones:', t.rows.length ? 'OK' : 'FALTA');
+const cols = await c.query(`select column_name, data_type from information_schema.columns where table_schema='core' and table_name='compromisos' and column_name in ('ia_extraccion_id','ia_campos_aprobados') order by column_name`);
+console.log('columnas:', cols.rows.map(r => `${r.column_name}:${r.data_type}`).join(', ') || 'FALTAN');
+const dist = await c.query(`select clase, count(*) from core.compromisos group by clase order by 2 desc`);
+console.log('distribución clase:', JSON.stringify(dist.rows));
+await c.end();

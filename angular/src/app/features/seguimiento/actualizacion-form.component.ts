@@ -12,12 +12,26 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import {
+  ALCANCES,
+  CLASIFICACIONES_ALCANCE,
+  FORMAS_VERBALES,
+  NIVELES_GOBIERNO,
+  TIPOS_COMPROMISO,
+  etiquetaNivelGobierno,
+} from '../compromisos/compromiso.mapeo';
+import {
   FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
   FeatureFlagsService,
 } from '../../core/feature-flags/feature-flags.service';
 import { formatearFecha } from '../../shared/formato-fecha';
 import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
+import { CampoCadenciaComponent } from './campos/campo-cadencia.component';
+import { CampoClasificacionComponent } from './campos/campo-clasificacion.component';
+import { CampoDescripcionesComponent } from './campos/campo-descripciones.component';
+import { CampoEstadoSeguimientoComponent } from './campos/campo-estado-seguimiento.component';
+import { CampoFuenteComponent } from './campos/campo-fuente.component';
+import { CampoPercepcionComponent } from './campos/campo-percepcion.component';
 import { CausaRaizComponent, type CausaRaizValor } from './causa-raiz.component';
 import { ClimaSocialSelectorComponent } from './clima-social-selector.component';
 import { DiffPreviewPublicoComponent } from './diff-preview-publico.component';
@@ -38,13 +52,6 @@ import {
 import { VinculosPanelComponent } from './vinculos-panel.component';
 import {
   CAMPOS_PROPUESTA_MULTISECTORIAL,
-  CLIMAS_SOCIALES,
-  ESTADOS_SEGUIMIENTO,
-  EXPECTATIVAS_CONFIANZA,
-  FUENTES_TIPO,
-  PERCEPCIONES_ACTORES,
-  RESPALDOS_DIRECTIVOS,
-  RIESGOS_NIVEL,
   claseDe,
   climaSocialDe,
   esEstadoTerminal,
@@ -76,12 +83,29 @@ import {
   type RespuestaPropuestaPublica,
   type RiesgoRecurrencia,
 } from './seguimiento.mapeo';
-import { SeguimientoService, type CuerpoPropuestaPublica } from './seguimiento.service';
+import {
+  SeguimientoService,
+  type CuerpoCompromisoCanonico,
+  type CuerpoPropuestaPublica,
+} from './seguimiento.service';
 
 type FormularioActualizacion = {
   titulo: string;
   descripcionInicial: string;
   descripcionActual: string;
+  /* Datos canónicos del compromiso (PATCH /v1/commitments/{id}) */
+  accion: string;
+  tipo: string;
+  unidad: string;
+  clasificacionAlcance: string;
+  formalVerbal: string;
+  asumidoMinistro: boolean;
+  nivelGobierno: string;
+  alcance: string;
+  puntoFocalUsuarioId: string;
+  puntoFocalTexto: string;
+  evidenciaUri: string;
+  priorizado: boolean;
   estadoSeguimiento: EstadoSeguimiento;
   fuenteTipo: FuenteTipo | '';
   fuenteActualizacion: string;
@@ -111,6 +135,17 @@ type FormularioActualizacion = {
   legitimidadTerritorial: string;
 };
 
+function versionDeRespuesta(bruto: unknown): number | null {
+  if (!bruto || typeof bruto !== 'object') return null;
+  const registro = bruto as Record<string, unknown>;
+  for (const candidato of [registro['commitment'], registro['compromiso'], registro]) {
+    if (!candidato || typeof candidato !== 'object') continue;
+    const version = Number((candidato as Record<string, unknown>)['version']);
+    if (Number.isFinite(version) && version > 0) return version;
+  }
+  return null;
+}
+
 function nuevoIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -123,6 +158,18 @@ function formularioVacio(clase: ClaseCompromiso): FormularioActualizacion {
     titulo: '',
     descripcionInicial: '',
     descripcionActual: '',
+    accion: '',
+    tipo: 'Actividad',
+    unidad: '',
+    clasificacionAlcance: '',
+    formalVerbal: '',
+    asumidoMinistro: false,
+    nivelGobierno: '',
+    alcance: '',
+    puntoFocalUsuarioId: '',
+    puntoFocalTexto: '',
+    evidenciaUri: '',
+    priorizado: false,
     estadoSeguimiento: 'sin_informacion',
     fuenteTipo: '',
     fuenteActualizacion: '',
@@ -157,6 +204,20 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     titulo: compromiso.titulo ?? '',
     descripcionInicial: compromiso.descripcionInicial ?? '',
     descripcionActual: compromiso.descripcionActual ?? compromiso.accion ?? '',
+    accion: compromiso.accion ?? '',
+    tipo: compromiso.tipo ?? 'Actividad',
+    unidad: compromiso.unidad ?? '',
+    clasificacionAlcance: compromiso.clasificacionAlcance ?? '',
+    formalVerbal: compromiso.formalVerbal ?? '',
+    asumidoMinistro: compromiso.asumidoMinistro ?? false,
+    nivelGobierno: compromiso.nivelGobierno ?? '',
+    alcance: compromiso.alcance ?? '',
+    puntoFocalUsuarioId: compromiso.puntoFocalUsuarioId ?? '',
+    puntoFocalTexto: compromiso.puntoFocalUsuarioId
+      ? (compromiso.puntoFocal ?? compromiso.puntoFocalTexto ?? '')
+      : (compromiso.puntoFocalTexto ?? compromiso.puntoFocal ?? ''),
+    evidenciaUri: compromiso.evidenciaUri ?? '',
+    priorizado: compromiso.priorizado ?? false,
     estadoSeguimiento: estadoSeguimientoDe(compromiso.estadoSeguimiento),
     fuenteTipo: fuenteTipoDe(compromiso.fuenteTipo) ?? '',
     fuenteActualizacion: compromiso.fuenteActualizacion ?? '',
@@ -199,6 +260,12 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
   selector: 'app-actualizacion-form',
   imports: [
     AlertaActualizacionComponent,
+    CampoCadenciaComponent,
+    CampoClasificacionComponent,
+    CampoDescripcionesComponent,
+    CampoEstadoSeguimientoComponent,
+    CampoFuenteComponent,
+    CampoPercepcionComponent,
     CausaRaizComponent,
     ClimaSocialSelectorComponent,
     DiffPreviewPublicoComponent,
@@ -287,36 +354,21 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       <div class="panel-bloque">
         <h4>Datos básicos</h4>
         <div class="form-grid">
-          @if (permite('titulo')) {
-            <div class="form-field form-campo form-campo-ancho">
-              <label class="form-label" for="act-titulo">Título</label>
-              <input
-                id="act-titulo"
-                class="form-input"
-                type="text"
-                [value]="form().titulo"
-                [disabled]="soloLectura()"
-                (input)="actualizar('titulo', $event)"
-              />
-            </div>
-          }
-
-          @if (permite('descripcionInicial')) {
-            <div class="form-field form-campo form-campo-ancho">
-              <label class="form-label" for="act-desc-inicial">Descripción inicial</label>
-              <textarea
-                id="act-desc-inicial"
-                class="form-textarea"
-                rows="2"
-                [value]="form().descripcionInicial"
-                [disabled]="soloLectura()"
-                (input)="actualizar('descripcionInicial', $event)"
-              ></textarea>
-              <small class="act-ayuda">
-                Editable por el humano; la IA nunca la sobrescribe.
-              </small>
-            </div>
-          }
+          <app-campo-descripciones
+            [accion]="form().accion"
+            [titulo]="form().titulo"
+            [descripcionInicial]="form().descripcionInicial"
+            [descripcionActual]="form().descripcionActual"
+            [mostrarAccion]="false"
+            [mostrarTitulo]="permite('titulo')"
+            [mostrarDescripcionInicial]="permite('descripcionInicial')"
+            [mostrarDescripcionActual]="false"
+            [soloLectura]="soloLectura()"
+            [idPrefijo]="'act'"
+            [ayudaDescripcionInicial]="'Editable por el humano; la IA nunca la sobrescribe.'"
+            (tituloCambio)="form.update((actual) => ({ ...actual, titulo: $event }))"
+            (descripcionInicialCambio)="form.update((actual) => ({ ...actual, descripcionInicial: $event }))"
+          />
 
           @if (compromiso()?.accion; as acuerdoLiteral) {
             <details class="panel-plegable form-campo-ancho">
@@ -325,107 +377,46 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             </details>
           }
 
-          @if (permite('descripcionActual')) {
-            <div class="form-field form-campo form-campo-ancho">
-              <label class="form-label" for="act-desc-actual">Descripción actual</label>
-              <textarea
-                id="act-desc-actual"
-                class="form-textarea"
-                rows="4"
-                [value]="form().descripcionActual"
-                [disabled]="soloLectura()"
-                (input)="actualizar('descripcionActual', $event)"
-              ></textarea>
-            </div>
-          }
+          <app-campo-descripciones
+            [accion]="form().accion"
+            [titulo]="form().titulo"
+            [descripcionInicial]="form().descripcionInicial"
+            [descripcionActual]="form().descripcionActual"
+            [mostrarAccion]="false"
+            [mostrarTitulo]="false"
+            [mostrarDescripcionInicial]="false"
+            [mostrarDescripcionActual]="permite('descripcionActual')"
+            [soloLectura]="soloLectura()"
+            [idPrefijo]="'act'"
+            (descripcionActualCambio)="form.update((actual) => ({ ...actual, descripcionActual: $event }))"
+          />
 
           @if (permite('estadoSeguimiento')) {
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-estado">Estado de seguimiento</label>
-              <select
-                id="act-estado"
-                class="form-select"
-                [value]="form().estadoSeguimiento"
-                [disabled]="soloLectura()"
-                (change)="actualizarEstado($event)"
-              >
-                @for (opcion of estados; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === form().estadoSeguimiento">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-              @if (esTerminal(form().estadoSeguimiento)) {
-                <small class="act-ayuda">
-                  Estado terminal: reabrirlo exige motivo y rol Dirección OAIPCS / Administrador.
-                </small>
-              }
-              @if (esReapertura()) {
-                <div class="form-field form-campo">
-                  <label class="form-label" for="act-motivo-reapertura">Motivo de reapertura</label>
-                  <input
-                    id="act-motivo-reapertura"
-                    class="form-input"
-                    type="text"
-                    [value]="form().motivoReapertura"
-                    [disabled]="soloLectura()"
-                    (input)="actualizar('motivoReapertura', $event)"
-                  />
-                </div>
-              }
-              @if (hayHitos()) {
-                <div class="form-field form-campo act-hitos-check">
-                  <label class="act-check">
-                    <input
-                      type="checkbox"
-                      [checked]="form().aplicarHitos"
-                      [disabled]="soloLectura()"
-                      (change)="actualizarAplicarHitos($event)"
-                    />
-                    Aplicar estado a hitos
-                  </label>
-                  <small class="act-ayuda">
-                    El compromiso tiene hitos: marque esta casilla para cambiar el estado del
-                    compromiso y propagarlo a los hitos.
-                  </small>
-                </div>
-              }
-              @if (requiereConfirmarHitos()) {
-                <p class="form-error" role="alert">
-                  El compromiso tiene hitos: marque «Aplicar estado a hitos» para cambiar el estado.
-                </p>
-              }
-            </div>
+            <app-campo-estado-seguimiento
+              [valor]="form().estadoSeguimiento"
+              [soloLectura]="soloLectura()"
+              [idPrefijo]="'act'"
+              [mostrarReapertura]="true"
+              [esReapertura]="esReapertura()"
+              [motivoReapertura]="form().motivoReapertura"
+              [mostrarAplicarHitos]="true"
+              [aplicarHitos]="form().aplicarHitos"
+              [hayHitos]="hayHitos()"
+              [requiereConfirmarHitos]="requiereConfirmarHitos()"
+              (valorCambio)="form.update((actual) => ({ ...actual, estadoSeguimiento: $event }))"
+              (motivoCambio)="form.update((actual) => ({ ...actual, motivoReapertura: $event }))"
+              (aplicarHitosCambio)="form.update((actual) => ({ ...actual, aplicarHitos: $event }))"
+            />
           }
 
           @if (campoCadencia(); as campo) {
-            <div class="form-field form-campo">
-              @if (campo === 'cadenciaDias') {
-                <label class="form-label" for="act-cadencia-dias">Cadencia (días, 1–21)</label>
-                <input
-                  id="act-cadencia-dias"
-                  class="form-input"
-                  type="number"
-                  min="1"
-                  max="21"
-                  [value]="form().cadenciaDias"
-                  [disabled]="soloLectura()"
-                  (input)="actualizarNumero('cadenciaDias', $event)"
-                />
-              } @else {
-                <label class="form-label" for="act-cadencia-meses">Cadencia (meses, 1–10)</label>
-                <input
-                  id="act-cadencia-meses"
-                  class="form-input"
-                  type="number"
-                  min="1"
-                  max="10"
-                  [value]="form().cadenciaMeses"
-                  [disabled]="soloLectura()"
-                  (input)="actualizarNumero('cadenciaMeses', $event)"
-                />
-              }
-            </div>
+            <app-campo-cadencia
+              [campo]="campo"
+              [valor]="campo === 'cadenciaDias' ? form().cadenciaDias : form().cadenciaMeses"
+              [soloLectura]="soloLectura()"
+              [idPrefijo]="'act'"
+              (valorCambio)="actualizarNumero(campo, $event)"
+            />
           }
 
           @if (mostrarClimaEfectivo()) {
@@ -470,70 +461,198 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 
       <div class="panel-bloque">
         <h4>Fuente</h4>
-        <p class="act-politica" [class.act-politica-suave]="!politicaEfectiva().requiereFuente">
-          {{ politicaEfectiva().mensaje }}
-        </p>
         <div class="form-grid">
-          @if (permite('fuenteTipo')) {
+          <app-campo-fuente
+            [fuenteTipo]="form().fuenteTipo"
+            [fuenteActualizacion]="form().fuenteActualizacion"
+            [documentoFuenteId]="form().documentoFuenteId"
+            [soloLectura]="soloLectura()"
+            [idPrefijo]="'act'"
+            [politica]="politicaEfectiva()"
+            [fuenteFaltante]="fuenteFaltante()"
+            [modo]="modo()"
+            [mostrarTipo]="permite('fuenteTipo')"
+            [mostrarTexto]="permite('fuenteActualizacion')"
+            [mostrarDocumento]="permite('documentoFuenteId')"
+            (fuenteTipoCambio)="form.update((actual) => ({ ...actual, fuenteTipo: $event }))"
+            (fuenteCambio)="form.update((actual) => ({ ...actual, fuenteActualizacion: $event }))"
+            (documentoCambio)="form.update((actual) => ({ ...actual, documentoFuenteId: $event }))"
+          />
+        </div>
+      </div>
+
+      @if (mostrarDatosCompromiso()) {
+        <details class="panel-plegable">
+          <summary>Datos del compromiso</summary>
+          <div class="form-grid">
+            <app-campo-descripciones
+              [accion]="form().accion"
+              [titulo]="form().titulo"
+              [descripcionInicial]="form().descripcionInicial"
+              [descripcionActual]="form().descripcionActual"
+              [mostrarAccion]="true"
+              [mostrarTitulo]="false"
+              [mostrarDescripcionInicial]="false"
+              [mostrarDescripcionActual]="false"
+              [soloLectura]="soloLectura()"
+              [idPrefijo]="'act'"
+              (accionCambio)="form.update((actual) => ({ ...actual, accion: $event }))"
+            />
+
+            <app-campo-clasificacion
+              [tipo]="form().tipo"
+              [unidad]="form().unidad"
+              [soloLectura]="soloLectura()"
+              [idPrefijo]="'act'"
+              [mostrarTipo]="true"
+              [mostrarUnidad]="true"
+              (tipoCambio)="form.update((actual) => ({ ...actual, tipo: $event }))"
+              (unidadCambio)="form.update((actual) => ({ ...actual, unidad: $event }))"
+            />
+
             <div class="form-field form-campo">
-              <label class="form-label" for="act-fuente-tipo">Tipo de fuente</label>
+              <label class="form-label" for="act-clasificacion">Clasificación del alcance</label>
               <select
-                id="act-fuente-tipo"
+                id="act-clasificacion"
                 class="form-select"
-                [value]="form().fuenteTipo"
+                [value]="form().clasificacionAlcance"
                 [disabled]="soloLectura()"
-                (change)="actualizarFuenteTipo($event)"
+                (change)="actualizar('clasificacionAlcance', $event)"
               >
-                <option value="" [selected]="!form().fuenteTipo">Sin tipo</option>
-                @for (opcion of fuentesTipo; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === form().fuenteTipo">
-                    {{ opcion.etiqueta }}
+                <option value="" [selected]="!form().clasificacionAlcance">Sin declarar</option>
+                @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
+                  <option
+                    [value]="clasificacion.valor"
+                    [selected]="clasificacion.valor === form().clasificacionAlcance"
+                  >
+                    {{ clasificacion.etiqueta }}
                   </option>
                 }
               </select>
             </div>
-          }
-          @if (permite('fuenteActualizacion')) {
+
             <div class="form-field form-campo">
-              <label class="form-label" for="act-fuente">Fuente (texto o URL)</label>
+              <label class="form-label" for="act-formal-verbal">Carácter del compromiso</label>
+              <select
+                id="act-formal-verbal"
+                class="form-select"
+                [value]="form().formalVerbal"
+                [disabled]="soloLectura()"
+                (change)="actualizar('formalVerbal', $event)"
+              >
+                <option value="" [selected]="!form().formalVerbal">Sin declarar</option>
+                @for (forma of formasVerbales; track forma.valor) {
+                  <option [value]="forma.valor" [selected]="forma.valor === form().formalVerbal">
+                    {{ forma.etiqueta }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field form-campo">
+              <label class="form-label" for="act-nivel">Nivel de gobierno</label>
+              <select
+                id="act-nivel"
+                class="form-select"
+                [value]="form().nivelGobierno"
+                [disabled]="soloLectura()"
+                (change)="actualizar('nivelGobierno', $event)"
+              >
+                <option value="" [selected]="!form().nivelGobierno">Sin especificar</option>
+                @for (nivel of nivelesGobierno; track nivel) {
+                  <option [value]="nivel" [selected]="nivel === form().nivelGobierno">
+                    {{ nivelTexto(nivel) }}
+                  </option>
+                }
+                @if (form().nivelGobierno && !nivelesGobierno.includes(form().nivelGobierno)) {
+                  <option [value]="form().nivelGobierno" selected>
+                    {{ nivelTexto(form().nivelGobierno) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field form-campo">
+              <label class="form-label" for="act-alcance">Alcance geográfico</label>
+              <select
+                id="act-alcance"
+                class="form-select"
+                [value]="form().alcance"
+                [disabled]="soloLectura()"
+                (change)="actualizar('alcance', $event)"
+              >
+                <option value="" [selected]="!form().alcance">Sin especificar</option>
+                @for (alcance of alcances; track alcance) {
+                  <option [value]="alcance" [selected]="alcance === form().alcance">
+                    {{ alcance }}
+                  </option>
+                }
+                @if (form().alcance && !alcances.includes(form().alcance)) {
+                  <option [value]="form().alcance" selected>{{ form().alcance }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field form-campo">
+              <label class="form-label" for="act-punto-focal">Punto focal</label>
               <input
-                id="act-fuente"
+                id="act-punto-focal"
                 class="form-input"
                 type="text"
-                placeholder="Relatoría 20-12-2026, Oficio 123-2026…"
-                [value]="form().fuenteActualizacion"
+                maxlength="200"
+                placeholder="Nombre del punto focal"
+                [value]="form().puntoFocalTexto"
                 [disabled]="soloLectura()"
-                (input)="actualizar('fuenteActualizacion', $event)"
+                (input)="actualizarPuntoFocal($event)"
               />
             </div>
-          }
-          @if (permite('documentoFuenteId')) {
-            <div class="form-field form-campo form-campo-ancho">
-              <label class="form-label" for="act-doc-fuente">Documento fuente (UUID)</label>
+
+            <div class="form-field form-campo">
+              <label class="form-label" for="act-evidencia">Medios de verificación</label>
               <input
-                id="act-doc-fuente"
+                id="act-evidencia"
                 class="form-input"
                 type="text"
-                [value]="form().documentoFuenteId"
+                placeholder="https://…"
+                [value]="form().evidenciaUri"
                 [disabled]="soloLectura()"
-                (input)="actualizar('documentoFuenteId', $event)"
+                (input)="actualizar('evidenciaUri', $event)"
               />
             </div>
-          }
-        </div>
-        @if (fuenteFaltante() && modo() === 'interno') {
-          <p class="form-error" role="alert">
-            FUENTE_REQUERIDA: el estado seleccionado exige fuente verificable.
-          </p>
-        } @else if (fuenteFaltante() && modo() === 'publico') {
-          <p class="act-ayuda">
-            Sin fuente: la propuesta se registrará y OAIPCS la marcará para revisión.
-          </p>
-        }
-      </div>
+
+            <div class="form-field form-campo">
+              <span class="form-label">Asumido por el Señor Ministro</span>
+              <label class="act-check">
+                <input
+                  type="checkbox"
+                  [checked]="form().asumidoMinistro"
+                  [disabled]="soloLectura()"
+                  (change)="actualizarBooleano('asumidoMinistro', $event)"
+                />
+                Compromiso asumido por el Señor Ministro
+              </label>
+            </div>
+
+            @if (puedePriorizar()) {
+              <div class="form-field form-campo">
+                <span class="form-label">Priorizado</span>
+                <label class="act-check">
+                  <input
+                    type="checkbox"
+                    [checked]="form().priorizado"
+                    [disabled]="soloLectura()"
+                    (change)="actualizarBooleano('priorizado', $event)"
+                  />
+                  Marcar como priorizado
+                </label>
+              </div>
+            }
+          </div>
+        </details>
+      }
 
       @if (mostrarExtensiones()) {
-        <details class="panel-plegable panel-bloque">
+        <details class="panel-plegable">
           <summary>Extensiones internas OAIPCS</summary>
           <p class="act-ayuda">
             Capa interna de seguimiento: respaldo directivo, requerimiento, causa raíz, resultados
@@ -587,51 +706,16 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
                 (valorCambio)="form.update((actual) => ({ ...actual, expectativaConfianza: $event }))"
               />
 
-              <div class="form-field form-campo">
-                <label class="form-label" for="act-percepcion-actores">Percepción de actores</label>
-                <select
-                  id="act-percepcion-actores"
-                  class="form-select"
-                  [value]="form().percepcionActores ?? ''"
-                  [disabled]="soloLectura()"
-                  (change)="actualizarPercepcionActores($event)"
-                >
-                  <option value="" [selected]="!form().percepcionActores">Sin registrar</option>
-                  @for (opcion of percepciones; track opcion.valor) {
-                    <option
-                      [value]="opcion.valor"
-                      [selected]="opcion.valor === form().percepcionActores"
-                    >
-                      {{ opcion.etiqueta }}
-                    </option>
-                  }
-                </select>
-              </div>
-
-              <div class="form-field form-campo">
-                <label class="form-label" for="act-legitimidad-territorial">Legitimidad territorial</label>
-                <input
-                  id="act-legitimidad-territorial"
-                  class="form-input"
-                  type="text"
-                  placeholder="Nota de legitimidad territorial"
-                  [value]="form().legitimidadTerritorial"
-                  [disabled]="soloLectura()"
-                  (input)="actualizar('legitimidadTerritorial', $event)"
-                />
-              </div>
-
-              <div class="form-field form-campo form-campo-ancho">
-                <label class="form-label" for="act-percepcion-nota">Nota de percepción de actores</label>
-                <input
-                  id="act-percepcion-nota"
-                  class="form-input"
-                  type="text"
-                  [value]="form().percepcionActoresNota"
-                  [disabled]="soloLectura()"
-                  (input)="actualizar('percepcionActoresNota', $event)"
-                />
-              </div>
+              <app-campo-percepcion
+                [percepcion]="form().percepcionActores"
+                [legitimidad]="form().legitimidadTerritorial"
+                [nota]="form().percepcionActoresNota"
+                [soloLectura]="soloLectura()"
+                [idPrefijo]="'act'"
+                (percepcionCambio)="form.update((actual) => ({ ...actual, percepcionActores: $event }))"
+                (legitimidadCambio)="form.update((actual) => ({ ...actual, legitimidadTerritorial: $event }))"
+                (notaCambio)="form.update((actual) => ({ ...actual, percepcionActoresNota: $event }))"
+              />
             }
           </div>
         </details>
@@ -652,7 +736,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       }
 
       @if (modo() === 'interno' && mostrarHitosEfectivo() && compromisoId()) {
-        <div class="panel-bloque">
+        <details class="panel-plegable">
+          <summary>Hitos</summary>
           <app-hitos-panel
             [compromisoId]="compromisoId()"
             [clase]="claseNormalizada()"
@@ -661,7 +746,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             (cambio)="recargar.emit()"
             (iaHito)="alProponerIaHito($event)"
           />
-        </div>
+        </details>
       }
 
       @if (modo() === 'interno' && mostrarVinculosEfectivo() && compromisoId()) {
@@ -675,7 +760,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       }
 
       @if (modo() === 'interno' && mostrarIaEfectivo() && compromisoId()) {
-        <div class="panel-bloque">
+        <details class="panel-plegable">
+          <summary>Asistente IA</summary>
           <app-ia-chat
             [compromisoId]="compromisoId()"
             [clase]="claseNormalizada()"
@@ -687,7 +773,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             [hitoId]="hitoIaId()"
             (aplicado)="alAplicarIa($event)"
           />
-        </div>
+        </details>
       }
 
       @if (!soloLectura()) {
@@ -702,6 +788,16 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
               </span>
             }
           </div>
+          @if (modo() === 'interno') {
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="guardando()"
+              (click)="cancelar()"
+            >
+              Cancelar
+            </button>
+          }
           <button
             type="button"
             class="button-primary"
@@ -734,32 +830,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       flex-direction: column;
       gap: 4px;
       min-width: 0;
-    }
-    .detail-section.form-alta .form-field {
-      gap: 6px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-    }
-    .detail-section.form-alta .form-field > .form-label {
-      text-align: left;
-    }
-    .detail-section.form-alta .form-grid {
-      gap: 18px 16px;
-    }
-    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-input,
-    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-select,
-    :host-context(.drawer-body) .detail-section.form-alta .form-grid .form-textarea {
-      padding-left: 0;
-      padding-right: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--ink);
-    }
-    .form-campo-ancho {
-      grid-column: 1 / -1;
     }
     .panel-linea {
       display: flex;
@@ -798,17 +868,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-politica-suave {
       background: #e7f4ec;
       color: #1f6b3a;
-    }
-    .panel-plegable {
-      padding: 8px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 8px;
-    }
-    .panel-plegable summary {
-      cursor: pointer;
-      color: var(--muted, #5d6d7c);
-      font-size: 12px;
-      font-weight: 700;
     }
     .panel-plegable p {
       margin: 6px 0 0;
@@ -896,21 +955,24 @@ export class ActualizacionFormComponent {
   readonly corteId = input<string | null>(null);
   readonly puedeGenerarIa = input(true);
   readonly puedeAplicarIa = input(true);
+  /** Permiso para editar los datos canónicos del compromiso (R3). */
+  readonly puedeModificar = input(false);
+  /** Sólo la Dirección OAIPCS puede mover la marca «Priorizado». */
+  readonly puedePriorizar = input(false);
 
   readonly onGuardado = output<RespuestaActualizacion>();
   readonly propuestaEnviada = output<RespuestaPropuestaPublica>();
   readonly recargar = output<void>();
+  readonly cancelado = output<void>();
 
-  readonly estados = ESTADOS_SEGUIMIENTO;
-  readonly fuentesTipo = FUENTES_TIPO;
   readonly etiquetaClima = etiquetaClima;
   readonly etiquetaMadurez = etiquetaMadurez;
   readonly fecha = formatearFecha;
-  readonly climas = CLIMAS_SOCIALES;
-  readonly respaldos = RESPALDOS_DIRECTIVOS;
-  readonly riesgos = RIESGOS_NIVEL;
-  readonly expectativas = EXPECTATIVAS_CONFIANZA;
-  readonly percepciones = PERCEPCIONES_ACTORES;
+  readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
+  readonly formasVerbales = FORMAS_VERBALES;
+  readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
+  readonly alcances: readonly string[] = ALCANCES;
+  readonly nivelTexto = etiquetaNivelGobierno;
 
   readonly form = signal<FormularioActualizacion>(formularioVacio('compromiso'));
   readonly version = signal(1);
@@ -929,6 +991,54 @@ export class ActualizacionFormComponent {
       !this.compacto() &&
       this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
   );
+  readonly mostrarDatosCompromiso = computed(
+    () => this.modo() === 'interno' && this.puedeModificar(),
+  );
+
+  /** Cambios en los campos canónicos que viajan por `PATCH /commitments/{id}`. */
+  readonly cambiosCanonicos = computed<CuerpoCompromisoCanonico>(() => {
+    if (!this.mostrarDatosCompromiso()) return {};
+    const inicial = this.inicial();
+    const actual = this.form();
+    const cambios: CuerpoCompromisoCanonico = {};
+    if (inicial.accion !== actual.accion) cambios['accion'] = actual.accion.trim();
+    if (inicial.tipo !== actual.tipo) cambios['tipo'] = actual.tipo;
+    if (inicial.unidad !== actual.unidad) cambios['unidad'] = actual.unidad.trim();
+    if (inicial.clasificacionAlcance !== actual.clasificacionAlcance) {
+      cambios['clasificacionAlcance'] = actual.clasificacionAlcance || null;
+    }
+    if (inicial.formalVerbal !== actual.formalVerbal) {
+      cambios['formalVerbal'] = actual.formalVerbal || null;
+    }
+    if (inicial.asumidoMinistro !== actual.asumidoMinistro) {
+      cambios['asumidoMinistro'] = actual.asumidoMinistro;
+    }
+    if (inicial.nivelGobierno !== actual.nivelGobierno) {
+      cambios['nivelGobierno'] = actual.nivelGobierno || null;
+    }
+    if (inicial.alcance !== actual.alcance) cambios['alcance'] = actual.alcance || null;
+    if (inicial.evidenciaUri !== actual.evidenciaUri) {
+      cambios['evidenciaUri'] = actual.evidenciaUri.trim() || null;
+    }
+    if (this.puedePriorizar() && inicial.priorizado !== actual.priorizado) {
+      cambios['priorizado'] = actual.priorizado;
+    }
+    if (
+      inicial.puntoFocalUsuarioId !== actual.puntoFocalUsuarioId ||
+      inicial.puntoFocalTexto !== actual.puntoFocalTexto
+    ) {
+      const usuarioId = actual.puntoFocalUsuarioId.trim();
+      const texto = actual.puntoFocalTexto.trim();
+      if (usuarioId) {
+        cambios['puntoFocalUsuarioId'] = usuarioId;
+        if (inicial.puntoFocalTexto) cambios['puntoFocalTexto'] = null;
+      } else {
+        cambios['puntoFocalTexto'] = texto || null;
+        if (inicial.puntoFocalUsuarioId) cambios['puntoFocalUsuarioId'] = null;
+      }
+    }
+    return cambios;
+  });
   readonly extPercepcion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
@@ -1055,6 +1165,21 @@ export class ActualizacionFormComponent {
     );
     agregar('climaSocial', inicial.climaSocial ?? '', actual.climaSocial ?? '');
     agregar('climaSocialNota', inicial.climaSocialNota, actual.climaSocialNota);
+    if (this.mostrarDatosCompromiso()) {
+      agregar('accion', inicial.accion, actual.accion);
+      agregar('tipo', inicial.tipo, actual.tipo);
+      agregar('unidad', inicial.unidad, actual.unidad);
+      agregar('clasificacionAlcance', inicial.clasificacionAlcance, actual.clasificacionAlcance);
+      agregar('formalVerbal', inicial.formalVerbal, actual.formalVerbal);
+      agregar('asumidoMinistro', String(inicial.asumidoMinistro), String(actual.asumidoMinistro));
+      agregar('nivelGobierno', inicial.nivelGobierno, actual.nivelGobierno);
+      agregar('alcance', inicial.alcance, actual.alcance);
+      agregar('puntoFocalTexto', inicial.puntoFocalTexto, actual.puntoFocalTexto);
+      agregar('evidenciaUri', inicial.evidenciaUri, actual.evidenciaUri);
+      if (this.puedePriorizar()) {
+        agregar('priorizado', String(inicial.priorizado), String(actual.priorizado));
+      }
+    }
     if (this.mostrarExtensiones()) {
       agregar('respaldoDirectivo', inicial.respaldoDirectivo, actual.respaldoDirectivo);
       agregar('requerimientoOficio', inicial.requerimientoOficio, actual.requerimientoOficio);
@@ -1134,10 +1259,6 @@ export class ActualizacionFormComponent {
     void this.flags.cargar();
   }
 
-  esTerminal(estado: EstadoSeguimiento): boolean {
-    return esEstadoTerminal(estado);
-  }
-
   permite(campo: string): boolean {
     if (this.modo() !== 'publico') return true;
     const permitidos = this.camposPermitidos();
@@ -1148,20 +1269,30 @@ export class ActualizacionFormComponent {
 
   actualizar(
     campo:
-      | 'titulo'
-      | 'descripcionInicial'
-      | 'descripcionActual'
-      | 'fuenteActualizacion'
-      | 'documentoFuenteId'
-      | 'climaSocialNota'
-      | 'nota'
-      | 'motivoReapertura'
-      | 'legitimidadTerritorial'
-      | 'percepcionActoresNota',
+      | 'clasificacionAlcance'
+      | 'formalVerbal'
+      | 'nivelGobierno'
+      | 'alcance'
+      | 'evidenciaUri'
+      | 'nota',
     evento: Event,
   ): void {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement).value;
     this.form.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizarPuntoFocal(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.form.update((actual) => ({
+      ...actual,
+      puntoFocalUsuarioId: '',
+      puntoFocalTexto: valor,
+    }));
+  }
+
+  actualizarBooleano(campo: 'asumidoMinistro' | 'priorizado', evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.form.update((actual) => ({ ...actual, [campo]: marcado }));
   }
 
   actualizarRequerimiento(valor: RequerimientoOaipcsValor): void {
@@ -1191,33 +1322,8 @@ export class ActualizacionFormComponent {
     }));
   }
 
-  actualizarPercepcionActores(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.form.update((actual) => ({
-      ...actual,
-      percepcionActores: percepcionActoresDe(valor),
-    }));
-  }
-
-  actualizarNumero(campo: 'cadenciaMeses' | 'cadenciaDias', evento: Event): void {
-    const valor = Number((evento.target as HTMLInputElement).value);
-    if (!Number.isFinite(valor)) return;
-    this.form.update((actual) => ({ ...actual, [campo]: Math.trunc(valor) }));
-  }
-
-  actualizarEstado(evento: Event): void {
-    const estado = estadoSeguimientoDe((evento.target as HTMLSelectElement).value);
-    this.form.update((actual) => ({ ...actual, estadoSeguimiento: estado }));
-  }
-
-  actualizarAplicarHitos(evento: Event): void {
-    const marcado = (evento.target as HTMLInputElement).checked;
-    this.form.update((actual) => ({ ...actual, aplicarHitos: marcado }));
-  }
-
-  actualizarFuenteTipo(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.form.update((actual) => ({ ...actual, fuenteTipo: fuenteTipoDe(valor) ?? '' }));
+  actualizarNumero(campo: 'cadenciaMeses' | 'cadenciaDias', valor: number): void {
+    this.form.update((actual) => ({ ...actual, [campo]: valor }));
   }
 
   alProponerIaHito(hito: HitoSeguimiento): void {
@@ -1263,14 +1369,48 @@ export class ActualizacionFormComponent {
       return;
     }
 
+    const cambiosCanonicos = this.cambiosCanonicos();
+    if ('accion' in cambiosCanonicos && !form.accion.trim()) {
+      this.error.set('La acción comprometida es obligatoria.');
+      return;
+    }
+    if ('unidad' in cambiosCanonicos && !form.unidad.trim()) {
+      this.error.set('La unidad responsable es obligatoria.');
+      return;
+    }
+    if (
+      'tipo' in cambiosCanonicos &&
+      !(TIPOS_COMPROMISO as readonly string[]).includes(form.tipo)
+    ) {
+      this.error.set('El tipo de compromiso no es válido.');
+      return;
+    }
+
     this.guardando.set(true);
     this.error.set(null);
     this.aviso.set(null);
     this.conflictoVersion.set(false);
 
+    let patchAplicado = false;
+    let versionParaPost = this.version();
+
     try {
+      if (Object.keys(cambiosCanonicos).length > 0) {
+        const respuestaCanonica = await this.servicio.actualizarCanonico(this.compromisoId(), {
+          version: this.version(),
+          ...cambiosCanonicos,
+        });
+        patchAplicado = true;
+        const versionCanonica = versionDeRespuesta(respuestaCanonica);
+        if (versionCanonica !== null) {
+          versionParaPost = versionCanonica;
+          this.version.set(versionCanonica);
+        }
+        this.sincronizarInicialCanonico();
+      }
+
       const resultado = await this.servicio.actualizar(this.compromisoId(), {
-        version: this.version(),
+        version: versionParaPost,
         idempotencyKey: this.idempotencyKey(),
         estadoSeguimiento: form.estadoSeguimiento,
         titulo: form.titulo.trim() || null,
@@ -1312,7 +1452,11 @@ export class ActualizacionFormComponent {
       });
 
       if (resultado.sinCambios) {
-        this.aviso.set('Sin cambios efectivos; no se actualizó la fecha.');
+        this.aviso.set(
+          patchAplicado
+            ? 'Datos del compromiso guardados; sin cambios efectivos en el seguimiento.'
+            : 'Sin cambios efectivos; no se actualizó la fecha.',
+        );
       } else {
         const version =
           Number((resultado.compromiso as Record<string, unknown> | null)?.['version']) ||
@@ -1326,7 +1470,12 @@ export class ActualizacionFormComponent {
       this.onGuardado.emit(resultado);
     } catch (fallo) {
       const api = aErrorApi(fallo, 'No se pudo guardar la actualización.');
-      if (api.estado === 409 && api.codigo === 'VERSION_CONFLICTO') {
+      if (patchAplicado) {
+        this.error.set(
+          `Los datos del compromiso se guardaron, pero no se pudo registrar la actualización: ${api.message}. Se recargó el detalle para evitar un estado parcial.`,
+        );
+        this.recargar.emit();
+      } else if (api.estado === 409 && api.codigo === 'VERSION_CONFLICTO') {
         this.conflictoVersion.set(true);
         this.error.set('VERSION_CONFLICTO: el compromiso cambió de versión.');
       } else if (api.codigo === 'FUENTE_REQUERIDA') {
@@ -1337,6 +1486,34 @@ export class ActualizacionFormComponent {
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  cancelar(): void {
+    this.form.set({ ...this.inicial() });
+    this.error.set(null);
+    this.aviso.set(null);
+    this.conflictoVersion.set(false);
+    this.idempotencyKey.set(nuevoIdempotencyKey());
+    this.cancelado.emit();
+  }
+
+  private sincronizarInicialCanonico(): void {
+    const actual = this.form();
+    this.inicial.update((inicial) => ({
+      ...inicial,
+      accion: actual.accion,
+      tipo: actual.tipo,
+      unidad: actual.unidad,
+      clasificacionAlcance: actual.clasificacionAlcance,
+      formalVerbal: actual.formalVerbal,
+      asumidoMinistro: actual.asumidoMinistro,
+      nivelGobierno: actual.nivelGobierno,
+      alcance: actual.alcance,
+      puntoFocalUsuarioId: actual.puntoFocalUsuarioId,
+      puntoFocalTexto: actual.puntoFocalTexto,
+      evidenciaUri: actual.evidenciaUri,
+      priorizado: actual.priorizado,
+    }));
   }
 
   private async enviarPropuesta(

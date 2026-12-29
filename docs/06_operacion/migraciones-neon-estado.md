@@ -58,6 +58,7 @@
 | `114_compromisos_tres_clases` | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en el Anexo 14 y vista de alertas de actualización |
 | `115_compromisos_extensiones` | Extensiones de gobernanza, diálogo y rendición de cuentas de compromisos: respaldo directivo/escalamientos, sesiones de mediación, devoluciones, sensemaking, percepciones, vínculo con actores, modo del formulario público y feature flags (núcleo vs. extensiones). Alinea `core.feature_flags` a la PK canónica `codigo` |
 | `116_sensemaking_que_acuerdo` | Renombra `core.compromiso_sensemaking.que_acordo` → `que_acuerdo` (typo de la 115). Corrige el 42703 que hacía fallar `GET /api/v1/commitments/{id}` con 500 para todos los roles |
+| `117_compromisos_ia_alta` | Extracción asistida por IA en el alta de las tres clases: tabla `core.compromiso_ia_extracciones`, columnas `core.compromisos.ia_extraccion_id` y `ia_campos_aprobados`, RLS y privilegios para `avisa_app`/`avisa_api` |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -97,7 +98,14 @@ No hay migraciones pendientes de aplicar.
 > La 116 renombra la columna de forma condicional e idempotente (la tabla estaba
 > vacía) y la 115 quedó corregida para bases nuevas. Verificado: el detalle
 > responde OK para sectorista, dirección, alta dirección y administrador.
-> **Siguiente número libre: 117.**
+> **Siguiente número libre: 118.**
+>
+> **Extracción IA en el alta (28/12/2026).** La `117_compromisos_ia_alta` se
+> aplicó en Neon (`2026-12-28T23:39:55.944Z`) y se re-ejecutó para verificar
+> idempotencia. Verificado: tabla `core.compromiso_ia_extracciones` con RLS
+> forzada, columnas `core.compromisos.ia_extraccion_id` (uuid) y
+> `ia_campos_aprobados` (jsonb), y clave `117_compromisos_ia_alta` en
+> `core.migracion_log`.
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

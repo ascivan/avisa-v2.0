@@ -48,6 +48,27 @@ describe('SeguimientoService', () => {
     expect(resultado.actualizacion?.id).toBe('corte-1');
   });
 
+  it('actualizarCanonico hace PATCH a /commitments/{id} con el cuerpo recibido', async () => {
+    const promesa = servicio.actualizarCanonico('comp-1', {
+      version: 3,
+      accion: 'Acción actualizada',
+      tipo: 'PIP',
+      unidad: 'DCI',
+      priorizado: true,
+    });
+    const req = http.expectOne('/api/v1/commitments/comp-1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toMatchObject({
+      version: 3,
+      accion: 'Acción actualizada',
+      tipo: 'PIP',
+      unidad: 'DCI',
+      priorizado: true,
+    });
+    req.flush({ commitment: { id: 'comp-1', version: 3 } });
+    await promesa;
+  });
+
   it('listarVinculos mapea los items del sobre', async () => {
     const promesa = servicio.listarVinculos('comp-1');
     const req = http.expectOne('/api/v1/commitments/comp-1/vinculos');

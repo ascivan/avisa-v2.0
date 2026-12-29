@@ -356,7 +356,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 [mostrarHitos]="false"
                 [tieneHitos]="false"
                 [mostrarVinculos]="false"
-                [mostrarIa]="false"
+                [mostrarIa]="extIa()"
                 [mostrarMadurez]="false"
                 [mostrarInformacionPrevia]="true"
                 [puedeGenerarIa]="puedeGenerarIa()"
@@ -415,24 +415,63 @@ async function copiarTexto(texto: string): Promise<boolean> {
                           puedeConsolidar() &&
                           (propuesta.estado === 'pendiente' || propuesta.estado === 'conflicto')
                         ) {
-                          <div class="multi-propuesta-acciones">
-                            <button
-                              type="button"
-                              class="button-primary"
-                              [disabled]="guardandoPropuesta()"
-                              (click)="consolidar(propuesta)"
-                            >
-                              Consolidar
-                            </button>
-                            <button
-                              type="button"
-                              class="button-secondary"
-                              [disabled]="guardandoPropuesta()"
-                              (click)="rechazar(propuesta)"
-                            >
-                              Rechazar
-                            </button>
-                          </div>
+                          @if (rechazandoId() === propuesta.id) {
+                            <div class="multi-rechazo">
+                              <div class="form-field">
+                                <label
+                                  class="form-label"
+                                  [attr.for]="'motivo-rechazo-' + propuesta.id"
+                                >
+                                  Motivo del rechazo
+                                </label>
+                                <input
+                                  class="form-input"
+                                  type="text"
+                                  [id]="'motivo-rechazo-' + propuesta.id"
+                                  placeholder="Ej. No corresponde al alcance del compromiso"
+                                  [value]="motivoRechazo()"
+                                  (input)="motivoRechazo.set(valorDe($event))"
+                                />
+                              </div>
+                              <div class="multi-propuesta-acciones">
+                                <button
+                                  type="button"
+                                  class="button-primary"
+                                  [disabled]="guardandoPropuesta()"
+                                  (click)="confirmarRechazo(propuesta)"
+                                >
+                                  {{ guardandoPropuesta() ? 'Rechazando…' : 'Confirmar rechazo' }}
+                                </button>
+                                <button
+                                  type="button"
+                                  class="button-secondary"
+                                  [disabled]="guardandoPropuesta()"
+                                  (click)="cancelarRechazo()"
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
+                            </div>
+                          } @else {
+                            <div class="multi-propuesta-acciones">
+                              <button
+                                type="button"
+                                class="button-primary"
+                                [disabled]="guardandoPropuesta()"
+                                (click)="consolidar(propuesta)"
+                              >
+                                Consolidar
+                              </button>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="guardandoPropuesta()"
+                                (click)="iniciarRechazo(propuesta)"
+                              >
+                                Rechazar
+                              </button>
+                            </div>
+                          }
                         }
                       </li>
                     }
@@ -859,21 +898,6 @@ async function copiarTexto(texto: string): Promise<boolean> {
       font-size: 10px;
       font-weight: 700;
     }
-    .panel-plegable {
-      padding: 8px 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 6px;
-      background: #fbfcfd;
-    }
-    .panel-plegable > summary {
-      cursor: pointer;
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .panel-plegable[open] > summary {
-      margin-bottom: 8px;
-    }
     .detail-section h4 {
       margin: 12px 0 6px;
       color: var(--ink);
@@ -926,6 +950,11 @@ async function copiarTexto(texto: string): Promise<boolean> {
     .multi-propuesta-acciones {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+    }
+    .multi-rechazo {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
     .multi-enlace-form {
@@ -1054,13 +1083,20 @@ export class MultisectorialesPage {
   readonly puedeConsolidar = this.capacidades.puedeConsolidarPropuesta;
   readonly puedeResolver = this.capacidades.puedeResolverConflicto;
   readonly puedeCrearEnlace = this.capacidades.puedeCrearEnlaceExterno;
-  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
-  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly puedeGenerarIa = computed(
+    () => this.capacidades.puedeGenerarPropuestaIA() && this.extIa(),
+  );
+  readonly puedeAplicarIa = computed(
+    () => this.capacidades.puedeAplicarPropuestaIA() && this.extIa(),
+  );
 
   readonly propuestas = signal<readonly Propuesta[]>([]);
   readonly conflictos = signal<readonly Conflicto[]>([]);
   readonly guardandoPropuesta = signal(false);
   readonly errorPropuesta = signal<string | null>(null);
+  readonly rechazandoId = signal<string | null>(null);
+  readonly motivoRechazo = signal('');
 
   readonly tituloEnlace = signal('Actualización de compromisos multisectoriales');
   readonly expiraEnlace = signal('');
@@ -1235,10 +1271,14 @@ export class MultisectorialesPage {
     this.enlace.set(null);
     this.errorEnlace.set(null);
     this.errorPropuesta.set(null);
+    this.rechazandoId.set(null);
+    this.motivoRechazo.set('');
   }
 
   cerrar(): void {
     this.seleccionado.set(null);
+    this.rechazandoId.set(null);
+    this.motivoRechazo.set('');
   }
 
   alFondo(evento: MouseEvent): void {
@@ -1303,17 +1343,31 @@ export class MultisectorialesPage {
     }
   }
 
-  async rechazar(propuesta: Propuesta): Promise<void> {
+  iniciarRechazo(propuesta: Propuesta): void {
+    this.rechazandoId.set(propuesta.id);
+    this.motivoRechazo.set('');
+    this.errorPropuesta.set(null);
+  }
+
+  cancelarRechazo(): void {
+    this.rechazandoId.set(null);
+    this.motivoRechazo.set('');
+  }
+
+  async confirmarRechazo(propuesta: Propuesta): Promise<void> {
     const item = this.seleccionado();
     if (!item || this.guardandoPropuesta()) return;
-    const motivo = typeof window !== 'undefined'
-      ? window.prompt('Motivo del rechazo', 'No corresponde al alcance del compromiso')
-      : null;
-    if (!motivo || !motivo.trim()) return;
+    const motivo = this.motivoRechazo().trim();
+    if (!motivo) {
+      this.errorPropuesta.set('Indique el motivo del rechazo.');
+      return;
+    }
     this.guardandoPropuesta.set(true);
     this.errorPropuesta.set(null);
     try {
-      await this.servicio.rechazarPropuesta(item.id, propuesta.id, { motivo: motivo.trim() });
+      await this.servicio.rechazarPropuesta(item.id, propuesta.id, { motivo });
+      this.rechazandoId.set(null);
+      this.motivoRechazo.set('');
       this.detalleRecurso.recargar();
       this.recurso.recargar();
     } catch (fallo) {

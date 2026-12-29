@@ -166,19 +166,8 @@ import { SeguimientoService } from './seguimiento.service';
       grid-column: 1 / -1;
     }
     .panel-bloque {
-      display: flex;
-      flex-direction: column;
       gap: 8px;
-      padding: 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 8px;
       margin-bottom: 12px;
-    }
-    .panel-bloque h4 {
-      margin: 0;
-      color: var(--ink, #17283a);
-      font-size: 12.5px;
-      font-weight: 700;
     }
     .escalamiento-lista {
       margin: 0;

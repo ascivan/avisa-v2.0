@@ -1,0 +1,2 @@
+httpx beautifulsoup4 lxml pdfplumber pypdfium2 pytesseract tenacity
+# please install playwright  and playwright install chromium

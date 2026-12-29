@@ -90,6 +90,22 @@ export type CuerpoActualizacion = {
   legitimidadTerritorial?: string | null;
 };
 
+export type CuerpoCompromisoCanonico = {
+  version?: number;
+  accion?: string;
+  tipo?: string;
+  unidad?: string;
+  clasificacionAlcance?: string | null;
+  formalVerbal?: string | null;
+  asumidoMinistro?: boolean;
+  nivelGobierno?: string | null;
+  alcance?: string | null;
+  puntoFocalUsuarioId?: string | null;
+  puntoFocalTexto?: string | null;
+  evidenciaUri?: string | null;
+  priorizado?: boolean;
+};
+
 export type CuerpoHito = {
   descripcion?: string;
   estado?: string;
@@ -352,6 +368,23 @@ export class SeguimientoService {
       ),
       'No se pudo guardar la actualización.',
     ).then(aRespuestaActualizacion);
+  }
+
+  /**
+   * `PATCH /v1/commitments/{id}`: datos canónicos del compromiso. Se orquesta
+   * junto al `POST /actualizaciones` bajo el botón «Guardar actualización».
+   */
+  actualizarCanonico(
+    compromisoId: string,
+    cuerpo: CuerpoCompromisoCanonico,
+  ): Promise<unknown> {
+    return this.pedir(
+      this.http.patch<unknown>(
+        urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}`),
+        cuerpo,
+      ),
+      'No se pudieron guardar los datos del compromiso.',
+    );
   }
 
   listarActualizaciones(compromisoId: string): Promise<ActualizacionCorte[]> {

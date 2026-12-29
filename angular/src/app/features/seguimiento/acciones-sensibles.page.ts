@@ -893,21 +893,6 @@ import {
       background: var(--canvas, #f1f4f7);
       color: var(--muted, #5d6d7c);
     }
-    .panel-plegable {
-      padding: 8px 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 6px;
-      background: #fbfcfd;
-    }
-    .panel-plegable > summary {
-      cursor: pointer;
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .panel-plegable[open] > summary {
-      margin-bottom: 8px;
-    }
     .panel-plegable h4 {
       margin: 0 0 8px;
       color: var(--ink);

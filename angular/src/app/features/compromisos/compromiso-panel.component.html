@@ -30,15 +30,6 @@
               (accion)="anular.emit()"
             />
           }
-          @if (puedeModificar()) {
-            <app-boton-accion
-              icono="lapiz"
-              etiqueta="Modificar"
-              [ariaLabel]="'Modificar el compromiso ' + cabecera().codigo"
-              [titulo]="'Modificar el compromiso ' + cabecera().codigo"
-              (accion)="abrirEdicion()"
-            />
-          }
           <app-boton-accion
             icono="compartir"
             etiqueta="Compartir"
@@ -158,363 +149,6 @@
           </div>
         </section>
 
-        @if (formularioVisible()) {
-        <section
-          class="detail-section"
-          aria-labelledby="editar-compromiso"
-        >
-          <div class="detail-section-title">
-            <div>
-              <h3 id="editar-compromiso">Modificar compromiso</h3>
-            </div>
-          </div>
-
-          @if (editError(); as errorEdicion) {
-            <p class="form-error" role="alert">{{ errorEdicion }}</p>
-          }
-
-          @if (modoAlta()) {
-            <div class="form-field panel-campo-ancho">
-              <label class="form-label" for="comp-caso">Caso</label>
-              @if (casoElegido(); as casoSel) {
-                <div class="panel-caso-elegido">
-                  <div class="panel-caso-elegido-copia">
-                    <span class="panel-caso-codigo">{{ casoSel.codigo }}</span>
-                    <span class="panel-caso-titulo">{{ casoSel.titulo }}</span>
-                    <span class="panel-caso-region">{{ casoSel.region || 'Sin región' }}</span>
-                  </div>
-                  <button type="button" class="button-secondary" (click)="quitarCaso()">
-                    Quitar
-                  </button>
-                </div>
-              } @else {
-                <input
-                  id="comp-caso"
-                  class="form-input"
-                  type="search"
-                  placeholder="Buscar caso por código o título"
-                  [value]="busquedaCaso()"
-                  (input)="buscarCaso($event)"
-                />
-                @if (estadoCasos() === 'cargando' || estadoCasos() === 'inactivo') {
-                  <p class="form-hint" role="status">Buscando casos…</p>
-                } @else if (estadoCasos() === 'error') {
-                  <p class="form-error" role="alert">{{ errorCasos()?.message }}</p>
-                } @else if (casosEncontrados().length === 0) {
-                  <p class="form-hint">Sin casos para la búsqueda.</p>
-                } @else {
-                  <ul class="panel-caso-lista">
-                    @for (casoSugerido of casosEncontrados(); track casoSugerido.id) {
-                      <li>
-                        <button
-                          type="button"
-                          class="panel-caso-opcion"
-                          (click)="elegirCaso(casoSugerido)"
-                        >
-                          <span class="panel-caso-codigo">{{ casoSugerido.codigo }}</span>
-                          <span class="panel-caso-titulo">{{ casoSugerido.titulo }}</span>
-                          <span class="panel-caso-region">
-                            {{ casoSugerido.region || 'Sin región' }}
-                          </span>
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                }
-              }
-            </div>
-          }
-
-          @if (modoAlta() && casoElegido()) {
-            <div class="form-field panel-campo-ancho">
-              <label class="form-label" for="comp-demanda">Demanda que atiende</label>
-              @if (estadoDemandas() === 'cargando' || estadoDemandas() === 'inactivo') {
-                <p class="form-hint" role="status">Cargando las demandas del caso…</p>
-              } @else if (estadoDemandas() === 'error') {
-                <p class="form-error" role="alert">No se pudieron cargar las demandas del caso.</p>
-              } @else if (demandasCaso().length === 0) {
-                <p class="form-hint">El caso no tiene demandas registradas.</p>
-              } @else {
-                <select
-                  id="comp-demanda"
-                  class="form-select"
-                  (change)="actualizarTexto('demandaId', $event)"
-                >
-                  <option value="" [selected]="!formulario().demandaId">
-                    Seleccione una demanda
-                  </option>
-                  @for (demanda of demandasCaso(); track demanda.id) {
-                    <option [value]="demanda.id" [selected]="demanda.id === formulario().demandaId">
-                      {{ etiquetaDemandaCaso(demanda) }}
-                    </option>
-                  }
-                </select>
-              }
-            </div>
-          }
-
-          <div class="form-grid">
-            <div class="form-field form-campo panel-campo-ancho">
-              <label class="form-label" for="comp-accion">Acción comprometida</label>
-              <textarea
-                id="comp-accion"
-                class="form-textarea"
-                rows="3"
-                [value]="formulario().accion"
-                (input)="actualizarTexto('accion', $event)"
-              ></textarea>
-            </div>
-
-            <div class="form-field form-campo panel-campo-ancho">
-              <label class="form-label" for="comp-desc-inicial">Descripción inicial</label>
-              <textarea
-                id="comp-desc-inicial"
-                class="form-textarea"
-                rows="3"
-                [value]="formulario().descripcionInicial"
-                (input)="actualizarTexto('descripcionInicial', $event)"
-              ></textarea>
-              <small class="form-hint">Editable por el humano; la IA nunca la sobrescribe.</small>
-              @if (extDescripcionIa()) {
-                <app-auto-descripcion-inicial
-                  [accion]="formulario().accion"
-                  [titulo]="formulario().accion"
-                  [soloLectura]="!puedeModificar()"
-                  [puedeGenerar]="puedeGenerarIa()"
-                  (descripcionGenerada)="aplicarDescripcionInicial($event)"
-                />
-              }
-            </div>
-
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-tipo">Tipo de compromiso</label>
-              <select id="comp-tipo" class="form-select" (change)="actualizarTexto('tipo', $event)">
-                @for (tipo of tiposCompromiso; track tipo) {
-                  <option [value]="tipo" [selected]="tipo === formulario().tipo">
-                    {{ tipo }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-clasificacion-alcance">
-                Clasificación del alcance
-              </label>
-              <select
-                id="comp-clasificacion-alcance"
-                class="form-select"
-                (change)="actualizarTexto('clasificacionAlcance', $event)"
-              >
-                <option value="" [selected]="!formulario().clasificacionAlcance">
-                  Sin declarar
-                </option>
-                @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
-                  <option
-                    [value]="clasificacion.valor"
-                    [selected]="clasificacion.valor === formulario().clasificacionAlcance"
-                  >
-                    {{ clasificacion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-formal-verbal">Carácter del compromiso</label>
-              <select
-                id="comp-formal-verbal"
-                class="form-select"
-                (change)="actualizarTexto('formalVerbal', $event)"
-              >
-                <option value="" [selected]="!formulario().formalVerbal">Sin declarar</option>
-                @for (forma of formasVerbales; track forma.valor) {
-                  <option
-                    [value]="forma.valor"
-                    [selected]="forma.valor === formulario().formalVerbal"
-                  >
-                    {{ forma.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <span class="form-label">Asumido por el Señor Ministro</span>
-              <label class="panel-check">
-                <input
-                  type="checkbox"
-                  [checked]="formulario().asumidoMinistro"
-                  (change)="actualizarBooleano('asumidoMinistro', $event)"
-                />
-                Compromiso asumido por el Señor Ministro
-              </label>
-            </div>
-
-            @if (!modoAlta() && capacidades.esDireccion()) {
-              <div class="form-field form-campo">
-                <span class="form-label">Priorizado</span>
-                <label class="panel-check">
-                  <input
-                    type="checkbox"
-                    [checked]="formulario().priorizado"
-                    (change)="actualizarBooleano('priorizado', $event)"
-                  />
-                  Marcar como priorizado
-                </label>
-              </div>
-            }
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-nivel">Nivel de gobierno</label>
-              <select
-                id="comp-nivel"
-                class="form-select"
-                (change)="actualizarTexto('nivelGobierno', $event)"
-              >
-                <option value="" [selected]="!formulario().nivelGobierno">Sin especificar</option>
-                @for (nivel of nivelesGobierno; track nivel) {
-                  <option [value]="nivel" [selected]="nivel === formulario().nivelGobierno">
-                    {{ nivelTexto(nivel) }}
-                  </option>
-                }
-                @if (
-                  formulario().nivelGobierno &&
-                  !nivelesGobierno.includes(formulario().nivelGobierno)
-                ) {
-                  <option [value]="formulario().nivelGobierno" selected>
-                    {{ nivelTexto(formulario().nivelGobierno) }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            @if (!modoAlta()) {
-              <div class="form-field form-campo">
-                <label class="form-label" for="comp-estado">Estado</label>
-                <select
-                  id="comp-estado"
-                  class="form-select"
-                  (change)="actualizarTexto('estado', $event)"
-                >
-                  @for (estado of estadosCompromiso; track estado) {
-                    <option [value]="estado" [selected]="estado === formulario().estado">
-                      {{ estado }}
-                    </option>
-                  }
-                </select>
-              </div>
-            }
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-unidad">Unidad responsable</label>
-              @if (unidadesFormulario().length > 0) {
-                <select
-                  id="comp-unidad"
-                  class="form-select"
-                  (change)="actualizarTexto('unidad', $event)"
-                >
-                  <option value="" [selected]="!formulario().unidad">Seleccione una unidad</option>
-                  @for (unidad of unidadesFormulario(); track unidad.valor) {
-                    <option
-                      [value]="unidad.valor"
-                      [selected]="unidad.valor === formulario().unidad"
-                    >
-                      {{ unidad.etiqueta }}
-                    </option>
-                  }
-                </select>
-              } @else {
-                <input
-                  id="comp-unidad"
-                  class="form-input"
-                  [value]="formulario().unidad"
-                  (input)="actualizarTexto('unidad', $event)"
-                  placeholder="Siglas de la unidad"
-                />
-              }
-              @if (modoAlta()) {
-                <p class="form-hint">Opcional: vacío usa la unidad responsable del caso.</p>
-              }
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-punto-focal">Punto focal</label>
-              <div class="punto-focal-campo">
-                <input
-                  id="comp-punto-focal"
-                  class="form-input"
-                  type="text"
-                  autocomplete="off"
-                  maxlength="200"
-                  placeholder="Nombre del punto focal"
-                  [value]="formulario().puntoFocalTexto"
-                  (input)="alEscribirPuntoFocal($event)"
-                  (focus)="abrirSugerenciasPuntoFocal()"
-                  (blur)="cerrarSugerenciasPuntoFocal()"
-                />
-                @if (formulario().puntoFocalUsuarioId || formulario().puntoFocalTexto) {
-                  <button type="button" class="button-secondary" (click)="quitarPuntoFocal()">
-                    Quitar
-                  </button>
-                }
-              </div>
-              @if (puntoFocalListaVisible()) {
-                <ul class="panel-caso-lista">
-                  @for (usuario of puntoFocalSugerencias(); track usuario.id) {
-                    <li>
-                      <button
-                        type="button"
-                        class="panel-caso-opcion"
-                        (mousedown)="$event.preventDefault()"
-                        (click)="elegirPuntoFocal(usuario)"
-                      >
-                        <span class="panel-caso-codigo">{{ usuario.nombre }}</span>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              }
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-alcance"> Alcance geográfico </label>
-              <select
-                id="comp-alcance"
-                class="form-select"
-                (change)="actualizarTexto('alcance', $event)"
-              >
-                <option value="" [selected]="!formulario().alcance">Sin especificar</option>
-                @for (alcance of alcancesFormulario(); track alcance.valor) {
-                  <option
-                    [value]="alcance.valor"
-                    [selected]="alcance.valor === formulario().alcance"
-                  >
-                    {{ alcance.etiqueta }}
-                  </option>
-                }
-                @if (formulario().alcance && !esAlcanceConocido(formulario().alcance)) {
-                  <option [value]="formulario().alcance" selected>
-                    {{ formulario().alcance }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-evidencia">Medios de verificación</label>
-              <input
-                id="comp-evidencia"
-                class="form-input"
-                [value]="formulario().evidenciaUri"
-                (input)="actualizarTexto('evidenciaUri', $event)"
-                placeholder="https://…"
-              />
-            </div>
-          </div>
-        </section>
-        }
 
         <app-actualizacion-form
           [clase]="cabecera().clase"
@@ -522,7 +156,8 @@
           [compromiso]="cabecera()"
           [politicaFuente]="politicaFuente()"
           [soloLectura]="!puedeEscribirSeguimiento()"
-          [compacto]="true"
+          [puedeModificar]="puedeModificar()"
+          [puedePriorizar]="capacidades.esDireccion()"
           [mostrarHitos]="false"
           [tieneHitos]="hitos().length > 0"
           [mostrarVinculos]="false"
@@ -534,96 +169,6 @@
           (recargar)="recargarTodo()"
         />
 
-        <section class="detail-section" aria-labelledby="extensiones-compromiso">
-          <details class="panel-plegable" open>
-            <summary id="extensiones-compromiso">
-              Extensiones internas OAIPCS
-            </summary>
-            <p class="form-hint">
-              Capa interna de seguimiento: respaldo directivo, requerimiento, causa raíz,
-              resultados intangibles, percepción y expectativa. No forma parte del núcleo
-              interoperable.
-            </p>
-
-            @if (extensionesError(); as errorExtensiones) {
-              <p class="form-error" role="alert">{{ errorExtensiones }}</p>
-            }
-
-            <div class="panel-bloque">
-              <h4>Respaldo directivo</h4>
-              <app-respaldo-directivo
-                [valor]="cabecera().respaldoDirectivo"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [id]="'panel-respaldo'"
-                (valorCambio)="alCambiarRespaldo($event)"
-              />
-            </div>
-
-            <div class="panel-bloque">
-              <h4>Requerimiento OAIPCS</h4>
-              <app-requerimiento-oaipcs
-                [oficio]="cabecera().requerimientoOficio"
-                [fecha]="cabecera().requerimientoFecha"
-                [destinatario]="cabecera().requerimientoDestinatario"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [id]="'panel-requerimiento'"
-                (cambio)="alCambiarRequerimiento($event)"
-              />
-            </div>
-
-            <div class="panel-bloque">
-              <h4>Causa raíz y riesgo de recurrencia</h4>
-              <app-causa-raiz
-                [causaRaiz]="cabecera().causaRaiz"
-                [medidaPreventiva]="cabecera().medidaPreventiva"
-                [riesgoRecurrencia]="cabecera().riesgoRecurrencia"
-                [proximaRevisionRecurrencia]="cabecera().proximaRevisionRecurrencia"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [id]="'panel-causa'"
-                (cambio)="alCambiarCausaRaiz($event)"
-              />
-              <app-riesgo-recurrencia
-                [riesgo]="cabecera().riesgoRecurrencia"
-                [proximaRevision]="cabecera().proximaRevisionRecurrencia"
-              />
-            </div>
-
-            <div class="panel-bloque">
-              <h4>Resultados intangibles y recepción social</h4>
-              <app-resultado-intangible
-                [resultadosIntangibles]="cabecera().resultadosIntangibles"
-                [evidenciaRecepcionSocial]="cabecera().evidenciaRecepcionSocial"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [id]="'panel-intangible'"
-                (cambio)="alCambiarIntangible($event)"
-              />
-            </div>
-
-            <div class="panel-bloque">
-              <h4>Expectativa y confianza</h4>
-              <app-expectativa-confianza
-                [valor]="cabecera().expectativaConfianza"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [id]="'panel-expectativa'"
-                (valorCambio)="alCambiarExpectativa($event)"
-              />
-            </div>
-
-            @if (tieneCambiosExtensiones()) {
-              <div class="panel-bloque">
-                <p class="form-hint">Hay cambios sin guardar en las extensiones internas.</p>
-                <button
-                  type="button"
-                  class="button-primary"
-                  [disabled]="guardandoExtensiones()"
-                  (click)="guardarExtensiones()"
-                >
-                  {{ guardandoExtensiones() ? 'Guardando…' : 'Guardar extensiones' }}
-                </button>
-              </div>
-            }
-          </details>
-        </section>
 
         @if (extPercepcion()) {
           <section class="detail-section" aria-labelledby="percepcion-compromiso">
@@ -724,102 +269,14 @@
             </div>
           </div>
 
-          @if (hitos().length === 0) {
-            <p class="form-hint">Sin hitos registrados.</p>
-          } @else {
-            <ul class="hitos-lista">
-              @for (hito of hitos(); track hito.id) {
-                @let etiquetaActual = etiquetaHito(hito.codigo, hito.descripcion);
-                <li class="hito-fila">
-                  <div class="hito-campo hito-texto">
-                    <span class="hito-campo-etiqueta">Texto</span>
-                    @if (puedeModificar()) {
-                      <input
-                        class="form-input hito-descripcion-input"
-                        type="text"
-                        maxlength="500"
-                        autocomplete="off"
-                        [attr.aria-label]="'Descripción del hito ' + etiquetaActual"
-                        [value]="hito.descripcion || ''"
-                        [disabled]="hitoCambiando() === hito.id"
-                        (change)="cambiarDescripcionHito(hito, $event)"
-                      />
-                    } @else {
-                      <strong [attr.title]="etiquetaActual">{{
-                        hito.descripcion || etiquetaActual
-                      }}</strong>
-                    }
-                  </div>
-                  <div class="hito-campo hito-area">
-                    <span class="hito-campo-etiqueta">Área encargada</span>
-                    @if (puedeModificar()) {
-                      <input
-                        class="form-input hito-responsable-input"
-                        type="text"
-                        maxlength="200"
-                        autocomplete="off"
-                        placeholder="Área encargada"
-                        [value]="hito.responsableTexto || cabecera().unidad || ''"
-                        [disabled]="hitoCambiando() === hito.id"
-                        (change)="cambiarResponsableHito(hito, $event)"
-                      />
-                    } @else {
-                      <span>{{ hito.responsableTexto || cabecera().unidad || '—' }}</span>
-                    }
-                  </div>
-                  <div class="hito-campo hito-estado">
-                    <span class="hito-campo-etiqueta">Estado</span>
-                    <select
-                      class="form-select hito-select"
-                      [disabled]="!puedeEscribirHitos() || hitoCambiando() === hito.id"
-                      (change)="cambiarEstadoHito(hito, $event)"
-                    >
-                      @for (estado of estadosHitoCuatro; track estado) {
-                        <option [value]="estado" [selected]="estado === estadoHitoCuatro(hito)">
-                          {{ estado }}
-                        </option>
-                      }
-                    </select>
-                  </div>
-
-                  <div class="hito-campo hito-fecha">
-                    <span class="hito-campo-etiqueta">Actualizado</span>
-                    <time>{{ fechaLarga(hito.actualizadoEn) }}</time>
-                  </div>
-                  <div class="hito-campo hito-usuario">
-                    <span class="hito-campo-etiqueta">Usuario</span>
-                    <span>{{ hito.actualizadoPorNombre ?? '—' }}</span>
-                  </div>
-                  <div class="hito-campo hito-adjuntos">
-                    <button
-                      type="button"
-                      class="panel-hito-toggle"
-                      [attr.aria-expanded]="adjuntosHitoAbiertos(hito.id)"
-                      (click)="alternarAdjuntosHito(hito.id)"
-                    >
-                      {{ adjuntosHitoAbiertos(hito.id) ? 'Ocultar adjuntos' : 'Adjuntos' }}
-                    </button>
-                  </div>
-                  @if (adjuntosHitoAbiertos(hito.id)) {
-                    <div class="panel-hito-adjuntos hito-adjuntos-panel">
-                      <app-adjuntos-panel
-                        entidadTipo="hito"
-                        [entidadId]="hito.id"
-                        titulo="Adjuntos del hito"
-                        [editable]="puedeModificar()"
-                      />
-                    </div>
-                  }
-                </li>
-              }
-            </ul>
-          }
-
-          @if (puedeEscribirHitos()) {
-            <ng-container [ngTemplateOutlet]="formHito" />
-          } @else if (hitosError(); as errorHito) {
-            <p class="form-error" role="alert">{{ errorHito }}</p>
-          }
+          <app-hitos-panel
+            [compromisoId]="cabecera().id"
+            [clase]="cabecera().clase"
+            [editable]="puedeEscribirHitos()"
+            [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
+            (cambio)="recargarTodo()"
+            (iaHito)="abrirIaHito($event)"
+          />
         </section>
 
         <section class="detail-section" aria-labelledby="vinculos-compromiso">
@@ -1038,7 +495,11 @@
 
         @if (extIa()) {
           <section class="detail-section" aria-labelledby="ia-compromiso">
-            <details class="panel-plegable">
+            <details
+              class="panel-plegable"
+              [open]="iaAbierto()"
+              (toggle)="alAlternarIa($event)"
+            >
               <summary id="ia-compromiso">Asistente IA</summary>
               <div class="form-field">
                 <label class="form-label" for="compromiso-ia-hito">Aplicar propuesta a</label>
@@ -1083,9 +544,9 @@
           </details>
         </section>
 
-        <section class="detail-section" aria-labelledby="mas-datos-compromiso">
+        <section class="detail-section" aria-labelledby="ficha-completa-compromiso">
           <details class="panel-plegable">
-            <summary id="mas-datos-compromiso">Más datos</summary>
+            <summary id="ficha-completa-compromiso">Ficha completa</summary>
             <dl class="criterios-lista">
               <div>
                 <dt>Priorizado</dt>
@@ -1127,22 +588,7 @@
               </div>
             </dl>
         <section class="panel-bloque" aria-labelledby="contexto-compromiso">
-          <h3 id="contexto-compromiso">Metadatos y contexto</h3>
-          <div class="detail-data-row">
-            <div>
-              <span>Región</span>
-              <strong>{{ cabecera().region || '—' }}</strong>
-            </div>
-            <div>
-              <span>Tipo de compromiso</span>
-              <strong>{{ cabecera().tipo }}</strong>
-            </div>
-            <div>
-              <span>Última actualización</span>
-              <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
-            </div>
-          </div>
-
+          <h3 id="contexto-compromiso">Contexto</h3>
           <div class="panel-linea">
             <span class="form-label">Demanda que atiende</span>
             @if (cabecera().casoId) {
@@ -1151,8 +597,6 @@
               <span>{{ etiquetaDemanda(cabecera()) }}</span>
             }
           </div>
-
-
         </section>
 
         <section class="panel-bloque" aria-labelledby="datos-compromiso">
@@ -1173,19 +617,6 @@
               }
             </div>
             <div>
-              <span>Área responsable</span>
-              <strong>{{ cabecera().unidad || '—' }}</strong>
-              <small class="form-hint">
-                Institución: {{ institucionTexto() }}
-                @if (!institucion()) {
-                  · la API aún no expone la entidad de la oficina responsable
-                }
-              </small>
-              @if (!cabecera().unidad && (cabecera().puntoFocal || cabecera().puntoFocalTexto)) {
-                <small class="form-hint">Sin área registrada; el punto focal va aparte.</small>
-              }
-            </div>
-            <div>
               <span>Punto focal</span>
               <strong>{{ etiquetaPuntoFocal(cabecera()) }}</strong>
             </div>
@@ -1194,37 +625,8 @@
               <strong>{{ cabecera().accion }}</strong>
             </div>
             <div>
-              <span>Descripción inicial</span>
-              <strong>{{ cabecera().descripcionInicial || '—' }}</strong>
-            </div>
-            <div>
-              <span>Descripción actual</span>
-              <strong>{{ cabecera().descripcionActual || '—' }}</strong>
-            </div>
-            <div>
-              <span>Estado de seguimiento</span>
-              <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
-            </div>
-            <div>
-              <span>Clima social</span>
-              <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
-              @if (cabecera().climaSocialNota) {
-                <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
-              }
-            </div>
-            <div>
               <span>Madurez probatoria</span>
               <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
-            </div>
-            <div>
-              <span>Cadencia</span>
-              <strong>
-                {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
-              </strong>
-            </div>
-            <div>
-              <span>Fuente de actualización</span>
-              <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
             </div>
             <div>
               <span>Fuente</span>
@@ -1292,27 +694,10 @@
           </div>
 
           <div class="panel-linea">
-            <span class="form-label">Clasificación y vínculos</span>
-            <dl class="criterios-lista">
-              <div>
-                <dt>Tipo de compromiso <app-glosario termino="tipo-compromiso" /></dt>
-                <dd>{{ cabecera().tipo }}</dd>
-              </div>
-              <div>
-                <dt>Nivel de gobierno <app-glosario termino="nivel-gobierno" /></dt>
-                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
-              </div>
-              <div>
-                <dt>Alcance (registrado)</dt>
-                <dd>
-                  {{ cabecera().alcance || '—' }} · se registra a mano, no se deriva de la región.
-                </dd>
-              </div>
-              <div>
-                <dt>Demanda que atiende</dt>
-                <dd>{{ etiquetaDemanda(cabecera()) }}</dd>
-              </div>
-            </dl>
+            <span class="form-label">Alcance (registrado)</span>
+            <span>
+              {{ cabecera().alcance || '—' }} · se registra a mano, no se deriva de la región.
+            </span>
           </div>
 
           @if (criteriosLegibles(); as criteriosVista) {
@@ -1334,14 +719,6 @@
           <details class="panel-plegable">
             <summary id="espacio-dialogo">Datos del Espacio de Diálogo</summary>
             <dl class="criterios-lista">
-              <div>
-                <dt>Nivel de gobierno</dt>
-                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
-              </div>
-              <div>
-                <dt>Lugar</dt>
-                <dd>{{ cabecera().region || '—' }}</dd>
-              </div>
               <div>
                 <dt>Actores involucrados</dt>
                 <dd>
@@ -1778,67 +1155,47 @@
                       [soloLectura]="!puedeModificar()"
                       [puedeGenerar]="puedeGenerarIa()"
                       [puedeAplicar]="puedeModificar()"
-                      [camposPermitidos]="['accion', 'descripcionInicial', 'unidad']"
+                      [camposPermitidos]="camposIaAlta"
                       (aplicado)="aplicarIaAltaBorrador($index, $event)"
                     />
                   </details>
                 }
                 <div class="form-grid">
-                  <div class="form-field form-campo panel-campo-ancho">
-                    <label class="form-label">Redacción</label>
-                    <textarea
-                      class="form-textarea"
-                      rows="2"
-                      [value]="borrador.accion"
-                      (input)="actualizarCompromisoBorrador($index, 'accion', $event)"
-                    ></textarea>
-                  </div>
-                  <div class="form-field form-campo panel-campo-ancho">
-                    <label class="form-label">Descripción inicial</label>
-                    <textarea
-                      class="form-textarea"
-                      rows="2"
-                      [value]="borrador.descripcionInicial"
-                      (input)="actualizarCompromisoBorrador($index, 'descripcionInicial', $event)"
-                    ></textarea>
-                    @if (extDescripcionIa()) {
-                      <app-auto-descripcion-inicial
-                        [accion]="borrador.accion"
-                        [titulo]="borrador.accion"
-                        [soloLectura]="!puedeModificar()"
-                        [puedeGenerar]="puedeGenerarIa()"
-                        (descripcionGenerada)="aplicarDescripcionInicialBorrador($index, $event)"
-                      />
-                    }
-                  </div>
-                  <div class="form-field form-campo">
-                    <label class="form-label">Área responsable</label>
-                    <select
-                      class="form-select"
-                      (change)="actualizarCompromisoBorrador($index, 'unidad', $event)"
-                    >
-                      <option value="" [selected]="!borrador.unidad">Seleccione una unidad</option>
-                      @for (unidad of unidadesFormulario(); track unidad.valor) {
-                        <option
-                          [value]="unidad.valor"
-                          [selected]="unidad.valor === borrador.unidad"
-                        >
-                          {{ unidad.etiqueta }}
-                        </option>
-                      }
-                    </select>
-                  </div>
-                  <div class="form-field form-campo">
-                    <label class="form-label">Tipo de compromiso</label>
-                    <select
-                      class="form-select"
-                      (change)="actualizarCompromisoBorrador($index, 'tipo', $event)"
-                    >
-                      @for (tipo of tiposCompromiso; track tipo) {
-                        <option [value]="tipo" [selected]="tipo === borrador.tipo">{{ tipo }}</option>
-                      }
-                    </select>
-                  </div>
+                  <app-campo-descripciones
+                    [accion]="borrador.accion"
+                    [titulo]="borrador.accion"
+                    [descripcionInicial]="borrador.descripcionInicial"
+                    [mostrarAccion]="true"
+                    [mostrarTitulo]="false"
+                    [mostrarDescripcionInicial]="true"
+                    [mostrarDescripcionActual]="false"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarAutoDescripcion]="extDescripcionIa()"
+                    [puedeGenerarIa]="puedeGenerarIa()"
+                    (accionCambio)="actualizarCompromisoBorradorTexto($index, 'accion', $event)"
+                    (descripcionInicialCambio)="actualizarCompromisoBorradorTexto($index, 'descripcionInicial', $event)"
+                    (descripcionGenerada)="aplicarDescripcionInicialBorrador($index, $event)"
+                  />
+                  <app-campo-clasificacion
+                    [tipo]="borrador.tipo"
+                    [unidad]="borrador.unidad"
+                    [unidades]="unidadesFormulario()"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarTipo]="false"
+                    [mostrarUnidad]="true"
+                    (unidadCambio)="actualizarCompromisoBorradorTexto($index, 'unidad', $event)"
+                  />
+                  <app-campo-clasificacion
+                    [tipo]="borrador.tipo"
+                    [unidad]="borrador.unidad"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarTipo]="true"
+                    [mostrarUnidad]="false"
+                    (tipoCambio)="actualizarCompromisoBorradorTexto($index, 'tipo', $event)"
+                  />
                   <div class="form-field form-campo">
                     <label class="form-label">Demanda que atiende</label>
                     @if (estadoDemandas() === 'cargando' || estadoDemandas() === 'inactivo') {
@@ -1899,90 +1256,26 @@
 
     </div>
 
-    @if (formularioVisible() || !puedeModificar()) {
+    @if (modoAlta()) {
       <footer class="drawer-foot">
         @if (!puedeModificar()) {
-          <p class="form-hint panel-permiso">
-            @if (modoAlta()) {
-              Su rol no permite registrar compromisos.
-            } @else {
-              Sólo lectura: su rol no puede modificar este compromiso.
-            }
-          </p>
+          <p class="form-hint panel-permiso">Su rol no permite registrar compromisos.</p>
         }
-        @if (formularioVisible()) {
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="guardando()"
-            (click)="cancelar()"
-          >
-            Cancelar
-          </button>
-          <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
-            {{
-              guardando() ? 'Guardando…' : modoAlta() ? 'Registrar compromiso' : 'Guardar cambios'
-            }}
-          </button>
-        }
-      </footer>
-    }
-
-    <ng-template #formHito>
-      <div class="panel-hito-form">
-        <h4>Nuevo hito</h4>
-        <div class="form-field">
-          <label class="form-label" for="hito-descripcion">Descripción</label>
-          <textarea
-            id="hito-descripcion"
-            class="form-textarea"
-            rows="2"
-            [value]="hitoNuevo().descripcion"
-            (input)="actualizarHito('descripcion', $event)"
-          ></textarea>
-        </div>
-        <div class="form-grid">
-          <div class="form-field">
-            <label class="form-label" for="hito-responsable">Área encargada</label>
-            <input
-              id="hito-responsable"
-              class="form-input"
-              maxlength="200"
-              [value]="hitoNuevo().responsableTexto"
-              (input)="actualizarHito('responsableTexto', $event)"
-              [placeholder]="cabecera().unidad || 'Área encargada'"
-            />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="hito-estado">Estado</label>
-            <select
-              id="hito-estado"
-              class="form-select"
-              (change)="actualizarEstadoHitoNuevo($event)"
-            >
-              @for (estado of estadosHitoCuatro; track estado) {
-                <option [value]="estado" [selected]="estado === hitoNuevo().estado">
-                  {{ estado }}
-                </option>
-              }
-            </select>
-          </div>
-        </div>
-
-        @if (hitosError(); as errorHito) {
-          <p class="form-error" role="alert">{{ errorHito }}</p>
-        }
-
         <button
           type="button"
           class="button-secondary"
-          [disabled]="hitoGuardando()"
-          (click)="anadirHito()"
+          [disabled]="guardando()"
+          (click)="cancelar()"
         >
-          {{ hitoGuardando() ? 'Agregando…' : 'Agregar hito' }}
+          Cancelar
         </button>
-      </div>
-    </ng-template>
+        <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
+          {{ guardando() ? 'Guardando…' : 'Registrar compromiso' }}
+        </button>
+      </footer>
+    }
+
+
   </aside>
 </div>
 

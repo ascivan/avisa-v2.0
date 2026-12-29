@@ -80,7 +80,7 @@ const FLAGS_APAGADOS = [
   'descripcion_inicial_ia',
 ].map((codigo) => ({ codigo, activo: false }));
 
-async function montar() {
+async function montar(flags = FLAGS_APAGADOS) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
@@ -92,7 +92,7 @@ async function montar() {
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
 
-  http.expectOne('/api/v1/feature-flags').flush({ flags: FLAGS_APAGADOS });
+  http.expectOne('/api/v1/feature-flags').flush({ flags });
   await new Promise((resolve) => setTimeout(resolve, 0));
   fixture.detectChanges();
 
@@ -206,5 +206,45 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     expect(resumen?.textContent).not.toContain('Estado de seguimiento');
     expect(resumen?.textContent).not.toContain('Descripción inicial');
     expect(resumen?.textContent).toContain('Área responsable');
+  });
+
+  it('muestra el asistente IA una sola vez y cerrado cuando ia_chat está activo', async () => {
+    const flags = FLAGS_APAGADOS.map((flag) =>
+      flag.codigo === 'ia_chat' ? { ...flag, activo: true } : flag,
+    );
+    const { fixture, http } = await montar(flags);
+    const host = fixture.nativeElement as HTMLElement;
+
+    const fila = host.querySelector<HTMLTableRowElement>('tr.fila-accion');
+    fila?.querySelector<HTMLButtonElement>('.table-link')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/as-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEMS[0],
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(1);
+    const ia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Asistente IA'),
+    );
+    expect(ia).toBeDefined();
+    expect(ia?.hasAttribute('open')).toBe(false);
   });
 });

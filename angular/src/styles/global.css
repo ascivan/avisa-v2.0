@@ -4151,6 +4151,66 @@ dialog.padron-dialogo[open]::backdrop {
   border-top: 1px solid #eef2f6;
   background: #fafbfc;
 }
+/*
+ * Formularios canónicos (rediseño LEAN): una sola definición global de
+ * `form-alta`, `panel-bloque`, `panel-plegable` y `form-campo-ancho`.
+ * Los componentes ya no duplican estas reglas en sus estilos locales.
+ */
+.detail-section.form-alta .form-field {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.detail-section.form-alta .form-field > .form-label {
+  text-align: left;
+}
+.detail-section.form-alta .form-grid {
+  gap: 18px 16px;
+}
+.drawer-body .detail-section.form-alta .form-grid .form-input,
+.drawer-body .detail-section.form-alta .form-grid .form-select,
+.drawer-body .detail-section.form-alta .form-grid .form-textarea {
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.form-campo-ancho {
+  grid-column: 1 / -1;
+}
+.panel-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line, #dbe3ea);
+  border-radius: 8px;
+}
+.panel-bloque h4 {
+  margin: 0;
+  color: var(--ink, #17283a);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.panel-plegable {
+  padding: 8px 10px;
+  border: 1px solid var(--line, #dbe3ea);
+  border-radius: 6px;
+  background: #fbfcfd;
+}
+.panel-plegable > summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.panel-plegable[open] > summary {
+  margin-bottom: 8px;
+}
 .form-field {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -12,7 +11,6 @@ import {
   input,
   output,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -63,30 +61,21 @@ import {
   incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
 import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
-import { AutoDescripcionInicialComponent } from '../seguimiento/auto-descripcion-inicial.component';
+import { CampoClasificacionComponent } from '../seguimiento/campos/campo-clasificacion.component';
+import { CampoDescripcionesComponent } from '../seguimiento/campos/campo-descripciones.component';
 import { BloqueoCronicoComponent } from '../seguimiento/bloqueo-cronico.component';
 import { CalidadRespuestaComponent } from '../seguimiento/calidad-respuesta.component';
-import { CausaRaizComponent, type CausaRaizValor } from '../seguimiento/causa-raiz.component';
 import { CumplidoEnPapelComponent } from '../seguimiento/cumplido-en-papel.component';
 import { DevolucionActoresComponent } from '../seguimiento/devolucion-actores.component';
 import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
-import { ExpectativaConfianzaComponent } from '../seguimiento/expectativa-confianza.component';
+import { HitosPanelComponent } from '../seguimiento/hitos-panel.component';
 import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
 import { IaChatComponent } from '../seguimiento/ia-chat.component';
 import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
 import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
 import { PercepcionActoresComponent } from '../seguimiento/percepcion-actores.component';
 import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
-import {
-  RequerimientoOaipcsComponent,
-  type RequerimientoOaipcsValor,
-} from '../seguimiento/requerimiento-oaipcs.component';
 import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
-import {
-  ResultadoIntangibleComponent,
-  type ResultadoIntangibleValor,
-} from '../seguimiento/resultado-intangible.component';
-import { RiesgoRecurrenciaComponent } from '../seguimiento/riesgo-recurrencia.component';
 import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
 import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
 import { TendenciaClimaComponent } from '../seguimiento/tendencia-clima.component';
@@ -96,18 +85,11 @@ import {
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   etiquetaMadurez,
+  type HitoSeguimiento,
 } from '../seguimiento/seguimiento.mapeo';
-import {
-  SeguimientoService,
-  type CuerpoActualizacion,
-} from '../seguimiento/seguimiento.service';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
-  CLASIFICACIONES_ALCANCE,
-  ESTADOS_COMPROMISO_CUATRO,
-  ETIQUETA_ASUMIDO_MINISTRO,
-  FORMAS_VERBALES,
   NIVELES_GOBIERNO,
   TIPOS_COMPROMISO,
   aCatalogosCompromiso,
@@ -115,11 +97,8 @@ import {
   aDetalleCompromiso,
   aEspacioDialogo,
   aHistorialCompromiso,
-  aSugerenciaUsuario,
   avanceHitosDe,
-  estadoCuatroDe,
   estadoCumplimientoDe,
-  estadoHitoCuatroDe,
   etiquetaClasificacionAlcance,
   etiquetaDemandaVinculada,
   etiquetaFormalVerbal,
@@ -139,15 +118,12 @@ import {
   type DetalleCompromiso,
   type EspacioDialogo,
   type EstadoCumplimiento,
-  type EstadoHitoCuatro,
   type EventoCompromiso,
   type FuenteCompromiso,
-  type Hito,
   type HistorialCompromiso,
   type OpcionCatalogo,
   type ResolucionVencimiento,
   type Situacion,
-  type SugerenciaUsuario,
 } from './compromiso.mapeo';
 
 type FormularioCompromiso = {
@@ -179,11 +155,6 @@ type FormularioCompromiso = {
   /** Campos aprobados desde la extracción IA al guardar el alta. */
   iaCamposAprobados?: string[];
 };
-
-type CampoTexto = Exclude<
-  keyof FormularioCompromiso,
-  'atiendeGenero' | 'asumidoMinistro' | 'priorizado' | 'iaExtraccionId' | 'iaCamposAprobados'
->;
 
 /** Elección del Bloque 1: espacio existente o espacio nuevo. */
 type ModoEspacio = 'nuevo' | 'existente';
@@ -245,11 +216,6 @@ function borradorActorVacio(): BorradorActor {
   };
 }
 
-type FormularioHito = {
-  descripcion: string;
-  estado: EstadoHitoCuatro;
-  responsableTexto: string;
-};
 
 type ReporteAvance = {
   id: string;
@@ -289,8 +255,6 @@ function aReportesAvance(bruto: unknown): readonly ReporteAvance[] {
     .filter((reporte): reporte is ReporteAvance => reporte !== null);
 }
 
-type ResultadoCriterios = { ok: true; valor: unknown } | { ok: false };
-
 /** Un criterio SMART legible: rótulo deducido de la clave y valor en texto. */
 type CriterioLegible = { clave: string; valor: string };
 
@@ -318,42 +282,6 @@ function formularioVacio(): FormularioCompromiso {
   };
 }
 
-function formularioDe(compromiso: Compromiso): FormularioCompromiso {
-  let criterios = '';
-  if (compromiso.criteriosSmart !== null && compromiso.criteriosSmart !== undefined) {
-    try {
-      criterios = JSON.stringify(compromiso.criteriosSmart, null, 2);
-    } catch {
-      criterios = '';
-    }
-  }
-
-  return {
-    accion: compromiso.accion,
-    descripcionInicial: compromiso.descripcionInicial ?? '',
-    fechaInicio: compromiso.fechaInicio ?? '',
-    fechaVencimiento: compromiso.fechaVencimiento ?? '',
-    tipo: compromiso.tipo,
-    clasificacionAlcance: compromiso.clasificacionAlcance ?? '',
-    formalVerbal: compromiso.formalVerbal ?? '',
-    asumidoMinistro: compromiso.asumidoMinistro,
-    nivelGobierno: compromiso.nivelGobierno ?? '',
-    estado: estadoCuatroDe(compromiso),
-    unidad: compromiso.unidad ?? '',
-    alcance: compromiso.alcance ?? '',
-    atiendeGenero: compromiso.atiendeGenero,
-    criteriosSmart: criterios,
-    evidenciaUri: compromiso.evidenciaUri ?? '',
-    demandaId: compromiso.demandaId ?? '',
-    puntoFocalUsuarioId: compromiso.puntoFocalUsuarioId ?? '',
-    puntoFocalTexto:
-      compromiso.puntoFocalUsuarioId !== null
-        ? (compromiso.puntoFocal ?? '')
-        : (compromiso.puntoFocalTexto ?? compromiso.puntoFocal ?? ''),
-    priorizado: compromiso.priorizado,
-  };
-}
-
 function leerValor(evento: Event): string {
   return (evento.target as HTMLInputElement | HTMLSelectElement).value;
 }
@@ -371,26 +299,22 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     AdjuntosPanelComponent,
     ActorPanelAltaComponent,
     TerritorioBuscadorComponent,
-    NgTemplateOutlet,
     ActualizacionFormComponent,
-    AutoDescripcionInicialComponent,
+    CampoClasificacionComponent,
+    CampoDescripcionesComponent,
     BloqueoCronicoComponent,
     CalidadRespuestaComponent,
-    CausaRaizComponent,
     CumplidoEnPapelComponent,
     DevolucionActoresComponent,
     EscalamientoModalComponent,
-    ExpectativaConfianzaComponent,
+    HitosPanelComponent,
     IaAltaComponent,
     IaChatComponent,
     IndicadorLegitimidadComponent,
     MensajeRetornoComponent,
     PercepcionActoresComponent,
     RendicionCuentasComponent,
-    RequerimientoOaipcsComponent,
     RespaldoDirectivoComponent,
-    ResultadoIntangibleComponent,
-    RiesgoRecurrenciaComponent,
     SensemakingPanelComponent,
     SesionMediacionComponent,
     TendenciaClimaComponent,
@@ -489,29 +413,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       flex-direction: column;
       gap: 4px;
       min-width: 0;
-    }
-    .detail-section.form-alta .form-field {
-      gap: 6px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-    }
-    .detail-section.form-alta .form-field > .form-label {
-      text-align: left;
-    }
-    .detail-section.form-alta .form-grid {
-      gap: 18px 16px;
-    }
-    .detail-section.form-alta .form-grid .form-input,
-    .detail-section.form-alta .form-grid .form-select,
-    .detail-section.form-alta .form-grid .form-textarea {
-      padding-left: 0;
-      padding-right: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--ink);
     }
     .panel-hito-form {
       display: flex;
@@ -681,21 +582,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     .badge-enlace:hover {
       text-decoration: underline;
     }
-    .panel-plegable {
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #fbfcfd;
-    }
-    .panel-plegable > summary {
-      cursor: pointer;
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .panel-plegable[open] > summary {
-      margin-bottom: 8px;
-    }
     .hitos-lista {
       display: flex;
       flex-direction: column;
@@ -793,7 +679,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
 })
 export class CompromisoPanelComponent {
   private readonly http = inject(HttpClient);
-  private readonly servicio = inject(SeguimientoService);
   private readonly flags = inject(FeatureFlagsService);
   readonly capacidades = inject(CapacidadesService);
 
@@ -807,18 +692,7 @@ export class CompromisoPanelComponent {
   readonly anular = output<void>();
   readonly compartir = output<void>();
 
-  readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO_CUATRO;
-  readonly estadosHitoCuatro: readonly EstadoHitoCuatro[] = [
-    'Pendiente',
-    'Vencido',
-    'Cumplido',
-    'Desestimado',
-  ];
-  readonly tiposCompromiso: readonly string[] = TIPOS_COMPROMISO;
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
-  readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
-  readonly formasVerbales = FORMAS_VERBALES;
-  readonly etiquetaAsumidoMinistro = ETIQUETA_ASUMIDO_MINISTRO;
   /** Lecturas legibles de los vínculos nuevos; las plantillas no repiten reglas. */
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
   readonly etiquetaPuntoFocal = etiquetaPuntoFocalDe;
@@ -826,10 +700,8 @@ export class CompromisoPanelComponent {
   readonly codigoHitoCorto = codigoHitoCorto;
   readonly etiquetaHito = etiquetaHitoDe;
 
-  readonly editando = signal(false);
   readonly guardando = signal(false);
   readonly editError = signal<string | null>(null);
-  readonly formulario = signal<FormularioCompromiso>(formularioVacio());
 
   readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
@@ -849,6 +721,7 @@ export class CompromisoPanelComponent {
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
   );
   readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly camposIaAlta = ['accion', 'descripcionInicial', 'unidad'] as const;
   readonly extPercepcion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
   );
@@ -867,13 +740,6 @@ export class CompromisoPanelComponent {
 
   /** Modal de escalamiento a Alta Dirección. */
   readonly escalamientoAbierto = signal(false);
-  /** Cambios pendientes en las extensiones internas del compromiso. */
-  readonly cambiosExtensiones = signal<Partial<CuerpoActualizacion>>({});
-  readonly guardandoExtensiones = signal(false);
-  readonly extensionesError = signal<string | null>(null);
-  readonly tieneCambiosExtensiones = computed(
-    () => Object.keys(this.cambiosExtensiones()).length > 0,
-  );
 
   readonly etiquetaEstadoSeguimiento = etiquetaEstadoSeguimiento;
   readonly etiquetaClima = etiquetaClima;
@@ -881,6 +747,7 @@ export class CompromisoPanelComponent {
   readonly etiquetaCadencia = etiquetaCadencia;
 
   readonly hitoIaId = signal<string | null>(null);
+  readonly iaAbierto = signal(false);
 
   /** Búsqueda del caso en el alta; se confirma con `casoElegido`. */
   readonly busquedaCaso = signal('');
@@ -894,22 +761,9 @@ export class CompromisoPanelComponent {
   private readonly focoPrevio =
     typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
 
-  readonly hitoNuevo = signal<FormularioHito>({
-    descripcion: '',
-    estado: 'Pendiente',
-    responsableTexto: '',
-  });
-  readonly hitoGuardando = signal(false);
-  readonly hitoCambiando = signal<string | null>(null);
-  readonly hitosError = signal<string | null>(null);
-  /** Hitos que se crearán al guardar el compromiso en el alta. */
-  readonly hitosNuevos = signal<readonly FormularioHito[]>([]);
-
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
 
-  /** Hitos con el panel de adjuntos desplegado; se monta sólo al expandir. */
-  readonly adjuntosHito = signal<ReadonlySet<string>>(new Set());
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
   readonly eventoError = signal<string | null>(null);
@@ -929,9 +783,7 @@ export class CompromisoPanelComponent {
 
   private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
     fuente: () =>
-      this.compromiso() !== null || this.editando() || this.modoAlta()
-        ? urlApi('/v1/catalogs')
-        : null,
+      this.compromiso() !== null || this.modoAlta() ? urlApi('/v1/catalogs') : null,
     esquema: aCatalogosCompromiso,
   });
 
@@ -1060,40 +912,6 @@ export class CompromisoPanelComponent {
     formularioVacio(),
   ]);
 
-  /** Texto con el que se consulta el directorio de usuarios del punto focal. */
-  readonly puntoFocalConsulta = signal('');
-  readonly puntoFocalAbierto = signal(false);
-  private temporizadorPuntoFocal?: ReturnType<typeof setTimeout>;
-
-  /**
-   * Sugerencias del punto focal. No existe todavía un directorio legible por
-   * todos los roles: `POST/PATCH /v1/commitments` acepta `puntoFocalUsuarioId`,
-   * pero la única búsqueda de usuarios (`/v1/admin/usuarios`) exige ADMIN. Con
-   * otro perfil el campo sigue siendo texto libre y no se lanza la petición.
-   */
-  private readonly usuariosRecurso = consulta<readonly SugerenciaUsuario[]>({
-    fuente: () => {
-      if (!this.formularioVisible() || !this.capacidades.esAdmin()) return null;
-      const termino = this.puntoFocalConsulta().trim();
-      if (termino.length < 2) return null;
-      return urlConParametros(urlApi('/v1/admin/usuarios'), {
-        q: termino,
-        ...paramsDePagina({ pagina: 1, tamano: 8 }),
-      });
-    },
-    esquema: (bruto) => {
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      return coleccion.elementos
-        .map(aSugerenciaUsuario)
-        .filter((usuario): usuario is SugerenciaUsuario => usuario !== null);
-    },
-  });
-
-  readonly puntoFocalSugerencias = computed(() => this.usuariosRecurso.valor() ?? []);
-  readonly puntoFocalListaVisible = computed(
-    () => this.puntoFocalAbierto() && this.puntoFocalSugerencias().length > 0,
-  );
-
   readonly detalle = this.recurso.valor;
   readonly estadoCarga = this.recurso.estado;
   readonly errorCarga = this.recurso.error;
@@ -1138,15 +956,12 @@ export class CompromisoPanelComponent {
   readonly errorReportes = this.reportesRecurso.error;
 
   readonly modoAlta = computed(() => this.compromiso() === null);
-  readonly formularioVisible = computed(() => this.modoAlta() || this.editando());
+  readonly formularioVisible = computed(() => this.modoAlta());
 
   readonly cabecera = computed<Compromiso>(
     () => this.detalle()?.compromiso ?? this.compromiso() ?? COMPROMISO_VACIO,
   );
-  readonly unidadCabecera = computed(() => this.cabecera().unidad ?? '');
-
   readonly hitos = computed(() => this.cabecera().hitos);
-  readonly proximoHito = computed(() => this.cabecera().proximoHito);
   readonly progresoHitos = computed(() => progresoHitosDe(this.hitos()));
   readonly hitosVencidos = computed(() => hitosVencidosDe(this.hitos()));
   readonly enlaceActores = computed<string[]>(() => {
@@ -1165,16 +980,6 @@ export class CompromisoPanelComponent {
     fuenteDe(this.detalle()?.documento ?? null, this.detalle()?.reunion ?? null),
   );
   readonly fuenteTexto = computed(() => etiquetaFuente(this.fuente()));
-
-  /**
-   * Institución de la oficina responsable. La API todavía no expone la entidad
-   * (`core.cat_unidades_organicas.entidad_id` → `core.entidades`), de modo que
-   * se pinta el hueco con «—» y se avisa, sin inventar el dato.
-   */
-  readonly institucion = computed<string | null>(
-    () => this.cabecera().institucionNombre ?? this.cabecera().institucionSiglas ?? null,
-  );
-  readonly institucionTexto = computed(() => this.institucion() ?? '—');
 
   /**
    * Caso / espacio de diálogo como «código · título». Se prefiere el caso
@@ -1261,24 +1066,9 @@ export class CompromisoPanelComponent {
     return criterios;
   });
 
-  /**
-   * Aviso visible mientras se edita: sin fecha manual y sin próximo hito del
-   * que derivarla, el compromiso se guardará sin vencimiento. No se inventa
-   * ninguna fecha; el aviso es la única barrera.
-   */
-  readonly avisoFecha = computed<string | null>(() => {
-    if (!this.formularioVisible() || this.modoAlta()) return null;
-    if (this.formulario().fechaVencimiento.trim()) return null;
-    if (this.proximoHito()?.fecha) return null;
-    return 'Sin fecha de vencimiento manual ni próximo hito con fecha: el compromiso se guardará sin vencimiento. Añada una fecha manual si desea fijarlo.';
-  });
-
-  readonly unidadesFormulario = computed<OpcionCatalogo[]>(() => {
-    const base = this.catalogoRecurso.valor()?.unidades ?? [];
-    const actual = this.formulario().unidad.trim();
-    if (!actual || base.some((opcion) => opcion.valor === actual)) return base;
-    return [{ valor: actual, etiqueta: actual }, ...base];
-  });
+  readonly unidadesFormulario = computed<OpcionCatalogo[]>(
+    () => this.catalogoRecurso.valor()?.unidades ?? [],
+  );
 
   readonly alcancesFormulario = computed<OpcionCatalogo[]>(() => {
     const base = this.catalogoRecurso.valor()?.alcances ?? [];
@@ -1289,36 +1079,17 @@ export class CompromisoPanelComponent {
   constructor() {
     afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
 
-    // Al cambiar de compromiso se cierran los paneles de adjuntos por hito y se
-    // limpia el borrador de evento; el recurso de historial ya se refresca por
-    // la URL, así que aquí sólo se restablece la UI.
+    // Al cambiar de compromiso se limpia el borrador de evento; el recurso de
+    // historial ya se refresca por la URL, así que aquí sólo se restablece la UI.
     effect(() => {
       const id = this.compromiso()?.id ?? '';
       if (id === this.ultimoCompromisoId) return;
       this.ultimoCompromisoId = id;
-      this.adjuntosHito.set(new Set());
       this.eventoTexto.set('');
       this.eventoError.set(null);
       this.hitoIaId.set(null);
+      this.iaAbierto.set(false);
       this.escalamientoAbierto.set(false);
-      this.cambiosExtensiones.set({});
-      this.extensionesError.set(null);
-
-      this.hitoNuevo.set({
-        descripcion: '',
-        estado: 'Pendiente',
-        responsableTexto: this.compromiso()?.unidad ?? '',
-      });
-    });
-
-    // El área encargada del nuevo hito arranca con la unidad del compromiso.
-    effect(() => {
-      const unidad = this.unidadCabecera();
-      if (!unidad) return;
-      const actual = untracked(this.hitoNuevo);
-      if (!actual.responsableTexto.trim()) {
-        this.hitoNuevo.set({ ...actual, responsableTexto: unidad });
-      }
     });
 
     // Alta desde la ficha del caso: el caso llega ya elegido.
@@ -1343,7 +1114,6 @@ export class CompromisoPanelComponent {
     this.destruccion.onDestroy(() => {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
-      clearTimeout(this.temporizadorPuntoFocal);
       clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
@@ -1357,13 +1127,9 @@ export class CompromisoPanelComponent {
     salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 
-  /** En el alta cancela el panel; en edición sólo descarta el formulario. */
+  /** En el alta cancela el panel. */
   cancelar(): void {
-    if (this.modoAlta()) {
-      this.cerrar();
-      return;
-    }
-    this.cancelarEdicion();
+    this.cerrar();
   }
 
   buscarCaso(evento: Event): void {
@@ -1378,7 +1144,6 @@ export class CompromisoPanelComponent {
     this.casoElegido.set(caso);
     this.busquedaCaso.set('');
     // La demanda pertenece al caso: al cambiarlo, la anterior deja de valer.
-    this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
     this.limpiarDemandasBorrador();
     this.comprobarAvisoRegion(this.formularioEspacio().region);
     this.editError.set(null);
@@ -1387,7 +1152,6 @@ export class CompromisoPanelComponent {
   quitarCaso(): void {
     this.casoElegido.set(null);
     this.busquedaCaso.set('');
-    this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
     this.limpiarDemandasBorrador();
     this.avisoRegion.set(null);
   }
@@ -1603,6 +1367,18 @@ export class CompromisoPanelComponent {
     );
   }
 
+  actualizarCompromisoBorradorTexto(
+    indice: number,
+    campo: 'accion' | 'descripcionInicial' | 'unidad' | 'tipo',
+    valor: string,
+  ): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
   aplicarDescripcionInicialBorrador(indice: number, texto: string): void {
     this.compromisosBorrador.update((lista) =>
       lista.map((borrador, pos) =>
@@ -1647,49 +1423,6 @@ export class CompromisoPanelComponent {
     );
   }
 
-  /** Sugiere usuarios mientras se escribe y vuelve a texto libre al teclear. */
-  alEscribirPuntoFocal(evento: Event): void {
-    const valor = leerValor(evento);
-    this.formulario.update((actual) => ({
-      ...actual,
-      puntoFocalUsuarioId: '',
-      puntoFocalTexto: valor,
-    }));
-    this.puntoFocalAbierto.set(true);
-    clearTimeout(this.temporizadorPuntoFocal);
-    this.temporizadorPuntoFocal = setTimeout(() => this.puntoFocalConsulta.set(valor), 250);
-  }
-
-  abrirSugerenciasPuntoFocal(): void {
-    if (this.formulario().puntoFocalTexto.trim().length >= 2) this.puntoFocalAbierto.set(true);
-  }
-
-  elegirPuntoFocal(usuario: SugerenciaUsuario): void {
-    this.formulario.update((actual) => ({
-      ...actual,
-      puntoFocalUsuarioId: usuario.id,
-      puntoFocalTexto: usuario.nombre,
-    }));
-    this.cerrarSugerenciasPuntoFocal();
-  }
-
-  quitarPuntoFocal(): void {
-    this.formulario.update((actual) => ({
-      ...actual,
-      puntoFocalUsuarioId: '',
-      puntoFocalTexto: '',
-    }));
-    this.cerrarSugerenciasPuntoFocal();
-  }
-
-  /** Cierra la lista y cancela la consulta pendiente (también al salir del campo). */
-  cerrarSugerenciasPuntoFocal(): void {
-    clearTimeout(this.temporizadorPuntoFocal);
-    this.temporizadorPuntoFocal = undefined;
-    this.puntoFocalConsulta.set('');
-    this.puntoFocalAbierto.set(false);
-  }
-
   /** Texto corto de una demanda del caso para el selector del alta. */
   etiquetaDemandaCaso(demanda: DemandaCaso): string {
     const textoDemanda = demanda.descripcion ?? demanda.problema ?? demanda.pedido;
@@ -1717,6 +1450,15 @@ export class CompromisoPanelComponent {
     this.actualizado.emit();
   }
 
+  abrirIaHito(hito: HitoSeguimiento): void {
+    this.hitoIaId.set(hito.id);
+    this.iaAbierto.set(true);
+  }
+
+  alAlternarIa(evento: Event): void {
+    this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
+  }
+
   abrirEscalamiento(): void {
     this.escalamientoAbierto.set(true);
   }
@@ -1730,73 +1472,6 @@ export class CompromisoPanelComponent {
     this.actualizado.emit();
   }
 
-  /** Acumula un cambio de extensión para guardarlo con el botón dedicado. */
-  marcarExtension(campo: keyof CuerpoActualizacion, valor: unknown): void {
-    this.cambiosExtensiones.update((actual) => ({ ...actual, [campo]: valor }));
-  }
-
-  marcarExtensiones(cambios: Partial<CuerpoActualizacion>): void {
-    this.cambiosExtensiones.update((actual) => ({ ...actual, ...cambios }));
-  }
-
-  alCambiarRespaldo(valor: string): void {
-    this.marcarExtension('respaldoDirectivo', valor);
-  }
-
-  alCambiarRequerimiento(valor: RequerimientoOaipcsValor): void {
-    this.marcarExtensiones({
-      requerimientoOficio: valor.requerimientoOficio,
-      requerimientoFecha: valor.requerimientoFecha,
-      requerimientoDestinatario: valor.requerimientoDestinatario,
-    });
-  }
-
-  alCambiarCausaRaiz(valor: CausaRaizValor): void {
-    this.marcarExtensiones({
-      causaRaiz: valor.causaRaiz,
-      medidaPreventiva: valor.medidaPreventiva,
-      riesgoRecurrencia: valor.riesgoRecurrencia,
-      proximaRevisionRecurrencia: valor.proximaRevisionRecurrencia,
-    });
-  }
-
-  alCambiarIntangible(valor: ResultadoIntangibleValor): void {
-    this.marcarExtensiones({
-      resultadosIntangibles: valor.resultadosIntangibles,
-      evidenciaRecepcionSocial: valor.evidenciaRecepcionSocial,
-    });
-  }
-
-  alCambiarExpectativa(valor: string | null): void {
-    this.marcarExtension('expectativaConfianza', valor);
-  }
-
-  async guardarExtensiones(): Promise<void> {
-    const id = this.cabecera().id;
-    if (!id || this.guardandoExtensiones() || !this.tieneCambiosExtensiones()) return;
-    this.guardandoExtensiones.set(true);
-    this.extensionesError.set(null);
-    try {
-      await this.servicio.actualizar(id, {
-        version: this.cabecera().version,
-        ...this.cambiosExtensiones(),
-      });
-      this.cambiosExtensiones.set({});
-      this.recargarTodo();
-      this.actualizado.emit();
-    } catch (fallo) {
-      this.extensionesError.set(
-        aErrorApi(fallo, 'No se pudieron guardar las extensiones internas.').message,
-      );
-    } finally {
-      this.guardandoExtensiones.set(false);
-    }
-  }
-
-  aplicarDescripcionInicial(texto: string): void {
-    this.formulario.update((actual) => ({ ...actual, descripcionInicial: texto }));
-  }
-
   recargarHistorial(): void {
     this.historialRecurso.recargar();
   }
@@ -1805,19 +1480,6 @@ export class CompromisoPanelComponent {
     this.reportesRecurso.recargar();
   }
 
-  /** Expande o contrae los adjuntos de un hito; el panel se monta bajo `@if`. */
-  alternarAdjuntosHito(id: string): void {
-    this.adjuntosHito.update((actual) => {
-      const siguiente = new Set(actual);
-      if (siguiente.has(id)) siguiente.delete(id);
-      else siguiente.add(id);
-      return siguiente;
-    });
-  }
-
-  adjuntosHitoAbiertos(id: string): boolean {
-    return this.adjuntosHito().has(id);
-  }
 
   actualizarEventoTexto(evento: Event): void {
     this.eventoTexto.set((evento.target as HTMLTextAreaElement).value);
@@ -1896,53 +1558,6 @@ export class CompromisoPanelComponent {
     return (evento.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
-  abrirEdicion(): void {
-    if (this.modoAlta() || !this.puedeModificar()) return;
-    this.formulario.set(formularioDe(this.cabecera()));
-    this.editError.set(null);
-    this.editando.set(true);
-  }
-
-  cancelarEdicion(): void {
-    this.editando.set(false);
-    this.editError.set(null);
-  }
-
-  actualizarTexto(campo: CampoTexto, evento: Event): void {
-    const valor = leerValor(evento);
-    this.formulario.update((actual) => {
-      const siguiente = { ...actual };
-      siguiente[campo] = valor;
-      return siguiente;
-    });
-  }
-
-  actualizarBooleano(
-    campo: 'atiendeGenero' | 'asumidoMinistro' | 'priorizado',
-    evento: Event,
-  ): void {
-    const marcado = (evento.target as HTMLInputElement).checked;
-    this.formulario.update((actual) => {
-      if (campo === 'atiendeGenero') return { ...actual, atiendeGenero: marcado };
-      if (campo === 'asumidoMinistro') return { ...actual, asumidoMinistro: marcado };
-      return { ...actual, priorizado: marcado };
-    });
-  }
-
-  actualizarHito(campo: 'descripcion' | 'responsableTexto', evento: Event): void {
-    const valor = leerValor(evento);
-    if (campo === 'descripcion') {
-      this.hitoNuevo.update((actual) => ({ ...actual, descripcion: valor }));
-      return;
-    }
-    this.hitoNuevo.update((actual) => ({ ...actual, responsableTexto: valor }));
-  }
-
-  actualizarEstadoHitoNuevo(evento: Event): void {
-    const valor = leerValor(evento);
-    if (!this.esEstadoHitoCuatro(valor)) return;
-    this.hitoNuevo.update((actual) => ({ ...actual, estado: valor }));
-  }
 
   /**
    * Alta en tres bloques (RF-05): crea o usa el espacio de diálogo, vincula a
@@ -2083,427 +1698,10 @@ export class CompromisoPanelComponent {
 
   async guardar(): Promise<void> {
     if (!this.puedeModificar()) {
-      this.editError.set(
-        this.modoAlta()
-          ? 'No tiene permisos para registrar compromisos.'
-          : 'No tiene permisos para modificar este compromiso.',
-      );
+      this.editError.set('No tiene permisos para registrar compromisos.');
       return;
     }
-
-    if (this.modoAlta()) {
-      await this.guardarAlta();
-      return;
-    }
-
-    const form = this.formulario();
-    const accion = form.accion.trim();
-    if (!accion) {
-      this.editError.set('La acción comprometida es obligatoria.');
-      return;
-    }
-
-    if (this.modoAlta()) {
-      const caso = this.casoElegido();
-      if (!caso?.codigo) {
-        this.editError.set('Seleccione el caso al que pertenece el compromiso.');
-        return;
-      }
-
-      // La demanda es obligatoria cuando el caso tiene alguna. Si el recurso
-      // falla o el caso no registra demandas, no se bloquea el alta.
-      if (this.estadoDemandas() === 'cargando' || this.estadoDemandas() === 'inactivo') {
-        this.editError.set('Cargando las demandas del caso; vuelva a intentarlo en un instante.');
-        return;
-      }
-      if (this.demandasCaso().length > 0 && !form.demandaId) {
-        this.editError.set('Seleccione la demanda que atiende el compromiso.');
-        return;
-      }
-    } else {
-      if (!form.unidad.trim()) {
-        this.editError.set('La unidad responsable es obligatoria.');
-        return;
-      }
-
-      if (!(ESTADOS_COMPROMISO_CUATRO as readonly string[]).includes(form.estado)) {
-        this.editError.set('El estado del compromiso no es válido.');
-        return;
-      }
-
-      if (!this.cabecera().id) {
-        this.editError.set('El compromiso no tiene identificador.');
-        return;
-      }
-    }
-
-    if (!(TIPOS_COMPROMISO as readonly string[]).includes(form.tipo)) {
-      this.editError.set('El tipo de compromiso no es válido.');
-      return;
-    }
-
-    const criterios = this.parsearCriterios(form.criteriosSmart);
-    if (!criterios.ok) {
-      this.editError.set('Los criterios SMART deben ser un objeto JSON válido.');
-      return;
-    }
-
-    this.guardando.set(true);
-    this.editError.set(null);
-
-    let creado = false;
-
-    try {
-      if (this.modoAlta()) {
-        const respuesta = await firstValueFrom(
-          this.http.post<unknown>(urlApi('/v1/commitments'), this.cuerpoAlta(criterios.valor)),
-        );
-        creado = true;
-        const idCreado = aDetalleCompromiso(respuesta).compromiso.id;
-        if (idCreado) {
-          for (const hito of this.hitosNuevos()) {
-            try {
-              await firstValueFrom(
-                this.http.post<unknown>(
-                  urlApi(`/v1/commitments/${encodeURIComponent(idCreado)}/hitos`),
-                  this.cuerpoHito(hito),
-                ),
-              );
-            } catch {
-              // El compromiso ya existe: se cierra el alta y el hito fallido
-              // puede añadirse desde la ficha del compromiso.
-            }
-          }
-        }
-      } else {
-        const id = this.cabecera().id;
-        const estadoActual = estadoCuatroDe(this.cabecera());
-        const cambiaEstado = form.estado !== estadoActual;
-        const tieneHitos = this.hitos().length > 0;
-        let aplicarHitos = false;
-
-        if (cambiaEstado && tieneHitos) {
-          aplicarHitos =
-            typeof window !== 'undefined' &&
-            window.confirm('¿Aplicar estado a todos los hitos registrados?');
-        }
-
-        const cuerpo: Record<string, unknown> = {
-          accion,
-          descripcionInicial: form.descripcionInicial.trim() || null,
-          tipo: form.tipo,
-          clasificacionAlcance: form.clasificacionAlcance || null,
-          formalVerbal: form.formalVerbal || null,
-          asumidoMinistro: form.asumidoMinistro,
-          unidad: form.unidad.trim(),
-          nivelGobierno: form.nivelGobierno || null,
-          alcance: form.alcance || null,
-          atiendeGenero: form.atiendeGenero,
-          criteriosSmart: criterios.valor,
-          evidenciaUri: form.evidenciaUri.trim() || null,
-          fechaVencimiento: form.fechaVencimiento.trim() || null,
-          ...this.camposPuntoFocal(form),
-        };
-
-        // La marca manual sólo la envía un rol autorizado (Dirección OAIPCS).
-        if (this.capacidades.esDireccion()) {
-          cuerpo['priorizado'] = form.priorizado;
-        }
-
-        // Si el usuario no confirma, el cambio de estado no se envía y el
-        // compromiso conserva el estado calculado por sus hitos.
-        if (cambiaEstado && (!tieneHitos || aplicarHitos)) {
-          cuerpo['estado'] = form.estado;
-          if (tieneHitos) cuerpo['aplicarHitos'] = true;
-        }
-
-        if (form.fechaInicio.trim()) {
-          cuerpo['fechaInicio'] = form.fechaInicio.trim();
-        }
-
-        await firstValueFrom(
-          this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), cuerpo),
-        );
-        this.editando.set(false);
-        this.recurso.recargar();
-        this.historialRecurso.recargar();
-        this.actualizado.emit();
-      }
-    } catch (fallo) {
-      this.editError.set(this.modoAlta() ? aErrorApi(fallo).message : this.mensajeDeError(fallo));
-    } finally {
-      this.guardando.set(false);
-    }
-
-    if (creado) this.creado.emit();
-  }
-
-  /**
-   * Cuerpo de `POST /api/v1/commitments`. El servidor exige `accion` y una
-   * referencia de caso, genera el código y deriva el estado inicial
-   * (`Por iniciar`), así que no se envía `estado`. Sólo viajan los campos con
-   * valor y los que `createCommitment` lee de verdad.
-   */
-  private cuerpoAlta(criterios: unknown): Record<string, unknown> {
-    const form = this.formulario();
-    const caso = this.casoElegido();
-    const cuerpo: Record<string, unknown> = {
-      casoCode: caso?.codigo ?? '',
-      accion: form.accion.trim(),
-      tipo: form.tipo,
-      atiendeGenero: form.atiendeGenero,
-      asumidoMinistro: form.asumidoMinistro,
-    };
-
-    if (form.descripcionInicial.trim()) {
-      cuerpo['descripcionInicial'] = form.descripcionInicial.trim();
-    }
-    if (form.demandaId) cuerpo['demandaId'] = form.demandaId;
-
-    const unidad = form.unidad.trim();
-    if (unidad) cuerpo['unidad'] = unidad;
-    if (form.clasificacionAlcance) cuerpo['clasificacionAlcance'] = form.clasificacionAlcance;
-    if (form.formalVerbal) cuerpo['formalVerbal'] = form.formalVerbal;
-    if (form.nivelGobierno) cuerpo['nivelGobierno'] = form.nivelGobierno;
-    if (form.alcance) cuerpo['alcance'] = form.alcance;
-
-    const evidenciaUri = form.evidenciaUri.trim();
-    if (evidenciaUri) cuerpo['evidenciaUri'] = evidenciaUri;
-
-    const fechaInicio = form.fechaInicio.trim();
-    if (fechaInicio) cuerpo['fechaInicio'] = fechaInicio;
-
-    const fechaVencimiento = form.fechaVencimiento.trim();
-    if (fechaVencimiento) cuerpo['fechaVencimiento'] = fechaVencimiento;
-
-    if (criterios !== null) cuerpo['criteriosSmart'] = criterios;
-
-    // El punto focal viaja por una sola vía: cuenta o texto libre, nunca ambas.
-    const usuarioId = form.puntoFocalUsuarioId.trim();
-    const textoPuntoFocal = form.puntoFocalTexto.trim();
-    if (usuarioId) cuerpo['puntoFocalUsuarioId'] = usuarioId;
-    else if (textoPuntoFocal) cuerpo['puntoFocalTexto'] = textoPuntoFocal;
-
-    return cuerpo;
-  }
-
-  /**
-   * Campos del punto focal para el `PATCH`: se envía la vía elegida y se limpia
-   * la contraria si el registro traía valor, para no dejar ambos poblados.
-   */
-  private camposPuntoFocal(form: FormularioCompromiso): Record<string, unknown> {
-    const usuarioId = form.puntoFocalUsuarioId.trim();
-    const textoLibre = form.puntoFocalTexto.trim();
-    const actual = this.cabecera();
-
-    if (usuarioId) {
-      const cambios: Record<string, unknown> = { puntoFocalUsuarioId: usuarioId };
-      if (actual.puntoFocalTexto) cambios['puntoFocalTexto'] = null;
-      return cambios;
-    }
-
-    const cambios: Record<string, unknown> = { puntoFocalTexto: textoLibre || null };
-    if (actual.puntoFocalUsuarioId) cambios['puntoFocalUsuarioId'] = null;
-    return cambios;
-  }
-
-  private cuerpoHito(form: FormularioHito): Record<string, unknown> {
-    const cuerpo: Record<string, unknown> = {
-      descripcion: form.descripcion.trim(),
-      estado: form.estado,
-    };
-    if (form.responsableTexto.trim()) {
-      cuerpo['responsableTexto'] = form.responsableTexto.trim();
-    }
-    return cuerpo;
-  }
-
-  private limpiarHitoNuevo(): void {
-    this.hitoNuevo.set({
-      descripcion: '',
-      estado: 'Pendiente',
-      responsableTexto: this.cabecera().unidad ?? '',
-    });
-  }
-
-  async anadirHito(): Promise<void> {
-    if (!this.puedeEscribirHitos()) {
-      this.hitosError.set('No tiene permisos para registrar hitos.');
-      return;
-    }
-
-    const form = this.hitoNuevo();
-    const descripcion = form.descripcion.trim();
-    if (!descripcion) {
-      this.hitosError.set('La descripción del hito es obligatoria.');
-      return;
-    }
-
-    // En el alta el compromiso aún no existe: el hito se guarda en memoria y
-    // se crea justo después de `POST /v1/commitments`.
-    if (this.modoAlta()) {
-      this.hitosNuevos.update((actuales) => [...actuales, { ...form, descripcion }]);
-      this.hitosError.set(null);
-      this.limpiarHitoNuevo();
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoGuardando.set(true);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.post<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos`),
-          this.cuerpoHito(form),
-        ),
-      );
-      this.limpiarHitoNuevo();
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      this.hitosError.set(this.mensajeDeError(fallo, 'Revise la fecha real del hito.'));
-    } finally {
-      this.hitoGuardando.set(false);
-    }
-  }
-
-  quitarHitoPendiente(indice: number): void {
-    this.hitosNuevos.update((actuales) => actuales.filter((_, i) => i !== indice));
-  }
-
-  async cambiarEstadoHito(hito: Hito, evento: Event): Promise<void> {
-    const select = evento.target as HTMLSelectElement;
-    const nuevo = select.value;
-    const estadoActual = estadoHitoCuatroDe(hito);
-
-    if (!this.esEstadoHitoCuatro(nuevo) || nuevo === estadoActual) return;
-
-    if (!this.puedeEscribirHitos()) {
-      select.value = estadoActual;
-      this.hitosError.set('No tiene permisos para cambiar el estado de un hito.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      select.value = estadoActual;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { estado: nuevo },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      select.value = estadoActual;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
-  }
-
-  async cambiarResponsableHito(hito: Hito, evento: Event): Promise<void> {
-    const input = evento.target as HTMLInputElement;
-    const nuevo = input.value.trim();
-    const actual = (hito.responsableTexto ?? '').trim();
-
-    if (nuevo === actual) return;
-
-    if (!this.puedeModificar()) {
-      input.value = actual;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      input.value = actual;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { responsableTexto: nuevo || null },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      input.value = actual;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
-  }
-
-  async cambiarDescripcionHito(hito: Hito, evento: Event): Promise<void> {
-    const input = evento.target as HTMLInputElement;
-    const nuevo = input.value.trim();
-    const actual = (hito.descripcion ?? '').trim();
-
-    if (nuevo === actual) return;
-    if (!nuevo) {
-      input.value = actual;
-      this.hitosError.set('La descripción del hito es obligatoria.');
-      return;
-    }
-    if (!this.puedeModificar()) {
-      input.value = actual;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      input.value = actual;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { descripcion: nuevo },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      input.value = actual;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
+    await this.guardarAlta();
   }
 
 
@@ -2515,9 +1713,6 @@ export class CompromisoPanelComponent {
     return formatearFechaLarga(valor);
   }
 
-  estadoHitoCuatro(hito: Hito): EstadoHitoCuatro {
-    return estadoHitoCuatroDe(hito);
-  }
 
   /**
    * Los códigos de hito son largos (`CS-..._COMP001_H001`); la línea de tiempo
@@ -2544,10 +1739,6 @@ export class CompromisoPanelComponent {
   /** Item 16: etiqueta legible del carácter formal o verbal. */
   formalVerbalTexto(valor: string | null | undefined): string {
     return etiquetaFormalVerbal(valor);
-  }
-
-  esAlcanceConocido(valor: string): boolean {
-    return this.alcancesFormulario().some((opcion) => opcion.valor === valor);
   }
 
   esEnlace(uri: string | null): boolean {
@@ -2592,9 +1783,6 @@ export class CompromisoPanelComponent {
     }
   }
 
-  private esEstadoHitoCuatro(valor: string): valor is EstadoHitoCuatro {
-    return (this.estadosHitoCuatro as readonly string[]).includes(valor);
-  }
 
   /** `plazo_entrega` / `plazoEntrega` → «Plazo entrega», sin jerga en la ficha. */
   private etiquetaCriterio(clave: string): string {
@@ -2604,21 +1792,6 @@ export class CompromisoPanelComponent {
       .trim();
     if (!conEspacios) return clave;
     return conEspacios.charAt(0).toUpperCase() + conEspacios.slice(1);
-  }
-
-  private parsearCriterios(textoCrudo: string): ResultadoCriterios {
-    const limpio = textoCrudo.trim();
-    if (!limpio) return { ok: true, valor: null };
-
-    try {
-      const valor: unknown = JSON.parse(limpio);
-      if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) {
-        return { ok: false };
-      }
-      return { ok: true, valor };
-    } catch {
-      return { ok: false };
-    }
   }
 
   private mensajeDeError(

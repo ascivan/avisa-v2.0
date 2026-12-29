@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
 import { MultisectorialesPage } from './multisectoriales.page';
@@ -49,7 +49,7 @@ const FLAGS = [
   { codigo: 'descripcion_inicial_ia', activo: false },
 ];
 
-async function montar() {
+async function montar(flags = FLAGS) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
@@ -61,7 +61,7 @@ async function montar() {
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
 
-  http.expectOne('/api/v1/feature-flags').flush({ flags: FLAGS });
+  http.expectOne('/api/v1/feature-flags').flush({ flags });
   await new Promise((resolve) => setTimeout(resolve, 0));
   fixture.detectChanges();
 
@@ -132,5 +132,124 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
       summary.textContent?.includes('Extensiones internas OAIPCS'),
     );
     expect(extensiones.length).toBe(1);
+  });
+
+  it('rechaza una propuesta con motivo inline sin usar window.prompt', async () => {
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValue('no debe usarse');
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [
+          {
+            id: 'prop-1',
+            area: 'DCI',
+            estado: 'pendiente',
+            diff: { resumen: '1 campo', campos: [], cambios: [] },
+          },
+        ],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const botonRechazar = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(
+      (boton) => boton.textContent?.trim() === 'Rechazar',
+    );
+    expect(botonRechazar).toBeDefined();
+    botonRechazar?.click();
+    fixture.detectChanges();
+
+    expect(prompt).not.toHaveBeenCalled();
+    const motivo = host.querySelector<HTMLInputElement>('#motivo-rechazo-prop-1');
+    expect(motivo).not.toBeNull();
+    motivo!.value = 'No corresponde al alcance';
+    motivo!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const confirmar = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(
+      (boton) => boton.textContent?.includes('Confirmar rechazo'),
+    );
+    confirmar?.click();
+    fixture.detectChanges();
+
+    const rechazo = http.expectOne(
+      '/api/v1/commitments/ms-1/propuestas/prop-1/rechazar',
+    );
+    expect(rechazo.request.method).toBe('POST');
+    expect(rechazo.request.body).toEqual({ motivo: 'No corresponde al alcance' });
+    rechazo.flush({ ok: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    for (const req of http.match(() => true)) {
+      if (req.request.url.includes('/api/v1/commitments/ms-1')) {
+        req.flush({
+          compromiso: ITEM,
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (req.request.url.includes('/api/v1/commitments')) {
+        req.flush({ items: [ITEM], total: 1 });
+      } else {
+        req.flush({});
+      }
+    }
+    prompt.mockRestore();
+  });
+
+  it('muestra el asistente IA una sola vez y cerrado cuando ia_chat está activo', async () => {
+    const flags = FLAGS.map((flag) =>
+      flag.codigo === 'ia_chat' ? { ...flag, activo: true } : flag,
+    );
+    const { fixture, http } = await montar(flags);
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(1);
+    const ia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Asistente IA'),
+    );
+    expect(ia).toBeDefined();
+    expect(ia?.hasAttribute('open')).toBe(false);
   });
 });

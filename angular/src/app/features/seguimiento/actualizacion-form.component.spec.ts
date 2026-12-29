@@ -498,6 +498,191 @@ describe('ActualizacionFormComponent: presentación canónica', () => {
   });
 });
 
+describe('ActualizacionFormComponent: guardado unificado y datos canónicos', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  function montarConCanonico(puedeModificar = true) {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(ActualizacionFormComponent);
+    fixture.componentRef.setInput('clase', 'compromiso');
+    fixture.componentRef.setInput('compromisoId', 'comp-1');
+    fixture.componentRef.setInput('modo', 'interno');
+    fixture.componentRef.setInput('mostrarIa', false);
+    fixture.componentRef.setInput('mostrarHitos', false);
+    fixture.componentRef.setInput('mostrarVinculos', false);
+    fixture.componentRef.setInput('puedeModificar', puedeModificar);
+    fixture.componentRef.setInput('compromiso', {
+      id: 'comp-1',
+      codigo: 'CS-2026_COMP001',
+      titulo: 'Compromiso de prueba',
+      accion: 'Acuerdo literal',
+      descripcionInicial: 'Inicial',
+      descripcionActual: 'Actual',
+      estadoSeguimiento: 'sin_informacion',
+      version: 1,
+      tipo: 'Actividad',
+      unidad: 'DCI',
+      asumidoMinistro: false,
+      priorizado: false,
+    });
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('muestra el plegable Datos del compromiso cerrado y gateado por puedeModificar', () => {
+    const fixture = montarConCanonico(true);
+    const host = fixture.nativeElement as HTMLElement;
+    const datos = Array.from(host.querySelectorAll('details')).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.includes('Datos del compromiso'),
+    );
+    expect(datos).toBeDefined();
+    expect(datos?.hasAttribute('open')).toBe(false);
+
+    fixture.componentRef.setInput('puedeModificar', false);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Datos del compromiso',
+    );
+  });
+
+  it('guarda canónico con PATCH y luego seguimiento con POST usando version e idempotencyKey', async () => {
+    const fixture = montarConCanonico(true);
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      accion: 'Acción canónica nueva',
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+    }));
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    const patch = http.expectOne('/api/v1/commitments/comp-1');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toMatchObject({
+      version: 1,
+      accion: 'Acción canónica nueva',
+    });
+    patch.flush({ commitment: { id: 'comp-1', version: 1 } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const post = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body.version).toBe(1);
+    expect(post.request.body.idempotencyKey).toBeTruthy();
+    expect(post.request.body.estadoSeguimiento).toBe('en_proceso');
+    post.flush({
+      compromiso: { id: 'comp-1', version: 2 },
+      actualizacion: { id: 'corte-2', version: 2 },
+      sinCambios: false,
+      idempotente: false,
+    });
+    await promesa;
+    expect(componente.error()).toBeNull();
+  });
+
+  it('si el PATCH tiene éxito y el POST falla, muestra error y recarga el detalle', async () => {
+    const fixture = montarConCanonico(true);
+    const componente = fixture.componentInstance;
+    let recargas = 0;
+    componente.recargar.subscribe(() => {
+      recargas += 1;
+    });
+    componente.form.update((actual) => ({
+      ...actual,
+      accion: 'Acción canónica nueva',
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+    }));
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    const patch = http.expectOne('/api/v1/commitments/comp-1');
+    expect(patch.request.method).toBe('PATCH');
+    patch.flush({ commitment: { id: 'comp-1', version: 1 } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const post = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    post.flush(
+      { detail: 'Fallo de seguimiento', code: 'ERROR_INTERNO' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    await promesa;
+    expect(componente.error()).toContain('no se pudo registrar la actualización');
+    expect(recargas).toBe(1);
+  });
+
+  it('sin cambios canónicos no hace PATCH y sólo envía el POST de seguimiento', async () => {
+    const fixture = montarConCanonico(true);
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+    }));
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    http.expectNone('/api/v1/commitments/comp-1');
+    const post = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    expect(post.request.method).toBe('POST');
+    post.flush({
+      compromiso: { id: 'comp-1', version: 2 },
+      actualizacion: { id: 'corte-2', version: 2 },
+      sinCambios: false,
+      idempotente: false,
+    });
+    await promesa;
+  });
+
+  it('sin puedeModificar no calcula cambios canónicos ni hace PATCH', async () => {
+    const fixture = montarConCanonico(false);
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      accion: 'Acción canónica nueva',
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
+    }));
+    fixture.detectChanges();
+    expect(componente.cambiosCanonicos()).toEqual({});
+
+    const http = TestBed.inject(HttpTestingController);
+    const promesa = componente.guardar();
+    http.expectNone('/api/v1/commitments/comp-1');
+    const post = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
+    post.flush({
+      compromiso: { id: 'comp-1', version: 2 },
+      actualizacion: { id: 'corte-2', version: 2 },
+      sinCambios: false,
+      idempotente: false,
+    });
+    await promesa;
+  });
+
+  it('Cancelar restaura el formulario al estado inicial', () => {
+    const fixture = montarConCanonico(true);
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      accion: 'Cambio sin guardar',
+      estadoSeguimiento: 'en_proceso',
+    }));
+    fixture.detectChanges();
+    expect(componente.form().accion).toBe('Cambio sin guardar');
+
+    componente.cancelar();
+    fixture.detectChanges();
+    expect(componente.form().accion).toBe('Acuerdo literal');
+    expect(componente.form().estadoSeguimiento).toBe('sin_informacion');
+  });
+});
+
 describe('ClimaSocialSelectorComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
