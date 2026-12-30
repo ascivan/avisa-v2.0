@@ -110,6 +110,32 @@ describe('ActualizacionFormComponent: política de fuente', () => {
     expect(campos).toContain('descripcionActual');
     expect(campos).toContain('climaSocial');
   });
+
+  it('oculta el bloque de cambios propuestos en compromisos', () => {
+    const fixture = montarFormulario('compromiso', 'interno');
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      descripcionActual: 'Texto nuevo',
+    }));
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).not.toContain('Cambios propuestos');
+    expect(host.querySelector('app-diff-view')).toBeNull();
+  });
+
+  it('muestra los cambios propuestos en acciones sensibles', () => {
+    const fixture = montarFormulario('accion_sensible', 'interno');
+    const componente = fixture.componentInstance;
+    componente.form.update((actual) => ({
+      ...actual,
+      descripcionActual: 'Texto nuevo',
+    }));
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Cambios propuestos');
+    expect(host.querySelector('app-diff-view')).not.toBeNull();
+  });
 });
 
 describe('ActualizacionFormComponent: camposPermitidos y hitos', () => {
@@ -335,19 +361,20 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
     );
   });
 
-  it('no oculta las extensiones por el flag de enlaces externos', async () => {
+  it('compromiso oculta las extensiones internas aunque el flag esté activo', async () => {
     const fixture = await montarConFlags('compromiso', {
       flujo_interno: true,
-      enlaces_externos: false,
+      percepcion_actores: true,
     });
-    expect(fixture.componentInstance.mostrarExtensiones()).toBe(true);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+    const componente = fixture.componentInstance;
+    expect(componente.mostrarExtensiones()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
       'Extensiones internas OAIPCS',
     );
   });
 
-  it('muestra las extensiones y las incluye en el diff cuando el flag está activo', async () => {
-    const fixture = await montarConFlags('compromiso', {
+  it('acción sensible muestra las extensiones y las incluye en el diff', async () => {
+    const fixture = await montarConFlags('accion_sensible', {
       flujo_interno: true,
       percepcion_actores: true,
     });
@@ -370,11 +397,10 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
     expect(campos).toContain('respaldoDirectivo');
     expect(campos).toContain('causaRaiz');
     expect(campos).toContain('expectativaConfianza');
-    expect(campos).not.toContain('percepcionActores');
-    expect(campos).not.toContain('percepcionActoresNota');
+    expect(campos).toContain('percepcionActores');
   });
 
-  it('oculta percepción en compromiso pero conserva expectativa y legitimidad', async () => {
+  it('compromiso oculta extensión interna, percepción y expectativa', async () => {
     const fixture = await montarConFlags('compromiso', {
       flujo_interno: true,
       percepcion_actores: true,
@@ -382,10 +408,10 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
     const componente = fixture.componentInstance;
     const host = fixture.nativeElement as HTMLElement;
     expect(componente.mostrarPercepcion()).toBe(false);
-    expect(host.textContent).toContain('Expectativa / confianza');
-    expect(host.textContent).toContain('Legitimidad territorial');
+    expect(host.textContent).not.toContain('Extensiones internas OAIPCS');
+    expect(host.textContent).not.toContain('Expectativa / confianza');
+    expect(host.textContent).not.toContain('Legitimidad territorial');
     expect(host.textContent).not.toContain('Percepción de actores');
-    expect(host.textContent).not.toContain('Nota de percepción');
 
     componente.form.update((actual) => ({
       ...actual,
@@ -394,16 +420,17 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
       percepcionActores: 'favorable',
       percepcionActoresNota: 'Buena recepción',
       legitimidadTerritorial: 'alta',
+      estadoSeguimiento: 'en_proceso',
+      fuenteActualizacion: 'Relatoría 20-12-2026',
     }));
     fixture.detectChanges();
 
     const http = TestBed.inject(HttpTestingController);
     const promesa = componente.guardar();
     const req = http.expectOne('/api/v1/commitments/comp-1/actualizaciones');
-    expect(req.request.body).toMatchObject({
-      expectativaConfianza: 'media',
-      legitimidadTerritorial: 'alta',
-    });
+    expect(req.request.body.respaldoDirectivo).toBeUndefined();
+    expect(req.request.body.expectativaConfianza).toBeUndefined();
+    expect(req.request.body.legitimidadTerritorial).toBeUndefined();
     expect(req.request.body.percepcionActores).toBeUndefined();
     expect(req.request.body.percepcionActoresNota).toBeUndefined();
     req.flush({
@@ -492,7 +519,7 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
   });
 
   it('oculta percepción y expectativa cuando su flag está apagado', async () => {
-    const fixture = await montarConFlags('compromiso', {
+    const fixture = await montarConFlags('accion_sensible', {
       flujo_interno: true,
       percepcion_actores: false,
     });
@@ -588,7 +615,7 @@ describe('ActualizacionFormComponent: guardado unificado y datos canónicos', ()
       descripcionActual: 'Actual',
       estadoSeguimiento: 'sin_informacion',
       version: 1,
-      tipo: 'Actividad',
+      tipo: 'Articulación y gestión',
       unidad: 'DCI',
       asumidoMinistro: false,
       priorizado: false,

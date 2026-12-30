@@ -31,7 +31,7 @@ import { TIPOS_COMPROMISO, type OpcionCatalogo } from '../../compromisos/comprom
     @if (mostrarUnidad()) {
       <div class="form-field form-campo">
         <label class="form-label" [attr.for]="idPrefijo() + '-unidad'">
-          Unidad responsable
+          Área / Dirección / Institución responsable
           @if (unidadObligatoria()) {
             <span aria-hidden="true">*</span>
           }
@@ -56,7 +56,7 @@ import { TIPOS_COMPROMISO, type OpcionCatalogo } from '../../compromisos/comprom
             [id]="idPrefijo() + '-unidad'"
             class="form-input"
             type="text"
-            placeholder="Siglas de la unidad"
+            placeholder="Siglas del área / dirección / institución"
             [value]="unidad()"
             [disabled]="soloLectura()"
             (input)="alCambiarUnidad($event)"
@@ -78,7 +78,7 @@ import { TIPOS_COMPROMISO, type OpcionCatalogo } from '../../compromisos/comprom
   `,
 })
 export class CampoClasificacionComponent {
-  readonly tipo = input('Actividad');
+  readonly tipo = input('Articulación y gestión');
   readonly unidad = input('');
   readonly unidades = input<readonly OpcionCatalogo[] | null>(null);
   readonly soloLectura = input(false);

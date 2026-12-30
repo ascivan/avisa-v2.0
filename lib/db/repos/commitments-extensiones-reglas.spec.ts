@@ -26,6 +26,10 @@ import {
   normalizarRiesgoRecurrencia,
   normalizarRolActorVinculo,
 } from "./commitments-extensiones-reglas.ts";
+import {
+  extraerNivelRiesgoClima,
+  normalizarNivelRiesgo,
+} from "./commitments-clima-reglas.ts";
 import { FEATURE_FLAG_DEFAULTS } from "./feature-flags-defaults.ts";
 
 test("normalización tolerante de los catálogos de extensión", () => {
@@ -534,6 +538,39 @@ test("normalización adicional de catálogos de extensión", () => {
   assert.equal(normalizarPosicionActorVinculo("contra"), "en_contra");
   assert.equal(normalizarPosicionActorVinculo(""), null);
   assert.equal(normalizarModoFormulario("compacto"), "minimo");
+});
+
+test("nivel de riesgo de reportes de clima social", () => {
+  assert.equal(normalizarNivelRiesgo("Alto"), "alto");
+  assert.equal(normalizarNivelRiesgo("NIVEL MODERADO"), "medio");
+  assert.equal(normalizarNivelRiesgo("riesgo bajo"), "bajo");
+  assert.equal(normalizarNivelRiesgo("desconocido"), null);
+
+  assert.equal(extraerNivelRiesgoClima({ nivel_riesgo: "Alto" }), "alto");
+  assert.equal(
+    extraerNivelRiesgoClima({
+      c28: "⚠️ 5. ANÁLISIS DE RIESGO\n🟠 LOGÍSTICO Y SOCIAL — NIVEL MODERADO\n🟠 POLÍTICO — NIVEL MEDIO",
+    }),
+    "medio",
+  );
+  assert.equal(
+    extraerNivelRiesgoClima({ c28: "NIVEL ALTO\nNIVEL BAJO" }),
+    "alto",
+  );
+  assert.equal(
+    extraerNivelRiesgoClima({
+      c14: "El riesgo alto de confrontación se mantiene.",
+    }),
+    "alto",
+  );
+  assert.equal(
+    extraerNivelRiesgoClima({ c14: "Sin mención de riesgo." }),
+    null,
+  );
+  assert.equal(
+    extraerNivelRiesgoClima(null, "Riesgo moderado en la zona."),
+    "medio",
+  );
 });
 
 test("feature flags por defecto: claves únicas, núcleo y extensiones", () => {

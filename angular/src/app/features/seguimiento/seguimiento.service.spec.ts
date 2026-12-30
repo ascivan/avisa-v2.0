@@ -655,4 +655,94 @@ describe('SeguimientoService', () => {
     expect(resultado.compromiso.codigo).toBe('CS-1');
     expect(resultado.bucle).toBe('abierto');
   });
+
+  it('lista, vincula y desvincula reportes de clima social', async () => {
+    const lista = servicio.listarClimaReportes('comp-1');
+    const reqLista = http.expectOne('/api/v1/commitments/comp-1/clima-reportes');
+    expect(reqLista.request.method).toBe('GET');
+    reqLista.flush({
+      items: [
+        {
+          id: 'v-1',
+          documentoId: 'doc-1',
+          codigo: 'RED-2026-001',
+          titulo: 'Reporte de noviembre',
+          fecha: '2026-11-15',
+          tipo: 'clima_social_general',
+          tipoNombre: 'Clima social general',
+          nivelRiesgo: 'medio',
+          urlPdf: null,
+          enlace: 'https://ejemplo.pe/reporte.pdf',
+          resumen: 'Resumen',
+          creadoPor: 'u-1',
+          creadoEn: '2026-11-16T10:00:00Z',
+        },
+      ],
+      total: 1,
+    });
+    const reportes = await lista;
+    expect(reportes).toHaveLength(1);
+    expect(reportes[0].id).toBe('v-1');
+    expect(reportes[0].documentoId).toBe('doc-1');
+    expect(reportes[0].nivelRiesgo).toBe('medio');
+
+    const vinculado = servicio.vincularClimaReporte('comp-1', 'doc-2');
+    const reqVincular = http.expectOne('/api/v1/commitments/comp-1/clima-reportes');
+    expect(reqVincular.request.method).toBe('POST');
+    expect(reqVincular.request.body).toEqual({ documentoId: 'doc-2' });
+    reqVincular.flush({
+      id: 'v-2',
+      documentoId: 'doc-2',
+      codigo: 'RED-2026-002',
+      titulo: 'Reporte de diciembre',
+      fecha: '2026-12-15',
+      tipo: 'clima_social_focalizado',
+      nivelRiesgo: 'alto',
+    });
+    const nuevo = await vinculado;
+    expect(nuevo.id).toBe('v-2');
+    expect(nuevo.nivelRiesgo).toBe('alto');
+
+    const desvinculado = servicio.desvincularClimaReporte('comp-1', 'v-2', 'Duplicado');
+    const reqDesvincular = http.expectOne(
+      (peticion) =>
+        peticion.url.startsWith('/api/v1/commitments/comp-1/clima-reportes/v-2') &&
+        peticion.method === 'DELETE',
+    );
+    expect(reqDesvincular.request.urlWithParams).toContain('motivo=Duplicado');
+    reqDesvincular.flush({ ok: true });
+    await desvinculado;
+  });
+
+  it('buscarReportesClima consulta ambos tipos de clima social y fusiona sin duplicados', async () => {
+    const promesa = servicio.buscarReportesClima('noviembre');
+    const peticiones = http.match(
+      (peticion) =>
+        peticion.url.startsWith('/api/v1/documents') &&
+        peticion.url.includes('q=noviembre'),
+    );
+    expect(peticiones).toHaveLength(2);
+    expect(peticiones.some((req) => req.request.url.includes('tipo=clima_social_general'))).toBe(
+      true,
+    );
+    expect(
+      peticiones.some((req) => req.request.url.includes('tipo=clima_social_focalizado')),
+    ).toBe(true);
+    for (const req of peticiones) {
+      req.flush({
+        items: [
+          {
+            id: 'doc-1',
+            codigo: 'RED-2026-001',
+            titulo: 'Reporte de noviembre',
+            fecha: '2026-11-15',
+            tipo: 'clima_social_general',
+          },
+        ],
+      });
+    }
+    const documentos = await promesa;
+    expect(documentos).toHaveLength(1);
+    expect(documentos[0].id).toBe('doc-1');
+  });
 });

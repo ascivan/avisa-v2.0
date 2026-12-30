@@ -18,6 +18,7 @@ import {
   exigirRolEscrituraSeguimiento,
   hashContenido,
   normalizarClase,
+  normalizarClave,
   normalizarClimaSocial,
   normalizarEstadoSeguimiento,
   normalizarFuenteTipo,
@@ -90,6 +91,10 @@ import {
   listActoresVinculo,
   type ActorVinculoItem,
 } from "./commitments-actores";
+import {
+  listClimaReportes,
+  type ClimaReporteItem,
+} from "./commitments-clima";
 import {
   calcularTendenciaClima,
   type ClimaHistorialItem,
@@ -695,6 +700,8 @@ export type CommitmentDetail = {
   conflictos?: Record<string, unknown>[];
   climaHistorial?: ClimaHistorialItem[];
   tendenciaClima?: TendenciaClima;
+  /** Reportes de clima social vinculados al compromiso. */
+  climaReportes?: ClimaReporteItem[];
   escalamientos?: EscalamientoItem[];
   sesionesMediacion?: SesionMediacionItem[];
   devoluciones?: DevolucionItem[];
@@ -1446,6 +1453,10 @@ export async function getCommitmentById(
     detail.climaHistorial = [];
     detail.tendenciaClima = "sin_datos";
   }
+
+  detail.climaReportes = (
+    await listClimaReportes(client, String(row.id))
+  ).items;
 
   // Degradación por feature flag: si una extensión está apagada, el detalle
   // devuelve su colección vacía (o `null`) en vez de fallar con 503.
@@ -2239,9 +2250,18 @@ function validarPuntoFocalExcluyente(
 }
 
 function mapCommitmentTipo(value: string): string {
-  const normalized = value.trim().toLowerCase();
-  if (normalized === "actividad") return "Actividad";
-  if (normalized === "pip") return "PIP";
+  const clave = normalizarClave(value);
+  // Compatibilidad con la tipología histórica: Actividad → Articulación y
+  // gestión; PIP → Proyectos e intervenciones.
+  if (clave === "actividad" || clave === "articulacionygestion") {
+    return "Articulación y gestión";
+  }
+  if (clave === "pip" || clave === "proyectoseintervenciones") {
+    return "Proyectos e intervenciones";
+  }
+  if (clave === "regulacionynormativa") {
+    return "Regulación y normativa";
+  }
   return invalid();
 }
 
@@ -2328,7 +2348,9 @@ export async function createCommitment(
       estadoLegadoDesdeSeguimiento(estadoCodigo),
     );
 
-    const tipo = mapCommitmentTipo(optionalText(input, "tipo") ?? "Actividad");
+    const tipo = mapCommitmentTipo(
+      optionalText(input, "tipo") ?? "Articulación y gestión",
+    );
 
     const nivelRef = optionalText(input, "nivelGobierno");
     const nivelGobierno = nivelRef ? normalizeEnum(nivelRef) : null;
@@ -3063,6 +3085,25 @@ export async function updateCommitment(
       }
       add("legitimidad_territorial", legitimidad);
       nuevosCampos.legitimidadTerritorial = legitimidad;
+    }
+
+    if (has(input, "casoId") || has(input, "casoCode")) {
+      const casoCode = optionalText(input, "casoCode");
+      const casoId = optionalText(input, "casoId");
+      const casoRef = casoCode ?? casoId ?? null;
+      if (casoRef === null) {
+        if (clase === "compromiso") {
+          throw new ApiError(
+            422,
+            "El compromiso exige un caso vinculado.",
+            "INVALID_INPUT",
+          );
+        }
+        add("caso_id", null, "::uuid");
+      } else {
+        const caso = await resolveCaso(client, casoRef);
+        add("caso_id", caso.id, "::uuid");
+      }
     }
 
     const mesaRef = optionalText(input, "mesaId");

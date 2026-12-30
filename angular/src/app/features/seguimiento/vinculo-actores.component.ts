@@ -274,6 +274,7 @@ import {
 
       @if (nuevoActorAbierto()) {
         <app-actor-panel-alta
+          [compacto]="true"
           [regionCaso]="regionCaso()"
           (cerrar)="cerrarAltaActor()"
           (creado)="alCrearActor($event)"

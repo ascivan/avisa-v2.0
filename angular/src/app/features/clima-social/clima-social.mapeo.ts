@@ -26,6 +26,8 @@ export type DocumentoClima = {
   resumen: string | null;
   /** `url_pdf` del documento; puede venir nulo aunque exista un enlace en `contenido`. */
   archivo: string | null;
+  /** `true` si el binario está en `core.documentos.contenido` (subido en AVISA). */
+  tieneArchivo: boolean;
   validado: boolean | null;
   responsableNombre: string | null;
   casoCode: string | null;
@@ -88,6 +90,7 @@ export function aDocumentoClima(bruto: unknown): DocumentoClima {
     estadoUi: texto(registro, ['estadoUi', 'estado_ui']) ?? 'Cargado',
     resumen: texto(registro, ['resumen']),
     archivo: texto(registro, ['archivo']),
+    tieneArchivo: booleano(registro, ['tieneArchivo', 'tiene_archivo']) ?? false,
     validado: booleano(registro, ['validado']),
     responsableNombre: texto(registro, ['responsableNombre', 'responsable_nombre']),
     casoCode: texto(registro, ['casoCode', 'caso_code']),

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CompromisoCaso } from '../../dominio/mapeo';
 import {
   ESTADOS_HITO,
+  TIPOS_COMPROMISO,
   aCompromiso,
   aCompromisosCaso,
   aDetalleCompromiso,
@@ -23,6 +24,11 @@ import {
   type Compromiso,
   type Hito,
 } from './compromiso.mapeo';
+import {
+  etiquetaTendenciaRiesgoClima,
+  tendenciaRiesgoClimaDe,
+  type ClimaReporte,
+} from '../seguimiento/seguimiento.mapeo';
 
 /** 23/11/2026, fecha fija para no depender del reloj de la máquina. */
 const HOY = new Date(2026, 10, 23);
@@ -44,7 +50,7 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     demandaId: null,
     demandaCodigo: null,
     demandaTexto: null,
-    tipo: 'Actividad',
+    tipo: 'Articulación y gestión',
     clasificacionAlcance: null,
     formalVerbal: null,
     asumidoMinistro: false,
@@ -414,6 +420,22 @@ describe('columnas nuevas del compromiso', () => {
 
     expect(leido.clasificacionAlcance).toBeNull();
     expect(leido.formalVerbal).toBeNull();
+  });
+
+  it('normaliza la nueva tipología de compromiso y migra los valores legados', () => {
+    expect(TIPOS_COMPROMISO).toEqual([
+      'Articulación y gestión',
+      'Regulación y normativa',
+      'Proyectos e intervenciones',
+    ]);
+    expect(aCompromiso({ tipo: 'Regulación y normativa' }).tipo).toBe(
+      'Regulación y normativa',
+    );
+    expect(aCompromiso({ tipo: 'Proyectos e intervenciones' }).tipo).toBe(
+      'Proyectos e intervenciones',
+    );
+    expect(aCompromiso({ tipo: 'Actividad' }).tipo).toBe('Articulación y gestión');
+    expect(aCompromiso({ tipo: 'PIP' }).tipo).toBe('Proyectos e intervenciones');
   });
 
   it('lee las columnas nuevas de los hitos en ambas grafías', () => {
@@ -851,6 +873,70 @@ describe('extensiones internas del compromiso (migración 115)', () => {
     });
 
     expect(detalle.compromiso.climaHistorial).toHaveLength(2);
+  });
+
+  it('mapea los reportes de clima social vinculados y el id del caso', () => {
+    const detalle = aDetalleCompromiso({
+      commitment: { id: 'comp-1', codigo: 'CM-1' },
+      caso: { id: 'caso-1', code: 'CS-2026-0001', title: 'Caso de prueba', estado: 'Abierto' },
+      climaReportes: [
+        {
+          id: 'v-1',
+          documentoId: 'doc-1',
+          codigo: 'RED-2026-001',
+          titulo: 'Reporte de noviembre',
+          fecha: '2026-11-15',
+          tipo: 'clima_social_general',
+          tipoNombre: 'Clima social general',
+          nivelRiesgo: 'alto',
+          enlace: 'https://ejemplo.pe/reporte.pdf',
+        },
+      ],
+    });
+
+    expect(detalle.caso?.id).toBe('caso-1');
+    expect(detalle.caso?.codigo).toBe('CS-2026-0001');
+    expect(detalle.climaReportes).toHaveLength(1);
+    expect(detalle.climaReportes[0].documentoId).toBe('doc-1');
+    expect(detalle.climaReportes[0].nivelRiesgo).toBe('alto');
+  });
+
+  it('calcula la tendencia de riesgo de los reportes por fecha', () => {
+    const base: ClimaReporte = {
+      id: 'v-1',
+      documentoId: 'doc-1',
+      codigo: null,
+      titulo: null,
+      fecha: '2026-10-01',
+      tipo: null,
+      tipoNombre: null,
+      nivelRiesgo: 'bajo',
+      urlPdf: null,
+      enlace: null,
+      resumen: null,
+      creadoPor: null,
+      creadoEn: null,
+    };
+    const reportes: ClimaReporte[] = [
+      { ...base, id: 'v-3', fecha: '2026-12-01', nivelRiesgo: 'alto' },
+      { ...base, id: 'v-1', fecha: '2026-10-01', nivelRiesgo: 'bajo' },
+      { ...base, id: 'v-2', fecha: '2026-11-01', nivelRiesgo: 'medio' },
+    ];
+    expect(tendenciaRiesgoClimaDe(reportes)).toBe('aumento');
+    expect(etiquetaTendenciaRiesgoClima('aumento')).toBe('↑ en aumento');
+    expect(tendenciaRiesgoClimaDe([reportes[0]])).toBe('sin_datos');
+    expect(
+      tendenciaRiesgoClimaDe([
+        { ...base, id: 'a', fecha: '2026-10-01', nivelRiesgo: 'alto' },
+        { ...base, id: 'b', fecha: '2026-11-01', nivelRiesgo: 'bajo' },
+      ]),
+    ).toBe('descenso');
+    expect(
+      tendenciaRiesgoClimaDe([
+        { ...base, id: 'a', fecha: '2026-10-01', nivelRiesgo: 'medio' },
+        { ...base, id: 'b', fecha: '2026-11-01', nivelRiesgo: 'medio' },
+      ]),
+    ).toBe('estable');
   });
 
   it('deja valores por defecto cuando no hay extensiones', () => {

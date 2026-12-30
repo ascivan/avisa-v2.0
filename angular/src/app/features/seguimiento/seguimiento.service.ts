@@ -20,6 +20,7 @@ import {
   aActualizacionCorte,
   aActorVinculado,
   aClimaHistorialItem,
+  aClimaReporte,
   aConflicto,
   aConsentimientoArea,
   aDescripcionInicialSugerida,
@@ -43,6 +44,7 @@ import {
   type ActualizacionCorte,
   type ActorVinculado,
   type ClimaHistorialItem,
+  type ClimaReporte,
   type Conflicto,
   type ConsentimientoArea,
   type DescripcionInicialSugerida,
@@ -116,6 +118,10 @@ export type CuerpoCompromisoCanonico = {
   puntoFocalTexto?: string | null;
   evidenciaUri?: string | null;
   priorizado?: boolean;
+  /** Espacio de diálogo / mesa de origen (`PATCH /v1/commitments/{id}`). */
+  mesaId?: string | null;
+  /** Caso vinculado (`PATCH /v1/commitments/{id}`); `null` desvincula. */
+  casoId?: string | null;
 };
 
 export type CuerpoHito = {
@@ -1055,6 +1061,89 @@ export class SeguimientoService {
       ),
       'No se pudo cargar el historial de clima social.',
     ).then((bruto) => this.itemsDe(bruto, ['historial']).map(aClimaHistorialItem));
+  }
+
+  /** Reportes de clima social vinculados al compromiso (migración 121). */
+  listarClimaReportes(compromisoId: string): Promise<ClimaReporte[]> {
+    return this.pedir(
+      this.http.get<unknown>(
+        urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/clima-reportes`),
+      ),
+      'No se pudieron cargar los reportes de clima social.',
+    ).then((bruto) => this.itemsDe(bruto, ['items']).map(aClimaReporte));
+  }
+
+  vincularClimaReporte(
+    compromisoId: string,
+    documentoId: string,
+  ): Promise<ClimaReporte> {
+    return this.pedir(
+      this.http.post<unknown>(
+        urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/clima-reportes`),
+        { documentoId },
+      ),
+      'No se pudo vincular el reporte de clima social.',
+    ).then((bruto) =>
+      aClimaReporte(this.objetoDe(bruto, ['reporte', 'vinculo']) ?? bruto),
+    );
+  }
+
+  desvincularClimaReporte(
+    compromisoId: string,
+    vinculoId: string,
+    motivo?: string,
+  ): Promise<void> {
+    const opciones = motivo
+      ? { params: new HttpParams().set('motivo', motivo) }
+      : undefined;
+    return this.pedir(
+      this.http.delete<unknown>(
+        urlApi(
+          `/v1/commitments/${encodeURIComponent(compromisoId)}/clima-reportes/${encodeURIComponent(vinculoId)}`,
+        ),
+        opciones,
+      ),
+      'No se pudo desvincular el reporte de clima social.',
+    ).then(() => undefined);
+  }
+
+  /**
+   * Búsqueda de reportes de clima social existentes (`GET /v1/documents`).
+   * El filtro `tipo` del endpoint acepta un solo código, así que se consultan
+   * los dos tipos de clima social y se fusionan sin duplicados.
+   */
+  async buscarReportesClima(q: string, limite = 8): Promise<Documento[]> {
+    const termino = q.trim();
+    const tipos = ['clima_social_general', 'clima_social_focalizado'] as const;
+    const respuestas = await Promise.all(
+      tipos.map((tipo) =>
+        this.pedir(
+          this.http.get<unknown>(
+            urlConParametros(urlApi('/v1/documents'), {
+              ...paramsDePagina({ pagina: 1, tamano: limite }),
+              q: termino,
+              tipo,
+              sort: 'recent',
+            }),
+          ),
+          'No se pudieron buscar reportes de clima social.',
+        ),
+      ),
+    );
+    const vistos = new Set<string>();
+    const documentos: Documento[] = [];
+    for (const bruto of respuestas) {
+      for (const elemento of normalizarColeccion<unknown>(bruto).elementos) {
+        const documento = aDocumento(elemento);
+        if (documento.id && !vistos.has(documento.id)) {
+          vistos.add(documento.id);
+          documentos.push(documento);
+        }
+      }
+    }
+    return documentos
+      .sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? ''))
+      .slice(0, limite);
   }
 
   listarActoresVinculados(compromisoId: string): Promise<ActorVinculadoDetalle[]> {

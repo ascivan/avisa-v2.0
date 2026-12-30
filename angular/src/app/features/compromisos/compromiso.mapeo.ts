@@ -20,6 +20,7 @@ import {
 import {
   aActualizacionCorte,
   aClimaHistorialItem,
+  aClimaReporte,
   aConflicto,
   aPropuesta,
   aVinculo,
@@ -41,6 +42,7 @@ import {
   type CalidadRespuesta,
   type ClaseCompromiso,
   type ClimaHistorialItem,
+  type ClimaReporte,
   type ClimaSocial,
   type Conflicto,
   type EstadoSeguimiento,
@@ -74,7 +76,10 @@ export type EstadoHito =
   | 'Pendiente'
   | 'Vencido';
 
-export type TipoCompromiso = 'Actividad' | 'PIP';
+export type TipoCompromiso =
+  | 'Articulación y gestión'
+  | 'Regulación y normativa'
+  | 'Proyectos e intervenciones';
 
 /** `manual` prevalece; `hito` viene del próximo hito no terminal. */
 export type OrigenVencimiento = 'manual' | 'hito' | null;
@@ -96,7 +101,11 @@ export const ESTADOS_HITO = [
   'No cumplido',
 ] as const satisfies readonly EstadoHito[];
 
-export const TIPOS_COMPROMISO = ['Actividad', 'PIP'] as const satisfies readonly TipoCompromiso[];
+export const TIPOS_COMPROMISO = [
+  'Articulación y gestión',
+  'Regulación y normativa',
+  'Proyectos e intervenciones',
+] as const satisfies readonly TipoCompromiso[];
 
 /** Item 16: el compromiso puede ser progresivo y parcial, operativo o condicionado. */
 export type ClasificacionAlcance =
@@ -295,6 +304,7 @@ export type Compromiso = {
 };
 
 export type CasoCompromiso = {
+  id: string | null;
   codigo: string | null;
   titulo: string | null;
   estado: string | null;
@@ -313,10 +323,14 @@ export type ActorVinculoDetalle = {
   actorId: string | null;
   nombre: string;
   tipoActor: string | null;
+  cargo: string | null;
   organizacion: string | null;
   rol: string | null;
   posicion: string | null;
   esPuntoFocal: boolean;
+  contacto: string | null;
+  contactoEmail: string | null;
+  contactoTelefono: string | null;
   nota: string | null;
 };
 
@@ -328,6 +342,8 @@ export type DetalleCompromiso = {
   actores: ActorVinculoDetalle[];
   /** Subconjunto de `actores` marcado como punto focal. */
   puntoFocalActores: ActorVinculoDetalle[];
+  /** Reportes de clima social vinculados (migración 121). */
+  climaReportes: ClimaReporte[];
   /**
    * Reunión de la que nace el compromiso. La API todavía no la envía, pero se
    * lee por si llega: la versión ampliada la usa como segunda fuente.
@@ -431,7 +447,27 @@ export function estadoHitoDe(valor: string | null): EstadoHito {
 }
 
 function tipoDe(valor: string | null): TipoCompromiso {
-  return normalizarClave(valor) === 'pip' ? 'PIP' : 'Actividad';
+  const clave = normalizarClave(valor);
+  if (clave === 'regulacionynormativa' || clave === 'regulacion' || clave === 'normativa') {
+    return 'Regulación y normativa';
+  }
+  if (
+    clave === 'proyectoseintervenciones' ||
+    clave === 'proyectos' ||
+    clave === 'intervenciones' ||
+    clave === 'pip'
+  ) {
+    return 'Proyectos e intervenciones';
+  }
+  if (
+    clave === 'articulacionygestion' ||
+    clave === 'articulacion' ||
+    clave === 'gestion' ||
+    clave === 'actividad'
+  ) {
+    return 'Articulación y gestión';
+  }
+  return 'Articulación y gestión';
 }
 
 export function clasificacionAlcanceDe(valor: string | null): ClasificacionAlcance | null {
@@ -1016,10 +1052,14 @@ function aActorVinculoDetalle(bruto: unknown): ActorVinculoDetalle {
         'nombre_actor',
       ]) ?? 'Actor sin nombre',
     tipoActor: texto(registro, ['tipoActor', 'tipo_actor', 'tipo']),
+    cargo: texto(registro, ['cargo', 'cargo_actual']),
     organizacion: texto(registro, ['organizacion', 'organización']),
     rol: texto(registro, ['rol']),
     posicion: texto(registro, ['posicion', 'posición']),
     esPuntoFocal: booleano(registro, ['esPuntoFocal', 'es_punto_focal']),
+    contacto: texto(registro, ['contacto', 'correo']),
+    contactoEmail: texto(registro, ['contactoEmail', 'contacto_email', 'email', 'correo']),
+    contactoTelefono: texto(registro, ['contactoTelefono', 'contacto_telefono', 'telefono']),
     nota: texto(registro, ['nota']),
   };
 }
@@ -1053,13 +1093,18 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   if (climaHistorial.length > 0 && compromiso.climaHistorial.length === 0) {
     compromiso.climaHistorial = climaHistorial;
   }
+  const climaReportes = lista(registro, ['climaReportes', 'clima_reportes']).map(
+    aClimaReporte,
+  );
 
   return {
     compromiso,
     actores,
     puntoFocalActores,
+    climaReportes,
     caso: caso
       ? {
+          id: texto(caso, ['id']),
           codigo: texto(caso, ['code', 'codigo']),
           titulo: texto(caso, ['title', 'titulo']),
           estado: texto(caso, ['estado']),

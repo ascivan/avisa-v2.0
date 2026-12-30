@@ -47,7 +47,6 @@ import {
   type DemandaCaso,
 } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
-import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
@@ -63,21 +62,13 @@ import {
 import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
 import { CampoClasificacionComponent } from '../seguimiento/campos/campo-clasificacion.component';
 import { CampoDescripcionesComponent } from '../seguimiento/campos/campo-descripciones.component';
-import { BloqueoCronicoComponent } from '../seguimiento/bloqueo-cronico.component';
-import { CalidadRespuestaComponent } from '../seguimiento/calidad-respuesta.component';
-import { CumplidoEnPapelComponent } from '../seguimiento/cumplido-en-papel.component';
+import { ClimaReportesHistorialComponent } from './clima-reportes-historial.component';
 import { DevolucionActoresComponent } from '../seguimiento/devolucion-actores.component';
 import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
 import { HitosPanelComponent } from '../seguimiento/hitos-panel.component';
 import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
 import { IaChatComponent } from '../seguimiento/ia-chat.component';
-import { IaDocumentoComponent } from './ia-documento.component';
-import { IndicadorLegitimidadComponent } from '../seguimiento/indicador-legitimidad.component';
 import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
-
-import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
-import { RespaldoDirectivoComponent } from '../seguimiento/respaldo-directivo.component';
-import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
 import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
 import { TendenciaClimaComponent } from '../seguimiento/tendencia-clima.component';
 import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
@@ -108,9 +99,7 @@ import {
   aHistorialCompromiso,
   avanceHitosDe,
   estadoCumplimientoDe,
-  etiquetaClasificacionAlcance,
   etiquetaDemandaVinculada,
-  etiquetaFormalVerbal,
   etiquetaFuente,
   etiquetaNivelGobierno,
   etiquetaPuntoFocal as etiquetaPuntoFocalDe,
@@ -122,6 +111,7 @@ import {
   resolverVencimiento,
   resumenValidacionHitos,
   situacionDe,
+  type ActorVinculoDetalle,
   type CatalogosCompromiso,
   type Compromiso,
   type DetalleCompromiso,
@@ -267,6 +257,14 @@ function aReportesAvance(bruto: unknown): readonly ReporteAvance[] {
 /** Un criterio SMART legible: rótulo deducido de la clave y valor en texto. */
 type CriterioLegible = { clave: string; valor: string };
 
+/** Caso elegido en el buscador de la cabecera del detalle. */
+type CasoVinculo = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  region: string | null;
+};
+
 /** Fila de la tabla de historial de clima social. */
 type FilaClima = {
   fecha: string | null;
@@ -282,7 +280,7 @@ function formularioVacio(): FormularioCompromiso {
     descripcionInicial: '',
     fechaInicio: '',
     fechaVencimiento: '',
-    tipo: 'Actividad',
+    tipo: 'Articulación y gestión',
     clasificacionAlcance: '',
     formalVerbal: '',
     asumidoMinistro: false,
@@ -313,28 +311,19 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     RouterLink,
     IconoComponent,
     BotonAccionComponent,
-    GlosarioComponent,
     AdjuntosPanelComponent,
     ActorPanelAltaComponent,
     TerritorioBuscadorComponent,
     ActualizacionFormComponent,
     CampoClasificacionComponent,
     CampoDescripcionesComponent,
-    BloqueoCronicoComponent,
-    CalidadRespuestaComponent,
-    CumplidoEnPapelComponent,
+    ClimaReportesHistorialComponent,
     DevolucionActoresComponent,
     EscalamientoModalComponent,
     HitosPanelComponent,
     IaAltaComponent,
     IaChatComponent,
-    IaDocumentoComponent,
-    IndicadorLegitimidadComponent,
     MensajeRetornoComponent,
-
-    RendicionCuentasComponent,
-    RespaldoDirectivoComponent,
-    SensemakingPanelComponent,
     SesionMediacionComponent,
     TendenciaClimaComponent,
     VinculoActoresComponent,
@@ -346,6 +335,13 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
   styles: `
     :host {
       display: contents;
+    }
+    .drawer-head {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      flex: 0 0 auto;
+      background: #fff;
     }
     .drawer-body {
       flex: 1;
@@ -392,12 +388,106 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     .panel-aviso {
       margin: 6px 0 0;
       padding: 8px 10px;
-      border: 1px solid #f0d9b5;
+      border: 1px solid #e2e8f0;
       border-radius: 6px;
-      background: #fff8ec;
-      color: #8a5a1f;
+      background: #f8fafc;
+      color: #475569;
       font-size: 12.5px;
       line-height: 1.45;
+    }
+    .badge-priorizado {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border: 1px solid #f0d9b5;
+      border-radius: 999px;
+      background: var(--amber-pale, #fff4e2);
+      color: var(--amber, #aa6a11);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-no-priorizado {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .panel-area-responsable {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .panel-area-valor {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .panel-punto-focal-info {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      color: var(--blue, #2455a2);
+    }
+    .punto-focal-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(300px, 80vw);
+      padding: 10px 12px;
+      border: 1px solid var(--line, #e6ebef);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(15, 35, 55, 0.16);
+      font-size: 12px;
+      color: var(--ink-2, #33475b);
+    }
+    .punto-focal-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .punto-focal-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .punto-focal-lista li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line, #e6ebef);
+    }
+    .punto-focal-lista li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .punto-focal-nombre {
+      margin: 0;
+      font-weight: 600;
+    }
+    .punto-focal-contacto {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+    }
+    .punto-focal-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .punto-focal-edicion {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .criterios-lista {
       display: flex;
@@ -595,6 +685,23 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       gap: 3px;
       min-width: 0;
     }
+    .panel-caso-vinculado > div {
+      grid-column: 1 / -1;
+    }
+    .panel-caso-edicion {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+    .panel-caso-edicion h4 {
+      margin: 0;
+      font-size: 12.5px;
+    }
     .badge-enlace {
       text-decoration: none;
       cursor: pointer;
@@ -699,6 +806,10 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       display: flex;
       align-items: center;
       gap: 6px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink, #17283a);
     }
     .panel-titulo-editar {
       flex: 0 0 auto;
@@ -752,6 +863,13 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       gap: 4px;
       margin-top: 10px;
     }
+    @media (max-width: 640px) {
+      .punto-focal-popover {
+        position: static;
+        width: auto;
+        margin-top: 6px;
+      }
+    }
   `,
 })
 export class CompromisoPanelComponent {
@@ -775,7 +893,6 @@ export class CompromisoPanelComponent {
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
   /** Lecturas legibles de los vínculos nuevos; las plantillas no repiten reglas. */
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
-  readonly etiquetaPuntoFocal = etiquetaPuntoFocalDe;
   /** Texto de hito compartido con las demás vistas (`shared/hito-texto`). */
   readonly codigoHitoCorto = codigoHitoCorto;
   readonly etiquetaHito = etiquetaHitoDe;
@@ -807,9 +924,6 @@ export class CompromisoPanelComponent {
   readonly extDevolucion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
   );
-  readonly extSensemaking = computed(() =>
-    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
-  );
   readonly extSesionMediacion = computed(() =>
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
   );
@@ -821,9 +935,6 @@ export class CompromisoPanelComponent {
   );
   readonly extTendenciaClima = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima),
-  );
-  readonly extRendicion = computed(() =>
-    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
   );
   readonly extDescripcionIa = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
@@ -845,6 +956,14 @@ export class CompromisoPanelComponent {
   readonly casoElegido = signal<Caso | null>(null);
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
 
+  /* Edición del caso vinculado desde la cabecera del detalle. */
+  readonly editandoCaso = signal(false);
+  readonly busquedaCasoVinculo = signal('');
+  readonly casoVinculoElegido = signal<CasoVinculo | null>(null);
+  readonly guardandoCasoVinculo = signal(false);
+  readonly errorCasoVinculo = signal<string | null>(null);
+  private temporizadorCasoVinculo?: ReturnType<typeof setTimeout>;
+
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
 
@@ -860,6 +979,18 @@ export class CompromisoPanelComponent {
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
   readonly eventoError = signal<string | null>(null);
+
+  /* Punto focal: popover informativo junto al área responsable. */
+  readonly puntoFocalAbierto = signal(false);
+  readonly editandoPuntoFocal = signal(false);
+  readonly puntoFocalBorrador = signal('');
+  readonly guardandoPuntoFocal = signal(false);
+  readonly puntoFocalError = signal<string | null>(null);
+
+  /* Creación de un espacio de diálogo desde el detalle del compromiso. */
+  readonly espacioNuevoAbierto = signal(false);
+  readonly guardandoEspacio = signal(false);
+  readonly errorEspacio = signal<string | null>(null);
 
 
   private readonly recurso = consulta<DetalleCompromiso>({
@@ -899,6 +1030,28 @@ export class CompromisoPanelComponent {
   readonly casosEncontrados = computed(() => this.casosRecurso.valor()?.elementos ?? []);
   readonly estadoCasos = this.casosRecurso.estado;
   readonly errorCasos = this.casosRecurso.error;
+
+  /** Casos para cambiar el vínculo desde el detalle; sólo se consulta al editar. */
+  private readonly casosVinculoRecurso = consulta<Coleccion<Caso>>({
+    fuente: () => {
+      if (!this.editandoCaso() || this.modoAlta() || this.casoVinculoElegido()) return null;
+      return urlConParametros(urlApi('/v1/cases'), {
+        ...paramsDePagina({ pagina: 1, tamano: 8 }),
+        q: this.busquedaCasoVinculo(),
+        sort: 'recent',
+      });
+    },
+    esquema: (bruto) => {
+      const coleccion = normalizarColeccion<unknown>(bruto);
+      return { ...coleccion, elementos: coleccion.elementos.map(aCaso) };
+    },
+  });
+
+  readonly casosVinculoEncontrados = computed(
+    () => this.casosVinculoRecurso.valor()?.elementos ?? [],
+  );
+  readonly estadoCasosVinculo = this.casosVinculoRecurso.estado;
+  readonly errorCasosVinculo = this.casosVinculoRecurso.error;
 
   /**
    * Demandas del caso elegido en el alta. Se leen de `GET /v1/cases/{codigo}`,
@@ -947,10 +1100,6 @@ export class CompromisoPanelComponent {
   readonly tiposDocumento = computed(
     () => this.catalogoRecurso.valor()?.tiposDocumento ?? [],
   );
-  readonly tipoDocumentoIa = computed(() => {
-    const tipos = this.tiposDocumento();
-    return tipos.find((tipo) => tipo.valor === 'otro')?.valor ?? tipos[0]?.valor ?? 'otro';
-  });
   readonly regionesFormulario = computed(
     () => this.catalogoRecurso.valor()?.regiones ?? [],
   );
@@ -1012,6 +1161,8 @@ export class CompromisoPanelComponent {
   readonly detalle = this.recurso.valor;
   readonly estadoCarga = this.recurso.estado;
   readonly errorCarga = this.recurso.error;
+  /** Reportes de clima social vinculados que trae el detalle (migración 121). */
+  readonly climaReportes = computed(() => this.detalle()?.climaReportes ?? null);
 
   readonly politicaFuente = computed(() => this.detalle()?.politicaFuente ?? null);
   readonly conflictos = computed(() => this.detalle()?.conflictos ?? []);
@@ -1082,11 +1233,15 @@ export class CompromisoPanelComponent {
   });
 
   /** Punto focal: actores vinculados marcados como tales; si no, el campo heredado. */
-  readonly puntoFocalTexto = computed(() => {
+  readonly puntoFocalActores = computed<readonly ActorVinculoDetalle[]>(() => {
     const focales = this.detalle()?.puntoFocalActores ?? [];
+    if (focales.length > 0) return focales;
+    return (this.detalle()?.actores ?? []).filter((actor) => actor.esPuntoFocal);
+  });
+
+  readonly puntoFocalTexto = computed(() => {
+    const focales = this.puntoFocalActores();
     if (focales.length > 0) return focales.map((actor) => actor.nombre).join(', ');
-    const actores = (this.detalle()?.actores ?? []).filter((actor) => actor.esPuntoFocal);
-    if (actores.length > 0) return actores.map((actor) => actor.nombre).join(', ');
     return etiquetaPuntoFocalDe(this.cabecera());
   });
 
@@ -1241,6 +1396,20 @@ export class CompromisoPanelComponent {
     return codigo ?? titulo ?? '—';
   });
 
+  /** Caso vinculado para la zona superior; `null` si no hay ninguno. */
+  readonly casoVinculado = computed<{
+    id: string | null;
+    codigo: string | null;
+    titulo: string | null;
+  } | null>(() => {
+    const caso = this.detalle()?.caso;
+    const id = this.cabecera().casoId ?? caso?.id ?? null;
+    const codigo = caso?.codigo ?? this.cabecera().casoCodigo;
+    const titulo = caso?.titulo ?? this.cabecera().casoTitulo;
+    if (!id && !codigo && !titulo) return null;
+    return { id, codigo, titulo };
+  });
+
   /** Estado resumido de los hitos para la fila «Estado de hitos / validación». */
   readonly hitosResumen = computed(() => avanceHitosDe(this.hitos()));
 
@@ -1338,6 +1507,15 @@ export class CompromisoPanelComponent {
       this.hitoIaId.set(null);
       this.iaAbierto.set(false);
       this.escalamientoAbierto.set(false);
+      this.puntoFocalAbierto.set(false);
+      this.editandoPuntoFocal.set(false);
+      this.puntoFocalError.set(null);
+      this.espacioNuevoAbierto.set(false);
+      this.errorEspacio.set(null);
+      this.editandoCaso.set(false);
+      this.busquedaCasoVinculo.set('');
+      this.casoVinculoElegido.set(null);
+      this.errorCasoVinculo.set(null);
     });
 
     // Restaura el borrador guardado al salir a otra vista (p. ej. Clima social).
@@ -1384,6 +1562,7 @@ export class CompromisoPanelComponent {
     this.destruccion.onDestroy(() => {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
+      clearTimeout(this.temporizadorCasoVinculo);
       clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
@@ -1513,6 +1692,185 @@ export class CompromisoPanelComponent {
     void this.router.navigate(['/clima-social']);
   }
 
+  /** Cierra el panel y abre la vista de Clima social con el modal de alta. */
+  crearClimaSocial(): void {
+    const id = this.cabecera().id;
+    if (id && this.editandoTitulo()) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: this.tituloBorrador(),
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+    this.cerrado.emit();
+    void this.router.navigate(['/clima-social'], { queryParams: { crear: 1 } });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Punto focal: popover informativo junto al área responsable           */
+  /* ------------------------------------------------------------------ */
+
+  contactoPuntoFocal(actor: ActorVinculoDetalle): string {
+    const partes = Array.from(
+      new Set(
+        [actor.contactoEmail, actor.contactoTelefono]
+          .map((valor) => valor?.trim())
+          .filter((valor): valor is string => Boolean(valor)),
+      ),
+    );
+    if (partes.length > 0) return partes.join(' · ');
+    return actor.contacto?.trim() || '—';
+  }
+
+  alternarPuntoFocal(): void {
+    this.puntoFocalAbierto.update((abierto) => !abierto);
+    if (!this.puntoFocalAbierto()) {
+      this.editandoPuntoFocal.set(false);
+      this.puntoFocalError.set(null);
+    }
+  }
+
+  iniciarEdicionPuntoFocal(): void {
+    this.puntoFocalBorrador.set(
+      this.cabecera().puntoFocalTexto ?? this.cabecera().puntoFocal ?? '',
+    );
+    this.editandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+  }
+
+  cancelarEdicionPuntoFocal(): void {
+    this.editandoPuntoFocal.set(false);
+    this.puntoFocalError.set(null);
+  }
+
+  actualizarPuntoFocalBorrador(evento: Event): void {
+    this.puntoFocalBorrador.set((evento.target as HTMLInputElement).value);
+  }
+
+  async guardarPuntoFocal(): Promise<void> {
+    if (this.guardandoPuntoFocal()) return;
+    const id = this.cabecera().id;
+    if (!id) return;
+    const texto = this.puntoFocalBorrador().trim();
+    this.guardandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+    try {
+      const cuerpo: Record<string, unknown> = { puntoFocalTexto: texto || null };
+      if (!texto) cuerpo['puntoFocalUsuarioId'] = null;
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), cuerpo),
+      );
+      this.editandoPuntoFocal.set(false);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.puntoFocalError.set(
+        aErrorApi(fallo, 'No se pudo guardar el punto focal.').message,
+      );
+    } finally {
+      this.guardandoPuntoFocal.set(false);
+    }
+  }
+
+  abrirActoresVinculados(): void {
+    this.puntoFocalAbierto.set(false);
+    if (typeof document === 'undefined') return;
+    const resumen = document.getElementById('actores-compromiso');
+    const detalles = resumen?.closest('details');
+    if (detalles) detalles.open = true;
+    resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Espacio de diálogo: crear y vincular desde el detalle                */
+  /* ------------------------------------------------------------------ */
+
+  abrirNuevoEspacio(): void {
+    this.formularioEspacio.set(espacioVacio());
+    this.errorEspacio.set(null);
+    this.espacioNuevoAbierto.set(true);
+  }
+
+  cerrarNuevoEspacio(): void {
+    this.espacioNuevoAbierto.set(false);
+    this.errorEspacio.set(null);
+  }
+
+  async guardarNuevoEspacio(): Promise<void> {
+    if (this.guardandoEspacio()) return;
+    const form = this.formularioEspacio();
+    if (!form.nombre.trim()) {
+      this.errorEspacio.set('El nombre del espacio es obligatorio.');
+      return;
+    }
+    if (!form.tipoEspacio) {
+      this.errorEspacio.set('Seleccione el tipo de espacio.');
+      return;
+    }
+    if (
+      (form.tipoDocumento && !form.documentoBase64) ||
+      (!form.tipoDocumento && form.documentoBase64)
+    ) {
+      this.errorEspacio.set(
+        'El documento de respaldo requiere tipo de documento y archivo adjunto.',
+      );
+      return;
+    }
+    const id = this.cabecera().id;
+    if (!id) {
+      this.errorEspacio.set('El compromiso no tiene identificador.');
+      return;
+    }
+    this.guardandoEspacio.set(true);
+    this.errorEspacio.set(null);
+    try {
+      const cuerpo: Record<string, unknown> = {
+        nombre: form.nombre.trim(),
+        tipoEspacio: form.tipoEspacio,
+      };
+      if (form.fechaSesion) cuerpo['fechaSesion'] = form.fechaSesion;
+      const casoCodigo = this.cabecera().casoCodigo ?? this.detalle()?.caso?.codigo;
+      if (casoCodigo) cuerpo['casoConflictoCode'] = casoCodigo;
+      if (form.nivelGobierno) cuerpo['nivelGobierno'] = form.nivelGobierno;
+      if (form.alcance) cuerpo['alcance'] = form.alcance;
+      if (form.region) cuerpo['region'] = form.region;
+      if (form.provincia) cuerpo['provincia'] = form.provincia;
+      if (form.distrito) cuerpo['distrito'] = form.distrito;
+      if (form.distritoId !== null) cuerpo['distritoId'] = form.distritoId;
+      if (form.tipoDocumento && form.documentoBase64) {
+        cuerpo['documentoRespaldo'] = {
+          tipo: form.tipoDocumento,
+          titulo: `Documento de respaldo — ${form.nombre.trim()}`,
+          nombre: form.documentoNombre || 'documento-de-respaldo',
+          mime: form.documentoMime || undefined,
+          contenidoBase64: form.documentoBase64,
+        };
+      }
+      const respuesta = await firstValueFrom(
+        this.http.post<unknown>(urlApi('/v1/commitments/espacios'), cuerpo),
+      );
+      const espacio = aEspacioDialogo(respuesta);
+      const mesaRef = espacio.id || espacio.codigo;
+      if (!mesaRef) throw new Error('No se pudo determinar el espacio creado.');
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+          mesaId: mesaRef,
+        }),
+      );
+      this.espacioNuevoAbierto.set(false);
+      this.formularioEspacio.set(espacioVacio());
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.errorEspacio.set(
+        aErrorApi(fallo, 'No se pudo crear el espacio de diálogo.').message,
+      );
+    } finally {
+      this.guardandoEspacio.set(false);
+    }
+  }
+
   private cadenciaDiasEfectiva(): number | null {
     const c = this.cabecera();
     if (c.clase === 'accion_sensible') return c.cadenciaDias ?? 21;
@@ -1558,6 +1916,82 @@ export class CompromisoPanelComponent {
     this.busquedaCaso.set('');
     this.limpiarDemandasBorrador();
     this.avisoRegion.set(null);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Caso vinculado: edición desde la cabecera del detalle               */
+  /* ------------------------------------------------------------------ */
+
+  iniciarEdicionCaso(): void {
+    this.casoVinculoElegido.set(null);
+    this.busquedaCasoVinculo.set('');
+    this.errorCasoVinculo.set(null);
+    this.editandoCaso.set(true);
+  }
+
+  cancelarEdicionCaso(): void {
+    clearTimeout(this.temporizadorCasoVinculo);
+    this.editandoCaso.set(false);
+    this.busquedaCasoVinculo.set('');
+    this.casoVinculoElegido.set(null);
+    this.errorCasoVinculo.set(null);
+  }
+
+  buscarCasoVinculo(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    clearTimeout(this.temporizadorCasoVinculo);
+    this.temporizadorCasoVinculo = setTimeout(
+      () => this.busquedaCasoVinculo.set(valor),
+      300,
+    );
+  }
+
+  elegirCasoVinculo(caso: Caso): void {
+    if (!caso.id) return;
+    this.casoVinculoElegido.set({
+      id: caso.id,
+      codigo: caso.codigo,
+      titulo: caso.titulo,
+      region: caso.region,
+    });
+    this.busquedaCasoVinculo.set('');
+    this.errorCasoVinculo.set(null);
+  }
+
+  quitarCasoVinculo(): void {
+    this.casoVinculoElegido.set(null);
+  }
+
+  /** Permite guardar si hay un caso elegido o si se va a desvincular el actual. */
+  readonly puedeGuardarCasoVinculo = computed(
+    () => Boolean(this.casoVinculoElegido()?.id) || Boolean(this.casoVinculado()?.id),
+  );
+
+  async guardarCasoVinculo(): Promise<void> {
+    if (this.guardandoCasoVinculo()) return;
+    const id = this.cabecera().id;
+    if (!id) return;
+    const casoId = this.casoVinculoElegido()?.id || null;
+    this.guardandoCasoVinculo.set(true);
+    this.errorCasoVinculo.set(null);
+    try {
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+          casoId,
+        }),
+      );
+      this.editandoCaso.set(false);
+      this.busquedaCasoVinculo.set('');
+      this.casoVinculoElegido.set(null);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.errorCasoVinculo.set(
+        aErrorApi(fallo, 'No se pudo vincular el caso.').message,
+      );
+    } finally {
+      this.guardandoCasoVinculo.set(false);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -2153,15 +2587,6 @@ export class CompromisoPanelComponent {
     return etiquetaNivelGobierno(valor ?? null);
   }
 
-  /** Item 16: etiqueta legible de la clasificación de alcance. */
-  clasificacionAlcanceTexto(valor: string | null | undefined): string {
-    return etiquetaClasificacionAlcance(valor);
-  }
-
-  /** Item 16: etiqueta legible del carácter formal o verbal. */
-  formalVerbalTexto(valor: string | null | undefined): string {
-    return etiquetaFormalVerbal(valor);
-  }
 
   esEnlace(uri: string | null): boolean {
     return uri ? /^https?:\/\//i.test(uri) : false;

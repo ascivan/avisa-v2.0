@@ -53,6 +53,12 @@ export type ActorVinculoItem = {
   rolActor: string | null;
   /** Organización ancla o membresía vigente más reciente, si aplica. */
   organizacion: string | null;
+  /** Correo de contacto del actor (`core.actores.email_contacto`). */
+  contactoEmail: string | null;
+  /** Teléfono de contacto del actor (`core.actores.telefono_contacto`). */
+  contactoTelefono: string | null;
+  /** Contacto combinado para el ícono `i` del punto focal. */
+  contacto: string | null;
   rol: RolActorVinculo;
   posicion: PosicionActorVinculo;
   esPuntoFocal: boolean;
@@ -73,6 +79,8 @@ const ACTOR_VINCULO_SELECT = `
          rf.nombre as rol_funcional,
          ra.nombre as rol_actor,
          coalesce(oa.nombre_actual, om.nombre_actual) as organizacion,
+         a.email_contacto as contacto_email,
+         a.telefono_contacto as contacto_telefono,
          v.rol,
          v.posicion,
          v.es_punto_focal,
@@ -100,6 +108,10 @@ const ACTOR_VINCULO_SELECT = `
 
 function mapActorVinculo(row: Record<string, any>): ActorVinculoItem {
   const tipoActor = (row.tipo_actor as string | null) ?? null;
+  const contactoEmail = (row.contacto_email as string | null) ?? null;
+  const contactoTelefono = (row.contacto_telefono as string | null) ?? null;
+  const contacto =
+    [contactoEmail, contactoTelefono].filter(Boolean).join(" · ") || null;
   return {
     id: row.id,
     compromisoId: row.compromiso_id,
@@ -112,6 +124,9 @@ function mapActorVinculo(row: Record<string, any>): ActorVinculoItem {
     rolFuncional: row.rol_funcional ?? null,
     rolActor: row.rol_actor ?? null,
     organizacion: row.organizacion ?? null,
+    contactoEmail,
+    contactoTelefono,
+    contacto,
     rol: normalizarRolActorVinculo(row.rol) ?? "actor_local",
     posicion: normalizarPosicionActorVinculo(row.posicion) ?? "neutral",
     esPuntoFocal: row.es_punto_focal === true,

@@ -9,8 +9,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { aErrorApi } from '../../core/http/errores';
+import { DocumentoArchivoService } from '../documentos/documento-archivo.service';
 import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
@@ -159,7 +161,7 @@ function formularioVacio(clase: ClaseCompromiso): FormularioActualizacion {
     descripcionInicial: '',
     descripcionActual: '',
     accion: '',
-    tipo: 'Actividad',
+    tipo: 'Articulación y gestión',
     unidad: '',
     clasificacionAlcance: '',
     formalVerbal: '',
@@ -205,7 +207,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     descripcionInicial: compromiso.descripcionInicial ?? '',
     descripcionActual: compromiso.descripcionActual ?? compromiso.accion ?? '',
     accion: compromiso.accion ?? '',
-    tipo: compromiso.tipo ?? 'Actividad',
+    tipo: compromiso.tipo ?? 'Articulación y gestión',
     unidad: compromiso.unidad ?? '',
     clasificacionAlcance: compromiso.clasificacionAlcance ?? '',
     formalVerbal: compromiso.formalVerbal ?? '',
@@ -478,6 +480,33 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             (fuenteCambio)="form.update((actual) => ({ ...actual, fuenteActualizacion: $event }))"
             (documentoCambio)="form.update((actual) => ({ ...actual, documentoFuenteId: $event }))"
           />
+
+          @if (claseNormalizada() === 'compromiso' && modo() === 'interno') {
+            <div class="form-field form-campo form-campo-ancho">
+              <label class="form-label" for="act-doc-evidencia">
+                Adjuntar documento de evidencia
+              </label>
+              <input
+                id="act-doc-evidencia"
+                class="form-input"
+                type="file"
+                [disabled]="soloLectura() || subiendoDocumento()"
+                (change)="adjuntarDocumento($event)"
+              />
+              <small class="act-ayuda">
+                Se adjunta como documento fuente; no se extrae texto automáticamente.
+              </small>
+              @if (subiendoDocumento()) {
+                <small class="act-ayuda" role="status">Subiendo documento…</small>
+              }
+              @if (nombreDocumento(); as nombreDoc) {
+                <small class="act-ayuda">Documento adjunto: {{ nombreDoc }}</small>
+              }
+              @if (errorDocumento(); as errorDoc) {
+                <p class="form-error" role="alert">{{ errorDoc }}</p>
+              }
+            </div>
+          }
         </div>
       </div>
 
@@ -510,44 +539,46 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
               (unidadCambio)="form.update((actual) => ({ ...actual, unidad: $event }))"
             />
 
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-clasificacion">Clasificación del alcance</label>
-              <select
-                id="act-clasificacion"
-                class="form-select"
-                [value]="form().clasificacionAlcance"
-                [disabled]="soloLectura()"
-                (change)="actualizar('clasificacionAlcance', $event)"
-              >
-                <option value="" [selected]="!form().clasificacionAlcance">Sin declarar</option>
-                @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
-                  <option
-                    [value]="clasificacion.valor"
-                    [selected]="clasificacion.valor === form().clasificacionAlcance"
-                  >
-                    {{ clasificacion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
+            @if (claseNormalizada() !== 'compromiso') {
+              <div class="form-field form-campo">
+                <label class="form-label" for="act-clasificacion">Clasificación del alcance</label>
+                <select
+                  id="act-clasificacion"
+                  class="form-select"
+                  [value]="form().clasificacionAlcance"
+                  [disabled]="soloLectura()"
+                  (change)="actualizar('clasificacionAlcance', $event)"
+                >
+                  <option value="" [selected]="!form().clasificacionAlcance">Sin declarar</option>
+                  @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
+                    <option
+                      [value]="clasificacion.valor"
+                      [selected]="clasificacion.valor === form().clasificacionAlcance"
+                    >
+                      {{ clasificacion.etiqueta }}
+                    </option>
+                  }
+                </select>
+              </div>
 
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-formal-verbal">Carácter del compromiso</label>
-              <select
-                id="act-formal-verbal"
-                class="form-select"
-                [value]="form().formalVerbal"
-                [disabled]="soloLectura()"
-                (change)="actualizar('formalVerbal', $event)"
-              >
-                <option value="" [selected]="!form().formalVerbal">Sin declarar</option>
-                @for (forma of formasVerbales; track forma.valor) {
-                  <option [value]="forma.valor" [selected]="forma.valor === form().formalVerbal">
-                    {{ forma.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
+              <div class="form-field form-campo">
+                <label class="form-label" for="act-formal-verbal">Carácter del compromiso</label>
+                <select
+                  id="act-formal-verbal"
+                  class="form-select"
+                  [value]="form().formalVerbal"
+                  [disabled]="soloLectura()"
+                  (change)="actualizar('formalVerbal', $event)"
+                >
+                  <option value="" [selected]="!form().formalVerbal">Sin declarar</option>
+                  @for (forma of formasVerbales; track forma.valor) {
+                    <option [value]="forma.valor" [selected]="forma.valor === form().formalVerbal">
+                      {{ forma.etiqueta }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
 
             <div class="form-field form-campo">
               <label class="form-label" for="act-nivel">Nivel de gobierno</label>
@@ -593,19 +624,21 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
               </select>
             </div>
 
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-punto-focal">Punto focal</label>
-              <input
-                id="act-punto-focal"
-                class="form-input"
-                type="text"
-                maxlength="200"
-                placeholder="Nombre del punto focal"
-                [value]="form().puntoFocalTexto"
-                [disabled]="soloLectura()"
-                (input)="actualizarPuntoFocal($event)"
-              />
-            </div>
+            @if (claseNormalizada() !== 'compromiso') {
+              <div class="form-field form-campo">
+                <label class="form-label" for="act-punto-focal">Punto focal</label>
+                <input
+                  id="act-punto-focal"
+                  class="form-input"
+                  type="text"
+                  maxlength="200"
+                  placeholder="Nombre del punto focal"
+                  [value]="form().puntoFocalTexto"
+                  [disabled]="soloLectura()"
+                  (input)="actualizarPuntoFocal($event)"
+                />
+              </div>
+            }
 
             <div class="form-field form-campo">
               <label class="form-label" for="act-evidencia">Medios de verificación</label>
@@ -736,7 +769,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
         </details>
       }
 
-      @if (diff().campos.length > 0) {
+      @if (claseNormalizada() !== 'compromiso' && diff().campos.length > 0) {
         <div class="panel-bloque">
           @if (modo() === 'publico') {
             <app-diff-preview-publico
@@ -866,8 +899,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-publico-aviso {
       padding: 8px 10px;
       border-radius: 8px;
-      background: var(--blue-pale, #e8f0fb);
-      color: #23384d;
+      background: #f1f5f9;
+      color: #334155;
       font-size: 12px;
       line-height: 1.45;
     }
@@ -875,14 +908,14 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       margin: 0;
       padding: 6px 8px;
       border-radius: 6px;
-      background: #fdf3dc;
-      color: #8a5a12;
+      background: #f8fafc;
+      color: #475569;
       font-size: 11.5px;
       line-height: 1.45;
     }
     .act-politica-suave {
-      background: #e7f4ec;
-      color: #1f6b3a;
+      background: #f1f5f9;
+      color: #475569;
     }
     .panel-plegable p {
       margin: 6px 0 0;
@@ -906,8 +939,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-aviso {
       padding: 6px 8px;
       border-radius: 6px;
-      background: #e7f4ec;
-      color: #1f6b3a;
+      background: #f1f5f9;
+      color: #475569;
     }
     .act-conflicto {
       display: flex;
@@ -916,8 +949,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       gap: 8px;
       padding: 8px 10px;
       border-radius: 8px;
-      background: #fdeceb;
-      color: #a3402f;
+      background: #fef2f2;
+      color: #991b1b;
       font-size: 12px;
     }
     .act-conflicto p {
@@ -943,6 +976,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 })
 export class ActualizacionFormComponent {
   private readonly servicio = inject(SeguimientoService);
+  private readonly archivoService = inject(DocumentoArchivoService);
   private readonly flags = inject(FeatureFlagsService);
 
   readonly clase = input.required<ClaseCompromiso | string>();
@@ -998,12 +1032,16 @@ export class ActualizacionFormComponent {
   readonly conflictoVersion = signal(false);
   readonly inicial = signal<FormularioActualizacion>(formularioVacio('compromiso'));
   readonly hitoIaId = signal<string | null>(null);
+  readonly subiendoDocumento = signal(false);
+  readonly errorDocumento = signal<string | null>(null);
+  readonly nombreDocumento = signal<string | null>(null);
 
   readonly claseNormalizada = computed(() => claseDe(this.clase()));
   readonly mostrarExtensiones = computed(
     () =>
       this.modo() === 'interno' &&
       !this.compacto() &&
+      this.claseNormalizada() !== 'compromiso' &&
       this.flags.activo(FEATURE_FLAGS_COMPROMISOS.flujoInterno),
   );
   readonly mostrarDatosCompromiso = computed(
@@ -1313,6 +1351,33 @@ export class ActualizacionFormComponent {
       puntoFocalUsuarioId: '',
       puntoFocalTexto: valor,
     }));
+  }
+
+  async adjuntarDocumento(evento: Event): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
+    this.subiendoDocumento.set(true);
+    this.errorDocumento.set(null);
+    try {
+      const documento = await this.servicio.crearDocumento({
+        titulo: archivo.name,
+        tipo: 'otro',
+      });
+      if (!documento.id) {
+        throw new Error('El documento creado no tiene identificador.');
+      }
+      await firstValueFrom(this.archivoService.subir(documento.id, archivo));
+      this.form.update((actual) => ({ ...actual, documentoFuenteId: documento.id ?? '' }));
+      this.nombreDocumento.set(archivo.name);
+    } catch (fallo) {
+      this.errorDocumento.set(
+        aErrorApi(fallo, 'No se pudo adjuntar el documento de evidencia.').message,
+      );
+    } finally {
+      this.subiendoDocumento.set(false);
+      input.value = '';
+    }
   }
 
   actualizarBooleano(campo: 'asumidoMinistro' | 'priorizado', evento: Event): void {

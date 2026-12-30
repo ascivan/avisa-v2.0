@@ -100,6 +100,9 @@ const MOTIVO_DUPLICADOS = 5;
       background: #fff;
       box-shadow: 0 24px 60px rgba(15, 35, 55, 0.28);
     }
+    .alta-modal-compacto {
+      width: min(560px, 100%);
+    }
 
     .alta-cabecera {
       display: flex;
@@ -289,6 +292,8 @@ const MOTIVO_DUPLICADOS = 5;
 export class ActorPanelAltaComponent {
   /** Naturaleza con la que se abre (`Nueva organización` la fuerza). */
   readonly naturalezaInicial = input<NaturalezaAlta>('persona');
+  /** Variante compacta: sólo datos clave (naturaleza, nombre, tipo, organización, cargo y contacto). */
+  readonly compacto = input(false);
 
   /**
    * Tipo de actor preseleccionado. El menú «Nuevo → Institución» la usa para
@@ -404,7 +409,13 @@ export class ActorPanelAltaComponent {
       const naturaleza = this.naturalezaInicial();
       this.naturaleza.set(naturaleza);
       this.nivelIdentificacion.set(
-        naturaleza === 'organizacion' ? 'IDENTIFICADO_OTRO_DOC' : 'IDENTIFICADO_DNI',
+        this.compacto()
+          ? naturaleza === 'organizacion'
+            ? 'IDENTIFICADO_OTRO_DOC'
+            : 'IDENTIFICADO_SIN_DOC'
+          : naturaleza === 'organizacion'
+            ? 'IDENTIFICADO_OTRO_DOC'
+            : 'IDENTIFICADO_DNI',
       );
       const tipo = this.tipoInicial();
       if (tipo) this.tipo.set(tipo);
@@ -433,7 +444,13 @@ export class ActorPanelAltaComponent {
   cambiarNaturaleza(valor: NaturalezaAlta): void {
     this.naturaleza.set(valor);
     this.nivelIdentificacion.set(
-      valor === 'organizacion' ? 'IDENTIFICADO_OTRO_DOC' : 'IDENTIFICADO_DNI',
+      this.compacto()
+        ? valor === 'organizacion'
+          ? 'IDENTIFICADO_OTRO_DOC'
+          : 'IDENTIFICADO_SIN_DOC'
+        : valor === 'organizacion'
+          ? 'IDENTIFICADO_OTRO_DOC'
+          : 'IDENTIFICADO_DNI',
     );
     this.dni.set('');
     this.ruc.set('');

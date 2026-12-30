@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **29/12/2026**, contra `core.migracion_log` de la base
+> Última verificación: **30/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -62,6 +62,7 @@
 | `118_compromiso_actor_vinculo_posicion_punto_focal` | Actores vinculados del compromiso: `core.compromiso_actor_vinculo.posicion` (`a_favor`/`neutral`/`en_contra`), `es_punto_focal`, índices parciales, privilegios `avisa_app`/`avisa_api` y función `core.buscar_actores(text, integer)` para el modal |
 | `119_buscar_actores_tipo_cargo_rol` | `core.buscar_actores`: `tipo` pasa a ser el valor del catálogo (`Actor público`/`Actor social`/`Actor privado`) y añade `cargo`, `rol_funcional` y `rol_actor` del actor |
 | `120_reuniones_asistencia` | Reuniones: tipo de documento `lista_asistencia` (id 18), `core.reuniones_dialogo.duracion_minutos`, `core.siguiente_codigo_reunion()` (contador `REUNION-<año>` sembrado en 36) |
+| `121_compromisos_tipologia_clima` | Compromisos: nueva tipología (`Articulación y gestión`, `Regulación y normativa`, `Proyectos e intervenciones`), migración de `tipo_compromiso`, catálogo actualizado y tabla `core.compromiso_clima_reportes` con RLS y privilegios |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -140,7 +141,21 @@ No hay migraciones pendientes de aplicar.
 > `lista_asistencia` (id 18), añade `core.reuniones_dialogo.duracion_minutos`
 > (check `> 0`) y `core.siguiente_codigo_reunion()` con contador
 > `REUNION-2026` sembrado en 36 (siguiente `RD-2026-037`). **Siguiente número
-> libre: 121.**
+> libre: 122.**
+>
+> **Tipología de compromisos y reportes de clima social (30/12/2026).** La
+> `121_compromisos_tipologia_clima` se aplicó en Neon
+> (`2026-12-30T05:49:56.415Z`) y se re-ejecutó para verificar idempotencia.
+> Reemplaza la tipología histórica (`Actividad`/`PIP`) por `Articulación y
+> gestión`, `Regulación y normativa` y `Proyectos e intervenciones`: amplía
+> `core.compromisos.tipo_compromiso` y `core.cat_tipos_compromiso.codigo` a
+> `varchar(80)`, migra los 56 compromisos existentes a `Articulación y gestión`
+> (los `PIP`, si los hubiera, a `Proyectos e intervenciones`), conserva los ids
+> 1 y 2 del catálogo y añade `Regulación y normativa` (id 3). Crea
+> `core.compromiso_clima_reportes` con índice único parcial
+> `(compromiso_id, documento_id)` activo, RLS forzada y privilegios
+> `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`. **Siguiente número
+> libre: 122.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

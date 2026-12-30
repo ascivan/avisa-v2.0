@@ -5,9 +5,13 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
+import { urlApi } from '../../core/config/entorno';
 import { SectorService } from '../../core/sector/sector.service';
 import { ayudaAmbitoSectorista } from '../../core/sector/sector-filtro';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
@@ -19,12 +23,14 @@ import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { PanoramaService } from '../mapa/panorama.service';
 import { conteosPorSituacion } from '../mapa/panorama.agregados';
 import { ClimaReporteService } from './clima-reporte.service';
+import { ClimaSocialCrearComponent } from './clima-social-crear.component';
 import {
   claseValidacion,
   construirSecciones,
   etiquetaTipo,
   etiquetaValidacion,
   formatearFecha,
+  mesDeFecha,
   urlDeContenido,
   type DocumentoClima,
 } from './clima-social.mapeo';
@@ -55,7 +61,13 @@ type Indicador = {
  */
 @Component({
   selector: 'app-clima-social',
-  imports: [RouterLink, IconoComponent, ExportarMenuComponent, ThOrdenDirective],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    ExportarMenuComponent,
+    ThOrdenDirective,
+    ClimaSocialCrearComponent,
+  ],
   providers: [PanoramaService, ClimaReporteService],
   template: `
     <section class="view-body" aria-labelledby="titulo-clima-social">
@@ -64,6 +76,9 @@ type Indicador = {
           <h1 id="titulo-clima-social">Clima social <span aria-hidden="true">☁️</span></h1>
         </div>
         <div class="view-actions">
+          <button type="button" class="button-primary" (click)="abrirCrear()">
+            Nuevo clima social
+          </button>
           <label class="select-filter">
             Región
             <select
@@ -83,6 +98,10 @@ type Indicador = {
           <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
         </div>
       </header>
+
+      @if (avisoCreacion(); as aviso) {
+        <p class="form-hint" role="status">{{ aviso }}</p>
+      }
 
       <div class="mes-barra">
         <div class="mes-nav" role="group" aria-label="Mes consultado">
@@ -374,6 +393,14 @@ type Indicador = {
           }
         </section>
       }
+
+      @if (modalCrearAbierto()) {
+        <app-clima-social-crear
+          [regiones]="regiones"
+          (creada)="alCrearReporte($event)"
+          (cerrado)="cerrarCrear()"
+        />
+      }
     </section>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -565,8 +592,19 @@ export class ClimaSocialPage {
   readonly servicio = inject(ClimaReporteService);
   readonly panorama = inject(PanoramaService);
   private readonly sector = inject(SectorService);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly avisoExportacion = signal<string | null>(null);
+  readonly avisoCreacion = signal<string | null>(null);
+  readonly modalCrearAbierto = signal(false);
+
+  /** `?crear=1` (botón «Crear nuevo Clima Social» del compromiso) abre el modal. */
+  private readonly crearSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('crear'))),
+    { initialValue: this.ruta.snapshot.queryParamMap.get('crear') },
+  );
+  private crearAtendido = false;
 
   /** `null` = ámbito del sectorista; `''` = todas; nombre = región concreta. */
   readonly region = signal<string | null>(null);
@@ -592,6 +630,43 @@ export class ClimaSocialPage {
       this.servicio.fijarRegiones(regiones);
       this.panorama.fijarRegiones(regiones);
     });
+    effect(() => {
+      const crear = this.crearSolicitado();
+      if (crear === '1' || crear === 'true') {
+        if (this.crearAtendido) return;
+        this.crearAtendido = true;
+        untracked(() => this.modalCrearAbierto.set(true));
+      } else {
+        this.crearAtendido = false;
+      }
+    });
+  }
+
+  abrirCrear(): void {
+    this.avisoCreacion.set(null);
+    this.modalCrearAbierto.set(true);
+  }
+
+  cerrarCrear(): void {
+    this.modalCrearAbierto.set(false);
+    if (this.ruta.snapshot.queryParamMap.has('crear')) {
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: {},
+        replaceUrl: true,
+      });
+    }
+  }
+
+  alCrearReporte(documento: DocumentoClima): void {
+    this.avisoCreacion.set(
+      documento.codigo
+        ? `Reporte de clima social creado (${documento.codigo}).`
+        : 'Reporte de clima social creado.',
+    );
+    const mes = documento.fecha ? mesDeFecha(documento.fecha) : null;
+    if (mes) this.servicio.irAMes(mes);
+    this.servicio.recargar();
   }
 
   cambiarRegion(evento: Event): void {
@@ -621,6 +696,9 @@ export class ClimaSocialPage {
     const reporte = this.servicio.reporteDelMes();
     if (!reporte) return null;
     if (reporte.archivo) return reporte.archivo;
+    if (reporte.tieneArchivo) {
+      return urlApi(`/v1/documents/${encodeURIComponent(reporte.id)}/archivo`);
+    }
 
     const detalle = this.servicio.detalle();
     if (detalle && detalle.documento.id === reporte.id) {

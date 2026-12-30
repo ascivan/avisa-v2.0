@@ -1644,6 +1644,113 @@ export function claseTendenciaClima(valor: TendenciaClima): string {
 }
 
 /* ------------------------------------------------------------------ */
+/* Reportes de clima social vinculados al compromiso (migración 121)   */
+/* ------------------------------------------------------------------ */
+
+export type NivelRiesgoClima = 'bajo' | 'medio' | 'alto';
+
+export type ClimaReporte = {
+  /** Id del vínculo (`core.compromiso_clima_reportes.id`). */
+  id: string;
+  documentoId: string;
+  codigo: string | null;
+  titulo: string | null;
+  /** `YYYY-MM-DD` del documento. */
+  fecha: string | null;
+  /** Código del tipo (`clima_social_general` / `clima_social_focalizado`). */
+  tipo: string | null;
+  tipoNombre: string | null;
+  nivelRiesgo: NivelRiesgoClima | null;
+  urlPdf: string | null;
+  enlace: string | null;
+  resumen: string | null;
+  creadoPor: string | null;
+  creadoEn: string | null;
+};
+
+export function aClimaReporte(bruto: unknown): ClimaReporte {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    id: texto(registro, ['id']) ?? '',
+    documentoId: texto(registro, ['documentoId', 'documento_id']) ?? '',
+    codigo: texto(registro, ['codigo']),
+    titulo: texto(registro, ['titulo']),
+    fecha: texto(registro, ['fecha']),
+    tipo: texto(registro, ['tipo']),
+    tipoNombre: texto(registro, ['tipoNombre', 'tipo_nombre']),
+    nivelRiesgo: riesgoNivelDe(texto(registro, ['nivelRiesgo', 'nivel_riesgo'])),
+    urlPdf: texto(registro, ['urlPdf', 'url_pdf']),
+    enlace: texto(registro, ['enlace']),
+    resumen: texto(registro, ['resumen']),
+    creadoPor: texto(registro, ['creadoPor', 'creado_por']),
+    creadoEn: texto(registro, ['creadoEn', 'creado_en']),
+  };
+}
+
+export type TendenciaRiesgoClima = 'aumento' | 'descenso' | 'estable' | 'sin_datos';
+
+/**
+ * Evolución del nivel de riesgo de los reportes de clima social vinculados.
+ * Se ordena por fecha y se compara el primero con el último (`bajo=1`,
+ * `medio=2`, `alto=3`). Sin dos reportes con riesgo no hay tendencia.
+ */
+export function tendenciaRiesgoClimaDe(
+  reportes: readonly ClimaReporte[],
+): TendenciaRiesgoClima {
+  const conRiesgo = reportes
+    .filter((reporte) => reporte.nivelRiesgo !== null)
+    .sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''));
+  if (conRiesgo.length < 2) return 'sin_datos';
+  const valor = (nivel: NivelRiesgoClima | null): number => {
+    if (nivel === 'alto') return 3;
+    if (nivel === 'medio') return 2;
+    if (nivel === 'bajo') return 1;
+    return 0;
+  };
+  const primero = valor(conRiesgo[0].nivelRiesgo);
+  const ultimo = valor(conRiesgo[conRiesgo.length - 1].nivelRiesgo);
+  if (ultimo > primero) return 'aumento';
+  if (ultimo < primero) return 'descenso';
+  return 'estable';
+}
+
+export function etiquetaTendenciaRiesgoClima(valor: TendenciaRiesgoClima): string {
+  switch (valor) {
+    case 'aumento':
+      return '↑ en aumento';
+    case 'descenso':
+      return '↓ en descenso';
+    case 'estable':
+      return '→ estable';
+    default:
+      return 'Sin datos suficientes';
+  }
+}
+
+export function claseTendenciaRiesgoClima(valor: TendenciaRiesgoClima): string {
+  switch (valor) {
+    case 'aumento':
+      return 'tendencia-riesgo-aumento';
+    case 'descenso':
+      return 'tendencia-riesgo-descenso';
+    case 'estable':
+      return 'tendencia-riesgo-estable';
+    default:
+      return 'tendencia-riesgo-sin-datos';
+  }
+}
+
+export function etiquetaTipoClimaReporte(
+  tipo: string | null,
+  tipoNombre?: string | null,
+): string {
+  if (tipoNombre?.trim()) return tipoNombre.trim();
+  if (tipo === 'clima_social_general') return 'Clima social general';
+  if (tipo === 'clima_social_focalizado') return 'Clima social focalizado';
+  return tipo?.trim() || 'Clima social';
+}
+
+/* ------------------------------------------------------------------ */
 /* Entidades de extensiones internas                                   */
 /* ------------------------------------------------------------------ */
 
@@ -2124,6 +2231,8 @@ export type ActorVinculado = {
   rolActor: string | null;
   organizacion: string | null;
   contacto: string | null;
+  contactoEmail: string | null;
+  contactoTelefono: string | null;
   expectativaConfianza: ExpectativaConfianza | null;
   climaSocial: ClimaSocial | null;
   nota: string | null;
@@ -2153,6 +2262,8 @@ export function aActorVinculado(bruto: unknown): ActorVinculado {
     rolActor: texto(registro, ['rolActor', 'rol_actor']),
     organizacion: texto(registro, ['organizacion', 'organización']),
     contacto: texto(registro, ['contacto', 'correo']),
+    contactoEmail: texto(registro, ['contactoEmail', 'contacto_email', 'email', 'correo']),
+    contactoTelefono: texto(registro, ['contactoTelefono', 'contacto_telefono', 'telefono']),
     expectativaConfianza: expectativaConfianzaDe(
       leer(registro, ['expectativaConfianza', 'expectativa_confianza']) as
         | string
