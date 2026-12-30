@@ -5,13 +5,11 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
 import { FeatureFlagsService } from '../../core/feature-flags/feature-flags.service';
-import { HitosPanelComponent } from '../seguimiento/hitos-panel.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
 
 const COMPROMISO = {
@@ -95,7 +93,7 @@ async function flushPendientes(
 describe('CompromisoPanelComponent: detalle deduplicado', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('no muestra los formularios legacy ni extensiones duplicadas y sí la Ficha completa', async () => {
+  it('no muestra los formularios legacy ni extensiones duplicadas y conserva las secciones comunes', async () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
@@ -107,58 +105,65 @@ describe('CompromisoPanelComponent: detalle deduplicado', () => {
     expect(texto).not.toContain('Guardar cambios');
     expect(texto).not.toContain('Guardar extensiones');
     expect(texto).not.toContain('Más datos');
-    expect(texto).toContain('Ficha completa');
+    expect(texto).not.toContain('Ficha completa');
+    expect(texto).not.toContain('Asistente IA');
+    expect(texto).not.toContain('Devolución a actores');
+    expect(texto).not.toContain('Mensaje de retorno');
+    expect(texto).not.toContain('Datos del compromiso');
     expect(host.querySelector('#comp-estado')).toBeNull();
     expect(host.querySelector('app-actualizacion-form')).not.toBeNull();
+    expect(host.querySelector('app-hitos-panel')).toBeNull();
+    expect(host.querySelector('app-ia-chat')).toBeNull();
+    expect(host.querySelector('app-devolucion-actores')).toBeNull();
+    expect(host.querySelector('app-mensaje-retorno')).toBeNull();
+    expect(host.querySelector('app-tendencia-clima')).toBeNull();
+    expect(texto).toContain('Historial de Clima Social');
+    expect(texto).toContain('Vínculos');
+    expect(texto).toContain('Historial');
+    expect(texto).toContain('Modificaciones sugeridas por el área');
+    expect(texto).toContain('Contexto');
+    expect(texto).toContain('Espacio de diálogo');
+    expect(texto).toContain('Adjuntos del compromiso');
   });
 
-  it('gestiona los hitos en una sola superficie (app-hitos-panel) y conserva progreso/vencidos', async () => {
+  it('optimiza el historial de descripciones con etiquetas legibles', async () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelectorAll('app-hitos-panel').length).toBe(1);
-    expect(host.querySelector('.hito-select')).toBeNull();
-    expect(host.textContent).toContain('Progreso');
-    expect(host.textContent).toContain('vencidos');
+    const descripciones = host.querySelector('app-historial-puntos');
+    expect(descripciones?.textContent).toContain('Descripción actual');
+    expect(descripciones?.textContent).toContain('Descripción inicial');
+    expect(descripciones?.textContent).not.toContain('Actual · v');
   });
 
-  it('pasa editable a app-hitos-panel según el permiso de escritura', async () => {
-    const lectura = montar();
-    const httpLectura = TestBed.inject(HttpTestingController);
-    await flushPendientes(httpLectura);
-    lectura.detectChanges();
-    const panelLectura = lectura.debugElement
-      .query(By.directive(HitosPanelComponent))
-      .componentInstance as HitosPanelComponent;
-    expect(panelLectura.editable()).toBe(false);
+  it('muestra un solo valor de descripción cuando inicial y actual coinciden', async () => {
+    const igual = { ...COMPROMISO, descripcionInicial: 'Igual', descripcionActual: 'Igual' };
+    const fixture = montar([], [], igual);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http, igual);
+    fixture.detectChanges();
 
-    TestBed.resetTestingModule();
-    const escritura = montar([], ['administrador']);
-    const httpEscritura = TestBed.inject(HttpTestingController);
-    await flushPendientes(httpEscritura);
-    escritura.detectChanges();
-    const panelEscritura = escritura.debugElement
-      .query(By.directive(HitosPanelComponent))
-      .componentInstance as HitosPanelComponent;
-    expect(panelEscritura.editable()).toBe(true);
+    const host = fixture.nativeElement as HTMLElement;
+    const descripciones = host.querySelector('app-historial-puntos');
+    expect(descripciones?.textContent).toContain('Descripción actual');
+    expect(descripciones?.textContent).not.toContain('Descripción inicial');
   });
 
-  it('muestra el asistente IA una sola vez y cerrado cuando ia_chat está activo', async () => {
+  it('no muestra el asistente IA aunque ia_chat esté activo', async () => {
     const fixture = montar(['compromisos.ia']);
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelectorAll('app-ia-chat').length).toBe(1);
+    expect(host.querySelectorAll('app-ia-chat').length).toBe(0);
     const ia = Array.from(host.querySelectorAll('details')).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Asistente IA'),
     );
-    expect(ia).toBeDefined();
-    expect(ia?.hasAttribute('open')).toBe(false);
+    expect(ia).toBeUndefined();
   });
 
   it('no muestra la zona de IA documental en el modal de compromisos', async () => {
@@ -379,7 +384,7 @@ describe('CompromisoPanelComponent: cabecera, título y clima social', () => {
     await flushPendientes(http);
   });
 
-  it('muestra Clima social con tabla filtrable y el bloque de Historial de Clima Social', async () => {
+  it('muestra Clima social en Detalle y conserva el bloque de Historial de Clima Social', async () => {
     const fixture = montar(['tendencia_clima']);
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http, COMPROMISO, {
@@ -399,15 +404,19 @@ describe('CompromisoPanelComponent: cabecera, título y clima social', () => {
     const host = fixture.nativeElement as HTMLElement;
     const texto = host.textContent ?? '';
     expect(texto).toContain('Clima social');
-    expect(texto).toContain('Nota de prueba');
-    expect(texto).toContain('Tensión latente');
     expect(texto).toContain('Historial de Clima Social');
+    expect(texto).not.toContain('Nota de prueba');
     const crear = Array.from(host.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Crear nuevo Clima Social'),
     );
     expect(crear).toBeDefined();
     expect(crear?.disabled).toBe(false);
     expect(host.querySelector('app-historial-puntos')).not.toBeNull();
+    const climaChevron = Array.from(host.querySelectorAll('details')).find(
+      (detalle) => detalle.querySelector('summary')?.textContent?.trim() === 'Clima social',
+    );
+    expect(climaChevron).toBeUndefined();
+    expect(host.querySelector('app-tendencia-clima')).toBeNull();
   });
 
   it('muestra el Caso vinculado en la zona superior y permite cambiarlo con PATCH casoId', async () => {

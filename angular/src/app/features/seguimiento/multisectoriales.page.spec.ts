@@ -113,15 +113,48 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
-
-    const resumen = host.querySelector<HTMLElement>('[aria-labelledby="resumen-multi"]');
-    expect(resumen?.textContent).toContain('Mesa de origen');
-    expect(resumen?.textContent).toContain('Área responsable');
-    expect(resumen?.textContent).toContain('Última actualización');
-    expect(resumen?.textContent).not.toContain('Estado');
-    expect(resumen?.textContent).not.toContain('Descripción inicial');
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
     const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer).not.toBeNull();
+    const cabecera = host.querySelector<HTMLElement>('.panel-cabecera-datos');
+    expect(cabecera?.textContent).toContain('Priorizado');
+    expect(cabecera?.textContent).toContain('Última actualización');
+    expect(cabecera?.textContent).toContain('Cadencia');
+    expect(cabecera?.textContent).toContain('Región');
+    expect(cabecera?.textContent).toContain('Área / Dirección / Institución responsable');
+    expect(cabecera?.textContent).toContain('Tipo de compromiso / acción');
+    expect(cabecera?.textContent).toContain('Mesa de origen');
+    expect(cabecera?.textContent).toContain('Caso vinculado');
+    const descripciones = host.querySelector('app-historial-puntos');
+    expect(descripciones?.textContent).toContain('Descripción inicial');
+    expect(descripciones?.textContent).toContain('Descripción actual');
+    const detalle = host.querySelector<HTMLElement>('[aria-labelledby="detalle-multi"]');
+    expect(detalle?.textContent).toContain('Estado de seguimiento');
+    expect(detalle?.textContent).toContain('Fuente');
+    expect(detalle?.textContent).toContain('Clima social');
+    expect(drawer?.textContent).toContain('Historial de Clima Social');
+    expect(drawer?.textContent).toContain('Vínculos');
+    expect(drawer?.textContent).toContain('Historial');
+    expect(drawer?.textContent).toContain('Propuestas y conflictos');
+    expect(drawer?.textContent).toContain('Contexto');
+    expect(drawer?.textContent).toContain('Espacio de diálogo');
+    expect(drawer?.textContent).toContain('Adjuntos');
+    expect(drawer?.querySelector('app-ia-chat')).toBeNull();
+    expect(drawer?.querySelector('app-devolucion-actores')).toBeNull();
+    expect(drawer?.querySelector('app-mensaje-retorno')).toBeNull();
+    expect(drawer?.querySelector('app-tendencia-clima')).toBeNull();
+    const seccionesEliminadas = ['Asistente IA', 'Devolución a actores', 'Mensaje de retorno', 'Tendencia de clima social', 'Cortes'];
+    for (const titulo of seccionesEliminadas) {
+      const seccion = Array.from(drawer?.querySelectorAll('details') ?? []).find(
+        (detalle) => detalle.querySelector('summary')?.textContent?.trim() === titulo,
+      );
+      expect(seccion).toBeUndefined();
+    }
     expect(drawer?.textContent).toContain('Información previa (referencia)');
     const infoPrevia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Información previa'),
@@ -165,6 +198,11 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     fixture.detectChanges();
 
     http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
@@ -215,7 +253,7 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     prompt.mockRestore();
   });
 
-  it('muestra el asistente IA una sola vez y cerrado cuando ia_chat está activo', async () => {
+  it('no muestra el asistente IA aunque ia_chat esté activo', async () => {
     const flags = FLAGS.map((flag) =>
       flag.codigo === 'ia_chat' ? { ...flag, activo: true } : flag,
     );
@@ -243,13 +281,57 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
     const drawer = host.querySelector<HTMLElement>('.drawer');
-    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(1);
+    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(0);
     const ia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Asistente IA'),
     );
-    expect(ia).toBeDefined();
-    expect(ia?.hasAttribute('open')).toBe(false);
+    expect(ia).toBeUndefined();
+  });
+
+  it('muestra Actores vinculados cuando el flag está activo', async () => {
+    const flags = FLAGS.map((flag) =>
+      flag.codigo === 'vinculo_actores' ? { ...flag, activo: true } : flag,
+    );
+    const { fixture, http } = await montar(flags);
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    http.expectOne('/api/v1/commitments/ms-1/actores').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('app-vinculo-actores')).not.toBeNull();
+    expect(drawer?.textContent).toContain('Actores vinculados');
   });
 });

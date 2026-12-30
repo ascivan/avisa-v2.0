@@ -201,14 +201,49 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
-    const resumen = host.querySelector<HTMLElement>('[aria-labelledby="resumen-accion"]');
-    expect(resumen?.textContent).not.toContain('Estado de seguimiento');
-    expect(resumen?.textContent).not.toContain('Descripción inicial');
-    expect(resumen?.textContent).toContain('Área responsable');
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer).not.toBeNull();
+    const detalle = host.querySelector<HTMLElement>('[aria-labelledby="detalle-accion"]');
+    expect(detalle?.textContent).toContain('Estado de seguimiento');
+    expect(detalle?.textContent).toContain('Fuente');
+    expect(detalle?.textContent).toContain('Clima social');
+    const cabecera = host.querySelector<HTMLElement>('.panel-cabecera-datos');
+    expect(cabecera?.textContent).toContain('Priorizado');
+    expect(cabecera?.textContent).toContain('Última actualización');
+    expect(cabecera?.textContent).toContain('Cadencia');
+    expect(cabecera?.textContent).toContain('Región');
+    expect(cabecera?.textContent).toContain('Área / Dirección / Institución responsable');
+    expect(cabecera?.textContent).toContain('Tipo de compromiso / acción');
+    expect(cabecera?.textContent).toContain('Madurez probatoria');
+    const descripciones = host.querySelector('app-historial-puntos');
+    expect(descripciones?.textContent).toContain('Descripción actual');
+    expect(descripciones?.textContent).not.toContain('Descripción inicial');
+    expect(drawer?.textContent).toContain('Historial de Clima Social');
+    expect(drawer?.textContent).toContain('Vínculos');
+    expect(drawer?.textContent).toContain('Historial');
+    expect(drawer?.textContent).toContain('Contexto');
+    expect(drawer?.textContent).toContain('Adjuntos');
+    expect(drawer?.querySelector('app-hitos-panel')).not.toBeNull();
+    expect(drawer?.querySelector('app-ia-chat')).toBeNull();
+    expect(drawer?.querySelector('app-devolucion-actores')).toBeNull();
+    expect(drawer?.querySelector('app-mensaje-retorno')).toBeNull();
+    expect(drawer?.querySelector('app-tendencia-clima')).toBeNull();
+    const seccionesEliminadas = ['Asistente IA', 'Devolución a actores', 'Mensaje de retorno', 'Tendencia de clima social'];
+    for (const titulo of seccionesEliminadas) {
+      const seccion = Array.from(drawer?.querySelectorAll('details') ?? []).find(
+        (detalle) => detalle.querySelector('summary')?.textContent?.trim() === titulo,
+      );
+      expect(seccion).toBeUndefined();
+    }
   });
 
-  it('muestra el asistente IA una sola vez y cerrado cuando ia_chat está activo', async () => {
+  it('no muestra el asistente IA aunque ia_chat esté activo', async () => {
     const flags = FLAGS_APAGADOS.map((flag) =>
       flag.codigo === 'ia_chat' ? { ...flag, activo: true } : flag,
     );
@@ -238,13 +273,58 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
     const drawer = host.querySelector<HTMLElement>('.drawer');
-    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(1);
+    expect(drawer?.querySelectorAll('app-ia-chat').length).toBe(0);
     const ia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Asistente IA'),
     );
-    expect(ia).toBeDefined();
-    expect(ia?.hasAttribute('open')).toBe(false);
+    expect(ia).toBeUndefined();
+  });
+
+  it('muestra Actores vinculados cuando el flag está activo', async () => {
+    const flags = FLAGS_APAGADOS.map((flag) =>
+      flag.codigo === 'vinculo_actores' ? { ...flag, activo: true } : flag,
+    );
+    const { fixture, http } = await montar(flags);
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector<HTMLButtonElement>('tr.fila-accion .table-link')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/as-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEMS[0],
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
+    http.expectOne('/api/v1/commitments/as-1/actores').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('app-vinculo-actores')).not.toBeNull();
+    expect(drawer?.textContent).toContain('Actores vinculados');
   });
 });

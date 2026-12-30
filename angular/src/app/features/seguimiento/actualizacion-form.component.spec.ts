@@ -548,7 +548,7 @@ describe('ActualizacionFormComponent: extensiones internas y modo compacto', () 
 describe('ActualizacionFormComponent: presentación canónica', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('usa form-alta, información previa plegable y extensiones cerradas', async () => {
+  it('usa form-alta sin título de sección, información previa plegable y extensiones cerradas', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -577,7 +577,8 @@ describe('ActualizacionFormComponent: presentación canónica', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('section')?.classList.contains('form-alta')).toBe(true);
+    expect(host.querySelector('div.form-alta')).not.toBeNull();
+    expect(host.querySelector('h3')).toBeNull();
     const infoPrevia = Array.from(host.querySelectorAll('details')).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Información previa'),
     );
@@ -588,6 +589,12 @@ describe('ActualizacionFormComponent: presentación canónica', () => {
     );
     expect(extensiones).toBeDefined();
     expect(extensiones?.hasAttribute('open')).toBe(false);
+    expect(host.textContent).not.toContain('Asistente IA');
+    expect(host.textContent).not.toContain('Datos del compromiso');
+    const hitos = Array.from(host.querySelectorAll('details')).find((detalle) =>
+      detalle.querySelector('summary')?.textContent?.trim() === 'Hitos',
+    );
+    expect(hitos).toBeUndefined();
   });
 });
 
@@ -624,20 +631,14 @@ describe('ActualizacionFormComponent: guardado unificado y datos canónicos', ()
     return fixture;
   }
 
-  it('muestra el plegable Datos del compromiso cerrado y gateado por puedeModificar', () => {
+  it('no muestra el plegable Datos del compromiso', () => {
     const fixture = montarConCanonico(true);
     const host = fixture.nativeElement as HTMLElement;
     const datos = Array.from(host.querySelectorAll('details')).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Datos del compromiso'),
     );
-    expect(datos).toBeDefined();
-    expect(datos?.hasAttribute('open')).toBe(false);
-
-    fixture.componentRef.setInput('puedeModificar', false);
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
-      'Datos del compromiso',
-    );
+    expect(datos).toBeUndefined();
+    expect(host.textContent).not.toContain('Datos del compromiso');
   });
 
   it('guarda canónico con PATCH y luego seguimiento con POST usando version e idempotencyKey', async () => {

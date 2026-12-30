@@ -260,6 +260,26 @@
               <strong>{{ cabecera().tipo }}</strong>
             </div>
           </div>
+          @if (clase() === 'multisectorial') {
+            <div class="detail-data-row">
+              <div>
+                <span>Mesa de origen</span>
+                <strong>
+                  {{ cabecera().mesaCodigo || '—' }}
+                  {{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : '' }}
+                  {{ cabecera().mesaTitulo || '' }}
+                </strong>
+              </div>
+            </div>
+          }
+          @if (clase() === 'accion_sensible') {
+            <div class="detail-data-row">
+              <div>
+                <span>Madurez probatoria</span>
+                <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
+              </div>
+            </div>
+          }
           <div class="detail-data-row panel-caso-vinculado">
             <div>
               <span>Caso vinculado</span>
@@ -439,96 +459,6 @@
         />
 
 
-        @if (extTendenciaClima()) {
-          <section class="detail-section" aria-labelledby="clima-compromiso">
-            <details class="panel-plegable">
-              <summary id="clima-compromiso">Clima social</summary>
-              <div class="panel-bloque">
-                <div class="clima-filtros">
-                  <label class="form-label" for="clima-filtro">Filtrar historial</label>
-                  <input
-                    id="clima-filtro"
-                    class="form-input"
-                    type="search"
-                    placeholder="Fecha, clima, nota, estado…"
-                    [value]="filtroClima()"
-                    (input)="actualizarFiltroClima($event)"
-                  />
-                </div>
-
-                @if (filasClimaVisibles().length === 0) {
-                  <p class="form-hint">Sin historial de clima social.</p>
-                } @else {
-                  <div class="table-wrap">
-                    <table class="data-table" aria-label="Historial de clima social">
-                      <thead>
-                        <tr>
-                          <th scope="col">
-                            <button type="button" class="clima-orden" (click)="ordenarClima('fecha')">
-                              Fecha
-                            </button>
-                          </th>
-                          <th scope="col">
-                            <button type="button" class="clima-orden" (click)="ordenarClima('version')">
-                              Versión
-                            </button>
-                          </th>
-                          <th scope="col">
-                            <button type="button" class="clima-orden" (click)="ordenarClima('clima')">
-                              Clima
-                            </button>
-                          </th>
-                          <th scope="col">
-                            <button type="button" class="clima-orden" (click)="ordenarClima('nota')">
-                              Nota
-                            </button>
-                          </th>
-                          <th scope="col">
-                            <button type="button" class="clima-orden" (click)="ordenarClima('estado')">
-                              Estado
-                            </button>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (fila of filasClimaVisibles(); track $index) {
-                          <tr>
-                            <td>{{ fechaTexto(fila.fecha) }}</td>
-                            <td>{{ fila.version ?? '—' }}</td>
-                            <td>{{ etiquetaClima(fila.clima) }}</td>
-                            <td>{{ fila.nota || '—' }}</td>
-                            <td>
-                              {{ fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '—' }}
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                }
-
-                <div class="clima-acciones">
-                  <p class="form-hint">
-                    <a class="badge-enlace" href="/clima-social" (click)="abrirClimaSocial($event)">
-                      Abrir Clima social
-                    </a>
-                  </p>
-                </div>
-
-                <app-historial-puntos
-                  [versiones]="versionesClima()"
-                  titulo="Historial de cortes de clima social"
-                />
-
-                <app-tendencia-clima
-                  [compromisoId]="cabecera().id"
-                  [historial]="cabecera().climaHistorial"
-                />
-              </div>
-            </details>
-          </section>
-        }
-
         @if (extVinculoActores()) {
           <section class="detail-section" aria-labelledby="actores-compromiso">
             <details class="panel-plegable">
@@ -537,20 +467,6 @@
                 [compromisoId]="cabecera().id"
                 [soloLectura]="!puedeEscribirSeguimiento()"
                 [regionCaso]="detalle()?.compromiso?.region || casoElegido()?.region || formularioEspacio().region || ''"
-                (cambio)="recargarTodo()"
-              />
-            </details>
-          </section>
-        }
-
-
-        @if (extDevolucion()) {
-          <section class="detail-section" aria-labelledby="devolucion-compromiso">
-            <details class="panel-plegable">
-              <summary id="devolucion-compromiso">Devolución a actores</summary>
-              <app-devolucion-actores
-                [compromisoId]="cabecera().id"
-                [soloLectura]="!puedeEscribirSeguimiento()"
                 (cambio)="recargarTodo()"
               />
             </details>
@@ -570,24 +486,6 @@
             </details>
           </section>
         }
-
-        <section class="detail-section" aria-labelledby="hitos-compromiso">
-          <div class="detail-section-title">
-            <div>
-              <h3 id="hitos-compromiso">Hitos</h3>
-              <p>Progreso {{ progresoHitos() }}% · {{ hitosVencidos() }} vencidos</p>
-            </div>
-          </div>
-
-          <app-hitos-panel
-            [compromisoId]="cabecera().id"
-            [clase]="cabecera().clase"
-            [editable]="puedeEscribirHitos()"
-            [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
-            (cambio)="recargarTodo()"
-            (iaHito)="abrirIaHito($event)"
-          />
-        </section>
 
         <section class="detail-section" aria-labelledby="vinculos-compromiso">
           <details class="panel-plegable">
@@ -751,7 +649,11 @@
           }
         </section>
 
-        <section class="panel-bloque" aria-labelledby="reportes-avance">
+          </details>
+        </section>
+
+        @if (clase() === 'compromiso') {
+          <section class="detail-section" aria-labelledby="reportes-avance">
           <h3 id="reportes-avance">Modificaciones sugeridas por el área</h3>
           <p class="form-hint">
             Enviadas desde el formulario público. Requieren revisión del sectorista OAIPCS.
@@ -799,98 +701,9 @@
               }
             </ul>
           }
-        </section>
-          </details>
-        </section>
-
-        @if (extIa()) {
-          <section class="detail-section" aria-labelledby="ia-compromiso">
-            <details
-              class="panel-plegable"
-              [open]="iaAbierto()"
-              (toggle)="alAlternarIa($event)"
-            >
-              <summary id="ia-compromiso">Asistente IA</summary>
-              <div class="form-field">
-                <label class="form-label" for="compromiso-ia-hito">Aplicar propuesta a</label>
-                <select
-                  id="compromiso-ia-hito"
-                  class="form-select"
-                  (change)="hitoIaId.set(valorDe($event) || null)"
-                >
-                  <option value="" [selected]="!hitoIaId()">
-                    Actualización general del compromiso
-                  </option>
-                  @for (hito of hitos(); track hito.id) {
-                    <option [value]="hito.id" [selected]="hito.id === hitoIaId()">
-                      {{ hito.codigo || 'Hito' }} · {{ hito.descripcion || '—' }}
-                    </option>
-                  }
-                </select>
-              </div>
-              <app-ia-chat
-                [compromisoId]="cabecera().id"
-                [clase]="cabecera().clase"
-                [politicaFuente]="politicaFuente()"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [puedeGenerar]="puedeGenerarIa()"
-                [puedeAplicar]="puedeAplicarIa()"
-                [version]="cabecera().version"
-                [hitoId]="hitoIaId()"
-                (aplicado)="alAplicarIa()"
-              />
-            </details>
           </section>
         }
 
-        <section class="detail-section" aria-labelledby="mensaje-compromiso">
-          <details class="panel-plegable">
-            <summary id="mensaje-compromiso">Mensaje de retorno</summary>
-            <app-mensaje-retorno
-              [compromisoId]="cabecera().id"
-              [actualizacionId]="ultimoCorteId()"
-              [soloLectura]="!puedeEscribirSeguimiento()"
-            />
-          </details>
-        </section>
-
-        <section class="detail-section" aria-labelledby="ficha-completa-compromiso">
-          <details class="panel-plegable">
-            <summary id="ficha-completa-compromiso">Ficha completa</summary>
-            <dl class="criterios-lista">
-              <div>
-                <dt>Priorizado</dt>
-                <dd>
-                  @if (cabecera().priorizado) {
-                    <span class="badge-priorizado">
-                      {{ cabecera().priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí' }}
-                    </span>
-                  } @else {
-                    <span class="badge-no-priorizado">No</span>
-                  }
-                </dd>
-              </div>
-              <div>
-                <dt>Tipo de compromiso</dt>
-                <dd>{{ cabecera().tipo }}</dd>
-              </div>
-              <div>
-                <dt>Asumido por el Señor Ministro</dt>
-                <dd>{{ cabecera().asumidoMinistro ? 'Sí' : 'No' }}</dd>
-              </div>
-              <div>
-                <dt>Nivel de gobierno</dt>
-                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
-              </div>
-              <div>
-                <dt>Estado terminal</dt>
-                <dd>{{ cabecera().terminal ? 'Sí' : 'No' }}</dd>
-              </div>
-              <div>
-                <dt>Vencido</dt>
-                <dd>{{ cabecera().vencido ? 'Sí' : 'No' }}</dd>
-              </div>
-            </dl>
         <section class="panel-bloque" aria-labelledby="contexto-compromiso">
           <h3 id="contexto-compromiso">Contexto</h3>
           <div class="panel-linea">
@@ -903,121 +716,7 @@
           </div>
         </section>
 
-        <section class="panel-bloque" aria-labelledby="datos-compromiso">
-          <h3 id="datos-compromiso">Datos del compromiso</h3>
-          <div class="detail-data-row">
-            <div>
-              <span>Espacio de Diálogo</span>
-              @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
-                <strong>
-                  {{ cabecera().mesaCodigo
-                  }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
-                  }}{{ cabecera().mesaTitulo }}
-                </strong>
-              } @else {
-                <strong>—</strong>
-              }
-              @if (casoVinculado()?.id; as casoId) {
-                <small class="form-hint">
-                  <a [routerLink]="['/casos', casoId]">Ver caso vinculado</a>
-                </small>
-              }
-            </div>
-            <div>
-              <span>Redacción</span>
-              <strong>{{ cabecera().accion }}</strong>
-            </div>
-            <div>
-              <span>Madurez probatoria</span>
-              <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
-            </div>
-            <div>
-              <span>Fuente</span>
-              <strong>{{ fuenteTexto() }}</strong>
-              @if (fuente()?.fecha; as fechaFuente) {
-                <small class="form-hint">{{ fechaTexto(fechaFuente) }}</small>
-              }
-            </div>
-            <div>
-              <span>Fecha</span>
-              <strong>{{ fechaTexto(cabecera().fechaInicio) }}</strong>
-              @if (cabecera().fechaInicio) {
-                <small class="form-hint">Fecha de inicio</small>
-              }
-            </div>
-            <div>
-              <span>Plazo</span>
-              @if (vencimiento().fecha; as fechaPlazo) {
-                <strong>{{ fechaTexto(fechaPlazo) }}</strong>
-                <span [class]="'due-state ' + situacion().clase">{{ situacion().etiqueta }}</span>
-                <small class="form-hint">
-                  {{
-                    vencimiento().origen === 'manual' ? 'Fecha manual' : 'Derivada del próximo hito'
-                  }}
-                </small>
-              } @else {
-                <strong>—</strong>
-                <small class="form-hint">Sin fecha de vencimiento registrada.</small>
-              }
-            </div>
-            <div>
-              <span>Estado de cumplimiento</span>
-              <strong
-                class="commit-status"
-                [class.commit-cumplido]="cumplimiento() === 'Cumplido'"
-                [class.commit-en-curso]="cumplimiento() === 'En proceso'"
-                [class.commit-paralizado]="cumplimiento() === 'No cumplido'"
-              >
-                {{ cumplimiento() }}
-              </strong>
-              @if (motivoCumplimiento(); as motivoEstado) {
-                <small class="form-hint">{{ motivoEstado }}</small>
-              }
-            </div>
-            <div>
-              <span>Estado de hitos / validación</span>
-              <strong>{{ hitosResumen() }}</strong>
-              @if (validacionResumen(); as validacion) {
-                <small class="form-hint">{{ validacion }}</small>
-              }
-            </div>
-          </div>
-
-          <div class="panel-linea">
-            <span class="form-label">Evidencia</span>
-            @if (cabecera().evidenciaUri; as evidencia) {
-              @if (esEnlace(evidencia)) {
-                <a [href]="evidencia" target="_blank" rel="noopener">{{ evidencia }}</a>
-              } @else {
-                <span>{{ evidencia }}</span>
-              }
-            } @else {
-              <span class="form-hint">Sin evidencia registrada.</span>
-            }
-          </div>
-
-          <div class="panel-linea">
-            <span class="form-label">Alcance (registrado)</span>
-            <span>
-              {{ cabecera().alcance || '—' }} · se registra a mano, no se deriva de la región.
-            </span>
-          </div>
-
-          @if (criteriosLegibles(); as criteriosVista) {
-            <div class="panel-linea">
-              <span class="form-label">Criterios SMART</span>
-              <dl class="criterios-lista">
-                @for (criterio of criteriosVista; track criterio.clave) {
-                  <div>
-                    <dt>{{ criterio.clave }}</dt>
-                    <dd>{{ criterio.valor }}</dd>
-                  </div>
-                }
-              </dl>
-            </div>
-          }
-        </section>
-
+        @if (clase() === 'compromiso' || clase() === 'multisectorial') {
         <section class="panel-bloque" aria-labelledby="espacio-dialogo-vinculo">
           <h3 id="espacio-dialogo-vinculo">Espacio de diálogo</h3>
           <div class="panel-linea">
@@ -1219,6 +918,8 @@
           </details>
         </section>
 
+        }
+
         <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
           <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
           <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
@@ -1229,8 +930,46 @@
             [editable]="puedeAdjuntarCompromiso()"
           />
         </section>
-          </details>
-        </section>
+
+        @if (clase() !== 'compromiso' && extPercepcion()) {
+          <section class="detail-section" aria-labelledby="percepcion-compromiso">
+            <details class="panel-plegable">
+              <summary id="percepcion-compromiso">Percepción de actores</summary>
+              <app-percepcion-actores
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+        @if (clase() !== 'compromiso' && extSensemaking()) {
+          <section class="detail-section" aria-labelledby="sensemaking-compromiso">
+            <details class="panel-plegable">
+              <summary id="sensemaking-compromiso">Entendimiento compartido</summary>
+              <app-sensemaking-panel
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+        @if (clase() !== 'compromiso' && extRendicion()) {
+          <section class="detail-section" aria-labelledby="rendicion-compromiso">
+            <details class="panel-plegable">
+              <summary id="rendicion-compromiso">Rendición de cuentas</summary>
+              <app-rendicion-cuentas
+                [compromiso]="cabecera()"
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (percepcionEnviada)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
 
       }
 

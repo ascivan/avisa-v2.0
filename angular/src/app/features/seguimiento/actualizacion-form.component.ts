@@ -29,7 +29,6 @@ import {
 import { formatearFecha } from '../../shared/formato-fecha';
 import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
 import { CampoCadenciaComponent } from './campos/campo-cadencia.component';
-import { CampoClasificacionComponent } from './campos/campo-clasificacion.component';
 import { CampoDescripcionesComponent } from './campos/campo-descripciones.component';
 import { CampoEstadoSeguimientoComponent } from './campos/campo-estado-seguimiento.component';
 import { CampoFuenteComponent } from './campos/campo-fuente.component';
@@ -39,8 +38,6 @@ import { ClimaSocialSelectorComponent } from './clima-social-selector.component'
 import { DiffPreviewPublicoComponent } from './diff-preview-publico.component';
 import { DiffViewComponent } from './diff-view.component';
 import { ExpectativaConfianzaComponent } from './expectativa-confianza.component';
-import { HitosPanelComponent } from './hitos-panel.component';
-import { IaChatComponent } from './ia-chat.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
 import {
   RequerimientoOaipcsComponent,
@@ -263,7 +260,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
   imports: [
     AlertaActualizacionComponent,
     CampoCadenciaComponent,
-    CampoClasificacionComponent,
     CampoDescripcionesComponent,
     CampoEstadoSeguimientoComponent,
     CampoFuenteComponent,
@@ -273,8 +269,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     DiffPreviewPublicoComponent,
     DiffViewComponent,
     ExpectativaConfianzaComponent,
-    HitosPanelComponent,
-    IaChatComponent,
     MadurezProbatoriaComponent,
     RequerimientoOaipcsComponent,
     RespaldoDirectivoComponent,
@@ -283,8 +277,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="detail-section form-alta act-form" aria-label="Actualización del compromiso">
-      <h3>Actualización</h3>
+    <div class="form-alta act-form">
 
       @if (compromiso(); as actual) {
         <div class="act-alerta">
@@ -510,180 +503,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
         </div>
       </div>
 
-      @if (mostrarDatosCompromiso()) {
-        <details class="panel-plegable">
-          <summary>Datos del compromiso</summary>
-          <div class="form-grid">
-            <app-campo-descripciones
-              [accion]="form().accion"
-              [titulo]="form().titulo"
-              [descripcionInicial]="form().descripcionInicial"
-              [descripcionActual]="form().descripcionActual"
-              [mostrarAccion]="true"
-              [mostrarTitulo]="false"
-              [mostrarDescripcionInicial]="false"
-              [mostrarDescripcionActual]="false"
-              [soloLectura]="soloLectura()"
-              [idPrefijo]="'act'"
-              (accionCambio)="form.update((actual) => ({ ...actual, accion: $event }))"
-            />
-
-            <app-campo-clasificacion
-              [tipo]="form().tipo"
-              [unidad]="form().unidad"
-              [soloLectura]="soloLectura()"
-              [idPrefijo]="'act'"
-              [mostrarTipo]="true"
-              [mostrarUnidad]="true"
-              (tipoCambio)="form.update((actual) => ({ ...actual, tipo: $event }))"
-              (unidadCambio)="form.update((actual) => ({ ...actual, unidad: $event }))"
-            />
-
-            @if (claseNormalizada() !== 'compromiso') {
-              <div class="form-field form-campo">
-                <label class="form-label" for="act-clasificacion">Clasificación del alcance</label>
-                <select
-                  id="act-clasificacion"
-                  class="form-select"
-                  [value]="form().clasificacionAlcance"
-                  [disabled]="soloLectura()"
-                  (change)="actualizar('clasificacionAlcance', $event)"
-                >
-                  <option value="" [selected]="!form().clasificacionAlcance">Sin declarar</option>
-                  @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
-                    <option
-                      [value]="clasificacion.valor"
-                      [selected]="clasificacion.valor === form().clasificacionAlcance"
-                    >
-                      {{ clasificacion.etiqueta }}
-                    </option>
-                  }
-                </select>
-              </div>
-
-              <div class="form-field form-campo">
-                <label class="form-label" for="act-formal-verbal">Carácter del compromiso</label>
-                <select
-                  id="act-formal-verbal"
-                  class="form-select"
-                  [value]="form().formalVerbal"
-                  [disabled]="soloLectura()"
-                  (change)="actualizar('formalVerbal', $event)"
-                >
-                  <option value="" [selected]="!form().formalVerbal">Sin declarar</option>
-                  @for (forma of formasVerbales; track forma.valor) {
-                    <option [value]="forma.valor" [selected]="forma.valor === form().formalVerbal">
-                      {{ forma.etiqueta }}
-                    </option>
-                  }
-                </select>
-              </div>
-            }
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-nivel">Nivel de gobierno</label>
-              <select
-                id="act-nivel"
-                class="form-select"
-                [value]="form().nivelGobierno"
-                [disabled]="soloLectura()"
-                (change)="actualizar('nivelGobierno', $event)"
-              >
-                <option value="" [selected]="!form().nivelGobierno">Sin especificar</option>
-                @for (nivel of nivelesGobierno; track nivel) {
-                  <option [value]="nivel" [selected]="nivel === form().nivelGobierno">
-                    {{ nivelTexto(nivel) }}
-                  </option>
-                }
-                @if (form().nivelGobierno && !nivelesGobierno.includes(form().nivelGobierno)) {
-                  <option [value]="form().nivelGobierno" selected>
-                    {{ nivelTexto(form().nivelGobierno) }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-alcance">Alcance geográfico</label>
-              <select
-                id="act-alcance"
-                class="form-select"
-                [value]="form().alcance"
-                [disabled]="soloLectura()"
-                (change)="actualizar('alcance', $event)"
-              >
-                <option value="" [selected]="!form().alcance">Sin especificar</option>
-                @for (alcance of alcances; track alcance) {
-                  <option [value]="alcance" [selected]="alcance === form().alcance">
-                    {{ alcance }}
-                  </option>
-                }
-                @if (form().alcance && !alcances.includes(form().alcance)) {
-                  <option [value]="form().alcance" selected>{{ form().alcance }}</option>
-                }
-              </select>
-            </div>
-
-            @if (claseNormalizada() !== 'compromiso') {
-              <div class="form-field form-campo">
-                <label class="form-label" for="act-punto-focal">Punto focal</label>
-                <input
-                  id="act-punto-focal"
-                  class="form-input"
-                  type="text"
-                  maxlength="200"
-                  placeholder="Nombre del punto focal"
-                  [value]="form().puntoFocalTexto"
-                  [disabled]="soloLectura()"
-                  (input)="actualizarPuntoFocal($event)"
-                />
-              </div>
-            }
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="act-evidencia">Medios de verificación</label>
-              <input
-                id="act-evidencia"
-                class="form-input"
-                type="text"
-                placeholder="https://…"
-                [value]="form().evidenciaUri"
-                [disabled]="soloLectura()"
-                (input)="actualizar('evidenciaUri', $event)"
-              />
-            </div>
-
-            <div class="form-field form-campo">
-              <span class="form-label">Asumido por el Señor Ministro</span>
-              <label class="act-check">
-                <input
-                  type="checkbox"
-                  [checked]="form().asumidoMinistro"
-                  [disabled]="soloLectura()"
-                  (change)="actualizarBooleano('asumidoMinistro', $event)"
-                />
-                Compromiso asumido por el Señor Ministro
-              </label>
-            </div>
-
-            @if (puedePriorizar()) {
-              <div class="form-field form-campo">
-                <span class="form-label">Priorizado</span>
-                <label class="act-check">
-                  <input
-                    type="checkbox"
-                    [checked]="form().priorizado"
-                    [disabled]="soloLectura()"
-                    (change)="actualizarBooleano('priorizado', $event)"
-                  />
-                  Marcar como priorizado
-                </label>
-              </div>
-            }
-          </div>
-        </details>
-      }
-
       @if (mostrarExtensiones()) {
         <details class="panel-plegable">
           <summary>Extensiones internas OAIPCS</summary>
@@ -783,20 +602,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
         </div>
       }
 
-      @if (modo() === 'interno' && mostrarHitosEfectivo() && compromisoId()) {
-        <details class="panel-plegable">
-          <summary>Hitos</summary>
-          <app-hitos-panel
-            [compromisoId]="compromisoId()"
-            [clase]="claseNormalizada()"
-            [editable]="!soloLectura()"
-            [mostrarMadurez]="mostrarMadurezEfectivo()"
-            (cambio)="recargar.emit()"
-            (iaHito)="alProponerIaHito($event)"
-          />
-        </details>
-      }
-
       @if (modo() === 'interno' && mostrarVinculosEfectivo() && compromisoId()) {
         <div class="panel-bloque">
           <app-vinculos-panel
@@ -805,23 +610,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
             (cambio)="recargar.emit()"
           />
         </div>
-      }
-
-      @if (modo() === 'interno' && mostrarIaEfectivo() && compromisoId()) {
-        <details class="panel-plegable">
-          <summary>Asistente IA</summary>
-          <app-ia-chat
-            [compromisoId]="compromisoId()"
-            [clase]="claseNormalizada()"
-            [politicaFuente]="politicaEfectiva()"
-            [soloLectura]="soloLectura()"
-            [puedeGenerar]="puedeGenerarIa()"
-            [puedeAplicar]="puedeAplicarIa()"
-            [version]="version()"
-            [hitoId]="hitoIaId()"
-            (aplicado)="alAplicarIa($event)"
-          />
-        </details>
       }
 
       @if (!soloLectura()) {
@@ -858,7 +646,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       } @else {
         <p class="form-hint">Solo lectura: su rol no puede actualizar este compromiso.</p>
       }
-    </section>
+    </div>
   `,
   styles: `
     :host {

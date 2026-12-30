@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -27,30 +28,42 @@ import {
   incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
+import {
+  formatearFecha,
+  formatearFechaHora,
+  formatearFechaLarga,
+} from '../../shared/formato-fecha';
+import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   aCompromiso,
   aDetalleCompromiso,
+  etiquetaDemandaVinculada,
+  etiquetaPuntoFocal as etiquetaPuntoFocalDe,
+  type ActorVinculoDetalle,
   type Compromiso,
   type DetalleCompromiso,
 } from '../compromisos/compromiso.mapeo';
+import { ClimaReportesHistorialComponent } from '../compromisos/clima-reportes-historial.component';
+import {
+  HistorialPuntosComponent,
+  type ValorHistorial,
+  type VersionHistorial,
+} from '../compromisos/historial-puntos.component';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
 import { ActualizacionFormComponent } from './actualizacion-form.component';
 import { AltaSeguimientoComponent } from './alta-seguimiento.component';
 import { BloqueoCronicoComponent } from './bloqueo-cronico.component';
 import { CalidadRespuestaComponent } from './calidad-respuesta.component';
 import { CumplidoEnPapelComponent } from './cumplido-en-papel.component';
-import { DevolucionActoresComponent } from './devolucion-actores.component';
 import { DiffViewComponent } from './diff-view.component';
 import { IndicadorLegitimidadComponent } from './indicador-legitimidad.component';
 import { MediacionPanelComponent } from './mediacion-panel.component';
-import { MensajeRetornoComponent } from './mensaje-retorno.component';
 import { PercepcionActoresComponent } from './percepcion-actores.component';
 import { RendicionCuentasComponent } from './rendicion-cuentas.component';
 import { SensemakingPanelComponent } from './sensemaking-panel.component';
-import { TendenciaClimaComponent } from './tendencia-clima.component';
+import { SesionMediacionComponent } from './sesion-mediacion.component';
 import { VersionTardiaComponent } from './version-tardia.component';
 import { VinculoActoresComponent } from './vinculo-actores.component';
 import { VinculosPanelComponent } from './vinculos-panel.component';
@@ -59,9 +72,12 @@ import {
   ESTADOS_SEGUIMIENTO,
   claseClima,
   claseEstadoSeguimiento,
+  etiquetaCadencia,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
+  etiquetaMadurez,
   modoFormularioDe,
+  type ClaseCompromiso,
   type ClimaSocial,
   type Conflicto,
   type EnlaceExterno,
@@ -104,6 +120,24 @@ async function copiarTexto(texto: string): Promise<boolean> {
   }
 }
 
+function valoresDescripcion(
+  inicial: string | null | undefined,
+  actual: string | null | undefined,
+): readonly ValorHistorial[] {
+  const textoInicial = (inicial ?? '').trim();
+  const textoActual = (actual ?? '').trim();
+  if (!textoInicial && !textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: '—' }];
+  }
+  if (!textoInicial || !textoActual || textoInicial === textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: textoActual || textoInicial }];
+  }
+  return [
+    { etiqueta: 'Descripción inicial', valor: textoInicial },
+    { etiqueta: 'Descripción actual', valor: textoActual },
+  ];
+}
+
 /**
  * Vista de compromisos multisectoriales: agrupados por mesa/espacio de
  * diálogo, con propuestas de áreas, diff, conflictos y mediación, cortes,
@@ -112,22 +146,24 @@ async function copiarTexto(texto: string): Promise<boolean> {
 @Component({
   selector: 'app-multisectoriales',
   imports: [
+    RouterLink,
     IconoComponent,
     PaginacionComponent,
     ActualizacionFormComponent,
+    AdjuntosPanelComponent,
     AltaSeguimientoComponent,
     BloqueoCronicoComponent,
     CalidadRespuestaComponent,
+    ClimaReportesHistorialComponent,
     CumplidoEnPapelComponent,
-    DevolucionActoresComponent,
     DiffViewComponent,
+    HistorialPuntosComponent,
     IndicadorLegitimidadComponent,
     MediacionPanelComponent,
-    MensajeRetornoComponent,
     PercepcionActoresComponent,
     RendicionCuentasComponent,
     SensemakingPanelComponent,
-    TendenciaClimaComponent,
+    SesionMediacionComponent,
     VersionTardiaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
@@ -299,23 +335,216 @@ async function copiarTexto(texto: string): Promise<boolean> {
 
           <div class="drawer-body">
             @if (detalle(); as datos) {
-              <section class="detail-section" aria-labelledby="resumen-multi">
-                <h3 id="resumen-multi">Resumen</h3>
+              <section class="detail-section panel-cabecera-datos" aria-label="Cabecera del compromiso multisectorial">
                 <div class="detail-data-row">
                   <div>
-                    <span>Mesa de origen</span>
+                    <span>Priorizado</span>
                     <strong>
-                      {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo || '—' }}
-                      {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo || '' }}
+                      @if (datos.compromiso.priorizado) {
+                        <span class="badge-priorizado">
+                          {{ datos.compromiso.priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí' }}
+                        </span>
+                      } @else {
+                        <span class="badge-no-priorizado">No</span>
+                      }
                     </strong>
                   </div>
                   <div>
-                    <span>Área responsable</span>
-                    <strong>{{ datos.compromiso.unidad || '—' }}</strong>
+                    <span>Última actualización</span>
+                    <strong>{{ fechaLarga(datos.compromiso.ultimaActualizacion) }}</strong>
                   </div>
                   <div>
-                    <span>Última actualización</span>
-                    <strong>{{ fecha(datos.compromiso.fechaUltimaActualizacion) }}</strong>
+                    <span>Cadencia</span>
+                    @if (esVigente(datos.compromiso)) {
+                      <strong>
+                        {{ etiquetaCadencia(datos.compromiso.clase, datos.compromiso.cadenciaMeses, datos.compromiso.cadenciaDias) }}
+                      </strong>
+                      @if (cadenciaVencida(datos.compromiso)) {
+                        <span class="badge-vencido">Vencido</span>
+                      }
+                    } @else {
+                      <strong>—</strong>
+                    }
+                  </div>
+                </div>
+                <div class="detail-data-row">
+                  <div>
+                    <span>Región</span>
+                    <strong>{{ datos.compromiso.region || '—' }}</strong>
+                  </div>
+                  <div class="panel-area-responsable">
+                    <span>Área / Dirección / Institución responsable</span>
+                    <strong class="panel-area-valor">
+                      {{ datos.compromiso.unidad || '—' }}
+                      <button
+                        type="button"
+                        class="icon-button panel-punto-focal-info"
+                        aria-label="Ver punto focal"
+                        title="Punto focal"
+                        [attr.aria-expanded]="puntoFocalAbierto()"
+                        (click)="alternarPuntoFocal()"
+                      >
+                        <app-icono nombre="info" [tamano]="15" />
+                      </button>
+                    </strong>
+                    @if (puntoFocalAbierto()) {
+                      <div class="punto-focal-popover" role="dialog" aria-label="Punto focal">
+                        <div class="punto-focal-cabecera">
+                          <strong>Punto focal</strong>
+                          <button
+                            type="button"
+                            class="icon-button"
+                            aria-label="Cerrar punto focal"
+                            (click)="alternarPuntoFocal()"
+                          >
+                            <app-icono nombre="cerrar" [tamano]="14" />
+                          </button>
+                        </div>
+                        @if (puntoFocalActores().length > 0) {
+                          <ul class="punto-focal-lista">
+                            @for (actor of puntoFocalActores(); track actor.id) {
+                              <li>
+                                <strong>{{ actor.nombre }}</strong>
+                                @if (actor.cargo || actor.organizacion) {
+                                  <span class="form-hint">
+                                    {{ actor.cargo || ''
+                                    }}{{ actor.cargo && actor.organizacion ? ' · ' : ''
+                                    }}{{ actor.organizacion || '' }}
+                                  </span>
+                                }
+                                <span class="punto-focal-contacto">
+                                  Contacto: {{ contactoPuntoFocal(actor) }}
+                                </span>
+                              </li>
+                            }
+                          </ul>
+                        } @else {
+                          <p class="punto-focal-nombre">{{ puntoFocalTexto() }}</p>
+                          <p class="form-hint">Contacto: —</p>
+                        }
+                        @if (puedeEscribir()) {
+                          @if (editandoPuntoFocal()) {
+                            <div class="punto-focal-edicion">
+                              <label class="form-label" for="multi-punto-focal-input">
+                                Nombre del punto focal
+                              </label>
+                              <input
+                                id="multi-punto-focal-input"
+                                class="form-input"
+                                type="text"
+                                [value]="puntoFocalBorrador()"
+                                (input)="actualizarPuntoFocalBorrador($event)"
+                              />
+                              @if (puntoFocalError(); as errorPuntoFocal) {
+                                <p class="form-error" role="alert">{{ errorPuntoFocal }}</p>
+                              }
+                              <div class="punto-focal-acciones">
+                                <button
+                                  type="button"
+                                  class="button-secondary"
+                                  [disabled]="guardandoPuntoFocal()"
+                                  (click)="cancelarEdicionPuntoFocal()"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="button-primary"
+                                  [disabled]="guardandoPuntoFocal()"
+                                  (click)="guardarPuntoFocal()"
+                                >
+                                  {{ guardandoPuntoFocal() ? 'Guardando…' : 'Guardar' }}
+                                </button>
+                              </div>
+                            </div>
+                          } @else {
+                            <div class="punto-focal-acciones">
+                              @if (puntoFocalActores().length > 0) {
+                                <button
+                                  type="button"
+                                  class="button-secondary"
+                                  (click)="abrirActoresVinculados()"
+                                >
+                                  Editar en Actores vinculados
+                                </button>
+                              } @else {
+                                <button
+                                  type="button"
+                                  class="button-secondary"
+                                  (click)="iniciarEdicionPuntoFocal()"
+                                >
+                                  Editar
+                                </button>
+                              }
+                            </div>
+                          }
+                        }
+                      </div>
+                    }
+                  </div>
+                  <div>
+                    <span>Tipo de compromiso / acción</span>
+                    <strong>{{ datos.compromiso.tipo }}</strong>
+                  </div>
+                </div>
+                @if (clase === 'multisectorial') {
+                  <div class="detail-data-row">
+                    <div>
+                      <span>Mesa de origen</span>
+                      <strong>
+                        {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo || '—' }}
+                        {{
+                          (datos.mesa?.codigo || datos.compromiso.mesaCodigo) &&
+                          (datos.mesa?.titulo || datos.compromiso.mesaTitulo)
+                            ? ' · '
+                            : ''
+                        }}
+                        {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo || '' }}
+                      </strong>
+                    </div>
+                  </div>
+                }
+                <div class="detail-data-row panel-caso-vinculado">
+                  <div>
+                    <span>Caso vinculado</span>
+                    @if (datos.compromiso.casoId || datos.compromiso.casoCodigo || datos.compromiso.casoTitulo) {
+                      <strong>
+                        @if (datos.compromiso.casoId) {
+                          <a [routerLink]="['/casos', datos.compromiso.casoId]">{{ casoTexto(datos.compromiso) }}</a>
+                        } @else {
+                          {{ casoTexto(datos.compromiso) }}
+                        }
+                      </strong>
+                    } @else {
+                      <strong>Sin caso vinculado</strong>
+                    }
+                  </div>
+                </div>
+                <div class="panel-linea panel-descripciones">
+                  <app-historial-puntos
+                    [versiones]="versionesDescripciones()"
+                    titulo="Descripciones"
+                  />
+                </div>
+              </section>
+
+              <section class="detail-section" aria-labelledby="detalle-multi">
+                <h3 id="detalle-multi">Detalle</h3>
+                <div class="detail-data-row">
+                  <div>
+                    <span>Estado de seguimiento</span>
+                    <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
+                  </div>
+                  <div>
+                    <span>Fuente</span>
+                    <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
+                  </div>
+                  <div>
+                    <span>Clima social</span>
+                    <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
+                    @if (datos.compromiso.climaSocialNota) {
+                      <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
+                    }
                   </div>
                 </div>
 
@@ -347,6 +576,14 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 </div>
               </section>
 
+              <app-clima-reportes-historial
+                [compromisoId]="item.id"
+                [reportes]="datos.climaReportes"
+                [puedeEscribir]="puedeEscribir()"
+                (cambio)="recargarDetalle()"
+                (crear)="crearClimaSocial()"
+              />
+
               <app-actualizacion-form
                 clase="multisectorial"
                 [compromisoId]="item.id"
@@ -365,181 +602,25 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 (recargar)="recargarDetalle()"
               />
 
-              <section class="detail-section" aria-labelledby="propuestas-conflictos">
-                <h3 id="propuestas-conflictos">Propuestas y conflictos</h3>
-                <h4>Propuestas de las áreas</h4>
-                @if (errorPropuesta(); as mensaje) {
-                  <p class="form-error" role="alert">{{ mensaje }}</p>
-                }
-                @if (propuestas().length === 0) {
-                  <p class="form-hint">Sin propuestas registradas.</p>
-                } @else {
-                  <ul class="multi-propuestas">
-                    @for (propuesta of propuestas(); track propuesta.id) {
-                      <li class="multi-propuesta">
-                        <header class="multi-propuesta-cabecera">
-                          <strong>
-                            {{
-                              propuesta.area ||
-                                propuesta.areaTexto ||
-                                (propuesta.areaId ? 'Área #' + propuesta.areaId : 'Área')
-                            }}
-                          </strong>
-                          <span class="multi-estado">{{ propuesta.estado }}</span>
-                          <small>{{ fechaHora(propuesta.creadoEn) }}</small>
-                          @if (propuesta.corteId) {
-                            <small>Corte base: {{ propuesta.corteId }}</small>
-                          }
-                          @if (propuesta.conflictoId) {
-                            <span class="multi-conflicto">Conflicto</span>
-                          }
-                          <app-version-tardia
-                            [esTardia]="propuesta.esTardia"
-                            [fecha]="propuesta.creadoEn"
-                          />
-                        </header>
-                        @if (propuesta.reportadoPor) {
-                          <small>
-                            Reportado por {{ propuesta.reportadoPor }}
-                            @if (propuesta.reportadoPorCargo) {
-                              · {{ propuesta.reportadoPorCargo }}
-                            }
-                          </small>
-                        }
-                        <app-diff-view
-                          [diff]="propuesta.diff"
-                          [valorAnterior]="propuesta.textoAnterior"
-                          [valorPropuesto]="propuesta.textoPropuesto"
-                        />
-                        @if (
-                          puedeConsolidar() &&
-                          (propuesta.estado === 'pendiente' || propuesta.estado === 'conflicto')
-                        ) {
-                          @if (rechazandoId() === propuesta.id) {
-                            <div class="multi-rechazo">
-                              <div class="form-field">
-                                <label
-                                  class="form-label"
-                                  [attr.for]="'motivo-rechazo-' + propuesta.id"
-                                >
-                                  Motivo del rechazo
-                                </label>
-                                <input
-                                  class="form-input"
-                                  type="text"
-                                  [id]="'motivo-rechazo-' + propuesta.id"
-                                  placeholder="Ej. No corresponde al alcance del compromiso"
-                                  [value]="motivoRechazo()"
-                                  (input)="motivoRechazo.set(valorDe($event))"
-                                />
-                              </div>
-                              <div class="multi-propuesta-acciones">
-                                <button
-                                  type="button"
-                                  class="button-primary"
-                                  [disabled]="guardandoPropuesta()"
-                                  (click)="confirmarRechazo(propuesta)"
-                                >
-                                  {{ guardandoPropuesta() ? 'Rechazando…' : 'Confirmar rechazo' }}
-                                </button>
-                                <button
-                                  type="button"
-                                  class="button-secondary"
-                                  [disabled]="guardandoPropuesta()"
-                                  (click)="cancelarRechazo()"
-                                >
-                                  Cancelar
-                                </button>
-                              </div>
-                            </div>
-                          } @else {
-                            <div class="multi-propuesta-acciones">
-                              <button
-                                type="button"
-                                class="button-primary"
-                                [disabled]="guardandoPropuesta()"
-                                (click)="consolidar(propuesta)"
-                              >
-                                Consolidar
-                              </button>
-                              <button
-                                type="button"
-                                class="button-secondary"
-                                [disabled]="guardandoPropuesta()"
-                                (click)="iniciarRechazo(propuesta)"
-                              >
-                                Rechazar
-                              </button>
-                            </div>
-                          }
-                        }
-                      </li>
-                    }
-                  </ul>
-                }
-
-                <h4>Conflictos y mediación</h4>
-                @if (conflictos().length === 0) {
-                  <p class="form-hint">Sin conflictos registrados.</p>
-                } @else {
-                  @for (conflicto of conflictos(); track conflicto.id) {
-                    <app-mediacion-panel
-                      [compromisoId]="item.id"
-                      [conflicto]="conflicto"
-                      [soloLectura]="!puedeResolver()"
-                      [version]="datos.compromiso.version"
-                      [valoresActuales]="valoresActualesConflicto()"
-                      [mostrarSesion]="extSesionMediacion()"
-                      (resuelto)="alResolver()"
-                    />
-                  }
-                }
-              </section>
-
-
-              @if (extPercepcion()) {
-                <section class="detail-section" aria-labelledby="percepcion-multi">
-                  <details class="panel-plegable">
-                    <summary id="percepcion-multi">Percepción de actores</summary>
-                    <app-percepcion-actores
-                      [compromisoId]="item.id"
-                      [soloLectura]="!puedeEscribir()"
-                      (cambio)="recargarDetalle()"
-                    />
-                  </details>
-                </section>
-              }
-
-              @if (extTendenciaClima()) {
-                <section class="detail-section" aria-labelledby="tendencia-multi">
-                  <details class="panel-plegable">
-                    <summary id="tendencia-multi">Tendencia de clima social</summary>
-                    <app-tendencia-clima
-                      [compromisoId]="item.id"
-                      [historial]="datos.compromiso.climaHistorial"
-                    />
-                  </details>
-                </section>
-              }
-
               @if (extVinculoActores()) {
                 <section class="detail-section" aria-labelledby="actores-multi">
                   <details class="panel-plegable">
-                    <summary id="actores-multi">Vínculo con actores</summary>
+                    <summary id="actores-multi">Actores vinculados</summary>
                     <app-vinculo-actores
                       [compromisoId]="item.id"
                       [soloLectura]="!puedeEscribir()"
+                      [regionCaso]="datos.compromiso.region || ''"
                       (cambio)="recargarDetalle()"
                     />
                   </details>
                 </section>
               }
 
-              @if (extSensemaking()) {
-                <section class="detail-section" aria-labelledby="sensemaking-multi">
+              @if (extSesionMediacion() && conflictos().length > 0) {
+                <section class="detail-section" aria-labelledby="sesion-multi">
                   <details class="panel-plegable">
-                    <summary id="sensemaking-multi">Entendimiento compartido</summary>
-                    <app-sensemaking-panel
+                    <summary id="sesion-multi">Sesión de mediación</summary>
+                    <app-sesion-mediacion
                       [compromisoId]="item.id"
                       [soloLectura]="!puedeEscribir()"
                       (cambio)="recargarDetalle()"
@@ -548,130 +629,20 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 </section>
               }
 
-              @if (extDevolucion()) {
-                <section class="detail-section" aria-labelledby="devolucion-multi">
-                  <details class="panel-plegable">
-                    <summary id="devolucion-multi">Devolución a actores</summary>
-                    <app-devolucion-actores
-                      [compromisoId]="item.id"
-                      [soloLectura]="!puedeEscribir()"
-                      (cambio)="recargarDetalle()"
-                    />
-                  </details>
-                </section>
-              }
-
-              @if (extRendicion()) {
-                <section class="detail-section" aria-labelledby="rendicion-multi">
-                  <details class="panel-plegable">
-                    <summary id="rendicion-multi">Rendición de cuentas</summary>
-                    <app-rendicion-cuentas
-                      [compromiso]="datos.compromiso"
-                      [compromisoId]="item.id"
-                      [soloLectura]="!puedeEscribir()"
-                      (percepcionEnviada)="recargarDetalle()"
-                    />
-                  </details>
-                </section>
-              }
-
-              @if (extEnlacesExternos()) {
-              <section class="detail-section" aria-labelledby="enlace-multi">
-                <h3 id="enlace-multi">Enlace externo</h3>
-                <p class="form-hint">
-                  Genere un enlace para que las áreas propongan actualizaciones. El token se
-                  muestra una sola vez.
-                </p>
-                @if (puedeCrearEnlace()) {
-                  <div class="multi-enlace-form">
-                    <div class="form-field">
-                      <label class="form-label" for="multi-enlace-titulo">Título</label>
-                      <input
-                        id="multi-enlace-titulo"
-                        class="form-input"
-                        type="text"
-                        [value]="tituloEnlace()"
-                        (input)="tituloEnlace.set(valorDe($event))"
-                      />
-                    </div>
-                    <div class="form-field">
-                      <label class="form-label" for="multi-enlace-expira">Expira</label>
-                      <input
-                        id="multi-enlace-expira"
-                        class="form-input"
-                        type="date"
-                        [value]="expiraEnlace()"
-                        (input)="expiraEnlace.set(valorDe($event))"
-                      />
-                    </div>
-                    @if (extFormularioMinimo()) {
-                      <div class="form-field">
-                        <label class="form-label" for="multi-enlace-modo">Modo del formulario</label>
-                        <select
-                          id="multi-enlace-modo"
-                          class="form-select"
-                          [value]="modoEnlace()"
-                          (change)="modoEnlace.set(modoDe($event))"
-                        >
-                          <option value="completo" [selected]="modoEnlace() === 'completo'">
-                            Completo
-                          </option>
-                          <option value="minimo" [selected]="modoEnlace() === 'minimo'">
-                            Mínimo
-                          </option>
-                        </select>
-                      </div>
-                    }
-                    <button
-                      type="button"
-                      class="button-primary"
-                      [disabled]="creandoEnlace()"
-                      (click)="crearEnlace(item)"
-                    >
-                      {{ creandoEnlace() ? 'Creando…' : 'Crear enlace' }}
-                    </button>
-                  </div>
-                }
-                @if (errorEnlace(); as mensaje) {
-                  <p class="form-error" role="alert">{{ mensaje }}</p>
-                }
-                @if (enlace(); as actual) {
-                  <div class="multi-enlace-resultado">
-                    <p><strong>Enlace creado.</strong></p>
-                    <div class="multi-enlace-fila">
-                      <input
-                        class="form-input"
-                        type="text"
-                        readonly
-                        [value]="urlEnlace(actual)"
-                        (focus)="seleccionar($event)"
-                      />
-                      <button type="button" class="button-secondary" (click)="copiarEnlace(actual)">
-                        {{ copiado() ? 'Copiado' : 'Copiar' }}
-                      </button>
-                    </div>
-                    <small>
-                      Expira: {{ actual.expiraEn || 'sin expiración' }} · Activo:
-                      {{ actual.activo ? 'sí' : 'no' }}
-                    </small>
-                    @if (actual.activo) {
-                      <button
-                        type="button"
-                        class="button-secondary"
-                        [disabled]="revocando()"
-                        (click)="revocarEnlace(actual)"
-                      >
-                        Revocar enlace
-                      </button>
-                    }
-                  </div>
-                }
-              </section>
-              }
-
-              <section class="detail-section" aria-labelledby="cortes-multi">
+              <section class="detail-section" aria-labelledby="vinculos-multi">
                 <details class="panel-plegable">
-                  <summary id="cortes-multi">Cortes</summary>
+                  <summary id="vinculos-multi">Vínculos</summary>
+                  <app-vinculos-panel
+                    [compromisoId]="item.id"
+                    [editable]="puedeEscribir()"
+                    (cambio)="recargarDetalle()"
+                  />
+                </details>
+              </section>
+
+              <section class="detail-section" aria-labelledby="historial-multi">
+                <details class="panel-plegable">
+                  <summary id="historial-multi">Historial</summary>
                   @if (datos.actualizaciones.length === 0) {
                     <p class="form-hint">Sin cortes registrados.</p>
                   } @else {
@@ -702,27 +673,322 @@ async function copiarTexto(texto: string): Promise<boolean> {
                 </details>
               </section>
 
-              <section class="detail-section" aria-labelledby="vinculos-multi">
-                <details class="panel-plegable">
-                  <summary id="vinculos-multi">Vínculos</summary>
-                  <app-vinculos-panel
-                    [compromisoId]="item.id"
-                    [editable]="puedeEscribir()"
-                    (cambio)="recargarDetalle()"
-                  />
-                </details>
+              @if (clase === 'multisectorial') {
+                <section class="detail-section" aria-labelledby="propuestas-conflictos">
+                  <h3 id="propuestas-conflictos">Propuestas y conflictos</h3>
+                  <h4>Propuestas de las áreas</h4>
+                  @if (errorPropuesta(); as mensaje) {
+                    <p class="form-error" role="alert">{{ mensaje }}</p>
+                  }
+                  @if (propuestas().length === 0) {
+                    <p class="form-hint">Sin propuestas registradas.</p>
+                  } @else {
+                    <ul class="multi-propuestas">
+                      @for (propuesta of propuestas(); track propuesta.id) {
+                        <li class="multi-propuesta">
+                          <header class="multi-propuesta-cabecera">
+                            <strong>
+                              {{
+                                propuesta.area ||
+                                  propuesta.areaTexto ||
+                                  (propuesta.areaId ? 'Área #' + propuesta.areaId : 'Área')
+                              }}
+                            </strong>
+                            <span class="multi-estado">{{ propuesta.estado }}</span>
+                            <small>{{ fechaHora(propuesta.creadoEn) }}</small>
+                            @if (propuesta.corteId) {
+                              <small>Corte base: {{ propuesta.corteId }}</small>
+                            }
+                            @if (propuesta.conflictoId) {
+                              <span class="multi-conflicto">Conflicto</span>
+                            }
+                            <app-version-tardia
+                              [esTardia]="propuesta.esTardia"
+                              [fecha]="propuesta.creadoEn"
+                            />
+                          </header>
+                          @if (propuesta.reportadoPor) {
+                            <small>
+                              Reportado por {{ propuesta.reportadoPor }}
+                              @if (propuesta.reportadoPorCargo) {
+                                · {{ propuesta.reportadoPorCargo }}
+                              }
+                            </small>
+                          }
+                          <app-diff-view
+                            [diff]="propuesta.diff"
+                            [valorAnterior]="propuesta.textoAnterior"
+                            [valorPropuesto]="propuesta.textoPropuesto"
+                          />
+                          @if (
+                            puedeConsolidar() &&
+                            (propuesta.estado === 'pendiente' || propuesta.estado === 'conflicto')
+                          ) {
+                            @if (rechazandoId() === propuesta.id) {
+                              <div class="multi-rechazo">
+                                <div class="form-field">
+                                  <label
+                                    class="form-label"
+                                    [attr.for]="'motivo-rechazo-' + propuesta.id"
+                                  >
+                                    Motivo del rechazo
+                                  </label>
+                                  <input
+                                    class="form-input"
+                                    type="text"
+                                    [id]="'motivo-rechazo-' + propuesta.id"
+                                    placeholder="Ej. No corresponde al alcance del compromiso"
+                                    [value]="motivoRechazo()"
+                                    (input)="motivoRechazo.set(valorDe($event))"
+                                  />
+                                </div>
+                                <div class="multi-propuesta-acciones">
+                                  <button
+                                    type="button"
+                                    class="button-primary"
+                                    [disabled]="guardandoPropuesta()"
+                                    (click)="confirmarRechazo(propuesta)"
+                                  >
+                                    {{ guardandoPropuesta() ? 'Rechazando…' : 'Confirmar rechazo' }}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="button-secondary"
+                                    [disabled]="guardandoPropuesta()"
+                                    (click)="cancelarRechazo()"
+                                  >
+                                    Cancelar
+                                  </button>
+                                </div>
+                              </div>
+                            } @else {
+                              <div class="multi-propuesta-acciones">
+                                <button
+                                  type="button"
+                                  class="button-primary"
+                                  [disabled]="guardandoPropuesta()"
+                                  (click)="consolidar(propuesta)"
+                                >
+                                  Consolidar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="button-secondary"
+                                  [disabled]="guardandoPropuesta()"
+                                  (click)="iniciarRechazo(propuesta)"
+                                >
+                                  Rechazar
+                                </button>
+                              </div>
+                            }
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+
+                  <h4>Conflictos y mediación</h4>
+                  @if (conflictos().length === 0) {
+                    <p class="form-hint">Sin conflictos registrados.</p>
+                  } @else {
+                    @for (conflicto of conflictos(); track conflicto.id) {
+                      <app-mediacion-panel
+                        [compromisoId]="item.id"
+                        [conflicto]="conflicto"
+                        [soloLectura]="!puedeResolver()"
+                        [version]="datos.compromiso.version"
+                        [valoresActuales]="valoresActualesConflicto()"
+                        [mostrarSesion]="false"
+                        (resuelto)="alResolver()"
+                      />
+                    }
+                  }
+                </section>
+              }
+
+              <section class="detail-section" aria-labelledby="contexto-multi">
+                <h3 id="contexto-multi">Contexto</h3>
+                <div class="panel-linea">
+                  <span class="form-label">Demanda que atiende</span>
+                  @if (datos.compromiso.casoId) {
+                    <a [routerLink]="['/casos', datos.compromiso.casoId]">{{ etiquetaDemanda(datos.compromiso) }}</a>
+                  } @else {
+                    <span>{{ etiquetaDemanda(datos.compromiso) }}</span>
+                  }
+                </div>
               </section>
 
-              <section class="detail-section" aria-labelledby="mensaje-multi">
-                <details class="panel-plegable">
-                  <summary id="mensaje-multi">Mensaje de retorno</summary>
-                  <app-mensaje-retorno
-                    [compromisoId]="item.id"
-                    [actualizacionId]="ultimoCorteId()"
-                    [soloLectura]="!puedeEscribir()"
-                  />
-                </details>
+              @if (clase === 'multisectorial') {
+                <section class="detail-section" aria-labelledby="espacio-dialogo-multi">
+                  <h3 id="espacio-dialogo-multi">Espacio de diálogo</h3>
+                  <div class="panel-linea">
+                    <span class="form-label">Espacio vinculado</span>
+                    @if (
+                      datos.mesa?.codigo ||
+                      datos.mesa?.titulo ||
+                      datos.compromiso.mesaCodigo ||
+                      datos.compromiso.mesaTitulo
+                    ) {
+                      <span>
+                        {{ datos.mesa?.codigo || datos.compromiso.mesaCodigo }}
+                        {{
+                          (datos.mesa?.codigo || datos.compromiso.mesaCodigo) &&
+                          (datos.mesa?.titulo || datos.compromiso.mesaTitulo)
+                            ? ' · '
+                            : ''
+                        }}
+                        {{ datos.mesa?.titulo || datos.compromiso.mesaTitulo }}
+                      </span>
+                    } @else {
+                      <span class="form-hint">Sin espacio de diálogo vinculado.</span>
+                    }
+                  </div>
+                </section>
+              }
+
+              <section class="detail-section" aria-labelledby="adjuntos-multi">
+                <h3 id="adjuntos-multi">Adjuntos</h3>
+                <app-adjuntos-panel
+                  entidadTipo="compromiso"
+                  [entidadId]="item.id"
+                  titulo="Adjuntos"
+                  [editable]="puedeEscribir()"
+                />
               </section>
+
+              @if (clase !== 'compromiso' && extPercepcion()) {
+                <section class="detail-section" aria-labelledby="percepcion-multi">
+                  <details class="panel-plegable">
+                    <summary id="percepcion-multi">Percepción de actores</summary>
+                    <app-percepcion-actores
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (clase !== 'compromiso' && extSensemaking()) {
+                <section class="detail-section" aria-labelledby="sensemaking-multi">
+                  <details class="panel-plegable">
+                    <summary id="sensemaking-multi">Entendimiento compartido</summary>
+                    <app-sensemaking-panel
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (cambio)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (clase !== 'compromiso' && extRendicion()) {
+                <section class="detail-section" aria-labelledby="rendicion-multi">
+                  <details class="panel-plegable">
+                    <summary id="rendicion-multi">Rendición de cuentas</summary>
+                    <app-rendicion-cuentas
+                      [compromiso]="datos.compromiso"
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      (percepcionEnviada)="recargarDetalle()"
+                    />
+                  </details>
+                </section>
+              }
+
+              @if (clase === 'multisectorial' && extEnlacesExternos()) {
+                <section class="detail-section" aria-labelledby="enlace-multi">
+                  <h3 id="enlace-multi">Enlace externo</h3>
+                  <p class="form-hint">
+                    Genere un enlace para que las áreas propongan actualizaciones. El token se
+                    muestra una sola vez.
+                  </p>
+                  @if (puedeCrearEnlace()) {
+                    <div class="multi-enlace-form">
+                      <div class="form-field">
+                        <label class="form-label" for="multi-enlace-titulo">Título</label>
+                        <input
+                          id="multi-enlace-titulo"
+                          class="form-input"
+                          type="text"
+                          [value]="tituloEnlace()"
+                          (input)="tituloEnlace.set(valorDe($event))"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="multi-enlace-expira">Expira</label>
+                        <input
+                          id="multi-enlace-expira"
+                          class="form-input"
+                          type="date"
+                          [value]="expiraEnlace()"
+                          (input)="expiraEnlace.set(valorDe($event))"
+                        />
+                      </div>
+                      @if (extFormularioMinimo()) {
+                        <div class="form-field">
+                          <label class="form-label" for="multi-enlace-modo">Modo del formulario</label>
+                          <select
+                            id="multi-enlace-modo"
+                            class="form-select"
+                            [value]="modoEnlace()"
+                            (change)="modoEnlace.set(modoDe($event))"
+                          >
+                            <option value="completo" [selected]="modoEnlace() === 'completo'">
+                              Completo
+                            </option>
+                            <option value="minimo" [selected]="modoEnlace() === 'minimo'">
+                              Mínimo
+                            </option>
+                          </select>
+                        </div>
+                      }
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="creandoEnlace()"
+                        (click)="crearEnlace(item)"
+                      >
+                        {{ creandoEnlace() ? 'Creando…' : 'Crear enlace' }}
+                      </button>
+                    </div>
+                  }
+                  @if (errorEnlace(); as mensaje) {
+                    <p class="form-error" role="alert">{{ mensaje }}</p>
+                  }
+                  @if (enlace(); as actual) {
+                    <div class="multi-enlace-resultado">
+                      <p><strong>Enlace creado.</strong></p>
+                      <div class="multi-enlace-fila">
+                        <input
+                          class="form-input"
+                          type="text"
+                          readonly
+                          [value]="urlEnlace(actual)"
+                          (focus)="seleccionar($event)"
+                        />
+                        <button type="button" class="button-secondary" (click)="copiarEnlace(actual)">
+                          {{ copiado() ? 'Copiado' : 'Copiar' }}
+                        </button>
+                      </div>
+                      <small>
+                        Expira: {{ actual.expiraEn || 'sin expiración' }} · Activo:
+                        {{ actual.activo ? 'sí' : 'no' }}
+                      </small>
+                      @if (actual.activo) {
+                        <button
+                          type="button"
+                          class="button-secondary"
+                          [disabled]="revocando()"
+                          (click)="revocarEnlace(actual)"
+                        >
+                          Revocar enlace
+                        </button>
+                      }
+                    </div>
+                  }
+                </section>
+              }
             } @else if (estadoDetalle() === 'error') {
               <div class="panel-aviso" role="alert">
                 <p>{{ errorDetalle()?.message }}</p>
@@ -1024,6 +1290,117 @@ async function copiarTexto(texto: string): Promise<boolean> {
       color: var(--muted, #5d6d7c);
       font-size: 11px;
     }
+    .badge-priorizado {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border: 1px solid #f0d9b5;
+      border-radius: 999px;
+      background: var(--amber-pale, #fff4e2);
+      color: var(--amber, #aa6a11);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-no-priorizado {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .badge-vencido {
+      width: max-content;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: #a3402f;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .panel-area-responsable {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .panel-area-valor {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .panel-punto-focal-info {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      color: var(--blue, #2455a2);
+    }
+    .punto-focal-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(300px, 80vw);
+      padding: 10px 12px;
+      border: 1px solid var(--line, #e6ebef);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(15, 35, 55, 0.16);
+      font-size: 12px;
+      color: var(--ink-2, #33475b);
+    }
+    .punto-focal-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .punto-focal-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .punto-focal-lista li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line, #e6ebef);
+    }
+    .punto-focal-lista li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .punto-focal-nombre {
+      margin: 0;
+      font-weight: 600;
+    }
+    .punto-focal-contacto {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+    }
+    .punto-focal-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .punto-focal-edicion {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .punto-focal-popover {
+        position: static;
+        width: auto;
+        margin-top: 6px;
+      }
+    }
 
   `,
 })
@@ -1032,6 +1409,13 @@ export class MultisectorialesPage {
   private readonly servicio = inject(SeguimientoService);
   private readonly capacidades = inject(CapacidadesService);
   private readonly flags = inject(FeatureFlagsService);
+  private readonly router = inject(Router);
+
+  readonly clase: ClaseCompromiso = 'multisectorial';
+  readonly etiquetaDemanda = etiquetaDemandaVinculada;
+  readonly fechaLarga = formatearFechaLarga;
+  readonly etiquetaCadencia = etiquetaCadencia;
+  readonly etiquetaMadurez = etiquetaMadurez;
 
   /** Extensiones internas activas por feature flag (migración 115). */
   readonly extSesionMediacion = computed(() =>
@@ -1078,6 +1462,13 @@ export class MultisectorialesPage {
 
   readonly seleccionado = signal<Compromiso | null>(null);
   readonly altaAbierta = signal(false);
+
+  /* Punto focal: popover informativo junto al área responsable. */
+  readonly puntoFocalAbierto = signal(false);
+  readonly editandoPuntoFocal = signal(false);
+  readonly puntoFocalBorrador = signal('');
+  readonly guardandoPuntoFocal = signal(false);
+  readonly puntoFocalError = signal<string | null>(null);
 
   readonly puedeEscribir = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeConsolidar = this.capacidades.puedeConsolidarPropuesta;
@@ -1199,6 +1590,44 @@ export class MultisectorialesPage {
     return cortes.length > 0 ? cortes[0].id : null;
   });
 
+  /** Punto focal: actores vinculados marcados como tales; si no, el campo heredado. */
+  readonly puntoFocalActores = computed<readonly ActorVinculoDetalle[]>(() => {
+    const focales = this.detalle()?.puntoFocalActores ?? [];
+    if (focales.length > 0) return focales;
+    return (this.detalle()?.actores ?? []).filter((actor) => actor.esPuntoFocal);
+  });
+
+  readonly puntoFocalTexto = computed(() => {
+    const focales = this.puntoFocalActores();
+    if (focales.length > 0) return focales.map((actor) => actor.nombre).join(', ');
+    const compromiso = this.detalle()?.compromiso;
+    return compromiso ? etiquetaPuntoFocalDe(compromiso) : 'Sin punto focal';
+  });
+
+  /** Versiones de descripción: actual + cortes reales de actualización. */
+  readonly versionesDescripciones = computed<readonly VersionHistorial[]>(() => {
+    const detalle = this.detalle();
+    const c = detalle?.compromiso;
+    if (!c) return [];
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: 'Descripción actual',
+        valores: valoresDescripcion(c.descripcionInicial, c.descripcionActual),
+      },
+    ];
+    const cortes = [...(detalle?.actualizaciones ?? [])]
+      .filter((corte) => corte.descripcionInicial || corte.descripcionActual)
+      .sort((a, b) => b.version - a.version);
+    for (const corte of cortes) {
+      if (corte.version === c.version) continue;
+      versiones.push({
+        etiqueta: `Descripción v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: valoresDescripcion(corte.descripcionInicial, corte.descripcionActual),
+      });
+    }
+    return versiones;
+  });
+
   /** Valores canónicos actuales para el «antes» del diff de mediación. */
   readonly valoresActualesConflicto = computed<Record<string, string | null>>(() => {
     const valores: Record<string, string | null> = {};
@@ -1265,6 +1694,113 @@ export class MultisectorialesPage {
   claseClima = claseClima;
   fecha = formatearFecha;
   fechaHora = formatearFechaHora;
+
+  esVigente(compromiso: Compromiso): boolean {
+    const estado = compromiso.estadoSeguimiento;
+    return estado === 'en_proceso' || estado === 'incumplido';
+  }
+
+  cadenciaVencida(compromiso: Compromiso): boolean {
+    if (!this.esVigente(compromiso)) return false;
+    const cadencia = this.cadenciaDiasEfectiva(compromiso);
+    if (cadencia === null) return false;
+    let dias = compromiso.diasSinActualizacion;
+    if (dias === null && compromiso.fechaUltimaActualizacion) {
+      const desde = new Date(compromiso.fechaUltimaActualizacion).getTime();
+      if (Number.isFinite(desde)) {
+        dias = Math.floor((Date.now() - desde) / 86_400_000);
+      }
+    }
+    return dias !== null && dias > cadencia;
+  }
+
+  private cadenciaDiasEfectiva(compromiso: Compromiso): number | null {
+    if (compromiso.clase === 'accion_sensible') return compromiso.cadenciaDias ?? 21;
+    if (compromiso.cadenciaMeses !== null) return compromiso.cadenciaMeses * 30;
+    if (compromiso.cadenciaDias !== null) return compromiso.cadenciaDias;
+    return null;
+  }
+
+  casoTexto(compromiso: Compromiso): string {
+    const codigo = compromiso.casoCodigo;
+    const titulo = compromiso.casoTitulo;
+    if (codigo && titulo) return `${codigo} · ${titulo}`;
+    return codigo ?? titulo ?? '—';
+  }
+
+  contactoPuntoFocal(actor: ActorVinculoDetalle): string {
+    const partes = Array.from(
+      new Set(
+        [actor.contactoEmail, actor.contactoTelefono]
+          .map((valor) => valor?.trim())
+          .filter((valor): valor is string => Boolean(valor)),
+      ),
+    );
+    if (partes.length > 0) return partes.join(' · ');
+    return actor.contacto?.trim() || '—';
+  }
+
+  alternarPuntoFocal(): void {
+    this.puntoFocalAbierto.update((abierto) => !abierto);
+    if (!this.puntoFocalAbierto()) {
+      this.editandoPuntoFocal.set(false);
+      this.puntoFocalError.set(null);
+    }
+  }
+
+  iniciarEdicionPuntoFocal(): void {
+    const compromiso = this.detalle()?.compromiso;
+    this.puntoFocalBorrador.set(
+      compromiso?.puntoFocalTexto ?? compromiso?.puntoFocal ?? '',
+    );
+    this.editandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+  }
+
+  cancelarEdicionPuntoFocal(): void {
+    this.editandoPuntoFocal.set(false);
+    this.puntoFocalError.set(null);
+  }
+
+  actualizarPuntoFocalBorrador(evento: Event): void {
+    this.puntoFocalBorrador.set((evento.target as HTMLInputElement).value);
+  }
+
+  async guardarPuntoFocal(): Promise<void> {
+    if (this.guardandoPuntoFocal()) return;
+    const id = this.seleccionado()?.id;
+    if (!id) return;
+    const texto = this.puntoFocalBorrador().trim();
+    this.guardandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+    try {
+      const cuerpo: Record<string, unknown> = { puntoFocalTexto: texto || null };
+      if (!texto) cuerpo['puntoFocalUsuarioId'] = null;
+      await this.servicio.actualizarCanonico(id, cuerpo);
+      this.editandoPuntoFocal.set(false);
+      this.recargarDetalle();
+    } catch (fallo) {
+      this.puntoFocalError.set(
+        aErrorApi(fallo, 'No se pudo guardar el punto focal.').message,
+      );
+    } finally {
+      this.guardandoPuntoFocal.set(false);
+    }
+  }
+
+  abrirActoresVinculados(): void {
+    this.puntoFocalAbierto.set(false);
+    if (typeof document === 'undefined') return;
+    const resumen = document.getElementById('actores-multi');
+    const detalles = resumen?.closest('details');
+    if (detalles) detalles.open = true;
+    resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  crearClimaSocial(): void {
+    this.cerrar();
+    void this.router.navigate(['/clima-social'], { queryParams: { crear: 1 } });
+  }
 
   abrir(item: Compromiso): void {
     this.seleccionado.set(item);

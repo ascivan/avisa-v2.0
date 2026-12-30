@@ -63,14 +63,12 @@ import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.co
 import { CampoClasificacionComponent } from '../seguimiento/campos/campo-clasificacion.component';
 import { CampoDescripcionesComponent } from '../seguimiento/campos/campo-descripciones.component';
 import { ClimaReportesHistorialComponent } from './clima-reportes-historial.component';
-import { DevolucionActoresComponent } from '../seguimiento/devolucion-actores.component';
 import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
-import { HitosPanelComponent } from '../seguimiento/hitos-panel.component';
 import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
-import { IaChatComponent } from '../seguimiento/ia-chat.component';
-import { MensajeRetornoComponent } from '../seguimiento/mensaje-retorno.component';
+import { PercepcionActoresComponent } from '../seguimiento/percepcion-actores.component';
+import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
+import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
 import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
-import { TendenciaClimaComponent } from '../seguimiento/tendencia-clima.component';
 import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
 import {
   etiquetaCadencia,
@@ -84,6 +82,7 @@ import {
 import { SeguimientoService } from '../seguimiento/seguimiento.service';
 import {
   HistorialPuntosComponent,
+  type ValorHistorial,
   type VersionHistorial,
 } from './historial-puntos.component';
 import { PanelEstadoService } from './panel-estado.service';
@@ -190,6 +189,28 @@ function espacioVacio(): FormularioEspacio {
     documentoMime: '',
     documentoBase64: '',
   };
+}
+
+/**
+ * Valores de una versión de descripción: si inicial y actual coinciden o sólo
+ * existe una, se muestra un único valor «Descripción actual».
+ */
+function valoresDescripcion(
+  inicial: string | null | undefined,
+  actual: string | null | undefined,
+): readonly ValorHistorial[] {
+  const textoInicial = (inicial ?? '').trim();
+  const textoActual = (actual ?? '').trim();
+  if (!textoInicial && !textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: '—' }];
+  }
+  if (!textoInicial || !textoActual || textoInicial === textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: textoActual || textoInicial }];
+  }
+  return [
+    { etiqueta: 'Descripción inicial', valor: textoInicial },
+    { etiqueta: 'Descripción actual', valor: textoActual },
+  ];
 }
 
 /** Borrador de actor participante (Bloque 2). */
@@ -318,14 +339,12 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     CampoClasificacionComponent,
     CampoDescripcionesComponent,
     ClimaReportesHistorialComponent,
-    DevolucionActoresComponent,
     EscalamientoModalComponent,
-    HitosPanelComponent,
     IaAltaComponent,
-    IaChatComponent,
-    MensajeRetornoComponent,
+    PercepcionActoresComponent,
+    RendicionCuentasComponent,
+    SensemakingPanelComponent,
     SesionMediacionComponent,
-    TendenciaClimaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
     HistorialPuntosComponent,
@@ -939,6 +958,15 @@ export class CompromisoPanelComponent {
   readonly extDescripcionIa = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
   );
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extRendicion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
+  );
 
   /** Modal de escalamiento a Alta Dirección. */
   readonly escalamientoAbierto = signal(false);
@@ -1209,6 +1237,7 @@ export class CompromisoPanelComponent {
   readonly cabecera = computed<Compromiso>(
     () => this.detalle()?.compromiso ?? this.compromiso() ?? COMPROMISO_VACIO,
   );
+  readonly clase = computed(() => this.cabecera().clase);
   readonly tituloActual = computed(() => this.cabecera().titulo || this.cabecera().accion);
 
   /** Vigente = en proceso o incumplido; el resto no muestra cadencia. */
@@ -1250,11 +1279,8 @@ export class CompromisoPanelComponent {
     const c = this.cabecera();
     const versiones: VersionHistorial[] = [
       {
-        etiqueta: `Actual · v${c.version}`,
-        valores: [
-          { etiqueta: 'Descripción inicial', valor: c.descripcionInicial || '—' },
-          { etiqueta: 'Descripción actual', valor: c.descripcionActual || '—' },
-        ],
+        etiqueta: 'Descripción actual',
+        valores: valoresDescripcion(c.descripcionInicial, c.descripcionActual),
       },
     ];
     const cortes = [...(this.detalle()?.actualizaciones ?? [])]
@@ -1263,11 +1289,8 @@ export class CompromisoPanelComponent {
     for (const corte of cortes) {
       if (corte.version === c.version) continue;
       versiones.push({
-        etiqueta: `v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
-        valores: [
-          { etiqueta: 'Descripción inicial', valor: corte.descripcionInicial || '—' },
-          { etiqueta: 'Descripción actual', valor: corte.descripcionActual || '—' },
-        ],
+        etiqueta: `Descripción v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: valoresDescripcion(corte.descripcionInicial, corte.descripcionActual),
       });
     }
     return versiones;
