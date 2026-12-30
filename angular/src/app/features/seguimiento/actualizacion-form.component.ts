@@ -9,10 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-
 import { aErrorApi } from '../../core/http/errores';
-import { DocumentoArchivoService } from '../documentos/documento-archivo.service';
+import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
@@ -258,6 +256,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 @Component({
   selector: 'app-actualizacion-form',
   imports: [
+    AdjuntosPanelComponent,
     AlertaActualizacionComponent,
     CampoCadenciaComponent,
     CampoDescripcionesComponent,
@@ -475,30 +474,13 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
           />
 
           @if (claseNormalizada() === 'compromiso' && modo() === 'interno') {
-            <div class="form-field form-campo form-campo-ancho">
-              <label class="form-label" for="act-doc-evidencia">
-                Adjuntar documento de evidencia
-              </label>
-              <input
-                id="act-doc-evidencia"
-                class="form-input"
-                type="file"
-                [disabled]="soloLectura() || subiendoDocumento()"
-                (change)="adjuntarDocumento($event)"
-              />
-              <small class="act-ayuda">
-                Se adjunta como documento fuente; no se extrae texto automáticamente.
-              </small>
-              @if (subiendoDocumento()) {
-                <small class="act-ayuda" role="status">Subiendo documento…</small>
-              }
-              @if (nombreDocumento(); as nombreDoc) {
-                <small class="act-ayuda">Documento adjunto: {{ nombreDoc }}</small>
-              }
-              @if (errorDocumento(); as errorDoc) {
-                <p class="form-error" role="alert">{{ errorDoc }}</p>
-              }
-            </div>
+            <app-adjuntos-panel
+              class="form-campo-ancho"
+              entidadTipo="compromiso"
+              [entidadId]="compromisoId()"
+              titulo="Adjuntar documento de evidencia"
+              [editable]="!soloLectura()"
+            />
           }
         </div>
       </div>
@@ -764,7 +746,6 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
 })
 export class ActualizacionFormComponent {
   private readonly servicio = inject(SeguimientoService);
-  private readonly archivoService = inject(DocumentoArchivoService);
   private readonly flags = inject(FeatureFlagsService);
 
   readonly clase = input.required<ClaseCompromiso | string>();
@@ -820,9 +801,6 @@ export class ActualizacionFormComponent {
   readonly conflictoVersion = signal(false);
   readonly inicial = signal<FormularioActualizacion>(formularioVacio('compromiso'));
   readonly hitoIaId = signal<string | null>(null);
-  readonly subiendoDocumento = signal(false);
-  readonly errorDocumento = signal<string | null>(null);
-  readonly nombreDocumento = signal<string | null>(null);
 
   readonly claseNormalizada = computed(() => claseDe(this.clase()));
   readonly mostrarExtensiones = computed(
@@ -1141,32 +1119,6 @@ export class ActualizacionFormComponent {
     }));
   }
 
-  async adjuntarDocumento(evento: Event): Promise<void> {
-    const input = evento.target as HTMLInputElement;
-    const archivo = input.files?.[0];
-    if (!archivo) return;
-    this.subiendoDocumento.set(true);
-    this.errorDocumento.set(null);
-    try {
-      const documento = await this.servicio.crearDocumento({
-        titulo: archivo.name,
-        tipo: 'otro',
-      });
-      if (!documento.id) {
-        throw new Error('El documento creado no tiene identificador.');
-      }
-      await firstValueFrom(this.archivoService.subir(documento.id, archivo));
-      this.form.update((actual) => ({ ...actual, documentoFuenteId: documento.id ?? '' }));
-      this.nombreDocumento.set(archivo.name);
-    } catch (fallo) {
-      this.errorDocumento.set(
-        aErrorApi(fallo, 'No se pudo adjuntar el documento de evidencia.').message,
-      );
-    } finally {
-      this.subiendoDocumento.set(false);
-      input.value = '';
-    }
-  }
 
   actualizarBooleano(campo: 'asumidoMinistro' | 'priorizado', evento: Event): void {
     const marcado = (evento.target as HTMLInputElement).checked;

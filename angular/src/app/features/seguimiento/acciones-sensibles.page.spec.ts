@@ -226,9 +226,15 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     expect(descripciones?.textContent).not.toContain('Descripción inicial');
     expect(drawer?.textContent).toContain('Historial de Clima Social');
     expect(drawer?.textContent).toContain('Vínculos');
-    expect(drawer?.textContent).toContain('Historial');
+    expect(drawer?.querySelector('#historial-accion')).toBeNull();
+    expect(
+      Array.from(drawer?.querySelectorAll('summary') ?? []).map((s) => s.textContent?.trim()),
+    ).not.toContain('Historial');
     expect(drawer?.textContent).toContain('Contexto');
+    const contexto = drawer?.querySelector('[aria-labelledby="contexto-accion"]');
+    expect(contexto?.querySelector('app-clima-reportes-historial')).not.toBeNull();
     expect(drawer?.textContent).toContain('Adjuntos');
+    expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
     expect(drawer?.querySelector('app-hitos-panel')).not.toBeNull();
     expect(drawer?.querySelector('app-ia-chat')).toBeNull();
     expect(drawer?.querySelector('app-devolucion-actores')).toBeNull();
@@ -326,5 +332,69 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     const drawer = host.querySelector<HTMLElement>('.drawer');
     expect(drawer?.querySelector('app-vinculo-actores')).not.toBeNull();
     expect(drawer?.textContent).toContain('Actores vinculados');
+    expect(drawer?.querySelector('#actores-accion')).toBeNull();
+    const espacio = drawer?.querySelector('#espacio-dialogo-accion')?.closest('details');
+    expect(espacio).not.toBeNull();
+    expect(espacio?.querySelector('app-vinculo-actores')).not.toBeNull();
+    const summaries = Array.from(drawer?.querySelectorAll('summary') ?? []).map((s) =>
+      s.textContent?.trim(),
+    );
+    expect(summaries).not.toContain('Actores vinculados');
+  });
+
+  it('muestra solo lectura por defecto y el botón Editar activa el formulario', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector<HTMLButtonElement>('tr.fila-accion .table-link')?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/as-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEMS[0],
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
+    expect(drawer?.textContent).not.toContain('Datos básicos');
+
+    const editar = Array.from(drawer?.querySelectorAll('button') ?? []).find(
+      (boton) => boton.textContent?.trim() === 'Editar',
+    );
+    expect(editar).toBeDefined();
+    editar?.click();
+    fixture.detectChanges();
+
+    expect(drawer?.querySelector('app-actualizacion-form')).not.toBeNull();
+    expect(drawer?.textContent).toContain('Datos básicos');
+    expect(drawer?.textContent).toContain('Fuente');
+
+    const cancelar = Array.from(drawer?.querySelectorAll('button') ?? []).find((boton) =>
+      boton.textContent?.includes('Cancelar edición'),
+    );
+    expect(cancelar).toBeDefined();
+    cancelar?.click();
+    fixture.detectChanges();
+    expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
   });
 });

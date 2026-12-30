@@ -4,8 +4,10 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { ActualizacionFormComponent } from './actualizacion-form.component';
 import { ClimaSocialSelectorComponent } from './clima-social-selector.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
@@ -774,6 +776,34 @@ describe('ActualizacionFormComponent: guardado unificado y datos canónicos', ()
     fixture.detectChanges();
     expect(componente.form().accion).toBe('Acuerdo literal');
     expect(componente.form().estadoSeguimiento).toBe('sin_informacion');
+  });
+});
+
+describe('ActualizacionFormComponent: adjuntos de evidencia', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('usa app-adjuntos-panel para adjuntar documento de evidencia', () => {
+    const fixture = montarFormulario('compromiso', 'interno');
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    for (const req of http.match((r) => r.url.startsWith('/api/v1/adjuntos'))) {
+      req.flush({ items: [] });
+    }
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#act-doc-evidencia')).toBeNull();
+    const panel = fixture.debugElement.query(By.css('app-adjuntos-panel'));
+    expect(panel).not.toBeNull();
+    const componente = panel.componentInstance as AdjuntosPanelComponent;
+    expect(componente.entidadTipo()).toBe('compromiso');
+    expect(componente.entidadId()).toBe('comp-1');
+    expect(componente.titulo()).toBe('Adjuntar documento de evidencia');
+    expect(componente.editable()).toBe(true);
+
+    fixture.componentRef.setInput('soloLectura', true);
+    fixture.detectChanges();
+    expect(componente.editable()).toBe(false);
   });
 });
 

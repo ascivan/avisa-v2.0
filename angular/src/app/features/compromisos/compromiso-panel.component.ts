@@ -46,6 +46,7 @@ import {
   texto,
   type DemandaCaso,
 } from '../../dominio/mapeo';
+import { aReuniones } from '../resultados/resultados.mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -123,6 +124,18 @@ import {
   type ResolucionVencimiento,
   type Situacion,
 } from './compromiso.mapeo';
+
+type DestinoCompromiso = 'caso' | 'reunion' | 'mesa';
+
+export type ReunionOpcion = {
+  id: string;
+  codigo: string | null;
+  titulo: string | null;
+  fecha: string | null;
+  casoId: string | null;
+  casoCodigo: string | null;
+  casoTitulo: string | null;
+};
 
 type FormularioCompromiso = {
   accion: string;
@@ -882,6 +895,34 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       gap: 4px;
       margin-top: 10px;
     }
+    .cadena-pertenencia {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cadena-pertenencia li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 10px;
+      border: 1px solid var(--border, #d8e0e8);
+      border-radius: 8px;
+      background: var(--surface, #fff);
+    }
+    .cadena-pertenencia li > span {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cadena-pertenencia li > small {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
     @media (max-width: 640px) {
       .punto-focal-popover {
         position: static;
@@ -902,6 +943,8 @@ export class CompromisoPanelComponent {
   readonly compromiso = input<Compromiso | null>(null);
   /** Caso preseleccionado al abrir el alta desde la ficha del caso. */
   readonly casoInicial = input<Caso | null>(null);
+  /** Reunión preseleccionada al abrir el alta desde la ficha de la reunión. */
+  readonly reunionInicial = input<ReunionOpcion | null>(null);
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -924,6 +967,9 @@ export class CompromisoPanelComponent {
   readonly tituloBorrador = signal('');
   readonly guardandoTitulo = signal(false);
   readonly tituloError = signal<string | null>(null);
+
+  /* Modo edición del formulario de actualización (un solo botón «Editar»). */
+  readonly editando = signal(false);
 
   /* Tabla de clima social: filtro y orden simple por columna. */
   readonly filtroClima = signal('');
@@ -983,6 +1029,20 @@ export class CompromisoPanelComponent {
   readonly busquedaCaso = signal('');
   readonly casoElegido = signal<Caso | null>(null);
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
+
+  /** Destino del compromiso en el alta (F1: caso, reunión o mesa). */
+  readonly destino = signal<DestinoCompromiso>('caso');
+  readonly busquedaReunion = signal('');
+  readonly reunionElegida = signal<ReunionOpcion | null>(null);
+  private temporizadorReunion?: ReturnType<typeof setTimeout>;
+
+  /* Edición de la reunión vinculada desde la ficha del detalle. */
+  readonly editandoReunion = signal(false);
+  readonly busquedaReunionVinculo = signal('');
+  readonly reunionVinculoElegida = signal<ReunionOpcion | null>(null);
+  readonly guardandoReunionVinculo = signal(false);
+  readonly errorReunionVinculo = signal<string | null>(null);
+  private temporizadorReunionVinculo?: ReturnType<typeof setTimeout>;
 
   /* Edición del caso vinculado desde la cabecera del detalle. */
   readonly editandoCaso = signal(false);
@@ -1058,6 +1118,58 @@ export class CompromisoPanelComponent {
   readonly casosEncontrados = computed(() => this.casosRecurso.valor()?.elementos ?? []);
   readonly estadoCasos = this.casosRecurso.estado;
   readonly errorCasos = this.casosRecurso.error;
+
+  /** Reuniones para el selector de destino del alta. */
+  private readonly reunionesRecurso = consulta<readonly ReunionOpcion[]>({
+    fuente: () => {
+      if (!this.modoAlta() || this.destino() !== 'reunion') return null;
+      return urlConParametros(urlApi('/v1/reuniones'), {
+        ...paramsDePagina({ pagina: 1, tamano: 8 }),
+        q: this.busquedaReunion(),
+      });
+    },
+    esquema: (bruto) =>
+      aReuniones(bruto).map((reunion) => ({
+        id: reunion.id,
+        codigo: reunion.codigo,
+        titulo: reunion.titulo,
+        fecha: reunion.fecha,
+        casoId: null,
+        casoCodigo: reunion.casoCodigo,
+        casoTitulo: reunion.casoNombre,
+      })),
+  });
+
+  readonly reunionesEncontradas = computed(() => this.reunionesRecurso.valor() ?? []);
+  readonly estadoReuniones = this.reunionesRecurso.estado;
+  readonly errorReuniones = this.reunionesRecurso.error;
+
+  /** Reuniones para cambiar el vínculo desde el detalle. */
+  private readonly reunionesVinculoRecurso = consulta<readonly ReunionOpcion[]>({
+    fuente: () => {
+      if (!this.editandoReunion() || this.modoAlta() || this.reunionVinculoElegida()) return null;
+      return urlConParametros(urlApi('/v1/reuniones'), {
+        ...paramsDePagina({ pagina: 1, tamano: 8 }),
+        q: this.busquedaReunionVinculo(),
+      });
+    },
+    esquema: (bruto) =>
+      aReuniones(bruto).map((reunion) => ({
+        id: reunion.id,
+        codigo: reunion.codigo,
+        titulo: reunion.titulo,
+        fecha: reunion.fecha,
+        casoId: null,
+        casoCodigo: reunion.casoCodigo,
+        casoTitulo: reunion.casoNombre,
+      })),
+  });
+
+  readonly reunionesVinculoEncontradas = computed(
+    () => this.reunionesVinculoRecurso.valor() ?? [],
+  );
+  readonly estadoReunionesVinculo = this.reunionesVinculoRecurso.estado;
+  readonly errorReunionesVinculo = this.reunionesVinculoRecurso.error;
 
   /** Casos para cambiar el vínculo desde el detalle; sólo se consulta al editar. */
   private readonly casosVinculoRecurso = consulta<Coleccion<Caso>>({
@@ -1433,6 +1545,76 @@ export class CompromisoPanelComponent {
     return { id, codigo, titulo };
   });
 
+  /** Reunión vinculada (detalle o fila) para la cadena de pertenencia. */
+  readonly reunionVinculada = computed<ReunionOpcion | null>(() => {
+    const reunion = this.detalle()?.reunion;
+    const c = this.cabecera();
+    if (reunion && (reunion.id || reunion.codigo || reunion.titulo)) {
+      return {
+        id: reunion.id ?? c.reunionId ?? '',
+        codigo: reunion.codigo ?? c.reunionCodigo,
+        titulo: reunion.titulo ?? c.reunionTitulo,
+        fecha: reunion.fecha ?? c.reunionFecha,
+        casoId: reunion.casoId ?? c.reunionCasoId,
+        casoCodigo: reunion.casoCodigo ?? c.reunionCasoCodigo,
+        casoTitulo: reunion.casoTitulo ?? c.reunionCasoTitulo,
+      };
+    }
+    if (c.reunionId || c.reunionCodigo || c.reunionTitulo) {
+      return {
+        id: c.reunionId ?? '',
+        codigo: c.reunionCodigo,
+        titulo: c.reunionTitulo,
+        fecha: c.reunionFecha,
+        casoId: c.reunionCasoId,
+        casoCodigo: c.reunionCasoCodigo,
+        casoTitulo: c.reunionCasoTitulo,
+      };
+    }
+    return null;
+  });
+
+  /** Caso de la cadena: el directo o, si falta, el de la reunión. */
+  readonly casoPertenencia = computed<{
+    id: string | null;
+    codigo: string | null;
+    titulo: string | null;
+  } | null>(() => {
+    const caso = this.casoVinculado();
+    if (caso) return caso;
+    const reunion = this.reunionVinculada();
+    if (reunion && (reunion.casoId || reunion.casoCodigo || reunion.casoTitulo)) {
+      return {
+        id: reunion.casoId,
+        codigo: reunion.casoCodigo,
+        titulo: reunion.casoTitulo,
+      };
+    }
+    return null;
+  });
+
+  /** Mesa de la cadena (compromisos multisectoriales). */
+  readonly mesaPertenencia = computed<{
+    id: string | null;
+    codigo: string | null;
+    titulo: string | null;
+  } | null>(() => {
+    const c = this.cabecera();
+    if (!c.mesaId && !c.mesaCodigo && !c.mesaTitulo) return null;
+    return { id: c.mesaId, codigo: c.mesaCodigo, titulo: c.mesaTitulo };
+  });
+
+  readonly tituloBloque1 = computed(() => {
+    switch (this.destino()) {
+      case 'reunion':
+        return 'Bloque 1 · Reunión';
+      case 'mesa':
+        return 'Bloque 1 · Espacio de diálogo';
+      default:
+        return 'Bloque 1 · Caso';
+    }
+  });
+
   /** Estado resumido de los hitos para la fila «Estado de hitos / validación». */
   readonly hitosResumen = computed(() => avanceHitosDe(this.hitos()));
 
@@ -1533,12 +1715,17 @@ export class CompromisoPanelComponent {
       this.puntoFocalAbierto.set(false);
       this.editandoPuntoFocal.set(false);
       this.puntoFocalError.set(null);
+      this.editando.set(false);
       this.espacioNuevoAbierto.set(false);
       this.errorEspacio.set(null);
       this.editandoCaso.set(false);
       this.busquedaCasoVinculo.set('');
       this.casoVinculoElegido.set(null);
       this.errorCasoVinculo.set(null);
+      this.editandoReunion.set(false);
+      this.busquedaReunionVinculo.set('');
+      this.reunionVinculoElegida.set(null);
+      this.errorReunionVinculo.set(null);
     });
 
     // Restaura el borrador guardado al salir a otra vista (p. ej. Clima social).
@@ -1568,8 +1755,19 @@ export class CompromisoPanelComponent {
       const inicial = this.casoInicial();
       if (!inicial || !this.modoAlta()) return;
       if (this.casoElegido()?.codigo === inicial.codigo) return;
+      this.destino.set('caso');
       this.casoElegido.set(inicial);
       this.busquedaCaso.set(inicial.codigo);
+    });
+
+    // Alta desde la ficha de la reunión: la reunión llega ya elegida.
+    effect(() => {
+      const inicial = this.reunionInicial();
+      if (!inicial || !this.modoAlta()) return;
+      if (this.reunionElegida()?.id === inicial.id) return;
+      this.destino.set('reunion');
+      this.reunionElegida.set(inicial);
+      this.busquedaReunion.set(inicial.codigo ?? '');
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -1586,6 +1784,8 @@ export class CompromisoPanelComponent {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
       clearTimeout(this.temporizadorCasoVinculo);
+      clearTimeout(this.temporizadorReunion);
+      clearTimeout(this.temporizadorReunionVinculo);
       clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
@@ -1607,6 +1807,15 @@ export class CompromisoPanelComponent {
   /* ------------------------------------------------------------------ */
   /* Título editable (PATCH /v1/commitments/{id})                        */
   /* ------------------------------------------------------------------ */
+
+  iniciarEdicion(): void {
+    if (!this.puedeEscribirSeguimiento()) return;
+    this.editando.set(true);
+  }
+
+  cerrarEdicion(): void {
+    this.editando.set(false);
+  }
 
   iniciarEdicionTitulo(): void {
     if (!this.puedeModificar()) return;
@@ -1799,7 +2008,7 @@ export class CompromisoPanelComponent {
   abrirActoresVinculados(): void {
     this.puntoFocalAbierto.set(false);
     if (typeof document === 'undefined') return;
-    const resumen = document.getElementById('actores-compromiso');
+    const resumen = document.getElementById('espacio-dialogo');
     const detalles = resumen?.closest('details');
     if (detalles) detalles.open = true;
     resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1917,6 +2126,29 @@ export class CompromisoPanelComponent {
     }
   }
 
+  alElegirDestino(destino: DestinoCompromiso): void {
+    this.destino.set(destino);
+    this.editError.set(null);
+  }
+
+  buscarReunion(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.reunionElegida.set(null);
+    clearTimeout(this.temporizadorReunion);
+    this.temporizadorReunion = setTimeout(() => this.busquedaReunion.set(valor), 300);
+  }
+
+  elegirReunion(reunion: ReunionOpcion): void {
+    this.reunionElegida.set(reunion);
+    this.busquedaReunion.set('');
+    this.editError.set(null);
+  }
+
+  quitarReunion(): void {
+    this.reunionElegida.set(null);
+    this.busquedaReunion.set('');
+  }
+
   buscarCaso(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.casoElegido.set(null);
@@ -1939,6 +2171,76 @@ export class CompromisoPanelComponent {
     this.busquedaCaso.set('');
     this.limpiarDemandasBorrador();
     this.avisoRegion.set(null);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Reunión vinculada: edición desde la cabecera del detalle            */
+  /* ------------------------------------------------------------------ */
+
+  iniciarEdicionReunion(): void {
+    this.reunionVinculoElegida.set(null);
+    this.busquedaReunionVinculo.set('');
+    this.errorReunionVinculo.set(null);
+    this.editandoReunion.set(true);
+  }
+
+  cancelarEdicionReunion(): void {
+    clearTimeout(this.temporizadorReunionVinculo);
+    this.editandoReunion.set(false);
+    this.busquedaReunionVinculo.set('');
+    this.reunionVinculoElegida.set(null);
+    this.errorReunionVinculo.set(null);
+  }
+
+  buscarReunionVinculo(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    clearTimeout(this.temporizadorReunionVinculo);
+    this.temporizadorReunionVinculo = setTimeout(
+      () => this.busquedaReunionVinculo.set(valor),
+      300,
+    );
+  }
+
+  elegirReunionVinculo(reunion: ReunionOpcion): void {
+    if (!reunion.id) return;
+    this.reunionVinculoElegida.set(reunion);
+    this.busquedaReunionVinculo.set('');
+    this.errorReunionVinculo.set(null);
+  }
+
+  quitarReunionVinculo(): void {
+    this.reunionVinculoElegida.set(null);
+  }
+
+  readonly puedeGuardarReunionVinculo = computed(
+    () => Boolean(this.reunionVinculoElegida()?.id) || Boolean(this.reunionVinculada()?.id),
+  );
+
+  async guardarReunionVinculo(): Promise<void> {
+    if (this.guardandoReunionVinculo()) return;
+    const id = this.cabecera().id;
+    if (!id) return;
+    const reunionId = this.reunionVinculoElegida()?.id || null;
+    this.guardandoReunionVinculo.set(true);
+    this.errorReunionVinculo.set(null);
+    try {
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+          reunionId,
+        }),
+      );
+      this.editandoReunion.set(false);
+      this.busquedaReunionVinculo.set('');
+      this.reunionVinculoElegida.set(null);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.errorReunionVinculo.set(
+        aErrorApi(fallo, 'No se pudo vincular la reunión.').message,
+      );
+    } finally {
+      this.guardandoReunionVinculo.set(false);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -2302,6 +2604,7 @@ export class CompromisoPanelComponent {
   }
 
   alGuardarSeguimiento(): void {
+    this.editando.set(false);
     this.recargarTodo();
     this.actualizado.emit();
   }
@@ -2441,31 +2744,46 @@ export class CompromisoPanelComponent {
   /**
    * Alta en tres bloques (RF-05): crea o usa el espacio de diálogo, vincula a
    * los actores participantes y registra los compromisos asumidos uno a uno.
+   *
+   * El destino del compromiso (F1) puede ser un caso, una reunión (con o sin
+   * caso) o una mesa/espacio de diálogo. El bloque 1 se adapta al destino.
    */
   private async guardarAlta(): Promise<void> {
     if (this.guardando()) return;
 
+    const destino = this.destino();
     const modo = this.modoEspacio();
     const espacioForm = this.formularioEspacio();
-    if (modo === 'existente' && !this.espacioElegido()) {
-      this.editError.set('Seleccione el espacio de diálogo existente.');
+
+    if (destino === 'mesa') {
+      if (modo === 'existente' && !this.espacioElegido()) {
+        this.editError.set('Seleccione el espacio de diálogo existente.');
+        return;
+      }
+      if (modo === 'nuevo') {
+        if (!espacioForm.nombre.trim()) {
+          this.editError.set('El nombre del espacio es obligatorio.');
+          return;
+        }
+        if (!espacioForm.tipoEspacio) {
+          this.editError.set('Seleccione el tipo de espacio.');
+          return;
+        }
+        if (!espacioForm.tipoDocumento || !espacioForm.documentoBase64) {
+          this.editError.set(
+            'El documento de respaldo requiere tipo de documento y archivo adjunto.',
+          );
+          return;
+        }
+      }
+    } else if (destino === 'caso') {
+      if (!this.casoElegido()?.codigo) {
+        this.editError.set('Seleccione el caso al que pertenece el compromiso.');
+        return;
+      }
+    } else if (!this.reunionElegida()?.id) {
+      this.editError.set('Seleccione la reunión a la que pertenece el compromiso.');
       return;
-    }
-    if (modo === 'nuevo') {
-      if (!espacioForm.nombre.trim()) {
-        this.editError.set('El nombre del espacio es obligatorio.');
-        return;
-      }
-      if (!espacioForm.tipoEspacio) {
-        this.editError.set('Seleccione el tipo de espacio.');
-        return;
-      }
-      if (!espacioForm.tipoDocumento || !espacioForm.documentoBase64) {
-        this.editError.set(
-          'El documento de respaldo requiere tipo de documento y archivo adjunto.',
-        );
-        return;
-      }
     }
 
     const borradores = this.compromisosBorrador().filter(
@@ -2480,7 +2798,11 @@ export class CompromisoPanelComponent {
         this.editError.set('El tipo de compromiso no es válido.');
         return;
       }
-      if (this.demandasCaso().length > 0 && !borrador.demandaId) {
+      if (
+        destino !== 'reunion' &&
+        this.demandasCaso().length > 0 &&
+        !borrador.demandaId
+      ) {
         this.editError.set('Seleccione la demanda que atiende el compromiso.');
         return;
       }
@@ -2490,8 +2812,10 @@ export class CompromisoPanelComponent {
     this.editError.set(null);
     let creado = false;
     try {
-      let espacio = modo === 'existente' ? this.espacioElegido() : null;
-      if (modo === 'nuevo') {
+      let espacio = destino === 'mesa'
+        ? (modo === 'existente' ? this.espacioElegido() : null)
+        : null;
+      if (destino === 'mesa' && modo === 'nuevo') {
         const cuerpoEspacio: Record<string, unknown> = {
           nombre: espacioForm.nombre.trim(),
           tipoEspacio: espacioForm.tipoEspacio,
@@ -2519,37 +2843,50 @@ export class CompromisoPanelComponent {
         );
         espacio = aEspacioDialogo(respuesta);
       }
-      if (!espacio) throw new Error('No se pudo determinar el espacio de diálogo.');
-
-      const actores = this.actoresBorrador();
-      if (actores.length > 0) {
-        await firstValueFrom(
-          this.http.post<unknown>(
-            urlApi(`/v1/commitments/espacios/${encodeURIComponent(espacio.codigo)}/actores`),
-            {
-              actores: actores.map((actor) => ({
-                actorId: actor.actorId,
-                institucion: actor.institucion.trim() || undefined,
-                cargo: actor.cargo.trim() || undefined,
-                rol: actor.rol,
-                contacto: actor.contacto.trim() || undefined,
-              })),
-            },
-          ),
-        );
+      if (destino === 'mesa' && !espacio) {
+        throw new Error('No se pudo determinar el espacio de diálogo.');
       }
 
-      const casoCode = espacio.casoCodigo;
-      if (!casoCode) {
+      if (destino === 'mesa' && espacio) {
+        const actores = this.actoresBorrador();
+        if (actores.length > 0) {
+          await firstValueFrom(
+            this.http.post<unknown>(
+              urlApi(`/v1/commitments/espacios/${encodeURIComponent(espacio.codigo)}/actores`),
+              {
+                actores: actores.map((actor) => ({
+                  actorId: actor.actorId,
+                  institucion: actor.institucion.trim() || undefined,
+                  cargo: actor.cargo.trim() || undefined,
+                  rol: actor.rol,
+                  contacto: actor.contacto.trim() || undefined,
+                })),
+              },
+            ),
+          );
+        }
+      }
+
+      const casoCode = destino === 'mesa'
+        ? espacio?.casoCodigo ?? null
+        : destino === 'caso'
+          ? this.casoElegido()?.codigo ?? null
+          : null;
+      if (destino === 'mesa' && !casoCode) {
         throw new Error('El espacio de diálogo no tiene caso espejo asociado.');
       }
+      const reunionId = destino === 'reunion' ? this.reunionElegida()?.id ?? null : null;
+      const mesaId = destino === 'mesa' ? espacio?.id ?? null : null;
+
       for (const borrador of borradores) {
         const cuerpo: Record<string, unknown> = {
-          casoCode,
           accion: borrador.accion.trim(),
           tipo: borrador.tipo,
           atiendeGenero: borrador.atiendeGenero,
         };
+        if (casoCode) cuerpo['casoCode'] = casoCode;
+        if (reunionId) cuerpo['reunionId'] = reunionId;
+        if (mesaId) cuerpo['mesaId'] = mesaId;
         if (borrador.descripcionInicial.trim()) {
           cuerpo['descripcionInicial'] = borrador.descripcionInicial.trim();
         }

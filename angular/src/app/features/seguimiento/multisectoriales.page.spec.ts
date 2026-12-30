@@ -139,11 +139,16 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     expect(detalle?.textContent).toContain('Clima social');
     expect(drawer?.textContent).toContain('Historial de Clima Social');
     expect(drawer?.textContent).toContain('Vínculos');
-    expect(drawer?.textContent).toContain('Historial');
+    expect(drawer?.querySelector('#historial-multi')).toBeNull();
+    expect(
+      Array.from(drawer?.querySelectorAll('summary') ?? []).map((s) => s.textContent?.trim()),
+    ).not.toContain('Historial');
     expect(drawer?.textContent).toContain('Propuestas y conflictos');
     expect(drawer?.textContent).toContain('Contexto');
     expect(drawer?.textContent).toContain('Espacio de diálogo');
     expect(drawer?.textContent).toContain('Adjuntos');
+    const contexto = drawer?.querySelector('[aria-labelledby="contexto-multi"]');
+    expect(contexto?.querySelector('app-clima-reportes-historial')).not.toBeNull();
     expect(drawer?.querySelector('app-ia-chat')).toBeNull();
     expect(drawer?.querySelector('app-devolucion-actores')).toBeNull();
     expect(drawer?.querySelector('app-mensaje-retorno')).toBeNull();
@@ -155,6 +160,19 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
       );
       expect(seccion).toBeUndefined();
     }
+
+    // Por defecto el modal es solo lectura: el formulario no se muestra.
+    expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
+    expect(drawer?.textContent).not.toContain('Información previa (referencia)');
+
+    const editar = Array.from(drawer?.querySelectorAll('button') ?? []).find(
+      (boton) => boton.textContent?.trim() === 'Editar',
+    );
+    expect(editar).toBeDefined();
+    editar?.click();
+    fixture.detectChanges();
+
+    expect(drawer?.querySelector('app-actualizacion-form')).not.toBeNull();
     expect(drawer?.textContent).toContain('Información previa (referencia)');
     const infoPrevia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
       detalle.querySelector('summary')?.textContent?.includes('Información previa'),
@@ -333,5 +351,12 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
     const drawer = host.querySelector<HTMLElement>('.drawer');
     expect(drawer?.querySelector('app-vinculo-actores')).not.toBeNull();
     expect(drawer?.textContent).toContain('Actores vinculados');
+    expect(drawer?.querySelector('#actores-multi')).toBeNull();
+    const espacio = drawer?.querySelector('[aria-labelledby="espacio-dialogo-multi"]');
+    expect(espacio?.querySelector('app-vinculo-actores')).not.toBeNull();
+    const summaries = Array.from(drawer?.querySelectorAll('summary') ?? []).map((s) =>
+      s.textContent?.trim(),
+    );
+    expect(summaries).not.toContain('Actores vinculados');
   });
 });

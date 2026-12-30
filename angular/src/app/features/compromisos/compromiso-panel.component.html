@@ -65,6 +65,17 @@
         }
       </div>
       <div class="panel-cabecera-acciones">
+        @if (!modoAlta()) {
+          @if (editando()) {
+            <button type="button" class="button-secondary" (click)="cerrarEdicion()">
+              Cancelar edición
+            </button>
+          } @else if (puedeEscribirSeguimiento()) {
+            <button type="button" class="button-secondary" (click)="iniciarEdicion()">
+              Editar
+            </button>
+          }
+        }
         @if (!formularioVisible()) {
           @if (puedeAnular()) {
             <app-boton-accion
@@ -308,6 +319,122 @@
               }
             </div>
           </div>
+          <div class="detail-data-row panel-reunion-vinculada">
+            <div>
+              <span>Reunión vinculada</span>
+              @if (reunionVinculada(); as reunion) {
+                <strong>
+                  @if (reunion.id) {
+                    <a [routerLink]="['/reuniones']" [queryParams]="{ abrir: reunion.id }">
+                      {{ reunion.codigo || reunion.titulo || 'Reunión' }}
+                    </a>
+                  } @else {
+                    {{ reunion.codigo || reunion.titulo || 'Reunión' }}
+                  }
+                </strong>
+                @if (reunion.codigo && reunion.titulo) {
+                  <small class="form-hint">{{ reunion.titulo }}</small>
+                }
+                @if (reunion.fecha) {
+                  <small class="form-hint">Fecha: {{ fechaTexto(reunion.fecha) }}</small>
+                }
+              } @else {
+                <strong>Sin reunión vinculada</strong>
+              }
+              @if (puedeModificar() && !editandoReunion()) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  (click)="iniciarEdicionReunion()"
+                >
+                  {{ reunionVinculada() ? 'Cambiar reunión' : 'Vincular reunión' }}
+                </button>
+              }
+            </div>
+          </div>
+          @if (editandoReunion()) {
+            <div class="panel-caso-edicion">
+              <h4>Vincular reunión</h4>
+              @if (reunionVinculoElegida(); as reunionSel) {
+                <div class="panel-caso-elegido">
+                  <div class="panel-caso-elegido-copia">
+                    <span class="panel-caso-codigo">{{ reunionSel.codigo || 'Reunión' }}</span>
+                    <span class="panel-caso-titulo">{{ reunionSel.titulo || 'Sin título' }}</span>
+                    <span class="panel-caso-region">
+                      {{ reunionSel.fecha ? fechaTexto(reunionSel.fecha) : 'Sin fecha' }}
+                    </span>
+                  </div>
+                  <button type="button" class="button-secondary" (click)="quitarReunionVinculo()">
+                    Quitar
+                  </button>
+                </div>
+              } @else {
+                <label class="form-label" for="panel-reunion-vinculo-buscar">Buscar reunión</label>
+                <input
+                  id="panel-reunion-vinculo-buscar"
+                  class="form-input"
+                  type="search"
+                  placeholder="Buscar reunión por código o título"
+                  [value]="busquedaReunionVinculo()"
+                  (input)="buscarReunionVinculo($event)"
+                />
+                @if (estadoReunionesVinculo() === 'cargando' || estadoReunionesVinculo() === 'inactivo') {
+                  <p class="form-hint" role="status">Buscando reuniones…</p>
+                } @else if (estadoReunionesVinculo() === 'error') {
+                  <p class="form-error" role="alert">{{ errorReunionesVinculo()?.message }}</p>
+                } @else if (reunionesVinculoEncontradas().length === 0) {
+                  <p class="form-hint">Sin reuniones para la búsqueda.</p>
+                } @else {
+                  <ul class="panel-caso-lista">
+                    @for (reunionSugerida of reunionesVinculoEncontradas(); track reunionSugerida.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="panel-caso-opcion"
+                          (click)="elegirReunionVinculo(reunionSugerida)"
+                        >
+                          <span class="panel-caso-codigo">{{ reunionSugerida.codigo || 'Reunión' }}</span>
+                          <span class="panel-caso-titulo">{{ reunionSugerida.titulo || 'Sin título' }}</span>
+                          <span class="panel-caso-region">
+                            {{ reunionSugerida.fecha ? fechaTexto(reunionSugerida.fecha) : 'Sin fecha' }}
+                          </span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+              @if (errorReunionVinculo(); as errorReunion) {
+                <p class="form-error" role="alert">{{ errorReunion }}</p>
+              }
+              <div class="panel-cabecera-acciones">
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="guardandoReunionVinculo()"
+                  (click)="cancelarEdicionReunion()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="button-primary"
+                  [disabled]="guardandoReunionVinculo() || !puedeGuardarReunionVinculo()"
+                  (click)="guardarReunionVinculo()"
+                >
+                  {{
+                    guardandoReunionVinculo()
+                      ? 'Guardando…'
+                      : reunionVinculoElegida()
+                        ? 'Guardar reunión'
+                        : reunionVinculada()
+                          ? 'Desvincular reunión'
+                          : 'Guardar reunión'
+                  }}
+                </button>
+              </div>
+            </div>
+          }
           @if (editandoCaso()) {
             <div class="panel-caso-edicion">
               <h4>Vincular caso</h4>
@@ -397,26 +524,76 @@
           </div>
         </section>
 
+        <section class="detail-section" aria-label="Cadena de pertenencia">
+          <h3>Cadena de pertenencia</h3>
+          <ol class="cadena-pertenencia">
+            <li>
+              <span>Compromiso</span>
+              <strong>{{ cabecera().codigo }}</strong>
+            </li>
+            @if (reunionVinculada(); as reunion) {
+              <li>
+                <span>Reunión</span>
+                @if (reunion.id) {
+                  <a [routerLink]="['/reuniones']" [queryParams]="{ abrir: reunion.id }">
+                    {{ reunion.codigo || reunion.titulo || 'Reunión' }}
+                  </a>
+                } @else {
+                  <strong>{{ reunion.codigo || reunion.titulo || 'Reunión' }}</strong>
+                }
+                @if (reunion.codigo && reunion.titulo) {
+                  <small>{{ reunion.titulo }}</small>
+                }
+              </li>
+            }
+            @if (casoPertenencia(); as caso) {
+              <li>
+                <span>Caso</span>
+                @if (caso.id) {
+                  <a [routerLink]="['/casos', caso.id]">
+                    {{ caso.codigo || caso.titulo || 'Caso' }}
+                  </a>
+                } @else {
+                  <strong>{{ caso.codigo || caso.titulo || 'Caso' }}</strong>
+                }
+                @if (caso.codigo && caso.titulo) {
+                  <small>{{ caso.titulo }}</small>
+                }
+              </li>
+            }
+            @if (mesaPertenencia(); as mesa) {
+              <li>
+                <span>Mesa</span>
+                <a routerLink="/mesas">{{ mesa.codigo || mesa.titulo || 'Mesa' }}</a>
+                @if (mesa.codigo && mesa.titulo) {
+                  <small>{{ mesa.titulo }}</small>
+                }
+              </li>
+            }
+          </ol>
+        </section>
 
         <section class="detail-section" aria-labelledby="detalle-compromiso">
           <h3 id="detalle-compromiso">Detalle</h3>
-          <div class="detail-data-row">
-            <div>
-              <span>Estado de seguimiento</span>
-              <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
+          @if (!editando()) {
+            <div class="detail-data-row">
+              <div>
+                <span>Estado de seguimiento</span>
+                <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
+              </div>
+              <div>
+                <span>Fuente</span>
+                <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
+              </div>
+              <div>
+                <span>Clima social</span>
+                <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
+                @if (cabecera().climaSocialNota) {
+                  <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
+                }
+              </div>
             </div>
-            <div>
-              <span>Fuente</span>
-              <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
-            </div>
-            <div>
-              <span>Clima social</span>
-              <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
-              @if (cabecera().climaSocialNota) {
-                <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
-              }
-            </div>
-          </div>
+          }
 
           @if (extEscalamientos()) {
             <div class="panel-linea">
@@ -431,46 +608,26 @@
           }
         </section>
 
-        <app-clima-reportes-historial
-          [compromisoId]="cabecera().id"
-          [reportes]="climaReportes() ?? []"
-          [puedeEscribir]="puedeEscribirSeguimiento()"
-          (cambio)="recargarTodo()"
-          (crear)="crearClimaSocial()"
-        />
-
-        <app-actualizacion-form
-          [clase]="cabecera().clase"
-          [compromisoId]="cabecera().id"
-          [compromiso]="cabecera()"
-          [politicaFuente]="politicaFuente()"
-          [soloLectura]="!puedeEscribirSeguimiento()"
-          [puedeModificar]="puedeModificar()"
-          [puedePriorizar]="capacidades.esDireccion()"
-          [mostrarHitos]="false"
-          [tieneHitos]="hitos().length > 0"
-          [mostrarVinculos]="false"
-          [mostrarIa]="false"
-          [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
-          [puedeGenerarIa]="puedeGenerarIa()"
-          [puedeAplicarIa]="puedeAplicarIa()"
-          (onGuardado)="alGuardarSeguimiento()"
-          (recargar)="recargarTodo()"
-        />
-
-
-        @if (extVinculoActores()) {
-          <section class="detail-section" aria-labelledby="actores-compromiso">
-            <details class="panel-plegable">
-              <summary id="actores-compromiso">Actores vinculados</summary>
-              <app-vinculo-actores
-                [compromisoId]="cabecera().id"
-                [soloLectura]="!puedeEscribirSeguimiento()"
-                [regionCaso]="detalle()?.compromiso?.region || casoElegido()?.region || formularioEspacio().region || ''"
-                (cambio)="recargarTodo()"
-              />
-            </details>
-          </section>
+        @if (editando()) {
+          <app-actualizacion-form
+            [clase]="cabecera().clase"
+            [compromisoId]="cabecera().id"
+            [compromiso]="cabecera()"
+            [politicaFuente]="politicaFuente()"
+            [soloLectura]="!puedeEscribirSeguimiento()"
+            [puedeModificar]="puedeModificar()"
+            [puedePriorizar]="capacidades.esDireccion()"
+            [mostrarHitos]="false"
+            [tieneHitos]="hitos().length > 0"
+            [mostrarVinculos]="false"
+            [mostrarIa]="false"
+            [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
+            [puedeGenerarIa]="puedeGenerarIa()"
+            [puedeAplicarIa]="puedeAplicarIa()"
+            (onGuardado)="alGuardarSeguimiento()"
+            (recargar)="recargarTodo()"
+            (cancelado)="cerrarEdicion()"
+          />
         }
 
 
@@ -498,159 +655,6 @@
           </details>
         </section>
 
-        <section class="detail-section" aria-labelledby="historial-compromiso">
-          <details class="panel-plegable">
-            <summary id="historial-compromiso">Historial</summary>
-        <section class="panel-bloque" aria-label="Historial">
-          <div class="detail-section-title">
-            <div>
-              <h3 id="historial-compromiso-contenido">Historial</h3>
-              <p>Eventos declarados, hitos y adjuntos en orden cronológico.</p>
-            </div>
-          </div>
-
-          @if (estadoHistorial() === 'inactivo' || estadoHistorial() === 'cargando') {
-            <p class="form-hint" role="status">Cargando el historial…</p>
-          } @else if (estadoHistorial() === 'error') {
-            <div class="panel-aviso" role="alert">
-              <p>{{ errorHistorial()?.message }}</p>
-              <button type="button" class="button-secondary" (click)="recargarHistorial()">
-                Reintentar
-              </button>
-            </div>
-          } @else {
-            @if (eventosHistorial().length === 0) {
-              <p class="form-hint">
-                Sin eventos registrados para este compromiso. Los hitos y los adjuntos se muestran
-                igualmente.
-              </p>
-            }
-
-            @if (lineaHistorial().length === 0) {
-              <p class="form-hint">
-                Sin movimientos registrados: ni eventos, ni hitos, ni adjuntos.
-              </p>
-            } @else {
-              <ol class="timeline">
-                @for (item of lineaHistorial(); track item.tipo + ':' + item.id) {
-                  <li class="timeline-event">
-                    <span
-                      class="timeline-dot"
-                      [class.dot-validated]="item.hito?.estado === 'Cumplido'"
-                      [class.dot-pending]="item.hito?.estado !== 'Cumplido'"
-                    ></span>
-                    <div>
-                      @if (item.evento; as eventoHistorial) {
-                        <div class="timeline-meta">
-                          <strong>{{ etiquetaEvento(eventoHistorial.tipo) }}</strong>
-                          <time>{{ fechaHoraTexto(eventoHistorial.createdAt) }}</time>
-                        </div>
-                        @if (detalleEvento(eventoHistorial); as textoEvento) {
-                          <p>{{ textoEvento }}</p>
-                        }
-                        <div class="timeline-actions">
-                          <span class="badge">Evento</span>
-                          @if (eventoHistorial.autor) {
-                            <span class="badge">{{ eventoHistorial.autor }}</span>
-                          }
-                        </div>
-                      }
-
-                      @if (item.hito; as hitoHistorial) {
-                        @let etiquetaHistorial =
-                          etiquetaHito(hitoHistorial.codigo, hitoHistorial.descripcion);
-                        <div class="timeline-meta">
-                          <strong class="hito-etiqueta" [attr.title]="etiquetaHistorial">{{
-                            etiquetaHistorial
-                          }}</strong>
-                          <time>{{
-                            fechaLarga(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
-                          }}</time>
-                        </div>
-                        <div class="timeline-actions">
-                          <span
-                            class="commit-status"
-                            [class.commit-cumplido]="hitoHistorial.estado === 'Cumplido'"
-                            [class.commit-paralizado]="hitoHistorial.estado === 'Paralizado'"
-                          >
-                            {{ hitoHistorial.estado }}
-                          </span>
-                          <span class="badge">
-                            {{ hitoHistorial.adjuntos }}
-                            {{ hitoHistorial.adjuntos === 1 ? 'adjunto' : 'adjuntos' }}
-                          </span>
-                          @if (hitoHistorial.responsableTexto) {
-                            <span class="badge"
-                              >Responsable: {{ hitoHistorial.responsableTexto }}</span
-                            >
-                          }
-                        </div>
-                      }
-
-                      @if (item.adjunto; as adjuntoHistorial) {
-                        <div class="timeline-meta">
-                          <strong>Adjunto</strong>
-                          <time>{{ fechaHoraTexto(adjuntoHistorial.createdAt) }}</time>
-                        </div>
-                        <p>{{ adjuntoHistorial.nombre }}</p>
-                        <div class="timeline-actions">
-                          <span class="badge">
-                            {{ adjuntoHistorial.entidadTipo === 'hito' ? 'Hito' : 'Compromiso' }}
-                          </span>
-                          @if (codigoHitoCorto(adjuntoHistorial.hitoCodigo); as codigoAdjunto) {
-                            @let etiquetaAdjunto =
-                              etiquetaHito(codigoAdjunto, adjuntoHistorial.descripcion);
-                            <span class="badge" [attr.title]="etiquetaAdjunto">{{
-                              etiquetaAdjunto
-                            }}</span>
-                          } @else if (adjuntoHistorial.descripcion) {
-                            <span class="badge" [attr.title]="adjuntoHistorial.descripcion">{{
-                              adjuntoHistorial.descripcion
-                            }}</span>
-                          }
-                        </div>
-                      }
-                    </div>
-                  </li>
-                }
-              </ol>
-            }
-
-            @if (puedeModificar()) {
-              <div class="panel-evento-form">
-                <h4>Registrar evento</h4>
-                <div class="form-field">
-                  <label class="form-label" for="evento-detalle">Detalle</label>
-                  <textarea
-                    id="evento-detalle"
-                    class="form-textarea"
-                    rows="2"
-                    [value]="eventoTexto()"
-                    (input)="actualizarEventoTexto($event)"
-                  ></textarea>
-                </div>
-
-                @if (eventoError(); as errorEvento) {
-                  <p class="form-error" role="alert">{{ errorEvento }}</p>
-                }
-
-                <button
-                  type="button"
-                  class="button-secondary"
-                  [disabled]="eventoGuardando()"
-                  (click)="registrarEvento()"
-                >
-                  {{ eventoGuardando() ? 'Registrando…' : 'Registrar nota' }}
-                </button>
-              </div>
-            } @else if (eventoError(); as errorEvento) {
-              <p class="form-error" role="alert">{{ errorEvento }}</p>
-            }
-          }
-        </section>
-
-          </details>
-        </section>
 
         @if (clase() === 'compromiso') {
           <section class="detail-section" aria-labelledby="reportes-avance">
@@ -714,6 +718,13 @@
               <span>{{ etiquetaDemanda(cabecera()) }}</span>
             }
           </div>
+          <app-clima-reportes-historial
+            [compromisoId]="cabecera().id"
+            [reportes]="climaReportes() ?? []"
+            [puedeEscribir]="puedeEscribirSeguimiento()"
+            (cambio)="recargarTodo()"
+            (crear)="crearClimaSocial()"
+          />
         </section>
 
         @if (clase() === 'compromiso' || clase() === 'multisectorial') {
@@ -904,32 +915,31 @@
         <section class="panel-bloque" aria-labelledby="espacio-dialogo">
           <details class="panel-plegable">
             <summary id="espacio-dialogo">Datos del Espacio de Diálogo</summary>
-            <dl class="criterios-lista">
-              <div>
-                <dt>Actores involucrados</dt>
-                <dd>
-                  <p class="form-hint">
-                    El detalle del compromiso no incluye los actores vinculados al caso.
-                  </p>
-                  <a class="button-secondary" [routerLink]="enlaceActores()">Ver en Actores</a>
-                </dd>
-              </div>
-            </dl>
+            @if (extVinculoActores()) {
+              <app-vinculo-actores
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                [regionCaso]="detalle()?.compromiso?.region || casoElegido()?.region || formularioEspacio().region || ''"
+                (cambio)="recargarTodo()"
+              />
+            }
           </details>
         </section>
 
         }
 
-        <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
-          <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
-          <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
-          <app-adjuntos-panel
-            entidadTipo="compromiso"
-            [entidadId]="cabecera().id"
-            titulo="Adjuntos del compromiso"
-            [editable]="puedeAdjuntarCompromiso()"
-          />
-        </section>
+        @if (!editando() || clase() !== 'compromiso') {
+          <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
+            <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
+            <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
+            <app-adjuntos-panel
+              entidadTipo="compromiso"
+              [entidadId]="cabecera().id"
+              titulo="Adjuntos del compromiso"
+              [editable]="puedeAdjuntarCompromiso()"
+            />
+          </section>
+        }
 
         @if (clase() !== 'compromiso' && extPercepcion()) {
           <section class="detail-section" aria-labelledby="percepcion-compromiso">
@@ -987,7 +997,90 @@
           }
 
           <div class="panel-bloque">
-            <h4>Bloque 1 · Espacio de diálogo</h4>
+            <h4>{{ tituloBloque1() }}</h4>
+            <div class="form-field">
+              <span class="form-label">Destino del compromiso</span>
+              <div class="segmented" role="group" aria-label="Destino del compromiso">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="destino() === 'caso'"
+                  (click)="alElegirDestino('caso')"
+                >
+                  Caso
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="destino() === 'reunion'"
+                  (click)="alElegirDestino('reunion')"
+                >
+                  Reunión
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="destino() === 'mesa'"
+                  (click)="alElegirDestino('mesa')"
+                >
+                  Mesa
+                </button>
+              </div>
+            </div>
+
+            @if (destino() === 'reunion') {
+              <div class="form-field panel-campo-ancho">
+                <label class="form-label" for="comp-reunion">Reunión</label>
+                @if (reunionElegida(); as reunionSel) {
+                  <div class="panel-caso-elegido">
+                    <div class="panel-caso-elegido-copia">
+                      <span class="panel-caso-codigo">{{ reunionSel.codigo || 'Reunión' }}</span>
+                      <span class="panel-caso-titulo">{{ reunionSel.titulo || 'Sin título' }}</span>
+                      <span class="panel-caso-region">
+                        {{ reunionSel.fecha ? fechaTexto(reunionSel.fecha) : 'Sin fecha' }}
+                        @if (reunionSel.casoCodigo) { · Caso {{ reunionSel.casoCodigo }} }
+                      </span>
+                    </div>
+                    <button type="button" class="button-secondary" (click)="quitarReunion()">
+                      Quitar
+                    </button>
+                  </div>
+                } @else {
+                  <input
+                    id="comp-reunion"
+                    class="form-input"
+                    type="search"
+                    placeholder="Buscar reunión por código o título"
+                    [value]="busquedaReunion()"
+                    (input)="buscarReunion($event)"
+                  />
+                  @if (estadoReuniones() === 'cargando' || estadoReuniones() === 'inactivo') {
+                    <p class="form-hint" role="status">Buscando reuniones…</p>
+                  } @else if (estadoReuniones() === 'error') {
+                    <p class="form-error" role="alert">{{ errorReuniones()?.message }}</p>
+                  } @else if (reunionesEncontradas().length === 0) {
+                    <p class="form-hint">Sin reuniones para la búsqueda.</p>
+                  } @else {
+                    <ul class="panel-caso-lista">
+                      @for (reunionSugerida of reunionesEncontradas(); track reunionSugerida.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="panel-caso-opcion"
+                            (click)="elegirReunion(reunionSugerida)"
+                          >
+                            <span class="panel-caso-codigo">{{ reunionSugerida.codigo || 'Reunión' }}</span>
+                            <span class="panel-caso-titulo">{{ reunionSugerida.titulo || 'Sin título' }}</span>
+                            <span class="panel-caso-region">
+                              {{ reunionSugerida.fecha ? fechaTexto(reunionSugerida.fecha) : 'Sin fecha' }}
+                              @if (reunionSugerida.casoCodigo) { · Caso {{ reunionSugerida.casoCodigo }} }
+                            </span>
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </div>
+            } @else {
+            @if (destino() === 'mesa') {
             <div class="form-field">
               <span class="form-label">Espacio</span>
               <div class="segmented" role="group" aria-label="Elegir espacio existente o crear uno nuevo">
@@ -1183,6 +1276,7 @@
                 </div>
               </div>
             }
+            }
 
             <div class="form-field panel-campo-ancho">
               <label class="form-label" for="comp-caso">Caso de conflicto relacionado</label>
@@ -1233,8 +1327,10 @@
                 }
               }
             </div>
+            }
           </div>
 
+          @if (destino() === 'mesa') {
           <div class="panel-bloque">
             <h4>Bloque 2 · Actores participantes</h4>
             <div class="form-grid">
@@ -1368,6 +1464,7 @@
               <p class="form-hint">Sin actores participantes agregados.</p>
             }
           </div>
+          }
 
           <div class="panel-bloque">
             <h4>Bloque 3 · Compromisos asumidos</h4>

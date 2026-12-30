@@ -328,9 +328,22 @@ function valoresDescripcion(
               <p class="micro-label">{{ item.codigo }}</p>
               <h2 id="panel-multi-titulo">{{ item.titulo || item.accion }}</h2>
             </div>
-            <button type="button" class="icon-button" aria-label="Cerrar panel" (click)="cerrar()">
-              <app-icono nombre="cerrar" [tamano]="18" />
-            </button>
+            <div class="drawer-head-acciones">
+              @if (puedeEscribir()) {
+                @if (editando()) {
+                  <button type="button" class="button-secondary" (click)="cerrarEdicion()">
+                    Cancelar edición
+                  </button>
+                } @else {
+                  <button type="button" class="button-secondary" (click)="iniciarEdicion()">
+                    Editar
+                  </button>
+                }
+              }
+              <button type="button" class="icon-button" aria-label="Cerrar panel" (click)="cerrar()">
+                <app-icono nombre="cerrar" [tamano]="18" />
+              </button>
+            </div>
           </header>
 
           <div class="drawer-body">
@@ -530,23 +543,25 @@ function valoresDescripcion(
 
               <section class="detail-section" aria-labelledby="detalle-multi">
                 <h3 id="detalle-multi">Detalle</h3>
-                <div class="detail-data-row">
-                  <div>
-                    <span>Estado de seguimiento</span>
-                    <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
+                @if (!editando()) {
+                  <div class="detail-data-row">
+                    <div>
+                      <span>Estado de seguimiento</span>
+                      <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
+                    </div>
+                    <div>
+                      <span>Fuente</span>
+                      <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
+                    </div>
+                    <div>
+                      <span>Clima social</span>
+                      <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
+                      @if (datos.compromiso.climaSocialNota) {
+                        <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
+                      }
+                    </div>
                   </div>
-                  <div>
-                    <span>Fuente</span>
-                    <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
-                  </div>
-                  <div>
-                    <span>Clima social</span>
-                    <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
-                    @if (datos.compromiso.climaSocialNota) {
-                      <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
-                    }
-                  </div>
-                </div>
+                }
 
                 <div class="panel-bloque">
                   <h4>Indicadores de extensión</h4>
@@ -576,44 +591,25 @@ function valoresDescripcion(
                 </div>
               </section>
 
-              <app-clima-reportes-historial
-                [compromisoId]="item.id"
-                [reportes]="datos.climaReportes"
-                [puedeEscribir]="puedeEscribir()"
-                (cambio)="recargarDetalle()"
-                (crear)="crearClimaSocial()"
-              />
-
-              <app-actualizacion-form
-                clase="multisectorial"
-                [compromisoId]="item.id"
-                [compromiso]="datos.compromiso"
-                [politicaFuente]="datos.politicaFuente"
-                [soloLectura]="!puedeEscribir()"
-                [mostrarHitos]="false"
-                [tieneHitos]="false"
-                [mostrarVinculos]="false"
-                [mostrarIa]="extIa()"
-                [mostrarMadurez]="false"
-                [mostrarInformacionPrevia]="true"
-                [puedeGenerarIa]="puedeGenerarIa()"
-                [puedeAplicarIa]="puedeAplicarIa()"
-                (onGuardado)="alGuardar()"
-                (recargar)="recargarDetalle()"
-              />
-
-              @if (extVinculoActores()) {
-                <section class="detail-section" aria-labelledby="actores-multi">
-                  <details class="panel-plegable">
-                    <summary id="actores-multi">Actores vinculados</summary>
-                    <app-vinculo-actores
-                      [compromisoId]="item.id"
-                      [soloLectura]="!puedeEscribir()"
-                      [regionCaso]="datos.compromiso.region || ''"
-                      (cambio)="recargarDetalle()"
-                    />
-                  </details>
-                </section>
+              @if (editando()) {
+                <app-actualizacion-form
+                  clase="multisectorial"
+                  [compromisoId]="item.id"
+                  [compromiso]="datos.compromiso"
+                  [politicaFuente]="datos.politicaFuente"
+                  [soloLectura]="!puedeEscribir()"
+                  [mostrarHitos]="false"
+                  [tieneHitos]="false"
+                  [mostrarVinculos]="false"
+                  [mostrarIa]="extIa()"
+                  [mostrarMadurez]="false"
+                  [mostrarInformacionPrevia]="true"
+                  [puedeGenerarIa]="puedeGenerarIa()"
+                  [puedeAplicarIa]="puedeAplicarIa()"
+                  (onGuardado)="alGuardar()"
+                  (recargar)="recargarDetalle()"
+                  (cancelado)="cerrarEdicion()"
+                />
               }
 
               @if (extSesionMediacion() && conflictos().length > 0) {
@@ -637,39 +633,6 @@ function valoresDescripcion(
                     [editable]="puedeEscribir()"
                     (cambio)="recargarDetalle()"
                   />
-                </details>
-              </section>
-
-              <section class="detail-section" aria-labelledby="historial-multi">
-                <details class="panel-plegable">
-                  <summary id="historial-multi">Historial</summary>
-                  @if (datos.actualizaciones.length === 0) {
-                    <p class="form-hint">Sin cortes registrados.</p>
-                  } @else {
-                    <ol class="seg-cortes">
-                      @for (corte of datos.actualizaciones; track corte.id) {
-                        <li>
-                          <div class="seg-corte-cabecera">
-                            <strong>v{{ corte.version }}</strong>
-                            <span [class]="'seg-badge ' + claseEstado(corte.estadoSeguimiento)">
-                              {{ etiquetaEstado(corte.estadoSeguimiento) }}
-                            </span>
-                            <small>{{ fechaHora(corte.creadoEn) }}</small>
-                            <span class="seg-origen">{{ corte.origen }}</span>
-                          </div>
-                          @if (corte.descripcionActual) {
-                            <p>{{ corte.descripcionActual }}</p>
-                          }
-                          <small>
-                            Fuente: {{ corte.fuenteActualizacion || 'sin fuente' }}
-                            @if (corte.climaSocial) {
-                              · Clima: {{ etiquetaClima(corte.climaSocial) }}
-                            }
-                          </small>
-                        </li>
-                      }
-                    </ol>
-                  }
                 </details>
               </section>
 
@@ -816,6 +779,13 @@ function valoresDescripcion(
                     <span>{{ etiquetaDemanda(datos.compromiso) }}</span>
                   }
                 </div>
+                <app-clima-reportes-historial
+                  [compromisoId]="item.id"
+                  [reportes]="datos.climaReportes"
+                  [puedeEscribir]="puedeEscribir()"
+                  (cambio)="recargarDetalle()"
+                  (crear)="crearClimaSocial()"
+                />
               </section>
 
               @if (clase === 'multisectorial') {
@@ -843,6 +813,14 @@ function valoresDescripcion(
                       <span class="form-hint">Sin espacio de diálogo vinculado.</span>
                     }
                   </div>
+                  @if (extVinculoActores()) {
+                    <app-vinculo-actores
+                      [compromisoId]="item.id"
+                      [soloLectura]="!puedeEscribir()"
+                      [regionCaso]="datos.compromiso.region || ''"
+                      (cambio)="recargarDetalle()"
+                    />
+                  }
                 </section>
               }
 
@@ -1015,6 +993,11 @@ function valoresDescripcion(
   styles: `
     :host {
       display: block;
+    }
+    .drawer-head-acciones {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .view-sub {
       margin: 4px 0 0;
@@ -1470,6 +1453,9 @@ export class MultisectorialesPage {
   readonly guardandoPuntoFocal = signal(false);
   readonly puntoFocalError = signal<string | null>(null);
 
+  /* Modo edición del formulario de actualización (un solo botón «Editar»). */
+  readonly editando = signal(false);
+
   readonly puedeEscribir = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeConsolidar = this.capacidades.puedeConsolidarPropuesta;
   readonly puedeResolver = this.capacidades.puedeResolverConflicto;
@@ -1791,10 +1777,17 @@ export class MultisectorialesPage {
   abrirActoresVinculados(): void {
     this.puntoFocalAbierto.set(false);
     if (typeof document === 'undefined') return;
-    const resumen = document.getElementById('actores-multi');
-    const detalles = resumen?.closest('details');
-    if (detalles) detalles.open = true;
+    const resumen = document.getElementById('espacio-dialogo-multi');
     resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  iniciarEdicion(): void {
+    if (!this.puedeEscribir()) return;
+    this.editando.set(true);
+  }
+
+  cerrarEdicion(): void {
+    this.editando.set(false);
   }
 
   crearClimaSocial(): void {
@@ -1809,12 +1802,14 @@ export class MultisectorialesPage {
     this.errorPropuesta.set(null);
     this.rechazandoId.set(null);
     this.motivoRechazo.set('');
+    this.editando.set(false);
   }
 
   cerrar(): void {
     this.seleccionado.set(null);
     this.rechazandoId.set(null);
     this.motivoRechazo.set('');
+    this.editando.set(false);
   }
 
   alFondo(evento: MouseEvent): void {
@@ -1831,6 +1826,7 @@ export class MultisectorialesPage {
   }
 
   alGuardar(): void {
+    this.editando.set(false);
     this.detalleRecurso.recargar();
     this.recurso.recargar();
   }

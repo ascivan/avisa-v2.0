@@ -111,7 +111,7 @@ describe('CompromisoPanelComponent: detalle deduplicado', () => {
     expect(texto).not.toContain('Mensaje de retorno');
     expect(texto).not.toContain('Datos del compromiso');
     expect(host.querySelector('#comp-estado')).toBeNull();
-    expect(host.querySelector('app-actualizacion-form')).not.toBeNull();
+    expect(host.querySelector('app-actualizacion-form')).toBeNull();
     expect(host.querySelector('app-hitos-panel')).toBeNull();
     expect(host.querySelector('app-ia-chat')).toBeNull();
     expect(host.querySelector('app-devolucion-actores')).toBeNull();
@@ -119,11 +119,16 @@ describe('CompromisoPanelComponent: detalle deduplicado', () => {
     expect(host.querySelector('app-tendencia-clima')).toBeNull();
     expect(texto).toContain('Historial de Clima Social');
     expect(texto).toContain('Vínculos');
-    expect(texto).toContain('Historial');
+    expect(host.querySelector('#historial-compromiso')).toBeNull();
+    expect(
+      Array.from(host.querySelectorAll('summary')).map((s) => s.textContent?.trim()),
+    ).not.toContain('Historial');
     expect(texto).toContain('Modificaciones sugeridas por el área');
     expect(texto).toContain('Contexto');
     expect(texto).toContain('Espacio de diálogo');
     expect(texto).toContain('Adjuntos del compromiso');
+    const contexto = host.querySelector('[aria-labelledby="contexto-compromiso"]');
+    expect(contexto?.querySelector('app-clima-reportes-historial')).not.toBeNull();
   });
 
   it('optimiza el historial de descripciones con etiquetas legibles', async () => {
@@ -609,5 +614,86 @@ describe('CompromisoPanelComponent: cabecera, título y clima social', () => {
     expect(navigate).toHaveBeenCalledWith(['/clima-social'], {
       queryParams: { crear: 1 },
     });
+  });
+});
+
+describe('CompromisoPanelComponent: modo edición y secciones movidas', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('muestra solo lectura por defecto y el botón Editar activa el formulario', async () => {
+    const fixture = montar([], ['administrador']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('app-actualizacion-form')).toBeNull();
+    expect(host.textContent).not.toContain('Datos básicos');
+
+    const editar = Array.from(host.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Editar',
+    );
+    expect(editar).toBeDefined();
+    editar!.click();
+    fixture.detectChanges();
+    for (const req of http.match((r) => r.url.startsWith('/api/v1/adjuntos'))) {
+      req.flush({ items: [] });
+    }
+    fixture.detectChanges();
+
+    expect(host.querySelector('app-actualizacion-form')).not.toBeNull();
+    expect(host.textContent).toContain('Datos básicos');
+    expect(host.textContent).toContain('Fuente');
+
+    const cancelar = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Cancelar edición'),
+    );
+    expect(cancelar).toBeDefined();
+    cancelar!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-actualizacion-form')).toBeNull();
+  });
+
+  it('el Cancelar del formulario vuelve a solo lectura', async () => {
+    const fixture = montar([], ['administrador']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const editar = Array.from(host.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Editar',
+    );
+    editar!.click();
+    fixture.detectChanges();
+    for (const req of http.match((r) => r.url.startsWith('/api/v1/adjuntos'))) {
+      req.flush({ items: [] });
+    }
+    fixture.detectChanges();
+
+    const cancelarForm = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('app-actualizacion-form button'),
+    ).find((b) => b.textContent?.trim() === 'Cancelar');
+    expect(cancelarForm).toBeDefined();
+    cancelarForm!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('app-actualizacion-form')).toBeNull();
+  });
+
+  it('mueve Actores vinculados dentro de Datos del Espacio de Diálogo', async () => {
+    const fixture = montar(['vinculo_actores'], ['administrador']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('#actores-compromiso')).toBeNull();
+    const espacio = host.querySelector('#espacio-dialogo')?.closest('details');
+    expect(espacio).not.toBeNull();
+    expect(espacio?.querySelector('app-vinculo-actores')).not.toBeNull();
+    const summaries = Array.from(host.querySelectorAll('summary')).map((s) =>
+      s.textContent?.trim(),
+    );
+    expect(summaries).not.toContain('Actores vinculados');
   });
 });
