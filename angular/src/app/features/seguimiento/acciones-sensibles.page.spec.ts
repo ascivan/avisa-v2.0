@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
@@ -80,12 +80,15 @@ const FLAGS_APAGADOS = [
   'descripcion_inicial_ia',
 ].map((codigo) => ({ codigo, activo: false }));
 
-async function montar(flags = FLAGS_APAGADOS) {
+async function montar(
+  flags = FLAGS_APAGADOS,
+  roles: readonly string[] = ['administrador'],
+) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: SesionStore, useValue: { roles: signal(['administrador']) } },
+      { provide: SesionStore, useValue: { roles: signal(roles) } },
     ],
   });
   const fixture = TestBed.createComponent(AccionesSensiblesPage);
@@ -113,6 +116,40 @@ async function montar(flags = FLAGS_APAGADOS) {
   return { fixture, http };
 }
 
+async function abrirDetalle(
+  fixture: ComponentFixture<AccionesSensiblesPage>,
+  http: HttpTestingController,
+  compromiso: Record<string, unknown> = ITEMS[0],
+): Promise<HTMLElement> {
+  const host = fixture.nativeElement as HTMLElement;
+  host.querySelector<HTMLButtonElement>('tr.fila-accion .table-link')?.click();
+  fixture.detectChanges();
+  http
+    .expectOne((req) => {
+      const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+      return req.url.startsWith('/api/v1/commitments/as-1') && params.has('incluir');
+    })
+    .flush({
+      compromiso,
+      actualizaciones: [],
+      conflictos: [],
+      propuestas: [],
+      vinculos: [],
+    });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
+  http.expectOne((req) => req.url.includes('/api/v1/commitments/as-1/hitos')).flush({ items: [] });
+  http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
+  http
+    .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+    .forEach((req) => req.flush({ items: [] }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
+  return host;
+}
+
 describe('AccionesSensiblesPage: fila expandible de hitos', () => {
   afterEach(() => TestBed.resetTestingModule());
 
@@ -135,7 +172,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     expect(filaHitos?.id).toBe('hitos-fila-as-1');
 
     http
-      .expectOne('/api/v1/commitments/as-1/hitos')
+      .expectOne((req) => req.url.includes('/api/v1/commitments/as-1/hitos'))
       .flush({
         items: [
           {
@@ -152,9 +189,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
-    expect(filaHitos?.querySelector<HTMLInputElement>('.hito-campos .form-input')?.value).toBe(
-      'Hito de prueba',
-    );
+    expect(filaHitos?.querySelector('app-campo-inline')?.textContent).toContain('Hito de prueba');
     expect(filaHitos?.textContent).toContain('Pendiente');
 
     // Al expandir otra fila, la primera se contrae.
@@ -165,7 +200,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     expect(host.querySelectorAll('tr.fila-hitos').length).toBe(1);
     expect(host.querySelector('tr.fila-hitos')?.id).toBe('hitos-fila-as-2');
     http
-      .expectOne('/api/v1/commitments/as-2/hitos')
+      .expectOne((req) => req.url.includes('/api/v1/commitments/as-2/hitos'))
       .flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
@@ -197,7 +232,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
-    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne((req) => req.url.includes('/api/v1/commitments/as-1/hitos')).flush({ items: [] });
     http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
@@ -275,7 +310,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
-    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne((req) => req.url.includes('/api/v1/commitments/as-1/hitos')).flush({ items: [] });
     http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
@@ -318,7 +353,7 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
-    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
+    http.expectOne((req) => req.url.includes('/api/v1/commitments/as-1/hitos')).flush({ items: [] });
     http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
     http.expectOne('/api/v1/commitments/as-1/actores').flush({ items: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -342,59 +377,171 @@ describe('AccionesSensiblesPage: fila expandible de hitos', () => {
     expect(summaries).not.toContain('Actores vinculados');
   });
 
-  it('muestra solo lectura por defecto y el botón Editar activa el formulario', async () => {
+  it('no muestra app-actualizacion-form ni Datos básicos y edita el estado inline con POST', async () => {
     const { fixture, http } = await montar();
-    const host = fixture.nativeElement as HTMLElement;
-
-    host.querySelector<HTMLButtonElement>('tr.fila-accion .table-link')?.click();
-    fixture.detectChanges();
-
-    http
-      .expectOne((req) => {
-        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
-        return req.url.startsWith('/api/v1/commitments/as-1') && params.has('incluir');
-      })
-      .flush({
-        compromiso: ITEMS[0],
-        actualizaciones: [],
-        conflictos: [],
-        propuestas: [],
-        vinculos: [],
-      });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    fixture.detectChanges();
-
-    http.expectOne('/api/v1/commitments/as-1/hitos').flush({ items: [] });
-    http.expectOne('/api/v1/commitments/as-1/vinculos').flush({ items: [] });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    fixture.detectChanges();
-    http
-      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
-      .forEach((req) => req.flush({ items: [] }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    fixture.detectChanges();
-
+    const host = await abrirDetalle(fixture, http);
     const drawer = host.querySelector<HTMLElement>('.drawer');
     expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
     expect(drawer?.textContent).not.toContain('Datos básicos');
 
-    const editar = Array.from(drawer?.querySelectorAll('button') ?? []).find(
-      (boton) => boton.textContent?.trim() === 'Editar',
+    const editar = drawer?.querySelector<HTMLButtonElement>(
+      'button[aria-label="Editar Estado de seguimiento"]',
     );
-    expect(editar).toBeDefined();
-    editar?.click();
+    expect(editar).not.toBeNull();
+    editar!.click();
     fixture.detectChanges();
 
-    expect(drawer?.querySelector('app-actualizacion-form')).not.toBeNull();
-    expect(drawer?.textContent).toContain('Datos básicos');
-    expect(drawer?.textContent).toContain('Fuente');
-
-    const cancelar = Array.from(drawer?.querySelectorAll('button') ?? []).find((boton) =>
-      boton.textContent?.includes('Cancelar edición'),
-    );
-    expect(cancelar).toBeDefined();
-    cancelar?.click();
+    const select = drawer?.querySelector<HTMLSelectElement>('#inline-estado-accion-estado');
+    expect(select).not.toBeNull();
+    select!.value = 'cumplido';
+    select!.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
+
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/as-1/actualizaciones',
+    );
+    const cuerpo = req.request.body as Record<string, unknown>;
+    expect(cuerpo['estadoSeguimiento']).toBe('cumplido');
+    expect(cuerpo['version']).toBe(1);
+    expect(typeof cuerpo['idempotencyKey']).toBe('string');
+    expect(cuerpo['climaSocial']).toBe('alineado');
+    req.flush({
+      compromiso: { ...ITEMS[0], estadoSeguimiento: 'cumplido', version: 2 },
+      actualizacion: null,
+      sinCambios: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/as-1')) {
+        pendiente.flush({
+          compromiso: { ...ITEMS[0], estadoSeguimiento: 'cumplido', version: 2 },
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEMS[0]], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+  });
+
+  it('edita la fuente inline (tipo, texto y documento) con POST', async () => {
+    const { fixture, http } = await montar();
+    const host = await abrirDetalle(fixture, http);
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    drawer?.querySelector<HTMLButtonElement>('button[aria-label="Editar Fuente"]')?.click();
+    fixture.detectChanges();
+
+    const tipo = drawer?.querySelector<HTMLSelectElement>('#inline-fuente-accion-fuente-tipo');
+    expect(tipo).not.toBeNull();
+    tipo!.value = 'oficio';
+    tipo!.dispatchEvent(new Event('change'));
+    const texto = drawer?.querySelector<HTMLInputElement>('#inline-fuente-accion-fuente');
+    texto!.value = 'Oficio 45-2026';
+    texto!.dispatchEvent(new Event('input'));
+    const doc = drawer?.querySelector<HTMLInputElement>('#inline-fuente-accion-doc-fuente');
+    doc!.value = 'doc-2';
+    doc!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/as-1/actualizaciones',
+    );
+    expect(req.request.body).toMatchObject({
+      fuenteTipo: 'oficio',
+      fuenteActualizacion: 'Oficio 45-2026',
+      documentoFuenteId: 'doc-2',
+    });
+    req.flush({ compromiso: ITEMS[0], actualizacion: null, sinCambios: false });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/as-1')) {
+        pendiente.flush({
+          compromiso: ITEMS[0],
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEMS[0]], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+  });
+
+  it('oculta los lápices de edición a un rol de solo lectura', async () => {
+    const { fixture, http } = await montar(FLAGS_APAGADOS, ['consulta_lectura']);
+    const host = await abrirDetalle(fixture, http);
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('button[aria-label="Editar Estado de seguimiento"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Priorizado"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Fuente"]')).toBeNull();
+  });
+
+  it('solo Dirección puede editar Priorizado inline', async () => {
+    const { fixture, http } = await montar(FLAGS_APAGADOS, ['sectorista']);
+    const host = await abrirDetalle(fixture, http);
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('button[aria-label="Editar Priorizado"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Estado de seguimiento"]')).not.toBeNull();
+  });
+
+  it('muestra el error 409 VERSION_CONFLICTO y recarga el detalle', async () => {
+    const { fixture, http } = await montar();
+    const host = await abrirDetalle(fixture, http);
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    drawer
+      ?.querySelector<HTMLButtonElement>(
+        'button[aria-label="Editar Área / Dirección / Institución responsable"]',
+      )
+      ?.click();
+    fixture.detectChanges();
+    const input = drawer?.querySelector<HTMLInputElement>(
+      'app-campo-inline input[aria-label="Área / Dirección / Institución responsable"]',
+    );
+    input!.value = 'Nueva área';
+    input!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
+    const req = http.expectOne(
+      (r) => r.method === 'PATCH' && r.url === '/api/v1/commitments/as-1',
+    );
+    req.flush(
+      { detail: 'Versión desactualizada', code: 'VERSION_CONFLICTO' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/as-1')) {
+        pendiente.flush({
+          compromiso: ITEMS[0],
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEMS[0]], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+    fixture.detectChanges();
+    expect(drawer?.textContent).toContain('VERSION_CONFLICTO');
   });
 });

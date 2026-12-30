@@ -59,6 +59,7 @@ export type HitoHistoricoItem = {
   fechaCorte: string | null;
   estado: string | null;
   observacion: string | null;
+  descripcion: string | null;
   registradoPor: string | null;
   registradoPorNombre: string | null;
   registradoEn: string | null;
@@ -327,6 +328,7 @@ async function insertarHistorialHito(
   estadoId: number,
   observacion: string,
   snapshot: {
+    descripcion?: string | null;
     madurezProbatoria?: string | null;
     fuenteTipo?: string | null;
     fuenteActualizacion?: string | null;
@@ -336,14 +338,15 @@ async function insertarHistorialHito(
   await client.query(
     `insert into core.hitos_compromiso_estado_historico
        (hito_id, fecha_corte, estado_id, observacion, registrado_por,
-        registrado_en, madurez_probatoria, fuente_tipo, fuente_actualizacion,
-        documento_fuente_id)
-     values ($1, current_date, $2, $3, $4::uuid, now(), $5, $6, $7, $8::uuid)`,
+        registrado_en, descripcion, madurez_probatoria, fuente_tipo,
+        fuente_actualizacion, documento_fuente_id)
+     values ($1, current_date, $2, $3, $4::uuid, now(), $5, $6, $7, $8, $9::uuid)`,
     [
       hitoId,
       estadoId,
       observacion,
       ctx.usuarioId || null,
+      snapshot.descripcion ?? null,
       snapshot.madurezProbatoria ?? null,
       snapshot.fuenteTipo ?? null,
       snapshot.fuenteActualizacion ?? null,
@@ -358,6 +361,7 @@ function mapHistoricoRow(row: Record<string, any>): HitoHistoricoItem {
     fechaCorte: fechaCorteTexto(row.fecha_corte),
     estado: row.estado ?? null,
     observacion: row.observacion ?? null,
+    descripcion: row.descripcion ?? null,
     registradoPor: row.registrado_por ?? null,
     registradoPorNombre: row.registrado_por_nombre ?? null,
     registradoEn: isoOrNull(row.registrado_en),
@@ -391,8 +395,8 @@ export async function listHitos(
   if (opciones.incluirHistorico) {
     const histResult = await client.query(
       `select hist.id, hist.hito_id, hist.fecha_corte, hist.observacion,
-              hist.registrado_por, hist.registrado_en, hist.madurez_probatoria,
-              hist.fuente_tipo, hist.fuente_actualizacion,
+              hist.descripcion, hist.registrado_por, hist.registrado_en,
+              hist.madurez_probatoria, hist.fuente_tipo, hist.fuente_actualizacion,
               hist.documento_fuente_id, eh.codigo as estado,
               u.nombre as registrado_por_nombre
          from core.hitos_compromiso_estado_historico hist
@@ -426,9 +430,9 @@ export async function getHitoHistorico(
   const compromiso = await resolveCompromisoHito(client, compromisoRef);
   const hito = await resolveHitoRow(client, compromiso.id, hitoRef);
   const result = await client.query(
-    `select hist.id, hist.fecha_corte, hist.observacion, hist.registrado_por,
-            hist.registrado_en, hist.madurez_probatoria, hist.fuente_tipo,
-            hist.fuente_actualizacion, hist.documento_fuente_id,
+    `select hist.id, hist.fecha_corte, hist.observacion, hist.descripcion,
+            hist.registrado_por, hist.registrado_en, hist.madurez_probatoria,
+            hist.fuente_tipo, hist.fuente_actualizacion, hist.documento_fuente_id,
             eh.codigo as estado, u.nombre as registrado_por_nombre
        from core.hitos_compromiso_estado_historico hist
        left join core.cat_estados_hito eh on eh.id = hist.estado_id
@@ -555,6 +559,7 @@ export async function createHito(
       estadoId,
       observacion,
       {
+        descripcion,
         madurezProbatoria: madurez,
         fuenteTipo,
         fuenteActualizacion,
@@ -606,6 +611,7 @@ export async function updateHito(
 
     let cambioRelevante = false;
     let estadoIdFinal = Number(current.estado_id);
+    let descripcionFinal: string | null = current.descripcion_hito ?? null;
     let madurezFinal: string | null = current.madurez_probatoria ?? null;
     let fuenteTipoFinal: string | null = current.fuente_tipo ?? null;
     let fuenteActualizacionFinal: string | null =
@@ -617,6 +623,7 @@ export async function updateHito(
     if (descripcion === null) invalid();
     if (descripcion !== undefined && descripcion !== current.descripcion_hito) {
       add("descripcion_hito", descripcion);
+      descripcionFinal = descripcion;
       cambioRelevante = true;
     }
 
@@ -754,6 +761,7 @@ export async function updateHito(
         estadoIdFinal,
         observacion,
         {
+          descripcion: descripcionFinal,
           madurezProbatoria: madurezFinal,
           fuenteTipo: fuenteTipoFinal,
           fuenteActualizacion: fuenteActualizacionFinal,
@@ -810,6 +818,7 @@ export async function deleteHito(
       Number(current.estado_id),
       "Hito anulado",
       {
+        descripcion: current.descripcion_hito ?? null,
         madurezProbatoria: current.madurez_probatoria ?? null,
         fuenteTipo: current.fuente_tipo ?? null,
         fuenteActualizacion: current.fuente_actualizacion ?? null,
@@ -857,14 +866,15 @@ export async function aplicarEstadoAHitosConHistorial(
     id: string;
     estado_id: number;
     estado_codigo: string | null;
+    descripcion_hito: string | null;
     madurez_probatoria: string | null;
     fuente_tipo: string | null;
     fuente_actualizacion: string | null;
     documento_fuente_id: string | null;
   }>(
     `select h.id, h.estado_id, eh.codigo as estado_codigo,
-            h.madurez_probatoria, h.fuente_tipo, h.fuente_actualizacion,
-            h.documento_fuente_id
+            h.descripcion_hito, h.madurez_probatoria, h.fuente_tipo,
+            h.fuente_actualizacion, h.documento_fuente_id
        from core.hitos_compromiso h
        left join core.cat_estados_hito eh on eh.id = h.estado_id
       where h.compromiso_id = $1
@@ -914,6 +924,7 @@ export async function aplicarEstadoAHitosConHistorial(
       estadoId,
       "Estado aplicado desde el compromiso",
       {
+        descripcion: hito.descripcion_hito ?? null,
         madurezProbatoria: hito.madurez_probatoria ?? null,
         fuenteTipo: hito.fuente_tipo ?? null,
         fuenteActualizacion: hito.fuente_actualizacion ?? null,

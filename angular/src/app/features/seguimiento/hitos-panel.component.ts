@@ -11,14 +11,15 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
-import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
+import { CampoInlineComponent } from '../../shared/ui/campo-inline.component';
+import { IconoComponent } from '../../shared/ui/icono.component';
 import {
-  FUENTES_TIPO,
+  HistorialPuntosComponent,
+  type VersionHistorial,
+} from '../compromisos/historial-puntos.component';
+import {
   claseDe,
-  fuenteTipoDe,
-  madurezProbatoriaDe,
   type ClaseCompromiso,
-  type FuenteTipo,
   type HitoHistoricoItem,
   type HitoSeguimiento,
   type MadurezProbatoria,
@@ -30,22 +31,12 @@ const ESTADOS_HITO = ['Pendiente', 'Vencido', 'Cumplido', 'Desestimado'] as cons
 type FormularioHito = {
   descripcion: string;
   estado: string;
-  responsableTexto: string;
-  unidad: string;
-  madurezProbatoria: MadurezProbatoria | null;
-  fuenteTipo: FuenteTipo | null;
-  fuenteActualizacion: string;
 };
 
 function hitoVacio(): FormularioHito {
   return {
     descripcion: '',
     estado: 'Pendiente',
-    responsableTexto: '',
-    unidad: '',
-    madurezProbatoria: null,
-    fuenteTipo: null,
-    fuenteActualizacion: '',
   };
 }
 
@@ -53,13 +44,17 @@ function hitoVacio(): FormularioHito {
  * Gestión de hitos y línea de tiempo de estados.
  *
  * En acciones sensibles es el núcleo de la vista: alta, edición de estado,
- * responsable, unidad, madurez probatoria y fuente, baja lógica e historial por
+ * descripción editable con versiones (puntitos), baja lógica e historial por
  * hito. Sin fechas de hito (migración 103): la fecha de movimiento es
  * `actualizadoEn`.
  */
 @Component({
   selector: 'app-hitos-panel',
-  imports: [MadurezProbatoriaComponent],
+  imports: [
+    CampoInlineComponent,
+    HistorialPuntosComponent,
+    IconoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -93,243 +88,131 @@ function hitoVacio(): FormularioHito {
         <p class="form-hint">Sin hitos registrados.</p>
       } @else {
         <ul class="hitos-lista">
-          @for (hito of hitos(); track hito.id) {
+          @for (hito of hitos(); track hito.id; let i = $index) {
             <li class="hito-fila">
-              <div class="hito-cabecera">
-                <span class="hito-codigo">{{ hito.codigo || 'Hito' }}</span>
-                <span class="hito-estado">{{ hito.estado }}</span>
-                @if (hito.actualizadoEn) {
-                  <small>{{ fechaHora(hito.actualizadoEn) }}</small>
-                }
-              </div>
+              <span class="hito-numero">#{{ numeroHito(hito, i) }}</span>
 
-              <div class="hito-campos">
-                <div class="form-field">
-                  <label class="form-label">Descripción</label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    [value]="hito.descripcion || ''"
-                    [disabled]="!editable() || cambiando() === hito.id"
-                    (change)="cambiarDescripcion(hito, $event)"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label">Responsable / área</label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    [value]="hito.responsableTexto || hito.unidad || ''"
-                    [disabled]="!editable() || cambiando() === hito.id"
-                    (change)="cambiarResponsable(hito, $event)"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label">Estado</label>
-                  <select
-                    class="form-select"
-                    [disabled]="!editable() || cambiando() === hito.id"
-                    (change)="cambiarEstado(hito, $event)"
-                  >
-                    @for (estado of estados; track estado) {
-                      <option [value]="estado" [selected]="estado === hito.estado">
-                        {{ estado }}
-                      </option>
-                    }
-                  </select>
-                </div>
-                @if (mostrarMadurez()) {
-                  <app-madurez-probatoria
-                    [valor]="hito.madurezProbatoria"
-                    [soloLectura]="!editable()"
-                    [id]="'hito-madurez-' + hito.id"
-                    (valorCambio)="cambiarMadurez(hito, $event)"
+              <div class="hito-descripcion">
+                @if (versionesHito(hito).length > 1) {
+                  <app-historial-puntos
+                    [versiones]="versionesHito(hito)"
+                    titulo="Versiones"
                   />
                 }
-                <div class="form-field">
-                  <label class="form-label">Fuente</label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    placeholder="Oficio, relatoría, acta…"
-                    [value]="hito.fuenteActualizacion || ''"
-                    [disabled]="!editable() || cambiando() === hito.id"
-                    (change)="cambiarFuente(hito, $event)"
-                  />
-                </div>
+                <app-campo-inline
+                  etiqueta="Descripción"
+                  tipo="textarea"
+                  [valor]="hitoEditando() === hito.id ? hitoBorrador() : (hito.descripcion || '')"
+                  [editable]="editable() && cambiando() !== hito.id"
+                  [editando]="hitoEditando() === hito.id"
+                  [guardando]="hitoGuardando()"
+                  [error]="hitoEditando() === hito.id ? hitoError() : null"
+                  (iniciar)="iniciarEdicionDescripcion(hito)"
+                  (valorCambio)="hitoBorrador.set($event)"
+                  (guardar)="guardarDescripcion(hito)"
+                  (cancelar)="cancelarEdicionDescripcion()"
+                >
+                  {{ hito.descripcion || '—' }}
+                </app-campo-inline>
               </div>
 
-              <div class="hito-acciones">
+              <select
+                class="form-select hito-estado"
+                [attr.aria-label]="'Estado del hito ' + numeroHito(hito, i)"
+                [disabled]="!editable() || cambiando() === hito.id"
+                (change)="cambiarEstado(hito, $event)"
+              >
+                @for (estado of estados; track estado) {
+                  <option [value]="estado" [selected]="estado === hito.estado">
+                    {{ estado }}
+                  </option>
+                }
+              </select>
+
+              @if (editable()) {
                 <button
                   type="button"
-                  class="button-secondary"
-                  [attr.aria-expanded]="historialAbiertoDe(hito.id)"
-                  (click)="alternarHistorial(hito)"
+                  class="icon-button hito-eliminar"
+                  [attr.aria-label]="'Anular hito ' + numeroHito(hito, i)"
+                  title="Anular hito"
+                  [disabled]="cambiando() === hito.id"
+                  (click)="iniciarQuitar(hito)"
                 >
-                  {{ historialAbiertoDe(hito.id) ? 'Ocultar historial' : 'Ver historial' }}
+                  <app-icono nombre="papelera" [tamano]="16" />
                 </button>
-                @if (editable()) {
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="cambiando() === hito.id"
-                    (click)="proponerIa(hito)"
-                  >
-                    Proponer con IA
-                  </button>
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="cambiando() === hito.id"
-                    (click)="iniciarQuitar(hito)"
-                  >
-                    Anular hito
-                  </button>
-                }
-              </div>
-
-              @if (anulandoId() === hito.id) {
-                <div class="hito-anulacion">
-                  <div class="form-field">
-                    <label class="form-label" [attr.for]="'hito-motivo-' + hito.id">
-                      Motivo de anulación
-                    </label>
-                    <input
-                      class="form-input"
-                      type="text"
-                      [id]="'hito-motivo-' + hito.id"
-                      placeholder="Ej. Hito duplicado o reemplazado"
-                      [value]="motivoAnulacion()"
-                      (input)="motivoAnulacion.set(valorDe($event))"
-                    />
-                  </div>
-                  <div class="hito-acciones">
-                    <button
-                      type="button"
-                      class="button-primary"
-                      [disabled]="guardando()"
-                      (click)="confirmarQuitar(hito)"
-                    >
-                      {{ guardando() ? 'Anulando…' : 'Confirmar anulación' }}
-                    </button>
-                    <button type="button" class="button-secondary" (click)="cancelarQuitar()">
-                      Cancelar
-                    </button>
-                  </div>
-                </div>
-              }
-
-              @if (historialAbiertoDe(hito.id)) {
-                <ol class="hito-historial">
-                  @for (item of historialDe(hito.id); track item.id) {
-                    <li>
-                      <strong>{{ item.estado || '—' }}</strong>
-                      @if (item.observacion) {
-                        <span> · {{ item.observacion }}</span>
-                      }
-                      <small>
-                        {{ fechaHora(item.registradoEn) }}
-                        @if (item.registradoPorNombre) {
-                          · {{ item.registradoPorNombre }}
-                        }
-                        @if (item.madurezProbatoria) {
-                          · {{ item.madurezProbatoria }}
-                        }
-                        @if (item.fuenteActualizacion) {
-                          · {{ item.fuenteActualizacion }}
-                        }
-                      </small>
-                    </li>
-                  } @empty {
-                    <li class="form-hint">Sin movimientos registrados.</li>
-                  }
-                </ol>
               }
             </li>
+
+            @if (anulandoId() === hito.id) {
+              <li class="hito-anulacion">
+                <div class="form-field">
+                  <label class="form-label" [attr.for]="'hito-motivo-' + hito.id">
+                    Motivo de anulación
+                  </label>
+                  <input
+                    class="form-input"
+                    type="text"
+                    [id]="'hito-motivo-' + hito.id"
+                    placeholder="Ej. Hito duplicado o reemplazado"
+                    [value]="motivoAnulacion()"
+                    (input)="motivoAnulacion.set(valorDe($event))"
+                  />
+                </div>
+                <div class="hito-acciones">
+                  <button
+                    type="button"
+                    class="button-primary"
+                    [disabled]="guardando()"
+                    (click)="confirmarQuitar(hito)"
+                  >
+                    {{ guardando() ? 'Anulando…' : 'Confirmar anulación' }}
+                  </button>
+                  <button type="button" class="button-secondary" (click)="cancelarQuitar()">
+                    Cancelar
+                  </button>
+                </div>
+              </li>
+            }
           }
         </ul>
       }
 
       @if (editable() && !compacto()) {
-        <div class="hito-nuevo">
-          <h5>Nuevo hito</h5>
-          <div class="hito-campos">
-            <div class="form-field hito-ancho">
-              <label class="form-label" for="hito-nuevo-descripcion">Descripción</label>
-              <textarea
-                id="hito-nuevo-descripcion"
-                class="form-textarea"
-                rows="2"
-                [value]="nuevo().descripcion"
-                (input)="actualizarNuevo('descripcion', $event)"
-              ></textarea>
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="hito-nuevo-responsable">Responsable / área</label>
-              <input
-                id="hito-nuevo-responsable"
-                class="form-input"
-                type="text"
-                [value]="nuevo().responsableTexto"
-                (input)="actualizarNuevo('responsableTexto', $event)"
-              />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="hito-nuevo-estado">Estado</label>
-              <select
-                id="hito-nuevo-estado"
-                class="form-select"
-                [value]="nuevo().estado"
-                (change)="actualizarNuevo('estado', $event)"
-              >
-                @for (estado of estados; track estado) {
-                  <option [value]="estado" [selected]="estado === nuevo().estado">
-                    {{ estado }}
-                  </option>
-                }
-              </select>
-            </div>
-            @if (mostrarMadurez()) {
-              <app-madurez-probatoria
-                [valor]="nuevo().madurezProbatoria"
-                [id]="'hito-nuevo-madurez'"
-                (valorCambio)="nuevo.update((actual) => ({ ...actual, madurezProbatoria: $event }))"
-              />
-            }
-            <div class="form-field">
-              <label class="form-label" for="hito-nuevo-fuente-tipo">Tipo de fuente</label>
-              <select
-                id="hito-nuevo-fuente-tipo"
-                class="form-select"
-                [value]="nuevo().fuenteTipo || ''"
-                (change)="actualizarFuenteTipo($event)"
-              >
-                <option value="">Sin tipo</option>
-                @for (opcion of fuentesTipo; track opcion.valor) {
-                  <option [value]="opcion.valor" [selected]="opcion.valor === nuevo().fuenteTipo">
-                    {{ opcion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="hito-nuevo-fuente">Fuente</label>
-              <input
-                id="hito-nuevo-fuente"
-                class="form-input"
-                type="text"
-                [value]="nuevo().fuenteActualizacion"
-                (input)="actualizarNuevo('fuenteActualizacion', $event)"
-              />
-            </div>
+        <div class="hito-fila hito-nuevo">
+          <span class="hito-numero">#</span>
+          <div class="hito-descripcion">
+            <textarea
+              id="hito-nuevo-descripcion"
+              class="form-textarea"
+              rows="1"
+              placeholder="Descripción del nuevo hito"
+              aria-label="Descripción del nuevo hito"
+              [value]="nuevo().descripcion"
+              (input)="actualizarNuevo('descripcion', $event)"
+            ></textarea>
           </div>
+          <select
+            id="hito-nuevo-estado"
+            class="form-select hito-estado"
+            aria-label="Estado del nuevo hito"
+            [value]="nuevo().estado"
+            (change)="actualizarNuevo('estado', $event)"
+          >
+            @for (estado of estados; track estado) {
+              <option [value]="estado" [selected]="estado === nuevo().estado">
+                {{ estado }}
+              </option>
+            }
+          </select>
           <button
             type="button"
-            class="button-primary"
+            class="icon-button hito-agregar"
+            aria-label="Agregar hito"
+            title="Agregar hito"
             [disabled]="guardando() || !nuevo().descripcion.trim()"
             (click)="agregar()"
           >
-            {{ guardando() ? 'Agregando…' : 'Agregar hito' }}
+            <app-icono nombre="check" [tamano]="16" />
           </button>
         </div>
       }
@@ -346,12 +229,6 @@ function hitoVacio(): FormularioHito {
     }
     .hitos-compacto {
       gap: 8px;
-    }
-    .hitos-compacto .hito-fila {
-      padding: 8px;
-    }
-    .hitos-compacto .hito-campos {
-      gap: 6px;
     }
     .hitos-cabecera {
       display: flex;
@@ -378,46 +255,39 @@ function hitoVacio(): FormularioHito {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
     .hito-fila {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
       gap: 8px;
-      padding: 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 8px;
+      align-items: start;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line, #dbe3ea);
+      font-size: 12px;
     }
-    .hito-cabecera {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .hito-codigo {
+    .hito-numero {
+      padding-top: 2px;
       color: var(--blue, #2455a2);
       font-size: 11.5px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+    .hito-descripcion {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
     .hito-estado {
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--canvas, #f1f4f7);
-      color: var(--ink-2, #33475b);
-      font-size: 11px;
-      font-weight: 700;
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
     }
-    .hito-cabecera small {
+    .hito-eliminar {
       color: var(--muted, #5d6d7c);
-      font-size: 11px;
     }
-    .hito-campos {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .hito-ancho {
-      grid-column: 1 / -1;
+    .hito-eliminar:hover {
+      color: var(--red, #ad4d46);
     }
     .hito-acciones {
       display: flex;
@@ -433,38 +303,17 @@ function hitoVacio(): FormularioHito {
       border-radius: 8px;
       background: var(--canvas, #f1f4f7);
     }
-    .hito-historial {
-      margin: 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--ink-2, #33475b);
-    }
-    .hito-historial small {
-      display: block;
-      color: var(--muted, #5d6d7c);
-      font-size: 11px;
-    }
     .hito-nuevo {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid var(--line, #dbe3ea);
-      border-radius: 8px;
-      background: var(--canvas, #f1f4f7);
-    }
-    .hito-nuevo h5 {
-      margin: 0;
-      color: var(--ink, #17283a);
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line, #dbe3ea);
     }
     @media (max-width: 640px) {
-      .hito-campos {
-        grid-template-columns: 1fr;
+      .hito-fila {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .hito-eliminar {
+        grid-column: 1 / -1;
+        justify-self: end;
       }
     }
   `,
@@ -482,7 +331,6 @@ export class HitosPanelComponent {
   readonly iaHito = output<HitoSeguimiento>();
 
   readonly estados = ESTADOS_HITO;
-  readonly fuentesTipo = FUENTES_TIPO;
 
   readonly hitos = signal<readonly HitoSeguimiento[]>([]);
   readonly cargando = signal(false);
@@ -496,15 +344,18 @@ export class HitosPanelComponent {
   readonly anulandoId = signal<string | null>(null);
   readonly motivoAnulacion = signal('');
 
+  /** Edición inline de la descripción de un hito. */
+  readonly hitoEditando = signal<string | null>(null);
+  readonly hitoBorrador = signal('');
+  readonly hitoGuardando = signal(false);
+  readonly hitoError = signal<string | null>(null);
+
   private ultimoId = '';
 
   readonly claseNormalizada = () => claseDe(this.clase());
 
   private nuevoHitoVacio(): FormularioHito {
-    return {
-      ...hitoVacio(),
-      madurezProbatoria: this.claseNormalizada() === 'accion_sensible' ? 'verbal' : null,
-    };
+    return hitoVacio();
   }
 
   constructor() {
@@ -517,6 +368,9 @@ export class HitosPanelComponent {
         this.historial.set({});
         this.anulandoId.set(null);
         this.motivoAnulacion.set('');
+        this.hitoEditando.set(null);
+        this.hitoBorrador.set('');
+        this.hitoError.set(null);
         this.nuevo.set(this.nuevoHitoVacio());
         void this.cargar();
       });
@@ -531,6 +385,78 @@ export class HitosPanelComponent {
     return formatearFecha(valor);
   }
 
+  /** Número visible del hito: `#1`, `#2`… a partir del sufijo `_H00N` del código. */
+  numeroHito(hito: HitoSeguimiento, indice: number): string {
+    const coincidencia = /_H(\d+)$/i.exec(hito.codigo ?? '');
+    if (coincidencia) return String(Number(coincidencia[1]));
+    return String(indice + 1);
+  }
+
+  /** Versiones de la descripción del hito (actual + historial con descripción). */
+  versionesHito(hito: HitoSeguimiento): readonly VersionHistorial[] {
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: 'Descripción actual',
+        valores: [{ etiqueta: 'Descripción', valor: hito.descripcion || '—' }],
+      },
+    ];
+    const historial = [...(hito.historial ?? [])]
+      .filter((item) => item.descripcion)
+      .sort((a, b) => (b.registradoEn ?? '').localeCompare(a.registradoEn ?? ''));
+    let ultima = hito.descripcion ?? '';
+    for (const item of historial) {
+      const descripcion = item.descripcion ?? '';
+      if (!descripcion || descripcion === ultima) continue;
+      versiones.push({
+        etiqueta: `Descripción v${versiones.length}${
+          item.registradoEn ? ' · ' + this.fechaHora(item.registradoEn) : ''
+        }`,
+        valores: [{ etiqueta: 'Descripción', valor: descripcion }],
+      });
+      ultima = descripcion;
+    }
+    return versiones;
+  }
+
+  iniciarEdicionDescripcion(hito: HitoSeguimiento): void {
+    if (!this.editable()) return;
+    this.hitoEditando.set(hito.id);
+    this.hitoBorrador.set(hito.descripcion ?? '');
+    this.hitoError.set(null);
+  }
+
+  cancelarEdicionDescripcion(): void {
+    this.hitoEditando.set(null);
+    this.hitoBorrador.set('');
+    this.hitoError.set(null);
+  }
+
+  async guardarDescripcion(hito: HitoSeguimiento): Promise<void> {
+    if (this.hitoGuardando()) return;
+    const descripcion = this.hitoBorrador().trim();
+    if (!descripcion) {
+      this.hitoError.set('La descripción es obligatoria.');
+      return;
+    }
+    if (descripcion === (hito.descripcion ?? '')) {
+      this.cancelarEdicionDescripcion();
+      return;
+    }
+    this.hitoGuardando.set(true);
+    this.hitoError.set(null);
+    try {
+      await this.servicio.actualizarHito(this.compromisoId(), hito.id, { descripcion });
+      this.hitoEditando.set(null);
+      this.hitoBorrador.set('');
+      await this.cargar();
+      this.cambio.emit();
+    } catch (fallo) {
+      this.hitoError.set(aErrorApi(fallo, 'No se pudo actualizar el hito.').message);
+    } finally {
+      this.hitoGuardando.set(false);
+    }
+  }
+
   historialAbiertoDe(id: string): boolean {
     return this.historialAbierto().has(id);
   }
@@ -543,14 +469,9 @@ export class HitosPanelComponent {
     return (evento.target as HTMLInputElement).value;
   }
 
-  actualizarNuevo(campo: 'descripcion' | 'responsableTexto' | 'estado' | 'fuenteActualizacion', evento: Event): void {
+  actualizarNuevo(campo: 'descripcion' | 'estado', evento: Event): void {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
     this.nuevo.update((actual) => ({ ...actual, [campo]: valor }));
-  }
-
-  actualizarFuenteTipo(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.nuevo.update((actual) => ({ ...actual, fuenteTipo: fuenteTipoDe(valor) }));
   }
 
   async cargar(): Promise<void> {
@@ -559,7 +480,7 @@ export class HitosPanelComponent {
     this.cargando.set(true);
     this.error.set(null);
     try {
-      this.hitos.set(await this.servicio.listarHitos(id));
+      this.hitos.set(await this.servicio.listarHitos(id, true));
     } catch (fallo) {
       this.error.set(aErrorApi(fallo, 'No se pudieron cargar los hitos.').message);
     } finally {
@@ -579,13 +500,6 @@ export class HitosPanelComponent {
       await this.servicio.crearHito(this.compromisoId(), {
         descripcion,
         estado: form.estado,
-        responsableTexto: form.responsableTexto.trim() || null,
-        unidad: form.unidad.trim() || null,
-        madurezProbatoria:
-          form.madurezProbatoria ??
-          (this.claseNormalizada() === 'accion_sensible' ? 'verbal' : null),
-        fuenteTipo: form.fuenteTipo,
-        fuenteActualizacion: form.fuenteActualizacion.trim() || null,
       });
       this.nuevo.set(this.nuevoHitoVacio());
       this.aviso.set('Hito registrado.');

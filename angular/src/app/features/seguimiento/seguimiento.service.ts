@@ -562,10 +562,13 @@ export class SeguimientoService {
   /* Hitos y su historial                                                */
   /* ------------------------------------------------------------------ */
 
-  listarHitos(compromisoId: string): Promise<HitoSeguimiento[]> {
+  listarHitos(compromisoId: string, incluirHistorico = false): Promise<HitoSeguimiento[]> {
     return this.pedir(
       this.http.get<unknown>(
-        urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/hitos`),
+        urlConParametros(
+          urlApi(`/v1/commitments/${encodeURIComponent(compromisoId)}/hitos`),
+          incluirHistorico ? { historico: 'true' } : {},
+        ),
       ),
       'No se pudieron cargar los hitos.',
     ).then((bruto) => this.itemsDe(bruto).map(aHitoSeguimiento));

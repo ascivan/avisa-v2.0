@@ -30,10 +30,15 @@ import {
   formatearFechaLarga,
 } from '../../shared/formato-fecha';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
+import {
+  CampoInlineComponent,
+  nuevoIdempotencyKey,
+} from '../../shared/ui/campo-inline.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { type ColumnaTabla } from '../../shared/ui/tabla.component';
 import {
+  TIPOS_COMPROMISO,
   aCatalogosCompromiso,
   aCompromiso,
   aDetalleCompromiso,
@@ -50,8 +55,10 @@ import {
   type ValorHistorial,
   type VersionHistorial,
 } from '../compromisos/historial-puntos.component';
-import { ActualizacionFormComponent } from './actualizacion-form.component';
 import { AltaSeguimientoComponent } from './alta-seguimiento.component';
+import { CampoEstadoSeguimientoComponent } from './campos/campo-estado-seguimiento.component';
+import { CampoFuenteComponent } from './campos/campo-fuente.component';
+import { ClimaSocialSelectorComponent } from './clima-social-selector.component';
 import { AlertaActualizacionComponent } from './alerta-actualizacion.component';
 import { BloqueoCronicoComponent } from './bloqueo-cronico.component';
 import { CalidadRespuestaComponent } from './calidad-respuesta.component';
@@ -69,11 +76,15 @@ import { SensemakingPanelComponent } from './sensemaking-panel.component';
 import { SesionMediacionComponent } from './sesion-mediacion.component';
 import { VinculoActoresComponent } from './vinculo-actores.component';
 import { VinculosPanelComponent } from './vinculos-panel.component';
-import { SeguimientoService } from './seguimiento.service';
+import {
+  SeguimientoService,
+  type CuerpoActualizacion,
+} from './seguimiento.service';
 import {
   CLIMAS_SOCIALES,
   ESTADOS_SEGUIMIENTO,
   EXPECTATIVAS_CONFIANZA,
+  FUENTES_TIPO,
   LEGITIMIDADES,
   MADUREZ_PROBATORIA,
   PERCEPCIONES_ACTORES,
@@ -86,6 +97,7 @@ import {
   clasePercepcionActores,
   claseRespaldoDirectivo,
   claseRiesgoNivel,
+  esEstadoTerminal,
   etiquetaCadencia,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
@@ -95,9 +107,11 @@ import {
   etiquetaPercepcionActores,
   etiquetaRespaldoDirectivo,
   etiquetaRiesgoNivel,
+  requiereFuente,
   type ClaseCompromiso,
   type ClimaSocial,
   type EstadoSeguimiento,
+  type FuenteTipo,
   type HitoSeguimiento,
   type MadurezProbatoria,
 } from './seguimiento.mapeo';
@@ -130,8 +144,11 @@ function valoresDescripcion(
     RouterLink,
     IconoComponent,
     PaginacionComponent,
-    ActualizacionFormComponent,
     AdjuntosPanelComponent,
+    CampoInlineComponent,
+    CampoEstadoSeguimientoComponent,
+    CampoFuenteComponent,
+    ClimaSocialSelectorComponent,
     AltaSeguimientoComponent,
     AlertaActualizacionComponent,
     BloqueoCronicoComponent,
@@ -549,20 +566,54 @@ function valoresDescripcion(
           <header class="drawer-head">
             <div>
               <p class="micro-label">{{ accion.codigo }}</p>
-              <h2 id="panel-accion-titulo">{{ accion.titulo || accion.accion }}</h2>
+              @if (editandoTitulo()) {
+                <div class="panel-titulo-edicion">
+                  <input
+                    id="panel-accion-titulo-input"
+                    class="form-input panel-titulo-input"
+                    type="text"
+                    aria-label="Título de la acción sensible"
+                    [value]="tituloBorrador()"
+                    (input)="actualizarTituloBorrador($event)"
+                  />
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="guardandoTitulo()"
+                    (click)="guardarTitulo()"
+                  >
+                    {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="guardandoTitulo()"
+                    (click)="cancelarEdicionTitulo()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+                @if (tituloError(); as errorTitulo) {
+                  <p class="form-error" role="alert">{{ errorTitulo }}</p>
+                }
+              } @else {
+                <h2 id="panel-accion-titulo" class="panel-titulo">
+                  {{ tituloActual() }}
+                  @if (puedeModificar()) {
+                    <button
+                      type="button"
+                      class="icon-button panel-titulo-editar"
+                      aria-label="Editar título"
+                      title="Editar título"
+                      (click)="iniciarEdicionTitulo()"
+                    >
+                      <app-icono nombre="lapiz" [tamano]="16" />
+                    </button>
+                  }
+                </h2>
+              }
             </div>
             <div class="drawer-head-acciones">
-              @if (puedeEscribir()) {
-                @if (editando()) {
-                  <button type="button" class="button-secondary" (click)="cerrarEdicion()">
-                    Cancelar edición
-                  </button>
-                } @else {
-                  <button type="button" class="button-secondary" (click)="iniciarEdicion()">
-                    Editar
-                  </button>
-                }
-              }
               <button type="button" class="icon-button" aria-label="Cerrar panel" (click)="cerrar()">
                 <app-icono nombre="cerrar" [tamano]="18" />
               </button>
@@ -574,8 +625,19 @@ function valoresDescripcion(
               <section class="detail-section panel-cabecera-datos" aria-label="Cabecera de la acción sensible">
                 <div class="detail-data-row">
                   <div>
-                    <span>Priorizado</span>
-                    <strong>
+                    <app-campo-inline
+                      etiqueta="Priorizado"
+                      tipo="booleano"
+                      [valor]="borradorCampo()"
+                      [editable]="puedePriorizar()"
+                      [editando]="campoEditando() === 'priorizado'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('priorizado')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('priorizado')"
+                      (cancelar)="cancelarCampo()"
+                    >
                       @if (datos.compromiso.priorizado) {
                         <span class="badge-priorizado">
                           {{ datos.compromiso.priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí' }}
@@ -583,24 +645,35 @@ function valoresDescripcion(
                       } @else {
                         <span class="badge-no-priorizado">No</span>
                       }
-                    </strong>
+                    </app-campo-inline>
                   </div>
                   <div>
                     <span>Última actualización</span>
                     <strong>{{ fechaLarga(datos.compromiso.ultimaActualizacion) }}</strong>
                   </div>
                   <div>
-                    <span>Cadencia</span>
-                    @if (esVigente(datos.compromiso)) {
-                      <strong>
+                    <app-campo-inline
+                      etiqueta="Cadencia"
+                      tipo="numero"
+                      [valor]="borradorCampo()"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'cadencia'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('cadencia')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('cadencia')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      @if (esVigente(datos.compromiso)) {
                         {{ etiquetaCadencia(datos.compromiso.clase, datos.compromiso.cadenciaMeses, datos.compromiso.cadenciaDias) }}
-                      </strong>
-                      @if (cadenciaVencida(datos.compromiso)) {
-                        <span class="badge-vencido">Vencido</span>
+                        @if (cadenciaVencida(datos.compromiso)) {
+                          <span class="badge-vencido">Vencido</span>
+                        }
+                      } @else {
+                        —
                       }
-                    } @else {
-                      <strong>—</strong>
-                    }
+                    </app-campo-inline>
                   </div>
                 </div>
                 <div class="detail-data-row">
@@ -609,20 +682,33 @@ function valoresDescripcion(
                     <strong>{{ datos.compromiso.region || '—' }}</strong>
                   </div>
                   <div class="panel-area-responsable">
-                    <span>Área / Dirección / Institución responsable</span>
-                    <strong class="panel-area-valor">
-                      {{ datos.compromiso.unidad || '—' }}
-                      <button
-                        type="button"
-                        class="icon-button panel-punto-focal-info"
-                        aria-label="Ver punto focal"
-                        title="Punto focal"
-                        [attr.aria-expanded]="puntoFocalAbierto()"
-                        (click)="alternarPuntoFocal()"
-                      >
-                        <app-icono nombre="info" [tamano]="15" />
-                      </button>
-                    </strong>
+                    <app-campo-inline
+                      etiqueta="Área / Dirección / Institución responsable"
+                      tipo="texto"
+                      [valor]="borradorCampo()"
+                      [editable]="puedeModificar()"
+                      [editando]="campoEditando() === 'unidad'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('unidad')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('unidad')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      <span class="panel-area-valor">
+                        {{ datos.compromiso.unidad || '—' }}
+                        <button
+                          type="button"
+                          class="icon-button panel-punto-focal-info"
+                          aria-label="Ver punto focal"
+                          title="Punto focal"
+                          [attr.aria-expanded]="puntoFocalAbierto()"
+                          (click)="alternarPuntoFocal()"
+                        >
+                          <app-icono nombre="info" [tamano]="15" />
+                        </button>
+                      </span>
+                    </app-campo-inline>
                     @if (puntoFocalAbierto()) {
                       <div class="punto-focal-popover" role="dialog" aria-label="Punto focal">
                         <div class="punto-focal-cabecera">
@@ -719,15 +805,43 @@ function valoresDescripcion(
                     }
                   </div>
                   <div>
-                    <span>Tipo de compromiso / acción</span>
-                    <strong>{{ datos.compromiso.tipo }}</strong>
+                    <app-campo-inline
+                      etiqueta="Tipo de compromiso / acción"
+                      tipo="select"
+                      [opciones]="tiposCompromiso"
+                      [valor]="borradorCampo()"
+                      [editable]="puedeModificar()"
+                      [editando]="campoEditando() === 'tipo'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('tipo')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('tipo')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ datos.compromiso.tipo }}
+                    </app-campo-inline>
                   </div>
                 </div>
                 @if (clase === 'accion_sensible') {
                   <div class="detail-data-row">
                     <div>
-                      <span>Madurez probatoria</span>
-                      <strong>{{ etiquetaMadurez(datos.compromiso.madurezProbatoria) }}</strong>
+                      <app-campo-inline
+                        etiqueta="Madurez probatoria"
+                        tipo="select"
+                        [opciones]="madureces"
+                        [valor]="borradorCampo()"
+                        [editable]="puedeEscribir()"
+                        [editando]="campoEditando() === 'madurezProbatoria'"
+                        [guardando]="guardandoCampo()"
+                        [error]="errorCampo()"
+                        (iniciar)="iniciarCampo('madurezProbatoria')"
+                        (valorCambio)="borradorCampo.set($event)"
+                        (guardar)="guardarCampo('madurezProbatoria')"
+                        (cancelar)="cancelarCampo()"
+                      >
+                        {{ etiquetaMadurez(datos.compromiso.madurezProbatoria) }}
+                      </app-campo-inline>
                     </div>
                   </div>
                 }
@@ -747,6 +861,42 @@ function valoresDescripcion(
                     }
                   </div>
                 </div>
+                <div class="detail-data-row panel-descripciones-edicion">
+                  <div>
+                    <app-campo-inline
+                      etiqueta="Descripción inicial"
+                      tipo="textarea"
+                      [valor]="borradorCampo()"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'descripcionInicial'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('descripcionInicial')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('descripcionInicial')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ datos.compromiso.descripcionInicial || '—' }}
+                    </app-campo-inline>
+                  </div>
+                  <div>
+                    <app-campo-inline
+                      etiqueta="Descripción actual"
+                      tipo="textarea"
+                      [valor]="borradorCampo()"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'descripcionActual'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('descripcionActual')"
+                      (valorCambio)="borradorCampo.set($event)"
+                      (guardar)="guardarCampo('descripcionActual')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ datos.compromiso.descripcionActual || '—' }}
+                    </app-campo-inline>
+                  </div>
+                </div>
                 <div class="panel-linea panel-descripciones">
                   <app-historial-puntos
                     [versiones]="versionesDescripciones()"
@@ -757,25 +907,100 @@ function valoresDescripcion(
 
               <section class="detail-section" aria-labelledby="detalle-accion">
                 <h3 id="detalle-accion">Detalle</h3>
-                @if (!editando()) {
-                  <div class="detail-data-row">
-                    <div>
-                      <span>Estado de seguimiento</span>
-                      <strong>{{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}</strong>
-                    </div>
-                    <div>
-                      <span>Fuente</span>
-                      <strong>{{ datos.compromiso.fuenteActualizacion || '—' }}</strong>
-                    </div>
-                    <div>
-                      <span>Clima social</span>
-                      <strong>{{ etiquetaClima(datos.compromiso.climaSocial) }}</strong>
+                <div class="detail-data-row">
+                  <div>
+                    <app-campo-inline
+                      etiqueta="Estado de seguimiento"
+                      tipo="custom"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'estadoSeguimiento'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('estadoSeguimiento')"
+                      (guardar)="guardarCampo('estadoSeguimiento')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ etiquetaEstado(datos.compromiso.estadoSeguimiento) }}
+                      <div campoEdicion>
+                        <app-campo-estado-seguimiento
+                          [valor]="borradorEstado()"
+                          [soloLectura]="false"
+                          [idPrefijo]="'inline-estado-accion'"
+                          [mostrarReapertura]="true"
+                          [esReapertura]="esReapertura()"
+                          [motivoReapertura]="borradorMotivoReapertura()"
+                          [mostrarAplicarHitos]="true"
+                          [aplicarHitos]="borradorAplicarHitos()"
+                          [hayHitos]="datos.compromiso.hitos.length > 0"
+                          [requiereConfirmarHitos]="requiereConfirmarHitos()"
+                          (valorCambio)="borradorEstado.set($event)"
+                          (motivoCambio)="borradorMotivoReapertura.set($event)"
+                          (aplicarHitosCambio)="borradorAplicarHitos.set($event)"
+                        />
+                      </div>
+                    </app-campo-inline>
+                  </div>
+                  <div>
+                    <app-campo-inline
+                      etiqueta="Fuente"
+                      tipo="custom"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'fuente'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('fuente')"
+                      (guardar)="guardarCampo('fuente')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ datos.compromiso.fuenteActualizacion || '—' }}
+                      <div campoEdicion>
+                        <app-campo-fuente
+                          [fuenteTipo]="borradorFuenteTipo()"
+                          [fuenteActualizacion]="borradorFuenteTexto()"
+                          [documentoFuenteId]="borradorDocumentoFuenteId()"
+                          [soloLectura]="false"
+                          [idPrefijo]="'inline-fuente-accion'"
+                          [politica]="datos.politicaFuente"
+                          [fuenteFaltante]="fuenteFaltante()"
+                          [modo]="'interno'"
+                          (fuenteTipoCambio)="borradorFuenteTipo.set($event)"
+                          (fuenteCambio)="borradorFuenteTexto.set($event)"
+                          (documentoCambio)="borradorDocumentoFuenteId.set($event)"
+                        />
+                      </div>
+                    </app-campo-inline>
+                  </div>
+                  <div>
+                    <app-campo-inline
+                      etiqueta="Clima social"
+                      tipo="custom"
+                      [editable]="puedeEscribir()"
+                      [editando]="campoEditando() === 'clima'"
+                      [guardando]="guardandoCampo()"
+                      [error]="errorCampo()"
+                      (iniciar)="iniciarCampo('clima')"
+                      (guardar)="guardarCampo('clima')"
+                      (cancelar)="cancelarCampo()"
+                    >
+                      {{ etiquetaClima(datos.compromiso.climaSocial) }}
                       @if (datos.compromiso.climaSocialNota) {
                         <small class="form-hint">{{ datos.compromiso.climaSocialNota }}</small>
                       }
-                    </div>
+                      <div campoEdicion>
+                        <app-clima-social-selector
+                          [valor]="borradorClima()"
+                          [nota]="borradorClimaNota()"
+                          [soloLectura]="false"
+                          [mostrarValor]="true"
+                          [mostrarNota]="true"
+                          [id]="'inline-clima-accion'"
+                          (valorCambio)="borradorClima.set($event)"
+                          (notaCambio)="borradorClimaNota.set($event)"
+                        />
+                      </div>
+                    </app-campo-inline>
                   </div>
-                }
+                </div>
 
                 <div class="panel-bloque">
                   <h4>Indicadores de extensión</h4>
@@ -814,25 +1039,6 @@ function valoresDescripcion(
                 </div>
               </section>
 
-              @if (editando()) {
-                <app-actualizacion-form
-                  clase="accion_sensible"
-                  [compromisoId]="accion.id"
-                  [compromiso]="datos.compromiso"
-                  [politicaFuente]="datos.politicaFuente"
-                  [soloLectura]="!puedeEscribir()"
-                  [mostrarHitos]="false"
-                  [tieneHitos]="datos.compromiso.hitos.length > 0"
-                  [mostrarVinculos]="false"
-                  [mostrarIa]="false"
-                  [mostrarMadurez]="true"
-                  [puedeGenerarIa]="puedeGenerarIa()"
-                  [puedeAplicarIa]="puedeAplicarIa()"
-                  (onGuardado)="alGuardar()"
-                  (recargar)="recargarDetalle()"
-                  (cancelado)="cerrarEdicion()"
-                />
-              }
 
               @if (extSesionMediacion() && datos.conflictos.length > 0) {
                 <section class="detail-section" aria-labelledby="sesion-accion">
@@ -903,11 +1109,14 @@ function valoresDescripcion(
               }
 
               <section class="detail-section" aria-labelledby="adjuntos-accion">
-                <h3 id="adjuntos-accion">Adjuntos</h3>
+                <h3 id="adjuntos-accion">Adjuntos del compromiso</h3>
+                <p class="form-hint">
+                  Archivos que respaldan el compromiso y sus hitos, incluido el documento de evidencia.
+                </p>
                 <app-adjuntos-panel
                   entidadTipo="compromiso"
                   [entidadId]="accion.id"
-                  titulo="Adjuntos"
+                  titulo="Adjuntos del compromiso"
                   [editable]="puedeEscribir()"
                 />
               </section>
@@ -1267,6 +1476,19 @@ function valoresDescripcion(
       align-items: center;
       gap: 4px;
     }
+    .panel-titulo-editar {
+      flex: 0 0 auto;
+    }
+    .panel-titulo-edicion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-titulo-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
     .panel-punto-focal-info {
       width: 22px;
       height: 22px;
@@ -1427,10 +1649,72 @@ export class AccionesSensiblesPage {
   readonly guardandoPuntoFocal = signal(false);
   readonly puntoFocalError = signal<string | null>(null);
 
-  /* Modo edición del formulario de actualización (un solo botón «Editar»). */
-  readonly editando = signal(false);
+  /* Edición inline de los campos de la ficha (un campo a la vez). */
+  readonly campoEditando = signal<string | null>(null);
+  readonly borradorCampo = signal('');
+  readonly guardandoCampo = signal(false);
+  readonly errorCampo = signal<string | null>(null);
+  readonly borradorEstado = signal<EstadoSeguimiento>('sin_informacion');
+  readonly borradorMotivoReapertura = signal('');
+  readonly borradorAplicarHitos = signal(false);
+  readonly borradorFuenteTipo = signal<FuenteTipo | ''>('');
+  readonly borradorFuenteTexto = signal('');
+  readonly borradorDocumentoFuenteId = signal('');
+  readonly borradorClima = signal<ClimaSocial | null>(null);
+  readonly borradorClimaNota = signal('');
+
+  /* Título editable en la cabecera (PATCH /v1/commitments/{id}). */
+  readonly editandoTitulo = signal(false);
+  readonly tituloBorrador = signal('');
+  readonly guardandoTitulo = signal(false);
+  readonly tituloError = signal<string | null>(null);
+
+  readonly tiposCompromiso = TIPOS_COMPROMISO.map((valor) => ({ valor, etiqueta: valor }));
+  readonly fuentesTipo = FUENTES_TIPO;
 
   readonly puedeEscribir = this.capacidades.puedeEscribirSeguimiento;
+  readonly puedePriorizar = this.capacidades.esDireccion;
+  readonly puedeModificar = computed(() => {
+    const c = this.detalle()?.compromiso;
+    return this.puedeEscribir() && this.capacidades.puedeModificar(c?.clasificacion);
+  });
+
+  readonly tituloActual = computed(() => {
+    const c = this.detalle()?.compromiso;
+    return (
+      c?.titulo ||
+      c?.accion ||
+      this.seleccionado()?.titulo ||
+      this.seleccionado()?.accion ||
+      ''
+    );
+  });
+
+  readonly esReapertura = computed(() => {
+    const inicial = this.detalle()?.compromiso.estadoSeguimiento ?? 'sin_informacion';
+    const actual = this.borradorEstado();
+    return esEstadoTerminal(inicial) && actual !== inicial;
+  });
+
+  readonly requiereConfirmarHitos = computed(() => {
+    const c = this.detalle()?.compromiso;
+    if (!c) return false;
+    return (
+      c.hitos.length > 0 &&
+      this.borradorEstado() !== c.estadoSeguimiento &&
+      !this.borradorAplicarHitos()
+    );
+  });
+
+  readonly fuenteFaltante = computed(() => {
+    const c = this.detalle()?.compromiso;
+    if (!c) return false;
+    return (
+      requiereFuente(c.clase, c.estadoSeguimiento, c.madurezProbatoria) &&
+      !this.borradorFuenteTexto().trim() &&
+      !this.borradorDocumentoFuenteId().trim()
+    );
+  });
   readonly puedeGenerarIa = computed(
     () => this.capacidades.puedeGenerarPropuestaIA() && this.extIa(),
   );
@@ -1710,13 +1994,329 @@ export class AccionesSensiblesPage {
     resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  iniciarEdicion(): void {
-    if (!this.puedeEscribir()) return;
-    this.editando.set(true);
+  private cadenciaValor(c: Compromiso): number {
+    return c.clase === 'accion_sensible' ? (c.cadenciaDias ?? 21) : (c.cadenciaMeses ?? 1);
   }
 
-  cerrarEdicion(): void {
-    this.editando.set(false);
+  iniciarEdicionTitulo(): void {
+    if (!this.puedeModificar()) return;
+    this.tituloBorrador.set(this.tituloActual());
+    this.tituloError.set(null);
+    this.editandoTitulo.set(true);
+  }
+
+  cancelarEdicionTitulo(): void {
+    this.editandoTitulo.set(false);
+    this.tituloError.set(null);
+  }
+
+  actualizarTituloBorrador(evento: Event): void {
+    this.tituloBorrador.set((evento.target as HTMLInputElement).value);
+  }
+
+  async guardarTitulo(): Promise<void> {
+    if (!this.puedeModificar() || this.guardandoTitulo()) return;
+    const c = this.detalle()?.compromiso;
+    const id = c?.id ?? this.seleccionado()?.id;
+    if (!c || !id) return;
+    const titulo = this.tituloBorrador().trim();
+    if (!titulo) {
+      this.tituloError.set('El título no puede estar vacío.');
+      return;
+    }
+    if (titulo === this.tituloActual()) {
+      this.editandoTitulo.set(false);
+      this.tituloError.set(null);
+      return;
+    }
+    this.guardandoTitulo.set(true);
+    this.tituloError.set(null);
+    try {
+      await this.servicio.actualizarCanonico(id, { version: c.version, titulo });
+      this.editandoTitulo.set(false);
+      this.recargarDetalle();
+    } catch (fallo) {
+      const api = aErrorApi(fallo, 'No se pudo guardar el título.');
+      this.tituloError.set(api.message);
+      if (api.estado === 409 || api.estado === 422) this.recargarDetalle();
+    } finally {
+      this.guardandoTitulo.set(false);
+    }
+  }
+
+  iniciarCampo(campo: string): void {
+    const c = this.detalle()?.compromiso;
+    if (!c) return;
+    this.errorCampo.set(null);
+    this.campoEditando.set(campo);
+    switch (campo) {
+      case 'priorizado':
+        this.borradorCampo.set(String(c.priorizado));
+        break;
+      case 'cadencia':
+        this.borradorCampo.set(String(this.cadenciaValor(c)));
+        break;
+      case 'unidad':
+        this.borradorCampo.set(c.unidad ?? '');
+        break;
+      case 'tipo':
+        this.borradorCampo.set(c.tipo ?? '');
+        break;
+      case 'madurezProbatoria':
+        this.borradorCampo.set(c.madurezProbatoria ?? '');
+        break;
+      case 'descripcionInicial':
+        this.borradorCampo.set(c.descripcionInicial ?? '');
+        break;
+      case 'descripcionActual':
+        this.borradorCampo.set(c.descripcionActual ?? '');
+        break;
+      case 'estadoSeguimiento':
+        this.borradorEstado.set(c.estadoSeguimiento);
+        this.borradorMotivoReapertura.set('');
+        this.borradorAplicarHitos.set(false);
+        break;
+      case 'fuente':
+        this.borradorFuenteTipo.set(c.fuenteTipo ?? '');
+        this.borradorFuenteTexto.set(c.fuenteActualizacion ?? '');
+        this.borradorDocumentoFuenteId.set(c.documentoFuenteId ?? '');
+        break;
+      case 'clima':
+        this.borradorClima.set(c.climaSocial);
+        this.borradorClimaNota.set(c.climaSocialNota ?? '');
+        break;
+    }
+  }
+
+  cancelarCampo(): void {
+    this.campoEditando.set(null);
+    this.errorCampo.set(null);
+  }
+
+  async guardarCampo(campo: string): Promise<void> {
+    if (this.guardandoCampo()) return;
+    const c = this.detalle()?.compromiso;
+    const id = c?.id ?? this.seleccionado()?.id;
+    if (!c || !id) return;
+    this.errorCampo.set(null);
+    this.guardandoCampo.set(true);
+    try {
+      switch (campo) {
+        case 'priorizado': {
+          if (!this.puedePriorizar()) return;
+          const valor = this.borradorCampo() === 'true';
+          if (valor === c.priorizado) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizarCanonico(id, {
+            version: c.version,
+            priorizado: valor,
+          });
+          break;
+        }
+        case 'unidad': {
+          if (!this.puedeModificar()) return;
+          const valor = this.borradorCampo().trim();
+          if (!valor) {
+            this.errorCampo.set('La unidad responsable es obligatoria.');
+            return;
+          }
+          if (valor === (c.unidad ?? '')) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizarCanonico(id, {
+            version: c.version,
+            unidad: valor,
+          });
+          break;
+        }
+        case 'tipo': {
+          if (!this.puedeModificar()) return;
+          const valor = this.borradorCampo();
+          if (!(TIPOS_COMPROMISO as readonly string[]).includes(valor)) {
+            this.errorCampo.set('El tipo de compromiso no es válido.');
+            return;
+          }
+          if (valor === c.tipo) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizarCanonico(id, {
+            version: c.version,
+            tipo: valor,
+          });
+          break;
+        }
+        case 'cadencia': {
+          if (!this.puedeEscribir()) return;
+          const numero = Number(this.borradorCampo());
+          const esAccion = c.clase === 'accion_sensible';
+          const max = esAccion ? 21 : 10;
+          if (!Number.isInteger(numero) || numero < 1 || numero > max) {
+            this.errorCampo.set(
+              esAccion
+                ? 'La cadencia debe ser un número entero entre 1 y 21 días.'
+                : 'La cadencia debe ser un número entero entre 1 y 10 meses.',
+            );
+            return;
+          }
+          if (numero === this.cadenciaValor(c)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              cadenciaMeses: esAccion ? null : numero,
+              cadenciaDias: esAccion ? numero : null,
+            }),
+          );
+          break;
+        }
+        case 'madurezProbatoria': {
+          if (!this.puedeEscribir()) return;
+          const valor = this.borradorCampo() || null;
+          if (valor === (c.madurezProbatoria ?? null)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({ madurezProbatoria: valor }),
+          );
+          break;
+        }
+        case 'descripcionInicial':
+        case 'descripcionActual': {
+          if (!this.puedeEscribir()) return;
+          const valor = this.borradorCampo().trim();
+          const actual =
+            campo === 'descripcionInicial'
+              ? (c.descripcionInicial ?? '')
+              : (c.descripcionActual ?? '');
+          if (valor === actual) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({ [campo]: valor || null }),
+          );
+          break;
+        }
+        case 'estadoSeguimiento': {
+          if (!this.puedeEscribir()) return;
+          const nuevo = this.borradorEstado();
+          if (nuevo === c.estadoSeguimiento) {
+            this.cancelarCampo();
+            return;
+          }
+          if (this.requiereConfirmarHitos()) {
+            this.errorCampo.set(
+              'El compromiso tiene hitos: marque «Aplicar estado a hitos» para cambiar el estado.',
+            );
+            return;
+          }
+          if (this.esReapertura() && !this.borradorMotivoReapertura().trim()) {
+            this.errorCampo.set('Indique el motivo de reapertura del estado terminal.');
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              estadoSeguimiento: nuevo,
+              aplicarHitos: this.borradorAplicarHitos(),
+              motivoReapertura: this.borradorMotivoReapertura().trim() || null,
+            }),
+          );
+          break;
+        }
+        case 'fuente': {
+          if (!this.puedeEscribir()) return;
+          const tipo = this.borradorFuenteTipo() || null;
+          const texto = this.borradorFuenteTexto().trim() || null;
+          const doc = this.borradorDocumentoFuenteId().trim() || null;
+          if (
+            tipo === (c.fuenteTipo ?? null) &&
+            texto === (c.fuenteActualizacion ?? null) &&
+            doc === (c.documentoFuenteId ?? null)
+          ) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              fuenteTipo: tipo,
+              fuenteActualizacion: texto,
+              documentoFuenteId: doc,
+            }),
+          );
+          break;
+        }
+        case 'clima': {
+          if (!this.puedeEscribir()) return;
+          const clima = this.borradorClima();
+          const nota = this.borradorClimaNota().trim() || null;
+          if (clima === c.climaSocial && nota === (c.climaSocialNota ?? null)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.servicio.actualizar(
+            id,
+            this.cuerpoActualizacion({ climaSocial: clima, climaSocialNota: nota }),
+          );
+          break;
+        }
+        default:
+          return;
+      }
+      this.campoEditando.set(null);
+      this.recargarDetalle();
+    } catch (fallo) {
+      const api = aErrorApi(fallo, 'No se pudo guardar el campo.');
+      if (api.estado === 409 && api.codigo === 'VERSION_CONFLICTO') {
+        this.errorCampo.set(
+          'VERSION_CONFLICTO: el compromiso cambió de versión. Se recargó el detalle.',
+        );
+        this.recargarDetalle();
+      } else if (api.estado === 422) {
+        this.errorCampo.set(api.message);
+        this.recargarDetalle();
+      } else {
+        this.errorCampo.set(api.message);
+      }
+    } finally {
+      this.guardandoCampo.set(false);
+    }
+  }
+
+  private cuerpoActualizacion(cambios: Partial<CuerpoActualizacion>): CuerpoActualizacion {
+    const c = this.detalle()?.compromiso;
+    if (!c) return { ...cambios };
+    const esAccion = c.clase === 'accion_sensible';
+    return {
+      version: c.version,
+      idempotencyKey: nuevoIdempotencyKey(),
+      estadoSeguimiento: c.estadoSeguimiento,
+      titulo: c.titulo ?? null,
+      descripcionInicial: c.descripcionInicial ?? null,
+      descripcionActual: c.descripcionActual ?? null,
+      fuenteTipo: c.fuenteTipo ?? null,
+      fuenteActualizacion: c.fuenteActualizacion ?? null,
+      documentoFuenteId: c.documentoFuenteId ?? null,
+      cadenciaMeses: esAccion ? null : (c.cadenciaMeses ?? null),
+      cadenciaDias: esAccion ? (c.cadenciaDias ?? null) : null,
+      madurezProbatoria: c.madurezProbatoria ?? null,
+      climaSocial: c.climaSocial ?? null,
+      climaSocialNota: c.climaSocialNota ?? null,
+      nota: null,
+      aplicarHitos: false,
+      motivoReapertura: null,
+      ...cambios,
+    };
   }
 
   crearClimaSocial(): void {
@@ -1757,7 +2357,10 @@ export class AccionesSensiblesPage {
     this.hitoIaId.set(null);
     this.iaAbierto.set(false);
     this.escalamientoAbierto.set(false);
-    this.editando.set(false);
+    this.campoEditando.set(null);
+    this.errorCampo.set(null);
+    this.editandoTitulo.set(false);
+    this.tituloError.set(null);
   }
 
   cerrar(): void {
@@ -1765,7 +2368,10 @@ export class AccionesSensiblesPage {
     this.hitoIaId.set(null);
     this.iaAbierto.set(false);
     this.escalamientoAbierto.set(false);
-    this.editando.set(false);
+    this.campoEditando.set(null);
+    this.errorCampo.set(null);
+    this.editandoTitulo.set(false);
+    this.tituloError.set(null);
   }
 
   abrirIaHito(hito: HitoSeguimiento): void {
@@ -1779,7 +2385,8 @@ export class AccionesSensiblesPage {
     this.hitoIaId.set(hito.id);
     this.iaAbierto.set(true);
     this.escalamientoAbierto.set(false);
-    this.editando.set(false);
+    this.campoEditando.set(null);
+    this.errorCampo.set(null);
   }
 
   alAlternarIa(evento: Event): void {
@@ -1804,11 +2411,6 @@ export class AccionesSensiblesPage {
     this.recurso.recargar();
   }
 
-  alGuardar(): void {
-    this.editando.set(false);
-    this.detalleRecurso.recargar();
-    this.recurso.recargar();
-  }
 
   cambiarTamano(tamano: number): void {
     this.tamano.set(tamano);

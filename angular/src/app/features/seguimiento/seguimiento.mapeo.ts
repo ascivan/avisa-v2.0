@@ -441,6 +441,7 @@ export type HitoHistoricoItem = {
   fechaCorte: string | null;
   estado: string | null;
   observacion: string | null;
+  descripcion: string | null;
   registradoPor: string | null;
   registradoPorNombre: string | null;
   registradoEn: string | null;
@@ -457,6 +458,7 @@ export function aHitoHistorico(bruto: unknown): HitoHistoricoItem {
     fechaCorte: texto(registro, ['fechaCorte', 'fecha_corte']),
     estado: texto(registro, ['estado']),
     observacion: texto(registro, ['observacion']),
+    descripcion: texto(registro, ['descripcion']),
     registradoPor: texto(registro, ['registradoPor', 'registrado_por']),
     registradoPorNombre: texto(registro, ['registradoPorNombre', 'registrado_por_nombre']),
     registradoEn: texto(registro, ['registradoEn', 'registrado_en']),

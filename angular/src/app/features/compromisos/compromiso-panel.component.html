@@ -65,17 +65,6 @@
         }
       </div>
       <div class="panel-cabecera-acciones">
-        @if (!modoAlta()) {
-          @if (editando()) {
-            <button type="button" class="button-secondary" (click)="cerrarEdicion()">
-              Cancelar edición
-            </button>
-          } @else if (puedeEscribirSeguimiento()) {
-            <button type="button" class="button-secondary" (click)="iniciarEdicion()">
-              Editar
-            </button>
-          }
-        }
         @if (!formularioVisible()) {
           @if (puedeAnular()) {
             <app-boton-accion
@@ -122,8 +111,19 @@
         <section class="detail-section panel-cabecera-datos" aria-label="Cabecera del compromiso">
           <div class="detail-data-row">
             <div>
-              <span>Priorizado</span>
-              <strong>
+              <app-campo-inline
+                etiqueta="Priorizado"
+                tipo="booleano"
+                [valor]="borradorCampo()"
+                [editable]="puedePriorizar()"
+                [editando]="campoEditando() === 'priorizado'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('priorizado')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('priorizado')"
+                (cancelar)="cancelarCampo()"
+              >
                 @if (cabecera().priorizado) {
                   <span class="badge-priorizado">
                     {{ cabecera().priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí' }}
@@ -131,24 +131,35 @@
                 } @else {
                   <span class="badge-no-priorizado">No</span>
                 }
-              </strong>
+              </app-campo-inline>
             </div>
             <div>
               <span>Última actualización</span>
               <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
             </div>
             <div>
-              <span>Cadencia</span>
-              @if (esVigente()) {
-                <strong>
+              <app-campo-inline
+                etiqueta="Cadencia"
+                tipo="numero"
+                [valor]="borradorCampo()"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'cadencia'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('cadencia')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('cadencia')"
+                (cancelar)="cancelarCampo()"
+              >
+                @if (esVigente()) {
                   {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
-                </strong>
-                @if (cadenciaVencida()) {
-                  <span class="badge-vencido">Vencido</span>
+                  @if (cadenciaVencida()) {
+                    <span class="badge-vencido">Vencido</span>
+                  }
+                } @else {
+                  —
                 }
-              } @else {
-                <strong>—</strong>
-              }
+              </app-campo-inline>
             </div>
           </div>
           <div class="detail-data-row">
@@ -157,20 +168,33 @@
               <strong>{{ cabecera().region || '—' }}</strong>
             </div>
             <div class="panel-area-responsable">
-              <span>Área / Dirección / Institución responsable</span>
-              <strong class="panel-area-valor">
-                {{ cabecera().unidad || '—' }}
-                <button
-                  type="button"
-                  class="icon-button panel-punto-focal-info"
-                  aria-label="Ver punto focal"
-                  title="Punto focal"
-                  [attr.aria-expanded]="puntoFocalAbierto()"
-                  (click)="alternarPuntoFocal()"
-                >
-                  <app-icono nombre="info" [tamano]="15" />
-                </button>
-              </strong>
+              <app-campo-inline
+                etiqueta="Área / Dirección / Institución responsable"
+                tipo="texto"
+                [valor]="borradorCampo()"
+                [editable]="puedeModificar()"
+                [editando]="campoEditando() === 'unidad'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('unidad')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('unidad')"
+                (cancelar)="cancelarCampo()"
+              >
+                <span class="panel-area-valor">
+                  {{ cabecera().unidad || '—' }}
+                  <button
+                    type="button"
+                    class="icon-button panel-punto-focal-info"
+                    aria-label="Ver punto focal"
+                    title="Punto focal"
+                    [attr.aria-expanded]="puntoFocalAbierto()"
+                    (click)="alternarPuntoFocal()"
+                  >
+                    <app-icono nombre="info" [tamano]="15" />
+                  </button>
+                </span>
+              </app-campo-inline>
               @if (puntoFocalAbierto()) {
                 <div class="punto-focal-popover" role="dialog" aria-label="Punto focal">
                   <div class="punto-focal-cabecera">
@@ -267,8 +291,22 @@
               }
             </div>
             <div>
-              <span>Tipo de compromiso / acción</span>
-              <strong>{{ cabecera().tipo }}</strong>
+              <app-campo-inline
+                etiqueta="Tipo de compromiso / acción"
+                tipo="select"
+                [opciones]="tiposCompromiso"
+                [valor]="borradorCampo()"
+                [editable]="puedeModificar()"
+                [editando]="campoEditando() === 'tipo'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('tipo')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('tipo')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ cabecera().tipo }}
+              </app-campo-inline>
             </div>
           </div>
           @if (clase() === 'multisectorial') {
@@ -286,8 +324,22 @@
           @if (clase() === 'accion_sensible') {
             <div class="detail-data-row">
               <div>
-                <span>Madurez probatoria</span>
-                <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
+                <app-campo-inline
+                  etiqueta="Madurez probatoria"
+                  tipo="select"
+                  [opciones]="madureces"
+                  [valor]="borradorCampo()"
+                  [editable]="puedeEscribirSeguimiento()"
+                  [editando]="campoEditando() === 'madurezProbatoria'"
+                  [guardando]="guardandoCampo()"
+                  [error]="errorCampo()"
+                  (iniciar)="iniciarCampo('madurezProbatoria')"
+                  (valorCambio)="borradorCampo.set($event)"
+                  (guardar)="guardarCampo('madurezProbatoria')"
+                  (cancelar)="cancelarCampo()"
+                >
+                  {{ etiquetaMadurez(cabecera().madurezProbatoria) }}
+                </app-campo-inline>
               </div>
             </div>
           }
@@ -516,6 +568,42 @@
               </div>
             </div>
           }
+          <div class="detail-data-row panel-descripciones-edicion">
+            <div>
+              <app-campo-inline
+                etiqueta="Descripción inicial"
+                tipo="textarea"
+                [valor]="borradorCampo()"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'descripcionInicial'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('descripcionInicial')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('descripcionInicial')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ cabecera().descripcionInicial || '—' }}
+              </app-campo-inline>
+            </div>
+            <div>
+              <app-campo-inline
+                etiqueta="Descripción actual"
+                tipo="textarea"
+                [valor]="borradorCampo()"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'descripcionActual'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('descripcionActual')"
+                (valorCambio)="borradorCampo.set($event)"
+                (guardar)="guardarCampo('descripcionActual')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ cabecera().descripcionActual || '—' }}
+              </app-campo-inline>
+            </div>
+          </div>
           <div class="panel-linea panel-descripciones">
             <app-historial-puntos
               [versiones]="versionesDescripciones()"
@@ -575,25 +663,100 @@
 
         <section class="detail-section" aria-labelledby="detalle-compromiso">
           <h3 id="detalle-compromiso">Detalle</h3>
-          @if (!editando()) {
-            <div class="detail-data-row">
-              <div>
-                <span>Estado de seguimiento</span>
-                <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
-              </div>
-              <div>
-                <span>Fuente</span>
-                <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
-              </div>
-              <div>
-                <span>Clima social</span>
-                <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
+          <div class="detail-data-row">
+            <div>
+              <app-campo-inline
+                etiqueta="Estado de seguimiento"
+                tipo="custom"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'estadoSeguimiento'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('estadoSeguimiento')"
+                (guardar)="guardarCampo('estadoSeguimiento')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}
+                <div campoEdicion>
+                  <app-campo-estado-seguimiento
+                    [valor]="borradorEstado()"
+                    [soloLectura]="false"
+                    [idPrefijo]="'inline-estado'"
+                    [mostrarReapertura]="true"
+                    [esReapertura]="esReapertura()"
+                    [motivoReapertura]="borradorMotivoReapertura()"
+                    [mostrarAplicarHitos]="true"
+                    [aplicarHitos]="borradorAplicarHitos()"
+                    [hayHitos]="hitos().length > 0"
+                    [requiereConfirmarHitos]="requiereConfirmarHitos()"
+                    (valorCambio)="borradorEstado.set($event)"
+                    (motivoCambio)="borradorMotivoReapertura.set($event)"
+                    (aplicarHitosCambio)="borradorAplicarHitos.set($event)"
+                  />
+                </div>
+              </app-campo-inline>
+            </div>
+            <div>
+              <app-campo-inline
+                etiqueta="Fuente"
+                tipo="custom"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'fuente'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('fuente')"
+                (guardar)="guardarCampo('fuente')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ cabecera().fuenteActualizacion || '—' }}
+                <div campoEdicion>
+                  <app-campo-fuente
+                    [fuenteTipo]="borradorFuenteTipo()"
+                    [fuenteActualizacion]="borradorFuenteTexto()"
+                    [documentoFuenteId]="borradorDocumentoFuenteId()"
+                    [soloLectura]="false"
+                    [idPrefijo]="'inline-fuente'"
+                    [politica]="politicaFuente()"
+                    [fuenteFaltante]="fuenteFaltante()"
+                    [modo]="'interno'"
+                    (fuenteTipoCambio)="borradorFuenteTipo.set($event)"
+                    (fuenteCambio)="borradorFuenteTexto.set($event)"
+                    (documentoCambio)="borradorDocumentoFuenteId.set($event)"
+                  />
+                </div>
+              </app-campo-inline>
+            </div>
+            <div>
+              <app-campo-inline
+                etiqueta="Clima social"
+                tipo="custom"
+                [editable]="puedeEscribirSeguimiento()"
+                [editando]="campoEditando() === 'clima'"
+                [guardando]="guardandoCampo()"
+                [error]="errorCampo()"
+                (iniciar)="iniciarCampo('clima')"
+                (guardar)="guardarCampo('clima')"
+                (cancelar)="cancelarCampo()"
+              >
+                {{ etiquetaClima(cabecera().climaSocial) }}
                 @if (cabecera().climaSocialNota) {
                   <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
                 }
-              </div>
+                <div campoEdicion>
+                  <app-clima-social-selector
+                    [valor]="borradorClima()"
+                    [nota]="borradorClimaNota()"
+                    [soloLectura]="false"
+                    [mostrarValor]="true"
+                    [mostrarNota]="true"
+                    [id]="'inline-clima'"
+                    (valorCambio)="borradorClima.set($event)"
+                    (notaCambio)="borradorClimaNota.set($event)"
+                  />
+                </div>
+              </app-campo-inline>
             </div>
-          }
+          </div>
 
           @if (extEscalamientos()) {
             <div class="panel-linea">
@@ -607,28 +770,6 @@
             </div>
           }
         </section>
-
-        @if (editando()) {
-          <app-actualizacion-form
-            [clase]="cabecera().clase"
-            [compromisoId]="cabecera().id"
-            [compromiso]="cabecera()"
-            [politicaFuente]="politicaFuente()"
-            [soloLectura]="!puedeEscribirSeguimiento()"
-            [puedeModificar]="puedeModificar()"
-            [puedePriorizar]="capacidades.esDireccion()"
-            [mostrarHitos]="false"
-            [tieneHitos]="hitos().length > 0"
-            [mostrarVinculos]="false"
-            [mostrarIa]="false"
-            [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
-            [puedeGenerarIa]="puedeGenerarIa()"
-            [puedeAplicarIa]="puedeAplicarIa()"
-            (onGuardado)="alGuardarSeguimiento()"
-            (recargar)="recargarTodo()"
-            (cancelado)="cerrarEdicion()"
-          />
-        }
 
 
         @if (extSesionMediacion() && tieneConflictos()) {
@@ -731,16 +872,45 @@
         <section class="panel-bloque" aria-labelledby="espacio-dialogo-vinculo">
           <h3 id="espacio-dialogo-vinculo">Espacio de diálogo</h3>
           <div class="panel-linea">
-            <span class="form-label">Espacio vinculado</span>
-            @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
-              <span>
+            <app-campo-inline
+              etiqueta="Espacio vinculado"
+              tipo="custom"
+              [editable]="puedeModificar()"
+              [editando]="editandoEspacio()"
+              [guardando]="guardandoCampo()"
+              [error]="errorCampo()"
+              (iniciar)="iniciarEdicionEspacio()"
+              (guardar)="guardarEspacioVinculado()"
+              (cancelar)="cancelarEdicionEspacio()"
+            >
+              @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
                 {{ cabecera().mesaCodigo
                 }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
                 }}{{ cabecera().mesaTitulo }}
-              </span>
-            } @else {
-              <span class="form-hint">Sin espacio de diálogo vinculado.</span>
-            }
+              } @else {
+                <span class="form-hint">Sin espacio de diálogo vinculado.</span>
+              }
+              <div campoEdicion>
+                <select
+                  class="form-select"
+                  aria-label="Espacio de diálogo vinculado"
+                  [value]="borradorCampo()"
+                  (change)="borradorCampo.set(valorDe($event))"
+                >
+                  <option value="" [selected]="!borradorCampo()">Sin espacio de diálogo</option>
+                  @for (espacio of espaciosEncontrados(); track espacio.id) {
+                    <option [value]="espacio.id" [selected]="espacio.id === borradorCampo()">
+                      {{ espacio.codigo }} · {{ espacio.titulo }}
+                    </option>
+                  }
+                </select>
+                @if (estadoEspacios() === 'cargando' || estadoEspacios() === 'inactivo') {
+                  <p class="form-hint" role="status">Cargando espacios…</p>
+                } @else if (estadoEspacios() === 'error') {
+                  <p class="form-error" role="alert">{{ errorEspacios()?.message }}</p>
+                }
+              </div>
+            </app-campo-inline>
           </div>
           @if (puedeModificar()) {
             @if (!espacioNuevoAbierto()) {
@@ -928,18 +1098,18 @@
 
         }
 
-        @if (!editando() || clase() !== 'compromiso') {
-          <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
-            <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
-            <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
-            <app-adjuntos-panel
-              entidadTipo="compromiso"
-              [entidadId]="cabecera().id"
-              titulo="Adjuntos del compromiso"
-              [editable]="puedeAdjuntarCompromiso()"
-            />
-          </section>
-        }
+        <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
+          <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
+          <p class="form-hint">
+            Archivos que respaldan el compromiso y sus hitos, incluido el documento de evidencia.
+          </p>
+          <app-adjuntos-panel
+            entidadTipo="compromiso"
+            [entidadId]="cabecera().id"
+            titulo="Adjuntos del compromiso"
+            [editable]="puedeAdjuntarCompromiso()"
+          />
+        </section>
 
         @if (clase() !== 'compromiso' && extPercepcion()) {
           <section class="detail-section" aria-labelledby="percepcion-compromiso">

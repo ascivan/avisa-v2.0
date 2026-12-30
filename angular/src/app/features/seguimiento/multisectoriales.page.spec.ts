@@ -49,12 +49,15 @@ const FLAGS = [
   { codigo: 'descripcion_inicial_ia', activo: false },
 ];
 
-async function montar(flags = FLAGS) {
+async function montar(
+  flags = FLAGS,
+  roles: readonly string[] = ['administrador'],
+) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: SesionStore, useValue: { roles: signal(['administrador']) } },
+      { provide: SesionStore, useValue: { roles: signal(roles) } },
     ],
   });
   const fixture = TestBed.createComponent(MultisectorialesPage);
@@ -161,28 +164,261 @@ describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
       expect(seccion).toBeUndefined();
     }
 
-    // Por defecto el modal es solo lectura: el formulario no se muestra.
+    // El formulario legacy no se muestra: los campos se editan inline.
     expect(drawer?.querySelector('app-actualizacion-form')).toBeNull();
+    expect(drawer?.textContent).not.toContain('Datos básicos');
     expect(drawer?.textContent).not.toContain('Información previa (referencia)');
 
-    const editar = Array.from(drawer?.querySelectorAll('button') ?? []).find(
-      (boton) => boton.textContent?.trim() === 'Editar',
+    const editar = drawer?.querySelector<HTMLButtonElement>(
+      'button[aria-label="Editar Estado de seguimiento"]',
     );
-    expect(editar).toBeDefined();
-    editar?.click();
+    expect(editar).not.toBeNull();
+    editar!.click();
     fixture.detectChanges();
 
-    expect(drawer?.querySelector('app-actualizacion-form')).not.toBeNull();
-    expect(drawer?.textContent).toContain('Información previa (referencia)');
-    const infoPrevia = Array.from(drawer?.querySelectorAll('details') ?? []).find((detalle) =>
-      detalle.querySelector('summary')?.textContent?.includes('Información previa'),
-    );
-    expect(infoPrevia?.hasAttribute('open')).toBe(false);
+    const select = drawer?.querySelector<HTMLSelectElement>('#inline-estado-multi-estado');
+    expect(select).not.toBeNull();
+    select!.value = 'cumplido';
+    select!.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
 
-    const extensiones = Array.from(drawer?.querySelectorAll('summary') ?? []).filter((summary) =>
-      summary.textContent?.includes('Extensiones internas OAIPCS'),
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/ms-1/actualizaciones',
     );
-    expect(extensiones.length).toBe(1);
+    const cuerpo = req.request.body as Record<string, unknown>;
+    expect(cuerpo['estadoSeguimiento']).toBe('cumplido');
+    expect(cuerpo['version']).toBe(2);
+    expect(typeof cuerpo['idempotencyKey']).toBe('string');
+    expect(cuerpo['descripcionInicial']).toBe('Descripción inicial de referencia');
+    req.flush({
+      compromiso: { ...ITEM, estadoSeguimiento: 'cumplido', version: 3 },
+      actualizacion: null,
+      sinCambios: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/ms-1')) {
+        pendiente.flush({
+          compromiso: { ...ITEM, estadoSeguimiento: 'cumplido', version: 3 },
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEM], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+  });
+
+  it('edita la fuente inline y guarda con POST', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    drawer?.querySelector<HTMLButtonElement>('button[aria-label="Editar Fuente"]')?.click();
+    fixture.detectChanges();
+    const tipo = drawer?.querySelector<HTMLSelectElement>('#inline-fuente-multi-fuente-tipo');
+    expect(tipo).not.toBeNull();
+    tipo!.value = 'relatoria';
+    tipo!.dispatchEvent(new Event('change'));
+    const texto = drawer?.querySelector<HTMLInputElement>('#inline-fuente-multi-fuente');
+    texto!.value = 'Relatoría 01-2026';
+    texto!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/ms-1/actualizaciones',
+    );
+    expect(req.request.body).toMatchObject({
+      fuenteTipo: 'relatoria',
+      fuenteActualizacion: 'Relatoría 01-2026',
+    });
+    req.flush({ compromiso: ITEM, actualizacion: null, sinCambios: false });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/ms-1')) {
+        pendiente.flush({
+          compromiso: ITEM,
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEM], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+  });
+
+  it('oculta los lápices de edición a un rol de solo lectura', async () => {
+    const { fixture, http } = await montar(FLAGS, ['consulta_lectura']);
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('button[aria-label="Editar Estado de seguimiento"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Priorizado"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Fuente"]')).toBeNull();
+  });
+
+  it('solo Dirección puede editar Priorizado inline', async () => {
+    const { fixture, http } = await montar(FLAGS, ['sectorista']);
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    expect(drawer?.querySelector('button[aria-label="Editar Priorizado"]')).toBeNull();
+    expect(drawer?.querySelector('button[aria-label="Editar Estado de seguimiento"]')).not.toBeNull();
+  });
+
+  it('muestra el error 409 VERSION_CONFLICTO y recarga el detalle', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.mesa-item')?.click();
+    fixture.detectChanges();
+    http
+      .expectOne((req) => {
+        const params = new URL(req.urlWithParams, 'http://localhost').searchParams;
+        return req.url.startsWith('/api/v1/commitments/ms-1') && params.has('incluir');
+      })
+      .flush({
+        compromiso: ITEM,
+        actualizaciones: [],
+        conflictos: [],
+        propuestas: [],
+        vinculos: [],
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http.expectOne('/api/v1/commitments/ms-1/vinculos').flush({ items: [] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    http
+      .match((req) => req.url.startsWith('/api/v1/adjuntos'))
+      .forEach((req) => req.flush({ items: [] }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const drawer = host.querySelector<HTMLElement>('.drawer');
+    drawer
+      ?.querySelector<HTMLButtonElement>(
+        'button[aria-label="Editar Área / Dirección / Institución responsable"]',
+      )
+      ?.click();
+    fixture.detectChanges();
+    const input = drawer?.querySelector<HTMLInputElement>(
+      'app-campo-inline input[aria-label="Área / Dirección / Institución responsable"]',
+    );
+    input!.value = 'Nueva área';
+    input!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    drawer?.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')?.click();
+    fixture.detectChanges();
+    const req = http.expectOne(
+      (r) => r.method === 'PATCH' && r.url === '/api/v1/commitments/ms-1',
+    );
+    req.flush(
+      { detail: 'Versión desactualizada', code: 'VERSION_CONFLICTO' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    for (const pendiente of http.match(() => true)) {
+      if (pendiente.request.url.includes('/api/v1/commitments/ms-1')) {
+        pendiente.flush({
+          compromiso: ITEM,
+          actualizaciones: [],
+          conflictos: [],
+          propuestas: [],
+          vinculos: [],
+        });
+      } else if (pendiente.request.url.includes('/api/v1/commitments')) {
+        pendiente.flush({ items: [ITEM], total: 1 });
+      } else {
+        pendiente.flush({});
+      }
+    }
+    fixture.detectChanges();
+    expect(drawer?.textContent).toContain('VERSION_CONFLICTO');
   });
 
   it('rechaza una propuesta con motivo inline sin usar window.prompt', async () => {

@@ -620,7 +620,7 @@ describe('CompromisoPanelComponent: cabecera, título y clima social', () => {
 describe('CompromisoPanelComponent: modo edición y secciones movidas', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('muestra solo lectura por defecto y el botón Editar activa el formulario', async () => {
+  it('no muestra app-actualizacion-form ni Datos básicos y edita el estado inline con POST', async () => {
     const fixture = montar([], ['administrador']);
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
@@ -629,55 +629,198 @@ describe('CompromisoPanelComponent: modo edición y secciones movidas', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('app-actualizacion-form')).toBeNull();
     expect(host.textContent).not.toContain('Datos básicos');
+    expect(host.querySelector('h4')?.textContent).not.toContain('Datos básicos');
 
-    const editar = Array.from(host.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Editar',
+    const editar = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Editar Estado de seguimiento"]',
     );
-    expect(editar).toBeDefined();
+    expect(editar).not.toBeNull();
     editar!.click();
     fixture.detectChanges();
-    for (const req of http.match((r) => r.url.startsWith('/api/v1/adjuntos'))) {
-      req.flush({ items: [] });
-    }
+
+    const select = host.querySelector<HTMLSelectElement>('#inline-estado-estado');
+    expect(select).not.toBeNull();
+    select!.value = 'en_proceso';
+    select!.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(host.querySelector('app-actualizacion-form')).not.toBeNull();
-    expect(host.textContent).toContain('Datos básicos');
-    expect(host.textContent).toContain('Fuente');
-
-    const cancelar = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Cancelar edición'),
+    const guardar = host.querySelector<HTMLButtonElement>(
+      '.campo-inline-edicion button.button-primary',
     );
-    expect(cancelar).toBeDefined();
-    cancelar!.click();
+    expect(guardar).not.toBeNull();
+    guardar!.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/comp-1/actualizaciones',
+    );
+    const cuerpo = req.request.body as Record<string, unknown>;
+    expect(cuerpo['estadoSeguimiento']).toBe('en_proceso');
+    expect(cuerpo['version']).toBe(1);
+    expect(typeof cuerpo['idempotencyKey']).toBe('string');
+    expect(cuerpo['descripcionInicial']).toBe('Inicial');
+    expect(cuerpo['climaSocial']).toBeNull();
+    req.flush({
+      compromiso: { ...COMPROMISO, estadoSeguimiento: 'en_proceso', version: 2 },
+      actualizacion: null,
+      sinCambios: false,
+    });
+    await flushPendientes(http, { ...COMPROMISO, estadoSeguimiento: 'en_proceso', version: 2 });
     fixture.detectChanges();
     expect(host.querySelector('app-actualizacion-form')).toBeNull();
   });
 
-  it('el Cancelar del formulario vuelve a solo lectura', async () => {
+  it('edita la fuente inline (tipo, texto y documento) con POST', async () => {
     const fixture = montar([], ['administrador']);
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const editar = Array.from(host.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Editar',
-    );
-    editar!.click();
-    fixture.detectChanges();
-    for (const req of http.match((r) => r.url.startsWith('/api/v1/adjuntos'))) {
-      req.flush({ items: [] });
-    }
+    host.querySelector<HTMLButtonElement>('button[aria-label="Editar Fuente"]')!.click();
     fixture.detectChanges();
 
-    const cancelarForm = Array.from(
-      host.querySelectorAll<HTMLButtonElement>('app-actualizacion-form button'),
-    ).find((b) => b.textContent?.trim() === 'Cancelar');
-    expect(cancelarForm).toBeDefined();
-    cancelarForm!.click();
+    const tipo = host.querySelector<HTMLSelectElement>('#inline-fuente-fuente-tipo')!;
+    tipo.value = 'acta';
+    tipo.dispatchEvent(new Event('change'));
+    const texto = host.querySelector<HTMLInputElement>('#inline-fuente-fuente')!;
+    texto.value = 'Acta 12-2026';
+    texto.dispatchEvent(new Event('input'));
+    const doc = host.querySelector<HTMLInputElement>('#inline-fuente-doc-fuente')!;
+    doc.value = 'doc-uuid-1';
+    doc.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(host.querySelector('app-actualizacion-form')).toBeNull();
+
+    host.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')!.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/comp-1/actualizaciones',
+    );
+    expect(req.request.body).toMatchObject({
+      fuenteTipo: 'acta',
+      fuenteActualizacion: 'Acta 12-2026',
+      documentoFuenteId: 'doc-uuid-1',
+    });
+    req.flush({ compromiso: COMPROMISO, actualizacion: null, sinCambios: false });
+    await flushPendientes(http);
+  });
+
+  it('solo Dirección puede editar Priorizado inline y guarda con PATCH', async () => {
+    const fixture = montar([], ['sectorista']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('button[aria-label="Editar Priorizado"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const fixture2 = montar([], ['administrador']);
+    const http2 = TestBed.inject(HttpTestingController);
+    await flushPendientes(http2);
+    fixture2.detectChanges();
+    const host2 = fixture2.nativeElement as HTMLElement;
+    const editar = host2.querySelector<HTMLButtonElement>('button[aria-label="Editar Priorizado"]');
+    expect(editar).not.toBeNull();
+    editar!.click();
+    fixture2.detectChanges();
+    const select = host2.querySelector<HTMLSelectElement>(
+      'app-campo-inline select[aria-label="Priorizado"]',
+    )!;
+    select.value = 'true';
+    select.dispatchEvent(new Event('change'));
+    fixture2.detectChanges();
+    host2.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')!.click();
+    fixture2.detectChanges();
+    const req = http2.expectOne(
+      (r) => r.method === 'PATCH' && r.url === '/api/v1/commitments/comp-1',
+    );
+    expect(req.request.body).toMatchObject({ priorizado: true });
+    req.flush({});
+    await flushPendientes(http2);
+  });
+
+  it('muestra el error 409 VERSION_CONFLICTO y recarga el detalle', async () => {
+    const fixture = montar([], ['administrador']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Editar Área / Dirección / Institución responsable"]',
+      )!
+      .click();
+    fixture.detectChanges();
+    const input = host.querySelector<HTMLInputElement>(
+      'app-campo-inline input[aria-label="Área / Dirección / Institución responsable"]',
+    )!;
+    input.value = 'Nueva área';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')!.click();
+    fixture.detectChanges();
+    const req = http.expectOne(
+      (r) => r.method === 'PATCH' && r.url === '/api/v1/commitments/comp-1',
+    );
+    req.flush(
+      { detail: 'Versión desactualizada', code: 'VERSION_CONFLICTO' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await flushPendientes(http);
+    fixture.detectChanges();
+    expect(host.textContent).toContain('VERSION_CONFLICTO');
+  });
+
+  it('exige confirmar aplicarHitos al cambiar el estado con hitos', async () => {
+    const conHitos = {
+      ...COMPROMISO,
+      hitos: [
+        {
+          id: 'h1',
+          codigo: 'H1',
+          descripcion: 'Hito de prueba',
+          estado: 'Pendiente',
+          terminal: false,
+        },
+      ],
+    };
+    const fixture = montar([], ['administrador'], conHitos);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http, conHitos);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('button[aria-label="Editar Estado de seguimiento"]')!.click();
+    fixture.detectChanges();
+    const select = host.querySelector<HTMLSelectElement>('#inline-estado-estado')!;
+    select.value = 'en_proceso';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')!.click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Aplicar estado a hitos');
+    expect(host.textContent).toContain('El compromiso tiene hitos');
+    http.expectNone(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/comp-1/actualizaciones',
+    );
+    const checkbox = host.querySelector<HTMLInputElement>(
+      'app-campo-estado-seguimiento input[type="checkbox"]',
+    )!;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.campo-inline-edicion button.button-primary')!.click();
+    fixture.detectChanges();
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/v1/commitments/comp-1/actualizaciones',
+    );
+    expect(req.request.body['aplicarHitos']).toBe(true);
+    req.flush({
+      compromiso: { ...conHitos, estadoSeguimiento: 'en_proceso', version: 2 },
+      actualizacion: null,
+      sinCambios: false,
+    });
+    await flushPendientes(http, { ...conHitos, estadoSeguimiento: 'en_proceso', version: 2 });
   });
 
   it('mueve Actores vinculados dentro de Datos del Espacio de Diálogo', async () => {

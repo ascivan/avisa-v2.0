@@ -21,6 +21,10 @@ function montar(compacto = false) {
   return fixture;
 }
 
+function esListadoHitos(req: { url: string }): boolean {
+  return req.url.includes('/api/v1/commitments/comp-1/hitos') && !req.url.includes('/historico');
+}
+
 describe('HitosPanelComponent: anulación con motivo', () => {
   afterEach(() => TestBed.resetTestingModule());
 
@@ -29,7 +33,8 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     const componente = fixture.componentInstance;
     const http = TestBed.inject(HttpTestingController);
 
-    const reqListar = http.expectOne('/api/v1/commitments/comp-1/hitos');
+    const reqListar = http.expectOne(esListadoHitos);
+    expect(reqListar.request.url).toContain('historico=true');
     reqListar.flush({
       items: [{ id: 'hito-1', codigo: 'H1', descripcion: 'Hito de prueba', estado: 'Pendiente' }],
     });
@@ -49,13 +54,13 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     expect(reqDelete.request.body).toEqual({ motivo: 'Hito duplicado' });
     reqDelete.flush({ ok: true });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const reqRecargar = http.expectOne('/api/v1/commitments/comp-1/hitos');
+    const reqRecargar = http.expectOne(esListadoHitos);
     reqRecargar.flush({ items: [] });
     await promesa;
     expect(componente.aviso()).toContain('anulado');
   });
 
-  it('en modo lectura deshabilita los campos y oculta el alta y la propuesta IA', async () => {
+  it('en modo lectura oculta el alta, la propuesta IA y el botón de anular', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -66,7 +71,7 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
 
-    http.expectOne('/api/v1/commitments/comp-1/hitos').flush({
+    http.expectOne(esListadoHitos).flush({
       items: [
         {
           id: 'hito-1',
@@ -81,11 +86,10 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const inputs = Array.from(host.querySelectorAll<HTMLInputElement>('.hito-campos .form-input'));
-    expect(inputs.length).toBeGreaterThan(0);
-    for (const input of inputs) expect(input.disabled).toBe(true);
+    expect(host.textContent).toContain('Hito de prueba');
     expect(host.textContent).not.toContain('Nuevo hito');
     expect(host.textContent).not.toContain('Proponer con IA');
+    expect(host.querySelector('.hito-eliminar')).toBeNull();
   });
 
   it('en modo compacto oculta la ayuda y el alta, pero mantiene el autoguardado', async () => {
@@ -93,7 +97,7 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     const componente = fixture.componentInstance;
     const http = TestBed.inject(HttpTestingController);
 
-    http.expectOne('/api/v1/commitments/comp-1/hitos').flush({
+    http.expectOne(esListadoHitos).flush({
       items: [
         {
           id: 'hito-1',
@@ -110,9 +114,7 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector<HTMLInputElement>('.hito-campos .form-input')?.value).toBe(
-      'Hito de prueba',
-    );
+    expect(host.textContent).toContain('Hito de prueba');
     expect(host.textContent).not.toContain('Gestión de hitos y trazabilidad');
     expect(host.textContent).not.toContain('Nuevo hito');
 
@@ -125,7 +127,46 @@ describe('HitosPanelComponent: anulación con motivo', () => {
     expect(req.request.body).toEqual({ estado: 'Cumplido' });
     req.flush({ ok: true });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    http.expectOne('/api/v1/commitments/comp-1/hitos').flush({ items: [] });
+    http.expectOne(esListadoHitos).flush({ items: [] });
     await promesa;
+  });
+
+  it('muestra # número, descripción editable con versiones, estado e ícono de eliminar', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    http.expectOne(esListadoHitos).flush({
+      items: [
+        {
+          id: 'hito-1',
+          codigo: 'CS-2025-0005_C001_H002',
+          descripcion: 'Descripción actual',
+          estado: 'Pendiente',
+          historico: [
+            {
+              id: 'hist-1',
+              estado: 'Pendiente',
+              descripcion: 'Descripción anterior',
+              registradoEn: '2026-12-01T10:00:00Z',
+            },
+          ],
+        },
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.hito-numero')?.textContent?.trim()).toBe('#2');
+    expect(host.querySelector('app-campo-inline')).not.toBeNull();
+    expect(host.querySelector('app-historial-puntos')).not.toBeNull();
+    expect(host.querySelector('.hito-estado')).not.toBeNull();
+    expect(host.querySelector('.hito-eliminar')).not.toBeNull();
+    const fila = host.querySelector('.hito-fila');
+    expect(fila?.textContent).not.toContain('Responsable / área');
+    expect(fila?.textContent).not.toContain('Madurez probatoria');
+    expect(fila?.textContent).not.toContain('Ver historial');
+    expect(fila?.textContent).not.toContain('Proponer con IA');
   });
 });
