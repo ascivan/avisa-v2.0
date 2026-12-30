@@ -267,7 +267,7 @@ La taxonomía actual está organizada por **etapa del ciclo** y **área**, no po
 ## 7. Preguntas abiertas consolidadas
 
 **F1 (datos):**
-1. ¿`compromiso ↔ reunión` es 1:N (`compromisos.reunion_id`) o N:M (puente `compromiso_reunion`)?
+1. ~~¿`compromiso ↔ reunión` es 1:N (`compromisos.reunion_id`) o N:M (puente `compromiso_reunion`)?~~ **Resuelta (D-03): N:1 — se mantiene `compromisos.reunion_id`; no se crea puente N:M.**
 2. ¿`reuniones_dialogo` debe tener `mesa_id` (y/o `compromiso_id`) para cerrar caso→mesa→reunión→compromiso?
 3. ¿`core.documentos` mantiene FKs tipadas o migra a vínculo polimórfico (`documento_vinculo`, migración 93)?
 4. ¿`core.anulaciones` valida `entidad_tipo` con CHECK/FK lógica?
@@ -288,7 +288,7 @@ La taxonomía actual está organizada por **etapa del ciclo** y **área**, no po
 17. ¿La edición inline de la ficha de caso se mantiene o se unifica con panel?
 
 **F3 (navegación):**
-18. ¿El launcher reemplaza a `/mapa` como primera vista o se crea en `/`?
+18. ¿El launcher reemplaza a `/mapa` como primera vista o se crea en `/`? *(abierta; el nuevo shell reemplaza al actual, sin feature flag)*
 19. ¿Qué pasa con `/directorio` (launcher oculto)?
 20. ¿Se unifican `/directorio/personas`↔`/actores` y `/organizaciones`↔`/instituciones`?
 21. ¿La creación vive solo en el shell o también en cada página?
@@ -302,6 +302,8 @@ La taxonomía actual está organizada por **etapa del ciclo** y **área**, no po
 29. ¿`/mapa` enlaza a `/casos` filtrado por región?
 30. ¿Cómo se mapea la taxonomía propuesta a los 7 grupos actuales?
 31. ¿Los formularios públicos por token se unifican en una URL?
+
+> **Decisiones 2026-12-30 aplicables a este bloque:** D-01 (estados del caso sin cambios), D-02 (4 estados de compromiso/hito), D-03 (compromiso↔reunión N:1), D-04 (PII como deuda), D-05 (un rol por sesión), D-06 (excepción `direccion_oaipcs`), D-07 (`alcance_id`/`alcance_override` como está), D-08 (`gis.infraestructuras_puntos` como está), D-09 (clasificación 1–3 como está), D-10 (TAB-03/04/05 fuera de scope), D-11 (login para después), D-12 (Naturaleza de lado), D-13 (migración nula adecuada), D-14 (propagación segura de estados), D-15 (taxonomía actual correcta). El nuevo shell reemplaza al actual (sin feature flag).
 
 ---
 

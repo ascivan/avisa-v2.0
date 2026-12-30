@@ -416,6 +416,8 @@ No hay una convención única; conviven varias superficies «tipo portada»:
 14. **¿Cómo se mapea la taxonomía propuesta a los grupos actuales?** ¿Se mantienen los 7 grupos como subgrupos de Entrada/Repositorios/Análisis/Productos o se reemplazan por 4 grupos raíz?
 15. **¿Los formularios públicos por token (`/formulario-compromisos/:token`, `/formulario-multisectorial/:token`) deben unificarse en una sola URL?**
 
+> **Decisiones 2026-12-30 relacionadas:** el **nuevo shell reemplaza al actual** (no convivencia por feature flag); D-05 (un rol por sesión); D-10 (TAB-03/04/05 fuera de scope por ahora); D-11 (login institucional SVC-09 para después); D-09 (clasificación 1–3 como está).
+
 ---
 
 ## 10. Oportunidades derivadas

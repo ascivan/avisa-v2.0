@@ -270,7 +270,7 @@
 
 | ID | Tipo | Módulo | Descripción | Prioridad | Estado actual | Evidencia / nota |
 |---|---|---|---|---|---|---|
-| RF01-1 | 🔧 | RF-01 Actores | Protección reforzada de PII (cifrado/enmascarado por rol, auditoría de accesos/exportaciones) | P0 | **Parcial** | DB cifra/audita; UI `puedeVerPii = true` (enmascarado desactivado); RLS gaps |
+| RF01-1 | 🔧 | RF-01 Actores | Protección reforzada de PII (cifrado/enmascarado por rol, auditoría de accesos/exportaciones) | P0 | **Parcial** | DB cifra/audita; UI `puedeVerPii = true` (enmascarado desactivado); RLS gaps. **D-04:** PII queda como deuda (no se reactiva enmascarado/auditoría ahora) |
 | RF01-2 | 🔧 | RF-01 Actores | Auditoría (usuario/fecha/hora + registro de consulta/exportación de PII) | P0 | **Parcial** | `audit.datos_personales_acceso` + triggers en DB; falta pantalla AUD-01 |
 | RF01-3 | ➕ | RF-01 Actores | Seguimiento de alias (texto, tipo, vigencia) | P1 | **Parcial** | tabla `core.actor_alias` existe (272 filas); falta UI/API |
 | RF01-4 | ➕ | RF-01 Actores | Historial de asistencia por actor (evento + N:M) | P1 | **Parcial** | `core.evento_asistencia` existe (0 filas); falta persistencia/UI |
@@ -286,7 +286,7 @@
 | RF05-2 | 🔧➕ | RF-05 Compromisos | Navegación, franja de resumen y filtros | P1 | **Implementado** | CO-S2…S5 cerrados |
 | RF05-3 | 🔧 | RF-05 Compromisos | Registrar y Editar compromisos (3 bloques) | P1 | **Implementado** | `compromiso-panel` Bloques 1/2/3 |
 | RF05-4 | 🔧 | RF-05 Compromisos | Exportar (PDF, Reporte Mensual; Anexo 14 retirado) | P1 | **Implementado** | CO-S7/S8 cerrados |
-| RF05-5 | ➕ | RF-05 Compromisos | Modelo del compromiso (ciclo de vida, hitos, 4 estados) | P0 | **Parcial** | 4 estados en `cat_estados_compromiso`; falta `fecha_vencimiento` en hitos; 4 vs 5 |
+| RF05-5 | ➕ | RF-05 Compromisos | Modelo del compromiso (ciclo de vida, hitos, 4 estados) | P0 | **Parcial** | 4 estados en `cat_estados_compromiso`; falta `fecha_vencimiento` en hitos; **D-02:** se mantienen los 4 estados vigentes (no migrar a 5) |
 | RF05-6 | ➕ | RF-05 Compromisos | Gestión de hitos (código, texto, área, estado, fecha, usuario) | P1 | **Parcial** | `hitos-panel` existe; formulario inline; sin `fecha_vencimiento` |
 | RF05-7 | ➕ | RF-05 Compromisos | Ficha del Compromiso | P1 | **Parcial** | `compromiso-panel` existe; faltan campos/acciones |
 | RF05-8 | ➕ | RF-05 Compromisos | Política documental única en adjuntos | P1 | **Pendiente** | `core.adjunto` vs `core.documentos` |
@@ -301,12 +301,12 @@
 | T-5 | ➕ | Transversal | Vista propia de los 17 anexos (`/anexos`) | P2 | **Implementado** | `/anexos` existe; C-S14 cerrado |
 | T-6 | ➕ | Transversal | Módulos fuera de alcance y estándar documental | P2 | **Parcial** | T-S5 cerrado (menú); T-C3 estándar documental pendiente |
 | T-7 | ➕ | Transversal | Política documental única transversal | P1 | **Pendiente** | T-S6 |
-| V-1 | — | Validación | Campo «Naturaleza» en registro de compromisos | — | **Por validar** | OAIPCS |
-| V-2 | — | Validación | Compromisos históricos sin espacio de diálogo | — | **Por validar** | OAIPCS |
-| V-3 | — | Validación | Propagación inversa de estados en compromisos | — | **Por validar** | QA |
-| V-4 | — | Validación | Taxonomía de estados y descarte de SESIGUE | — | **Por validar** | acuerdo funcional |
+| V-1 | — | Validación | Campo «Naturaleza» en registro de compromisos | — | **Resuelto** | **D-12:** el campo «Naturaleza» se deja de lado |
+| V-2 | — | Validación | Compromisos históricos sin espacio de diálogo | — | **Resuelto** | **D-13:** la migración nula es adecuada |
+| V-3 | — | Validación | Propagación inversa de estados en compromisos | — | **Resuelto** | **D-14:** solo las acciones sensibles de seguimiento tienen hitos; los estados se propagan de forma segura al estado de la acción y del caso (como ya debe hacer la aplicación) |
+| V-4 | — | Validación | Taxonomía de estados y descarte de SESIGUE | — | **Resuelto** | **D-15:** la taxonomía actual de estados es la correcta y adecuada |
 
-**Resumen:** 10 implementados, 15 parciales, 6 pendientes, 4 por validar (35 filas).
+**Resumen:** 10 implementados, 15 parciales, 6 pendientes, 4 resueltos por decisión (D-12…D-15) (35 filas).
 
 ---
 
@@ -315,11 +315,11 @@
 | Foco | Base de datos | UI | RF / transversal |
 |---|---|---|---|
 | **PII y auditoría** | RLS deshabilitado en 4 tablas PII; columnas en claro escribibles; G23 ausente; `base_legal` único | `puedeVerPii = true`; sin pantalla AUD-01; sin notificación de lectura auditada | RF-01 PII + auditoría; AUD-01; G24 |
-| **Compromisos (4 estados + hitos)** | `hitos_compromiso` sin `fecha_vencimiento`; catálogos 4 vs 5; 39 tablas de deriva del modelo de tres clases | `/compromisos` parcial (recordatorios, aviso sin vencimiento) | RF-05 modelo, hitos, ficha, indicadores, validación |
+| **Compromisos (4 estados + hitos)** | `hitos_compromiso` sin `fecha_vencimiento`; catálogos 4 vs 5 (**D-02:** se mantienen 4); 39 tablas de deriva del modelo de tres clases | `/compromisos` parcial (recordatorios, aviso sin vencimiento) | RF-05 modelo, hitos, ficha, indicadores, validación |
 | **Política documental única** | Adjuntos en `core.adjunto` vs. `core.documentos`; 39 tablas de deriva | `/documentos` con validación por fragmento y lista blanca por MIME | RF-02/03/05 + transversal |
 | **Herencia territorial en cascada** | Migración 107 (`herencia_cascada`) y columnas `region_heredada` presentes | Herencia parcial (alertas, casos) | T-C1 |
-| **Máquina de estados del caso** | `cat_estados_caso` 3 filas; `Anulado` ortogonal; cascada y restauración OK | `/casos` parcial | RF-03 archivar/reabrir; H-43 |
-| **Roles y clasificación** | `core.roles` 10 roles con `max_clasificacion`; RLS 122 tablas | Unión de roles; `auditor` sin edición; clasificación 1–3 | RF-05 control de acceso; ERS §6 |
+| **Máquina de estados del caso** | `cat_estados_caso` 3 filas (**D-01:** se mantiene como en la versión vigente); `Anulado` ortogonal; cascada y restauración OK | `/casos` parcial | RF-03 archivar/reabrir; H-43 |
+| **Roles y clasificación** | `core.roles` 10 roles con `max_clasificacion`; RLS 122 tablas | Unión de roles (**D-05:** un rol por sesión); `auditor` sin edición; clasificación 1–3 (**D-09:** se mantiene) | RF-05 control de acceso; ERS §6 |
 | **Cargas masivas** | Tablas de importación/deriva | `features/importacion` existe (global) | RF-01/05 cargas masivas |
 | **Entidades orgánicas / responsables** | `core.local_responsables`, `core.institucion` (deriva) | `/directorio/locales` solo lectura | RF-01 A-S17 |
 | **Alias e historial de asistencia** | `core.evento_asistencia` (migración 105); sin tabla de alias | Sin UI de alias; historial no persistido | RF-01 A-C1 / A-S15 |
@@ -341,25 +341,38 @@
 
 ## 6. Decisiones abiertas / bloqueadores (no resueltos por el diagnóstico)
 
-1. **H-43 — estados del caso:** `Activo` vs `Abierto`, y si `Anulado` es estado o solo anulación lógica.
-2. **Modelo de compromisos:** 4 estados (base viva / `COMPROMISOS_TRES_CLASES.md`) vs. 5 (v10 §20.1). Fijar versión canónica.
-3. **`gis.infraestructuras_puntos`:** tabla (Anexo F) vs. vista (base viva).
-4. **`alcance_id` vs `alcance_override`:** renombrar o documentar.
-5. **RLS y usuario de conexión:** confirmar que la app use `avisa_api` (sin `BYPASSRLS`) y no `neondb_owner`.
-6. **PII desactivada:** ¿decisión vigente de producto o deuda técnica? (bloquea el diagnóstico de PII).
-7. **Tableros Power BI vs. SPA:** define si TAB-03/04/05 son «faltantes» o «fuera de la SPA».
-8. **Rol único vs. unión de roles:** contrato real de `/v1/session` y `core.autenticar_usuario()`.
-9. **`direccion_oaipcs` y anulación de alertas:** ¿se mantiene la excepción de la migración 78?
-10. **Clasificación 0–5 vs. 1–3:** aclarar el eje objetivo (clasificación vs. nivel de identificación del actor).
-11. **Login institucional (SVC-09):** proveedor de identidad no confirmado.
-12. **Consolidación del unificado:** 449 tablas vivas vs. 273 declaradas; mientras no se incorporen las 28 del Anexo F y las 39 de deriva, el unificado y los artefactos SQL Server describen un esquema incompleto.
-13. **`pgaudit` y TLS:** pendientes de infraestructura, no verificables desde catálogo.
-14. **H-51 / H-82 / H-04:** decisiones de negocio sobre datos personales a precargar, `ref.base_legal_evidencia` y dictamen legal.
+### 6.0 Decisiones resueltas (2026-12-30)
 
-### 6.1 Preguntas abiertas de patrones (04–07)
+| ID | Decisión definitiva |
+|---|---|
+| **D-01** | Los estados del caso quedan **como en la versión vigente** (no cambiar `cat_estados_caso`). |
+| **D-02** | Los estados del compromiso/hito quedan **como en la versión vigente** (4 estados; no migrar a 5). |
+| **D-03** | La relación `compromiso ↔ reunión` es **N:1** (un compromiso por reunión) → mantener `core.compromisos.reunion_id`; **no** crear puente N:M. |
+| **D-04** | **PII queda como deuda** (no reactivar enmascarado/auditoría ahora). |
+| **D-05** | **Un rol por sesión**; `direccion_oaipcs` **puede anular alertas**. |
+| **D-06** | Se mantiene la excepción de `direccion_oaipcs` para anular alertas. |
+| **D-07** | `alcance_id`/`alcance_override` se deja **como está** (estandarizar a lo actual si hay pendiente). |
+| **D-08** | `gis.infraestructuras_puntos` se deja **como está**. |
+| **D-09** | Clasificación 1–3 se deja **como está**. |
+| **D-10** | TAB-03/04/05 quedan **fuera de scope por ahora** (posible réplica futura en SPA; no se decide ahora). |
+| **D-11** | Login institucional (SVC-09) se deja **para después**. |
+| **D-12** | Campo «Naturaleza» se deja **de lado**. |
+| **D-13** | Compromisos históricos sin espacio de diálogo: la **migración nula es adecuada**. |
+| **D-14** | La validación inversa de estados: **solo las acciones sensibles de seguimiento tienen hitos**; los estados deben propagarse de forma segura al estado de la acción y del caso (como ya debe hacer la aplicación). |
+| **D-15** | La **taxonomía actual de estados es la correcta y adecuada**. |
+| **Shell** | El **nuevo shell reemplaza** al actual (no convivencia por feature flag). |
+
+### 6.1 Bloqueadores que permanecen abiertos
+
+1. **RLS y usuario de conexión:** confirmar que la app use `avisa_api` (sin `BYPASSRLS`) y no `neondb_owner`.
+2. **Consolidación del unificado:** 449 tablas vivas vs. 273 declaradas; mientras no se incorporen las 28 del Anexo F y las 39 de deriva, el unificado y los artefactos SQL Server describen un esquema incompleto.
+3. **`pgaudit` y TLS:** pendientes de infraestructura, no verificables desde catálogo.
+4. **H-51 / H-82 / H-04:** decisiones de negocio sobre datos personales a precargar, `ref.base_legal_evidencia` y dictamen legal.
+
+### 6.2 Preguntas abiertas de patrones (04–07)
 
 **F1 — datos (`04_db_interrelationships.md` §8):**
-1. ¿`compromiso ↔ reunión` es 1:N (`compromisos.reunion_id`) o N:M (puente `compromiso_reunion`)?
+1. ~~¿`compromiso ↔ reunión` es 1:N (`compromisos.reunion_id`) o N:M (puente `compromiso_reunion`)?~~ **Resuelta (D-03): N:1 — se mantiene `compromisos.reunion_id`; no se crea puente N:M.**
 2. ¿`reuniones_dialogo` debe tener `mesa_id` (y/o `compromiso_id`) para cerrar caso→mesa→reunión→compromiso?
 3. ¿`core.documentos` mantiene FKs tipadas o migra a vínculo polimórfico (`documento_vinculo`, migración 93)?
 4. ¿`core.anulaciones` valida `entidad_tipo` con CHECK/FK lógica?
@@ -528,13 +541,13 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 
 | ID | Oportunidad | Evidencia actual | Dónde falta / ramificación | Tipo |
 |---|---|---|---|---|
-| D-01 | Restaurar enmascarado PII por rol | `puedeVerPii` | `capacidades.service.ts:271-273` = true | Existente no aplicado |
+| D-01 | Restaurar enmascarado PII por rol | `puedeVerPii` | `capacidades.service.ts:271-273` = true | Existente no aplicado — **D-04: PII queda como deuda (no se reactiva ahora)** |
 | D-02 | Construir AUD-01 bitácora | `audit.datos_personales_acceso`, `audit.descargas` | Sin ruta/componente/endpoint | Compatible-faltante |
 | D-03 | Construir PAN-09 envíos | `POST /v1/mensajes/correo`, `alerts/[id]/whatsapp` | Sin bandeja/registro | Compatible-faltante |
-| D-04 | Alinear rol único vs unión | `roles().some(...)` | ERS §6.1 H-79 | Compatible-faltante |
+| D-04 | Alinear rol único vs unión | `roles().some(...)` | ERS §6.1 H-79 | Compatible-faltante — **D-05: un rol por sesión** |
 | D-05 | Corregir `auditor` | `ESCRIBEN` | Sin crear/editar | Compatible-faltante |
 | D-06 | Gate «alertas aprobadas» Alta Dirección | G21 en base | Sin gate visual | Compatible-faltante |
-| D-07 | Confirmar excepción `direccion_oaipcs` anular alertas | migración 78 | ERS dice Borrar=No | Compatible-faltante |
+| D-07 | Confirmar excepción `direccion_oaipcs` anular alertas | migración 78 | ERS dice Borrar=No | Compatible-faltante — **D-06: se mantiene la excepción** |
 | D-08 | Exponer `permiso_aprobacion` | `core.vw_permiso_aprobacion` | Sin endpoint/pantalla | Compatible-faltante |
 | D-09 | Aplicar `puedeModificar(clasificacion)` a todas las entidades | solo alertas/archivo | casos, compromisos, documentos, actores | Existente no aplicado |
 | D-10 | Documentar/validar `formatosExportacion` | sectorista sin JSON | No está en ERS | Compatible-faltante |
@@ -561,7 +574,7 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 | D-31 | `auditor` fuera de `VEN_TABLERO_POLITICO`/`ESCRIBEN_SEGUIMIENTO` | R-04 | — | Compatible-faltante |
 | D-32 | Rol de viceministerio / ámbito de subsector | R-07 | — | Compatible-faltante |
 | D-33 | Perfil C / `externo_publico` sin UI (Extranet) | R-08 | — | Compatible-faltante |
-| D-34 | Aclarar clasificación 1–3 vs 0–5 | R-09 | — | Compatible-faltante |
+| D-34 | Aclarar clasificación 1–3 vs 0–5 | R-09 | — | Compatible-faltante — **D-09: clasificación 1–3 se mantiene como está** |
 | D-35 | Recorte territorial por región en `/mapa` es en cliente | X-12 | — | Compatible-faltante |
 | D-36 | Notificación de lectura de PII auditada en UI | X-13 | — | Compatible-faltante |
 | D-37 | Ayuda contextual parcial | X-10 | — | Existente no aplicado |
@@ -574,15 +587,15 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 | ID | Oportunidad | Evidencia actual | Dónde falta / ramificación | Tipo |
 |---|---|---|---|---|
 | E-01 | `hitos_compromiso.fecha_vencimiento` + índice | v10 §20.10 | Ausente | Compatible-faltante |
-| E-02 | Reconciliar `cat_estados_caso` | 3 filas | Falta `En seguimiento`; `Activo` vs `Abierto` | Compatible-faltante |
+| E-02 | Reconciliar `cat_estados_caso` | 3 filas | Falta `En seguimiento`; `Activo` vs `Abierto` | Compatible-faltante — **D-01: no cambiar `cat_estados_caso`** |
 | E-03 | Endurecer `core.casos` NOT NULL | v10 §20.6 | Nullables | Compatible-faltante |
 | E-04 | Endurecer `core.alertas_tempranas` NOT NULL + deprecar `nivel_riesgo_id` | v10 §20.7 | Nullables; `nivel_riesgo_id` | Compatible-faltante |
 | E-05 | Cerrar RLS gaps | 122 tablas con RLS | 4 tablas PII + 4 clasificación sin RLS | Compatible-faltante |
 | E-06 | G23 + `base_legal` + columnas PII en claro | §13.6.ter | Sin trigger; `LEGADO_AVISA_2026` | Compatible-faltante |
 | E-07 | Consolidar 28 Anexo F + 39 deriva | 449 vs 273 | Unificado incompleto | Compatible-faltante |
-| E-08 | Reconciliar catálogos | 4 vs 5 estados; `Medio` vs `Moderado` | — | Compatible-faltante |
+| E-08 | Reconciliar catálogos | 4 vs 5 estados; `Medio` vs `Moderado` | — | Compatible-faltante — **D-02: se mantienen los 4 estados vigentes** |
 | E-09 | Alinear nombres PII | `dni_cifrado` vs `documento_cifrado` | — | Compatible-faltante |
-| E-10 | `gis.infraestructuras_puntos` tabla vs vista | Anexo F | Vista | Compatible-faltante |
+| E-10 | `gis.infraestructuras_puntos` tabla vs vista | Anexo F | Vista | Compatible-faltante — **D-08: se deja como está** |
 | E-11 | Retirar `archive.*` / `legacy.*` | 4 + 87 | — | Compatible-faltante |
 | E-12 | Normalizar teléfonos / `dni_hmac` | 606 / 45 duplicados | — | Compatible-faltante |
 | E-13 | Migrar 83 alertas `estado_legado` | ERS §12.6 | — | Compatible-faltante |
@@ -609,8 +622,8 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 | E-34 | `reuniones_dialogo.mesa_id` | ausente | — | Compatible-faltante |
 | E-35 | `compromisos.reunion_id` poblar/modelar | 0/56 | — | Compatible-faltante |
 | E-36 | Procedimiento de incidentes ANPDP | §13.6.ter | No implementado | Compatible-faltante |
-| E-37 | `alcance_id` vs `alcance_override` | v10 §20.6 | Documentar/renombrar | Compatible-faltante |
-| E-38 | `core.casos.alcance_override` | v10 §20.6 | — | Compatible-faltante |
+| E-37 | `alcance_id` vs `alcance_override` | v10 §20.6 | Documentar/renombrar | Compatible-faltante — **D-07: se deja como está** |
+| E-38 | `core.casos.alcance_override` | v10 §20.6 | — | Compatible-faltante — **D-07: se deja como está** |
 
 ### 8.6 Reutilización de componentes compartidos — uso actual vs faltante
 
@@ -660,9 +673,9 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 
 | ID | Oportunidad | Evidencia | Tipo |
 |---|---|---|---|
-| F-01 | TAB-03 casos estancados (`vw_casos_estancados`) | §3.2 | Compatible-faltante |
-| F-02 | TAB-04 foto Alta Dirección (`mv_dashboard_alta_direccion`) | §3.2 | Compatible-faltante |
-| F-03 | TAB-05 alertas por estado/prioridad (`core.vw_alerta_estado`) | §3.2 | Compatible-faltante |
+| F-01 | TAB-03 casos estancados (`vw_casos_estancados`) | §3.2 | Compatible-faltante — **D-10: fuera de scope por ahora** |
+| F-02 | TAB-04 foto Alta Dirección (`mv_dashboard_alta_direccion`) | §3.2 | Compatible-faltante — **D-10: fuera de scope por ahora** |
+| F-03 | TAB-05 alertas por estado/prioridad (`core.vw_alerta_estado`) | §3.2 | Compatible-faltante — **D-10: fuera de scope por ahora** |
 | F-04 | PAN-11 ficha de zona y directorio de autoridades | §3.2 | Compatible-faltante |
 | F-05 | Perfil territorial (catálogo artes, OSPA por caleta) | §3.2 | Compatible-faltante |
 | F-06 | Vistas 2027 (red de actores, explicación riesgo, resumen ejecutivo, simulador, etc.) | §3.2 | Compatible-faltante |
@@ -680,7 +693,7 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 | F-18 | `/directorio/autoridades` universo fuera de PRODUCE y agenda | §3.4 | Compatible-faltante |
 | F-19 | `/gobierno-sugerencias` registro automático en `agent.run_log`/`lessons_learned` | §3.4 | Compatible-faltante |
 | F-20 | `/administracion/etl` acciones deshabilitadas y pestañas ERS | §3.4 | Compatible-faltante |
-| F-21 | `/acceso` SSO/2FA (SVC-09) | §3.4 | Compatible-faltante |
+| F-21 | `/acceso` SSO/2FA (SVC-09) | §3.4 | Compatible-faltante — **D-11: se deja para después** |
 | F-22 | `/preferencias` persistencia en servidor | §3.4 | Compatible-faltante |
 | F-23 | `/mapa` leyenda/coropleta/tasa por 100k | §3.4 | Compatible-faltante |
 | F-24 | `/bandeja` indicador de completitud | §3.4 | Compatible-faltante |
@@ -694,7 +707,7 @@ Oportunidades para aplicar los **patrones de buena práctica ya existentes** (us
 
 La tabla maestra actualizada, con **estado actual por ítem** (Implementado / Parcial / Pendiente / Por validar), está en **§4**. Este apartado se conserva como referencia de la numeración.
 
-> Resumen: 10 implementados, 15 parciales, 6 pendientes, 4 por validar (35 filas).
+> Resumen: 10 implementados, 15 parciales, 6 pendientes, 4 resueltos por decisión (D-12…D-15) (35 filas).
 
 ---
 

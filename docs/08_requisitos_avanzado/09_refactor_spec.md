@@ -18,33 +18,36 @@ Aplicar de forma incremental los tres patrones deducidos:
 1. **Incremental, no big-bang:** cada corte deja el sistema funcionando.
 2. **Migraciones aditivas e idempotentes:** `migration/NNN_*.sql`, registradas en `core.migracion_log`, con rollback documentado.
 3. **Compatibilidad hacia atrás:** primero nullable/columna nueva, luego backfill, luego `NOT NULL`/CHECK.
-4. **Feature flags** para cambios de UI que alteren navegación o flujos.
+4. **Feature flags** para cambios de UI que alteren flujos (excepción: el nuevo shell reemplaza al actual, sin feature flag).
 5. **Sin regresiones:** typecheck + tests + migración aplicada en copia antes de mergear.
 6. **No mezclar** cambios de datos, UI y API en un mismo commit.
 
 ---
 
-## 2. Decisiones que hay que cerrar antes de codificar (bloqueadores)
+## 2. Decisiones cerradas (2026-12-30)
 
-| # | Decisión | Opciones | Impacto | Fuente |
-|---|---|---|---|---|
-| D-01 | Estados del caso (H-43) | `Activo` vs `Abierto`; agregar `En seguimiento`; ¿`Anulado` es estado o anulación lógica? | `cat_estados_caso`, máquina de estados, UI | 00 §6, 01 §3.4.1 |
-| D-02 | Modelo de compromisos | 4 estados (base viva / `COMPROMISOS_TRES_CLASES.md`) vs 5 (v10 §20.1) | `cat_estados_compromiso`, `cat_estados_hito`, UI | 00 §6, 01 §3.4.2 |
-| D-03 | `compromiso ↔ reunión` | 1:N (`compromisos.reunion_id`) vs N:M (puente `compromiso_reunion`) | DDL, API, selector de destino | 04 §8 |
-| D-04 | PII desactivada | ¿Decisión vigente de producto o deuda técnica? | `puedeVerPii`, enmascarado, auditoría | 00 §6, 02 §3.5 |
-| D-05 | Rol único vs unión de roles | ERS §6.1 «un rol por sesión» vs `roles().some(...)` | `CapacidadesService`, RLS | 00 §6, 02 §3.5 |
-| D-06 | `direccion_oaipcs` anula alertas | ¿Se mantiene la excepción de la migración 78? | `puedeAnularAlertas` | 00 §6, 02 §3.5 |
-| D-07 | `alcance_id` vs `alcance_override` | Renombrar o documentar | `core.casos`, `core.alcance_caso` | 00 §6, 01 §3.1.3 |
-| D-08 | `gis.infraestructuras_puntos` | Tabla (Anexo F) vs vista (base viva) | Anexo F, migración 39 | 00 §6, 01 §3.1.2 |
-| D-09 | Clasificación 1–3 vs 0–5 | Aclarar eje (clasificación vs nivel de identificación del actor) | `maxClasificacion`, UI | 00 §6, 02 §3.5 |
-| D-10 | Tableros Power BI vs SPA | ¿TAB-03/04/05 se replican en SPA o se enlazan? | Alcance UI | 00 §6, 02 §3.2 |
-| D-11 | Login institucional (SVC-09) | Proveedor de identidad no confirmado | `/acceso`, RA-01 | 00 §6 |
-| D-12 | Campo «Naturaleza» | Confirmar con OAIPCS | Formulario/schema de compromisos | 00 §4 V-1 |
-| D-13 | Compromisos históricos sin espacio | ¿Relación nula solo en migrados? | `compromisos.mesa_id`/`reunion_id` | 00 §4 V-2 |
-| D-14 | Propagación inversa de estados | Validar en QA | `hitos_compromiso`/`compromisos` | 00 §4 V-3 |
-| D-15 | Taxonomía de estados y SESIGUE | Dejar constancia de la decisión | Documentación | 00 §4 V-4 |
+Todas las decisiones D-01…D-15 quedaron **resueltas** por el usuario el 2026-12-30. La columna «Decisión» es la fuente de verdad para los slices.
 
-> **Regla:** ninguna migración que dependa de una decisión abierta se aplica hasta que la decisión esté firmada en este documento o en `00_diagnostics.md` §6.
+| # | Decisión | Opciones evaluadas | Decisión definitiva | Impacto | Fuente |
+|---|---|---|---|---|---|
+| D-01 | Estados del caso (H-43) | `Activo` vs `Abierto`; agregar `En seguimiento`; ¿`Anulado` es estado o anulación lógica? | **Resuelta:** quedan como en la versión vigente (no cambiar `cat_estados_caso`) | `cat_estados_caso`, máquina de estados, UI | 00 §6, 01 §3.4.1 |
+| D-02 | Modelo de compromisos | 4 estados (base viva / `COMPROMISOS_TRES_CLASES.md`) vs 5 (v10 §20.1) | **Resuelta:** quedan como en la versión vigente (4 estados; no migrar a 5) | `cat_estados_compromiso`, `cat_estados_hito`, UI | 00 §6, 01 §3.4.2 |
+| D-03 | `compromiso ↔ reunión` | 1:N (`compromisos.reunion_id`) vs N:M (puente `compromiso_reunion`) | **Resuelta:** N:1 (un compromiso por reunión) → mantener `core.compromisos.reunion_id`; **no** crear puente N:M | DDL, API, selector de destino | 04 §8 |
+| D-04 | PII desactivada | ¿Decisión vigente de producto o deuda técnica? | **Resuelta:** PII queda como deuda (no reactivar enmascarado/auditoría ahora) | `puedeVerPii`, enmascarado, auditoría | 00 §6, 02 §3.5 |
+| D-05 | Rol único vs unión de roles | ERS §6.1 «un rol por sesión» vs `roles().some(...)` | **Resuelta:** un rol por sesión; `direccion_oaipcs` puede anular alertas | `CapacidadesService`, RLS | 00 §6, 02 §3.5 |
+| D-06 | `direccion_oaipcs` anula alertas | ¿Se mantiene la excepción de la migración 78? | **Resuelta:** se mantiene la excepción de `direccion_oaipcs` para anular alertas | `puedeAnularAlertas` | 00 §6, 02 §3.5 |
+| D-07 | `alcance_id` vs `alcance_override` | Renombrar o documentar | **Resuelta:** se deja como está (estandarizar a lo actual si hay pendiente) | `core.casos`, `core.alcance_caso` | 00 §6, 01 §3.1.3 |
+| D-08 | `gis.infraestructuras_puntos` | Tabla (Anexo F) vs vista (base viva) | **Resuelta:** se deja como está | Anexo F, migración 39 | 00 §6, 01 §3.1.2 |
+| D-09 | Clasificación 1–3 vs 0–5 | Aclarar eje (clasificación vs nivel de identificación del actor) | **Resuelta:** clasificación 1–3 se deja como está | `maxClasificacion`, UI | 00 §6, 02 §3.5 |
+| D-10 | Tableros Power BI vs SPA | ¿TAB-03/04/05 se replican en SPA o se enlazan? | **Resuelta:** TAB-03/04/05 fuera de scope por ahora (posible réplica futura en SPA; no se decide ahora) | Alcance UI | 00 §6, 02 §3.2 |
+| D-11 | Login institucional (SVC-09) | Proveedor de identidad no confirmado | **Resuelta:** se deja para después | `/acceso`, RA-01 | 00 §6 |
+| D-12 | Campo «Naturaleza» | Confirmar con OAIPCS | **Resuelta:** se deja de lado | Formulario/schema de compromisos | 00 §4 V-1 |
+| D-13 | Compromisos históricos sin espacio | ¿Relación nula solo en migrados? | **Resuelta:** la migración nula es adecuada | `compromisos.mesa_id`/`reunion_id` | 00 §4 V-2 |
+| D-14 | Propagación inversa de estados | Validar en QA | **Resuelta:** solo las acciones sensibles de seguimiento tienen hitos; los estados se propagan de forma segura al estado de la acción y del caso (como ya debe hacer la aplicación) | `hitos_compromiso`/`compromisos` | 00 §4 V-3 |
+| D-15 | Taxonomía de estados y SESIGUE | Dejar constancia de la decisión | **Resuelta:** la taxonomía actual de estados es la correcta y adecuada | Documentación | 00 §4 V-4 |
+| Shell | Nuevo shell vs actual | Convivencia por feature flag vs reemplazo | **Resuelta:** el nuevo shell reemplaza al actual (no convivencia por feature flag) | `ENLACES_NAV`, rutas, redirects | 00 §6 |
+
+> **Regla:** ninguna migración que dependa de una decisión abierta se aplica hasta que la decisión esté firmada en este documento o en `00_diagnostics.md` §6. Las decisiones D-01…D-15 ya están firmadas (2026-12-30).
 
 ---
 
@@ -64,19 +67,19 @@ Aplicar de forma incremental los tres patrones deducidos:
 
 | Orden | Cambio | DDL / acción | Backfill | Rollback |
 |---|---|---|---|---|
-| 1 | `compromiso ↔ reunión` | Si D-03 = N:M: crear `core.compromiso_reunion (compromiso_id, reunion_id, ...)`; si 1:N: mantener `compromisos.reunion_id` | Poblar desde datos existentes si hay | `DROP TABLE` / `DROP COLUMN` |
+| 1 | `compromiso ↔ reunión` | **D-03 = N:1:** mantener `compromisos.reunion_id`; **no** crear puente N:M | Poblar desde datos existentes si hay | `DROP COLUMN` |
 | 2 | `reunión ↔ mesa` | `ALTER TABLE core.reuniones_dialogo ADD COLUMN mesa_id uuid REFERENCES core.mesas_dialogo(id) ON DELETE SET NULL` | Backfill desde `caso_id`/mesa espejo si aplica | `DROP COLUMN` |
 | 3 | `hitos_compromiso.fecha_vencimiento` | `ADD COLUMN fecha_vencimiento date` + índice parcial `ix_hitos_por_vencer` | `NULL` documentado o derivado del compromiso | `DROP COLUMN` |
 | 4 | `core.casos` NOT NULL | `distrito_principal_id`, `tematica_id`, `nivel_conflicto_id` | Backfill antes de `SET NOT NULL` | `DROP NOT NULL` |
 | 5 | `core.alertas_tempranas` NOT NULL | `caso_id`, `prioridad_id`; deprecar `nivel_riesgo_id` | Backfill | `DROP NOT NULL` |
-| 6 | Catálogos | Reconciliar `cat_estados_caso`, `cat_estados_compromiso`, `cat_estados_hito`, `cat_niveles_riesgo`, `cat_prioridades_atencion` | `UPDATE`/`INSERT` | Script inverso |
+| 6 | Catálogos | **D-01/D-02:** no tocar `cat_estados_caso`, `cat_estados_compromiso` ni `cat_estados_hito`; reconciliar solo `cat_niveles_riesgo`, `cat_prioridades_atencion` | `UPDATE`/`INSERT` | Script inverso |
 | 7 | `core.anulaciones` | `CHECK` de `entidad_tipo` + índice; evaluar FK lógica | Limpiar tipos inválidos | `DROP CONSTRAINT` |
 | 8 | `core.adjunto` | Ampliar `CHECK` de tipos (actor/organizacion) | — | `DROP CONSTRAINT` |
 | 9 | `core.medios.entidad_id` | Migrar `text` → `uuid` (o documentar excepción) | Cast/validación | `ALTER TYPE` inverso |
 | 10 | `core.evento` | Añadir FKs opcionales a caso/reunión/mesa/compromiso (si D-08/D-03 lo confirman) | Backfill desde `alerta_origen`/texto | `DROP COLUMN` |
 | 11 | `core.compromiso_evento` | Añadir `evento_id` FK a `core.evento` | — | `DROP COLUMN` |
 | 12 | RLS gaps | Habilitar RLS + políticas en `core.evento_asistencia`, `core.local_responsables`, `core.locales`, `territorio.infraestructura_punto`, `consultation.procesos`, `core.caso_nudo_critico`, `domain.regla_negocio`, particiones `agent.llm_call_*` | — | `DISABLE RLS` |
-| 13 | G23 / `base_legal` | Trigger de consentimiento/base legal; catálogo art. 14; bloquear columnas PII en claro | Migrar `LEGADO_AVISA_2026` | `DROP TRIGGER` |
+| 13 | G23 / `base_legal` | **D-04:** PII queda como deuda → no bloquear columnas PII en claro en este refactor; solo trigger de consentimiento/base legal y catálogo art. 14 | Migrar `LEGADO_AVISA_2026` | `DROP TRIGGER` |
 | 14 | Consolidación | Incorporar 28 tablas Anexo F + 39 de deriva al unificado; regenerar SQL Server | — | — |
 
 ### 3.3 Calidad de datos a resolver en el mismo corte
@@ -111,9 +114,9 @@ Aplicar de forma incremental los tres patrones deducidos:
 - **Redirecciones/alias** para no romper enlaces existentes (`/casos` → `/repositorios/casos`, etc.).
 - **`data.titulo`** se consume para título de pestaña/breadcrumb.
 - **Guards de rol** en rutas sensibles (`/administracion/etl`).
-- **Feature flag** para activar el nuevo shell sin retirar el actual.
+- **Reemplazo directo:** el nuevo shell reemplaza al actual (decisión 2026-12-30); **no** convivencia por feature flag.
 
-**Pendientes de decisión:** D-01 (estados), D-10 (Power BI vs SPA), D-11 (login).
+**Decisiones aplicadas:** D-01 (estados sin cambios), D-10 (TAB-03/04/05 fuera de scope), D-11 (login para después).
 
 ### 4.2 F2 — Modal canónico
 
@@ -141,7 +144,7 @@ Aplicar de forma incremental los tres patrones deducidos:
 
 **Herencia de contexto:** todo modal canónico acepta `regionCaso`, `caso`, `reunion`, `organizacion` como entradas y precarga valores editables; no navega fuera perdiendo contexto.
 
-**Pendientes de decisión:** D-04 (PII), D-05 (roles), D-12 (Naturaleza).
+**Decisiones aplicadas:** D-04 (PII como deuda), D-05 (un rol por sesión), D-12 (Naturaleza de lado).
 
 ### 4.3 F1 — UI de asignación multi-padre
 
@@ -155,7 +158,7 @@ Aplicar de forma incremental los tres patrones deducidos:
 ## 5. Contratos API
 
 - **Compromisos:** `POST/PATCH /api/v1/commitments` acepta `casoId`, `reunionId`, `mesaId`, `demandaId`; `GET /api/v1/commitments/:id` devuelve la cadena de pertenencia.
-- **Reuniones:** `GET /api/v1/reuniones/:id/compromisos`; `POST /api/v1/reuniones/:id/compromisos` (si N:M).
+- **Reuniones:** `GET /api/v1/reuniones/:id/compromisos`; `POST /api/v1/reuniones/:id/compromisos` **no aplica** (D-03 = N:1: un compromiso por reunión vía `compromisos.reunion_id`).
 - **Documentos:** `POST /api/v1/documents` con `casoId`/`reunionId`/`compromisoId`/`alertaId` (según D-03/D-08).
 - **Query params:** estandarizar `?registrar=`, `?abrir=`, `?q=`, `?crear=1`, `?alta=`.
 - **Errores:** contrato único de validación (400/403/404/409) y mensajes en español.
@@ -171,7 +174,7 @@ Aplicar de forma incremental los tres patrones deducidos:
 - Pruebas de RLS con `avisa_api` (no `neondb_owner`).
 - Prueba manual de cada flujo canónico (alta/edición/consulta) y de la cadena de pertenencia.
 - Sin regresiones en rutas existentes (redirects/alias funcionando).
-- Feature flag del nuevo shell apagado por defecto hasta validación.
+- Nuevo shell reemplaza al actual (sin feature flag); redirects/alias de rutas existentes funcionando.
 
 ---
 
@@ -179,14 +182,14 @@ Aplicar de forma incremental los tres patrones deducidos:
 
 | Slice | Contenido | Patrón | Depende de |
 |---|---|---|---|
-| **0** | Cerrar D-01…D-15 y firmar esta spec | — | — |
-| **1** | Launcher + shell de 4 modos (feature-flagged) + redirects | F3 | D-01, D-10 |
-| **2** | Primitiva `app-modal-panel` + consolidación de actor (eliminar inline) | F2 | D-04, D-05 |
-| **3** | `compromiso ↔ reunión` + selector de destino + cadena de pertenencia | F1 | D-03 |
+| **0** | D-01…D-15 cerradas (2026-12-30) y spec firmada | — | — |
+| **1** | Launcher + shell de 4 modos (**reemplaza al actual, sin feature flag**) + redirects | F3 | D-01, D-10 |
+| **2** | Primitiva `app-modal-panel` + consolidación de actor (eliminar inline) | F2 | D-05 |
+| **3** | `compromiso ↔ reunión` **N:1** (`compromisos.reunion_id`, sin puente N:M) + selector de destino + cadena de pertenencia | F1 | D-03 |
 | **4** | Modales canónicos faltantes (Mesa, Local, Autoridad, Institución, Producto, seguimiento) | F2 | Slice 2 |
 | **5** | Resto de vínculos F1 (`reuniones_dialogo.mesa_id`, `documentos` polimórfico, `evento`, `compromiso_evento`) | F1 | D-03, D-08 |
-| **6** | Endurecimiento de datos (NOT NULL, catálogos, RLS, G23, `fecha_vencimiento`) | F1/transversal | D-01, D-02, D-04 |
-| **7** | Transversales (PII, AUD-01, PAN-09, roles, `data.titulo`, guards) | transversal | D-04, D-05, D-11 |
+| **6** | Endurecimiento de datos (NOT NULL, RLS, G23, `fecha_vencimiento`) — **sin catálogos de estados (D-01/D-02) ni PII (D-04)** | F1/transversal | D-01, D-02, D-04 |
+| **7** | Transversales (AUD-01, PAN-09, roles, `data.titulo`, guards) — **sin PII (D-04)** | transversal | D-05, D-11 |
 
 ---
 
@@ -195,16 +198,16 @@ Aplicar de forma incremental los tres patrones deducidos:
 - Rama: `avisa-diego` (ya activa).
 - Un commit por slice o por cambio atómico; mensaje en español con prefijo (`refactor(db):`, `refactor(ui):`, `refactor(api):`).
 - Migraciones en `migration/` con número correlativo; no editar migraciones ya aplicadas.
-- Feature flags en `core.feature_flags` para UI.
+- Feature flags en `core.feature_flags` para UI (el nuevo shell no usa flag: reemplaza al actual).
 - Antes de mergear: typecheck + tests + migración en copia.
 
 ---
 
 ## 9. Preguntas para arrancar
 
-1. ¿Qué slice se ejecuta primero: **F3 (shell/launcher)** o **F2 (modal canónico)** o **F1 (datos)**?
-2. ¿Cuáles de D-01…D-15 ya están decididas y cuáles quedan abiertas?
-3. ¿Se mantiene el modelo de 4 estados de compromiso (base viva) o se migra a 5 (v10)?
-4. ¿`compromiso ↔ reunión` será 1:N o N:M?
-5. ¿La PII se reactiva en este refactor o se deja como deuda?
-6. ¿El nuevo shell convive con el actual mediante feature flag o se reemplaza?
+1. ¿Qué slice se ejecuta primero: **F3 (shell/launcher)** o **F2 (modal canónico)** o **F1 (datos)**? *(abierta)*
+2. ~~¿Cuáles de D-01…D-15 ya están decididas y cuáles quedan abiertas?~~ **Resuelta:** D-01…D-15 cerradas el 2026-12-30.
+3. ~~¿Se mantiene el modelo de 4 estados de compromiso (base viva) o se migra a 5 (v10)?~~ **Resuelta (D-02):** se mantienen los 4 estados vigentes.
+4. ~~¿`compromiso ↔ reunión` será 1:N o N:M?~~ **Resuelta (D-03):** N:1 — se mantiene `compromisos.reunion_id`.
+5. ~~¿La PII se reactiva en este refactor o se deja como deuda?~~ **Resuelta (D-04):** queda como deuda.
+6. ~~¿El nuevo shell convive con el actual mediante feature flag o se reemplaza?~~ **Resuelta:** el nuevo shell reemplaza al actual.

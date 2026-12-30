@@ -330,6 +330,8 @@
 7. ¿La edición inline de la ficha de caso (`abrirEdicion`) debe mantenerse como patrón distinto o unificarse con un panel de edición?
 8. ¿Se quiere extraer una primitiva `shared/ui` de modal/drawer para eliminar la duplicación de scrim/cabecera/foco/Escape entre paneles?
 
+> **Decisiones 2026-12-30 relacionadas:** D-04 (PII queda como deuda: no reactivar enmascarado/auditoría en modales), D-05 (un rol por sesión), D-12 (campo «Naturaleza» se deja de lado). El nuevo shell reemplaza al actual (sin feature flag).
+
 ---
 
 ## 9. Oportunidades derivadas

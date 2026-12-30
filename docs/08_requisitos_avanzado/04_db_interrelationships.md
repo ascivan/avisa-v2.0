@@ -413,7 +413,7 @@ flowchart TD
 
 ## 8. Preguntas abiertas
 
-1. ¿La relación `compromiso ↔ reunión` debe ser 1:N (`compromisos.reunion_id`) o N:M (tabla puente `compromiso_reunion`)? Hoy el esquema solo soporta 1:N y está sin poblar.
+1. ~~¿La relación `compromiso ↔ reunión` debe ser 1:N (`compromisos.reunion_id`) o N:M (tabla puente `compromiso_reunion`)? Hoy el esquema solo soporta 1:N y está sin poblar.~~ **Resuelta (D-03): N:1 (un compromiso por reunión) — se mantiene `core.compromisos.reunion_id`; no se crea puente N:M.**
 2. ¿Debe `reuniones_dialogo` tener `mesa_id` (y/o `compromiso_id`) para cerrar la cadena caso→mesa→reunión→compromiso?
 3. ¿`core.documentos` debe seguir con FKs tipadas (`caso_id`, `reunion_id`) o migrar a un vínculo polimórfico tipo `documento_vinculo` (migración 93, no aplicada)?
 4. ¿`core.anulaciones` debe validar `entidad_tipo` con un CHECK y/o una FK lógica? Hoy acepta cualquier texto.
@@ -423,6 +423,8 @@ flowchart TD
 8. ¿`core.mesa_miembros.actor_uid` debe ser NOT NULL o se mantiene nullable para miembros solo con `nombre_texto`?
 9. ¿`core.actor_organizacion` debe existir como alias de `core.actor_membresia`, o se mantiene `actor_membresia`?
 10. ¿Qué política de `ON DELETE` debe prevalecer para `caso_id` en entidades hijas (`CASCADE` vs `SET NULL` vs `NO ACTION`)?
+
+> **Decisiones 2026-12-30 relacionadas:** D-03 (compromiso↔reunión N:1), D-07 (`alcance_id`/`alcance_override` como está), D-08 (`gis.infraestructuras_puntos` como está), D-01/D-02 (catálogos de estados sin cambios), D-13 (migración nula de compromisos históricos adecuada).
 
 ---
 
